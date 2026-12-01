@@ -1,0 +1,866 @@
+Title: NAFI: Bayesian Modeling of Acquisition and Curriculum Transfer in Digital Learning
+
+URL Source: https://arxiv.org/pdf/2611.35345v1
+
+Published Time: Mon, 30 Nov 2026 01:37:37 GMT
+
+Number of Pages: 59
+
+Markdown Content:
+# NAFI: Bayesian Modeling of Acquisition and Curriculum Transfer in Digital Learning 
+
+## Guanyu Hu Department of Statistics & Probability, Michigan State University and Icy Zhang Department of Educational Psychology, University of Wisconsin-Madison and Zhihua Ma ∗
+
+## Department of Statistics, Shenzhen University 
+
+Abstract 
+
+Digital learning environments combine embedded assessments with engagement traces, allowing learning to be studied across a curriculum. We examine how students’ current response propensities relate to current engagement and earlier latent states through curriculum pathways, and how these processes vary across students. We propose NAFI , a Bayesian Network Autoregressive Functional Item response theory model that decomposes chapter-level response propensity into engagement-associated acquisition and curriculum-mediated transfer. Acquisition is modeled using profile-and topic-specific nondecreasing splines with diminishing increments. Transfer propa-gates earlier latent states through a directed network based on pedagogical similarity, allowing nonadjacent chapters to contribute. Covariate-dependent latent profiles un-der a balanced-tree stick-breaking prior capture learner heterogeneity. We establish shape preservation of the acquisition functions and a finite path representation of direct and indirect curriculum propagation. Applied to CourseKata data from an 
+
+> ∗
+
+Correspondence should be addressed to Zhihua Ma, mazh1993@outlook.com 
+
+1arXiv:2611.35345v1 [stat.ME] 26 Nov 2026 introductory statistics course, NAFI identifies distinct learner profiles and yields in-terpretable summaries of acquisition, transfer persistence, and curriculum cohesion. The results illustrate how the model can inform personalized instruction and curricu-lum design while preserving an associational interpretation of engagement and earlier learning. 
+
+Keywords: Dynamic Latent Trait Models, Educational Measurement, Item Response The-ory, Stick-breaking Priors, Shape-constrained Splines 21 Introduction 
+
+Digital learning environments now record, at scale, both students’ responses to assessment items and the behavioral traces of how they engage with instructional material, including task time, attempts, page activity, and video interactions (Liu & Wang 2020, Fries et al. 2021, Shah 2024). When formative questions are embedded directly within instructional pages (Hoch et al. 2018, Black & Wiliam 2009), these records provide repeated evidence of students’ developing understanding during instruction rather than only at its end, and they can be linked to estimates of how long students engaged with the content (Kovanovi´ cet al. 2015). Such data make it possible to study learning as a cumulative process, though they raise several challenges at the same time. Students’ knowledge is latent and develops over extended periods (Abbakumov et al. 2019). The content and assessment items change from one instructional unit to the next (Wang et al. 2016). Students differ in how they engage and learn (Saqr et al. 2023). Knowledge acquired in one part of a course can also provide the foundation for concepts encountered much later (Fries et al. 2021). This paper is motivated by embedded assessment data from CourseKata, a popular interactive online textbook for introductory statistics and data science (Stigler et al. 2020). For nine chapters in the textbook, students answered 231 embedded items interleaved with textbook instruction, while their chapter level engagement was recorded, and five presurvey characteristics were measured via students’ self-reports in a textbook pre-survey before in-struction began. The educational question is how students develop understanding as they engage with new material and build on knowledge from earlier related chapters, and how these processes differ across learners. Answering this question requires a model that sepa-rates three sources of variation in performance: learning associated with engagement in the current chapter, the carryover of earlier learning through the structure of the curriculum, 3and systematic differences among students in both. In this paper, acquisition refers to the component of chapter-level latent response propensity associated with engagement in the current chapter. Transfer refers to curriculum-structured dependence of the current latent state on earlier chapter latent states. Both are model-based associations. Item response theory (IRT) gives a principled framework for measuring latent profi-ciency while accounting for item difficulty (Rasch 1960, Lord & Novick 1968, Baker 2001, Cai et al. 2016), though it generally treats ability as fixed over the assessment period. Dynamic and longitudinal IRT models let ability change through state space, autoregres-sive, or related structures (Dunson 2006, Hickendorff et al. 2009, Wang et al. 2013, Jeon & Rabe-Hesketh 2016, Liu & Wang 2020, Liu et al. 2025, Sun et al. 2026). In most of these formulations, the current state depends on the most recent state or follows a prespecified transition. Closer to the present work, Tamano & Mochihashi (2023) extend multidimen-sional IRT to the longitudinal setting, letting several latent skills evolve through a linear dynamical system while combining non-compensatorily within each item, with a varia-tional approximation and Monte Carlo EM for inference. Our model differs in what the latent state represents and in how dependence is structured. The latent state is a sin-gle chapter-level response propensity measured on a common Rasch scale, so proficiency is comparable across chapters with no anchor items, and dependence propagates through a directed curriculum network built from pedagogical similarity rather than a first-order Markov transition, which allows nonadjacent chapters to contribute and yields a finite path representation of direct and indirect transfer. The model also separates acquisition tied to engagement from transfer of earlier proficiency, a decomposition that dynamical MIRT formulations do not consider. Models from learning analytics take a complementary view. Knowledge tracing tracks mastery of predefined skills (Corbett & Anderson 1995, Piech et al. 2015). Additive and performance factors models relate success to counts of 4prior practice opportunities on each skill (Cen et al. 2006, Pavlik et al. 2009). Hidden Markov cognitive diagnosis models describe transitions among discrete attribute profiles (Chen et al. 2018, Wang et al. 2018). These approaches model learning from practice within skills. They do not, in general, separate learning associated with engagement in the current unit from the carryover of earlier proficiency through a curriculum network, while also accounting for differences in item difficulty across units that share no anchor items. A second challenge is that students with similar observed performance may arrive there in different ways. Some may struggle because earlier knowledge does not carry over, while others may build on earlier knowledge effectively but acquire new material more slowly. Differential item functioning, multilevel IRT, mixture IRT, and latent transition models provide important tools for modeling population heterogeneity (Taple et al. 2022, Fox 2005, Cho et al. 2010, Nylund-Gibson et al. 2023, Pan et al. 2024, Hu et al. 2024). These methods, however, generally neither separate these learning mechanisms nor link the resulting latent groups directly to observed learner characteristics. We introduce NAFI , a Bayesian Network Autoregressive Functional Item response theory model for chapter-level embedded assessment data. It pairs a Rasch type measure-ment model with a latent process for each student’s chapter specific response propensity, built from three components. First, within each chapter, the effect of current engagement is modeled by profile and topic specific B-spline curves that are nondecreasing with de-creasing coefficient increments. This reflects the diminishing returns to practice described in cognitive psychology (Anderson 1982). Shape restricted regression imposes such scientif-ically motivated constraints while staying nonparametric (Meyer 2008, Pya & Wood 2015), and it prevents arbitrary oscillation where engagement is sparsely observed. We treat these restrictions as modeling assumptions. Second, earlier response propensity feeds into the current chapter through a directed lower triangular curriculum network built from peda-5gogical similarity between chapters, so nonadjacent chapters can contribute directly. Here, transfer means how far proficiency developed in an earlier unit carries into performance in a later one, beyond new acquisition in the later unit. This is narrower than transfer in the psychology of learning, which concerns applying knowledge in new contexts (Barnett & Ceci 2002), and we interpret it accordingly. Third, students belong to latent profiles, each with its own acquisition curves and transfer persistence, and profile membership depends on presurvey characteristics. Bayesian CART (Chipman et al. 1998, Roˇ ckov´ a & van der Pas 2020) could partition students through recursive covariate splits and give readable decision rules, but its tree search moves complicate implementation and can mix poorly. We instead use the tree stick-breaking construction of Horiguchi et al. (2025), a covariate dependent extension of logistic stick-breaking (Ren et al. 2011) that keeps P´ olya-Gamma augmentation (Polson et al. 2013). Its balanced topology gives every profile a path of length log 2 K, avoiding the persistent positive correlation among profile probabilities and the chain reaction label switching of the usual lopsided construction. Profiles are identified only by ordering their baseline locations. Transfer persistence is unconstrained, so the data, not the prior, decide whether stronger baseline performance goes with stronger transfer. For educational assessment, NAFI shifts latent proficiency measurement from a static account of what students know toward a decomposition of how performance develops across interrelated chapters. Methodologically, the model unites shape constrained functional ac-quisition, network structured dependence among latent states, and covariate dependent mixture weights in one Bayesian hierarchy. We show that, because the network is acyclic, the transfer process has a finite path representation, which gives interpretable summaries of direct and indirect propagation between chapters and of profile specific curriculum co-hesion. Applied to the CourseKata data, the model separates students whose difficulties come mainly from limited acquisition from those whose earlier learning carries over weakly, 6and it recovers distinct learner profiles linked to presurvey characteristics. Because the curriculum network is fixed in advance, the profile-specific transfer parameters also show how strongly the designed curriculum’s pathways propagate earlier proficiency for different groups of learners. From a statistical perspective, NAFI provides a general framework for jointly modeling heterogeneous functional trajectories, structured dependence among latent processes, and latent population heterogeneity, with interpretable measures of how information propagates through a network. From an educational perspective, the frame-work moves beyond conventional proficiency scores by distinguishing knowledge acquisition from knowledge transfer, providing a more detailed understanding of how students learn across connected curricular topics. For the design and evaluation of teaching experiments, these distinctions offer a principled basis for identifying students who may benefit from different instructional strategies and for developing more targeted interventions, whose ef-fectiveness can subsequently be evaluated through randomized or appropriately designed quasi-experimental studies. 
+
+# 2 Motivating Data and Educational Questions 
+
+Learning is cumulative: new knowledge builds on and connects with what students already understand. In the knowledge-in-pieces perspective, learners draw on diverse, context-sensitive knowledge resources; developing understanding involves reorganizing these re-sources and refining when and how they are activated (diSessa 1993, 2014). The practicing connections framework emphasizes that coherent understanding develops as learners con-nect concepts, representations, and contexts over time (Fries et al. 2021). Lastly, the 
+
+knowledge integration perspective similarly characterizes learning as a process of distin-guishing, evaluating, and connecting existing and newly encountered ideas (Linn & Eylon 72011). There is a strong theoretical foundation for the proposition that earlier experi-ences can support learners’ capacity to interpret and learn from subsequent instruction, beyond their ability to apply an already learned procedure (Bransford & Schwartz 1999). In mathematics, experimental evidence further suggests that conceptual understanding and procedural skill can develop iteratively, with advances in one supporting advances in the other (Rittle-Johnson et al. 2001). Together, these accounts motivate examining learning across conceptually related parts of a curriculum. Understanding in a later chapter may reflect both engagement with current material and resources developed in earlier chapters, with the relevance of those resources depending on the conceptual connections between them. Curriculum order alone, however, does not establish that students have formed or used those connections. Importantly, the development and use of knowledge may also vary across learners. For example, situated expectancy-value theory links students’ expectations of success and subjective task values to achievement-related choices, persistence, and performance (Ec-cles & Wigfield 2020). Control-value theory explains how perceived control and value shape achievement emotions and how these emotions relate reciprocally to engagement and achievement (Pekrun 2006). Mathematics anxiety may additionally interfere with working-memory resources available during mathematical performance (Ashcraft & Krause 2007). Self-regulated learning theory emphasizes learners’ goal setting, monitoring, strategy use, and adaptation of their learning activities (Zimmerman 2002). These accounts identify complementary reasons why students with similar initial knowledge may differ in how they engage with new material and use earlier understanding thus motivate examining how variation in these learner characteristics might influence the learning process. Digital learning environments allow these processes to be examined longitudinally. Em-bedded assessments provide repeated evidence of developing understanding, while interac-8tion logs document learning activities (Hoch et al. 2018) and engagement with instructional content (Kovanovi´ c et al. 2015). Linking these records across chapters and to presurvey characteristics makes it possible to study how knowledge development varies across stu-dents. Together, these considerations motivate our central educational question: 
+
+How do students develop understanding as they engage with new material and build on knowledge acquired in earlier pages and chapters, and how do these processes vary with learner characteristics? 
+
+Addressing this question requires a model of engagement-associated acquisition, contribu-tions from earlier related chapters, and variation in these processes across learners. Figure 1 illustrates these three features: current acquisition, knowledge building across chapters, and learner heterogeneity. Higher gain Moderate gain Lower gain Low Medium High Engagement with current material Latent acquisition component 
+
+(a) Current acquisition Ch.1 Ch.2 Ch.3 Ch.4 Ch.5 Ch.6 Ch.7 Ch.8 Ch.9 Near−adjacent Nonadjacent (b) Curriculum-mediated transfer Current acquisition Current acquisition Prior transfer Student B Student A      
+
+> 0% 25% 50% 75% 100% Contribution to similar current response propensity
+
+(c) Learner heterogeneity 
+
+Figure 1: Learning through acquisition and curriculum-mediated transfer. (a) Engagement with current material is associated with new acquisition, with the possibil-ity of diminishing marginal gains. (b) Previously acquired knowledge can contribute to later learning through pedagogically related parts of the curriculum, including nonadjacent chapters. (c) Students with similar observed performance may differ in the relative contri-butions of current acquisition and prior-knowledge transfer. CourseKata interleaves instructional text, conceptual questions, and executable R exer-9cises, allowing students to read, practice, and receive feedback in one environment (Stigler et al. 2020, Sutter et al. 2026). Its data infrastructure records item responses and content interactions and links them to precourse surveys of students’ prior experience and psycho-logical characteristics (Stigler et al. 2020, Zheng et al. 2025). We use data collected during Winter 2023 from undergraduates enrolled in an introductory statistics and data science course at a North American university (CourseKata 2023). Of the 221 students who began the course, 198 completed at least one item in every chapter and were retained for the primary analysis. The curriculum contained T = 9 chapters, with students answering questions contin-uously rather than completing a single examination after each unit. The chapter-specific item counts were (J1, . . . , J 9) = (13 , 32 , 31 , 32 , 32 , 30 , 12 , 20 , 29) ,
+
+yielding 231 binary items for a complete student record before accounting for missing responses. This repeated structure provides finer information about performance during instruction than a small number of summative assessments. For each student and chapter, we combine activity counts, activity duration, and an engagement ratio into a chapter-level engagement measure xit .Five presurvey characteristics are available: biological sex, high mathematics anxiety, belief that statistics is learned primarily through memorization, strong prior mathematics performance, and previous coding experience. Because these characteristics were measured before instruction, they allow us to examine whether student backgrounds are associated with different acquisition and knowledge-transfer patterns. A course design expert specified our knowledge-transfer network to encode the course’s intended pedagogical and prerequisite connections. The network identifies earlier chapters that provide conceptual foundations for later material, including nonadjacent chapters, 10 rather than assuming that knowledge passes only between consecutive units. We represent these connections using the nonnegative structure matrix Stc , where a positive entry indi-cates that earlier chapter c is expected to support later chapter t, and Stc = 0 for c ≥ t.The network is fixed before model fitting and is not learned from student responses. Its purpose is to incorporate curriculum design into the distinction between current-chapter acquisition and the contribution of earlier learning through direct and indirect pathways. Figure 2 summarizes the empirical motivation. Accuracy and engagement vary across chapters, the expert-designed network contains nonlocal pedagogical relationships, and the student-by-chapter accuracy heatmap reveals heterogeneous longitudinal trajectories. Together, these features motivate a model that accounts for item difficulty, curriculum structure, and student-level variation. The CourseKata data provide repeated item-level measurements while students are actively learning, together with information on engagement, curriculum structure, and presurvey characteristics. This setting raises questions that are difficult to address using either static IRT models or conventional first-order longitudinal models. Static IRT pro-vides a principled framework for accounting for differences in item difficulty but does not describe how latent knowledge develops during instruction. Dynamic IRT and knowledge-tracing models allow knowledge to change over time (Wang et al. 2013, Wang & Nydick 2020, Corbett & Anderson 1995), but they typically do not distinguish learning associated with current engagement from the contribution of earlier, pedagogically related material. These features motivate three scientific questions that guide our methodological devel-opment and subsequent analysis: (Q1) How is engagement with current material associated with new knowledge acquisition? 
+
+Additional engagement need not correspond to a constant amount of learning. We therefore seek to characterize how acquisition changes over the observed engagement 11 0% 25% 50% 75% 100% 1 2 3 4 5 6 7 8 9Chapter Chapter accuracy (a) Performance −7.5 −5.0 −2.5 0.0 2.5 1 2 3 4 5 6 7 8 9Chapter Standardized engagement (b) Engagement 1234567891 2 3 4 5 6 7 8 9Previous chapter Current chapter  Stc 
+
+> 0.0 0.2 0.4 0.6
+
+(c) Curriculum structure 1 2 3 4 5 6 7 8 9Chapter Students ordered by overall observed accuracy Accuracy  
+
+> 0% 25% 50% 75% 100%
+
+(d) Student heterogeneity 
+
+Figure 2: Features of the motivating CourseKata data. (a) Assessment performance vary across instructional chapters. (b) Engagement varies across instructional chapters. (c) The curriculum similarity structure includes relationships between nonadjacent chapters, suggesting that temporal proximity alone does not capture the relevant learning history. (d) Students exhibit heterogeneous longitudinal performance patterns across the curriculum. range, including whether marginal gains become smaller as engagement accumulates, and whether these patterns differ across pedagogical topics. (Q2) How does knowledge developed earlier contribute to learning later in the curriculum? 
+
+Concepts introduced in one chapter may become useful again several chapters later, so temporal proximity alone may not capture the relevant learning history. We therefore 12 ask how knowledge propagates through pedagogically related chapters, including both direct connections and indirect pathways through intermediate material. (Q3) Do students differ in how they acquire new knowledge and build on earlier learn-ing? Students with similar observed performance may arrive there through different learning histories. We therefore ask whether students exhibit distinct combinations of engagement-related acquisition and curriculum transfer, and whether presurvey char-acteristics are associated with these different patterns of knowledge development. Together, these questions move the analysis beyond observed chapter performance by separating current acquisition from curriculum-mediated transfer while accounting for item difficulty and learner heterogeneity. A central challenge is that successive chapters use dif-ferent items whose difficulty may not be comparable. Chapter accuracy may therefore reflect changes in knowledge, assessment content, or both. Jointly modeling item diffi-culty and latent knowledge development clarifies students’ trajectories and can support evaluations of interventions, such as videos embedded across chapters, whose benefits may emerge gradually through engagement and earlier learning. These trajectories distinguish limited gains despite sustained engagement from more rapid acquisition. This distinction is consistent with the ICAP framework’s emphasis on how cognitive engagement supports knowledge construction (Chi & Wylie 2014), although engagement time alone does not identify those processes. Gains may also remain localized or contribute broadly to later understanding, reflecting the practicing connections framework’s emphasis on connections among concepts (Fries et al. 2021). An intervention extension could examine whether these patterns emerge in particular chapters, persist, or vary across learner profiles. This focus on individual trajectories aligns with precision education (Hart 2016) and personalized approaches based on repeated measurement (Tetzlaff et al. 2021). Linking presurvey char-acteristics to learning profiles describes how students with different backgrounds may de-13 velop knowledge differently. These interpretations remain conditional on the measurement model: item-difficulty adjustment alone does not establish comparability across unlinked item sets. Moreover, our observational analysis does not identify causal effects of engage-ment or earlier learning; intervention effects require an appropriate experimental or causal design. The profiles therefore summarize learning patterns and generate hypotheses rather than define fixed student types or directly measure cognitive mechanisms. 
+
+# 3 The Proposed Model 
+
+NAFI combines Rasch-type measurement, profile- and topic-specific acquisition curves, curriculum-network transfer, and covariate-dependent learner profiles. Figure 3 summarizes the hierarchy. Let i = 1 , . . . , N index students, t = 1 , . . . , T chapters, and j = 1 , . . . , J t
+
+items within chapter t; m(t) ∈ { 1, . . . , M } denotes the pedagogical topic of chapter t.
+
+## 3.1 Measurement and Covariate-Dependent Learner Profiles 
+
+For binary response Yijt , the Rasch-type measurement model is 
+
+Yijt | θit , b jt ∼ Bernoulli( pijt ), logit( pijt ) = θit − bjt , (1) where θit is the chapter-specific latent response propensity and bjt is item difficulty. We avoid estimating separate discrimination parameters from the relatively small, non-overlapping chapter item sets. Difficulties are centered by 
+
+bjt = braw  
+
+> jt
+
+− 1
+
+JtJtX
+
+> h=1
+
+braw  
+
+> ht
+
+,
+
+> Jt
+
+X
+
+> j=1
+
+bjt = 0 .
+
+14 Yijt | θit , b jt ∼ Bernoulli( pijt ), logit( pijt ) = θit − bjt 
+
+fkm (x) = 
+
+> L
+
+X
+
+> ℓ=1
+
+Bℓ(x)βkmℓ 
+
+βkm 1 = β(0) 
+
+> km
+
+, β(0)  
+
+> km
+
+∼ N (ak + cm, σ 2
+
+> β0
+
+)
+
+βkm,ℓ +1 = βkmℓ + ∆ kmℓ ,
+
+> L−1
+
+X
+
+> ℓ=1
+
+∆kmℓ = Gkm 
+
+θit ∼ N (μit , σ 2 
+
+> ϵ
+
+)
+
+μi1 = fzi,m (1) (xi1) + δ1
+
+μit = fzi,m (t)(xit ) + λzi
+
+X
+
+> c<t
+
+Wtc θic + δt, t ≥ 2
+
+zi ∼ Categorical( ϕi1, . . . , ϕ iK )
+
+ϕik =
+
+> d
+
+Y
+
+> ℓ=1
+
+V 1−qℓ(k) 
+
+> i,r ℓ(k)
+
+{1 − Vi,r ℓ(k)}qℓ(k), Vir = logit −1(w⊤ 
+
+> i
+
+γr)
+
+σb,t   
+
+> ∼HN(0 ,22)
+
+braw   
+
+> jt
+> ∼N(0 , σ 2
+> b,t )
+
+bjt 
+
+> chapter-centered
+
+σδ  
+
+> ∼HN(0 ,0.35 2)
+
+δt  
+
+> PTt=1 δt= 0
+
+xit 
+
+> standardized engagement
+
+aka1 > · · · > a Ka1    
+
+> ∼N(a⋆
+> 1,0.35 2)
+
+gakak+1 = ak − gak
+
+cm
+
+> fixed topic anchor
+
+σβ0  
+
+> ∼HN(0 ,0.52)
+
+Gkm   
+
+> ∼N(G⋆km , σ 2
+> G)+
+
+σG  
+
+> ∼HN(0 ,1.00 2)
+
+ρkmℓ   
+
+> ∼Beta(4 ,2)
+
+ukm 1 = 1 , ukm,ℓ +1 = ukmℓ ρkmℓ 
+
+∆kmℓ = Gkm 
+
+ukmℓ 
+
+PL−1 
+
+> r=1
+
+ukmr 
+
+, ℓ = 1 , . . . , L − 1
+
+W = ( Wtc )
+
+> fixed curriculum network
+
+λkηk = logit( λk )     
+
+> ηk∼N(η⋆k,0.75 2)
+
+σϵ  
+
+> ∼HN(0 ,0.50 2)
+
+wi
+
+> presurvey characteristics
+
+γr   
+
+> ∼N(0 ,0.52)model parameter hyperparameter observed or fixed input
+
+Figure 3: Hierarchical representation of the proposed Bayesian network-functional dynamic item response model. The central dashed region contains the four main components of the model: Rasch-type item-response measurement, profile- and topic-specific engagement-acquisition curves, curriculum-mediated dynamic transfer, and covariate-dependent learner profiles. Black arrows connect parameters and observed or fixed inputs to their corresponding model components, while blue arrows represent depen-dencies among latent components. Because chapters contain different, unlinked items, cross-chapter comparisons rely on the acquisition, chapter-effect, and transfer constraints as well as centering. Thus, θit is a model-based response propensity, not a directly observed common-scale ability. 
+
+Learner profiles. Let zi ∈ { 1, . . . , K } denote a latent profile, with K is the number of distinct profiles. A balanced tree of depth d = log 2 K links profile membership to 
+
+wi = (1 , w i2, . . . , w iP )⊤. At node r, the left-branch probability is Vir = logit −1(w⊤
+
+i γr). 15 With path nodes rℓ(k) and branch indicators qℓ(k), 
+
+ϕik =
+
+> d
+
+Y
+
+> ℓ=1
+
+V 1−qℓ(k) 
+
+> i,r ℓ(k)
+
+{1 − Vi,r ℓ(k)}qℓ(k), zi ∼ Categorical( ϕi1, . . . , ϕ iK ). (2) Each terminal probability therefore requires only log 2 K branching decisions. 
+
+## 3.2 Engagement-Associated Acquisition 
+
+Engagement combines activity count, mean duration, and engagement ratio multiplica-tively, with missing or negative values set to zero. We log-transform and standardize the result: 
+
+xlog  
+
+> it
+
+= log(1 + xraw  
+
+> it
+
+), xit = ( xlog  
+
+> it
+
+− ¯xlog )/s x,
+
+where the mean and standard deviation are taken over observed student-chapter pairs. For profile k and topic m, acquisition is 
+
+fkm (x) = 
+
+> L
+
+X
+
+> ℓ=1
+
+Bℓ(x)βkmℓ , βkm 1 = β(0)  
+
+> km
+
+∼ N (ak + cm, σ 2
+
+> β0
+
+), (3) where ak is the ordered profile baseline and cm is a fixed, centered topic anchor. Ordered baseline locations stabilize profile labels: fixed prior anchors are equally spaced from 1 .20 to −1.00, a1 is stochastic, and ak+1 = ak − gak with gak > 0.02. Hence a1 > · · · > a K . This ordering applies only to baseline locations, not transfer persistence. Prior distributions and anchor choices are detailed in Appendix A. We use L = 8 cubic basis functions, boundary knots at the observed engagement range, and internal knots at empirical quantiles. Positive, decreasing adjacent increments regularize acquisition toward monotone dimin-16 ishing returns. For total gain Gkm > 0, set ukm 1 = 1 and 
+
+ukm,ℓ +1 = ukmℓ ρkmℓ , ρkmℓ ∼ Beta(4 , 2) ,
+
+then, for ℓ = 1 , . . . , L − 1, ∆kmℓ = Gkm 
+
+ukmℓ 
+
+PL−1 
+
+> r=1
+
+ukmr 
+
+, βkm,ℓ +1 = βkmℓ + ∆ kmℓ . (4) Thus, ∆ kmℓ > 0 and PL−1 
+
+> ℓ=1
+
+∆kmℓ = Gkm . The total gain summarizes overall coefficient-level improvement, while ρkmℓ controls how quickly it accumulates. 
+
+Proposition 1 (Monotone acquisition) . Suppose the B-spline basis is normalized and non-negative and βkm 1 ≤ · · · ≤ βkmL . Then fkm (x) is nondecreasing over the spline domain. 
+
+The positive-increment construction therefore guarantees monotone acquisition. De-creasing increments further regularize the curves toward diminishing returns but do not imply concavity for an arbitrary knot sequence. The proof is given in Appendix B. 
+
+## 3.3 Curriculum-Mediated Dynamic Transfer 
+
+The expert-designed network (CourseKata 2023) described in Section 2 supplies pedagogical similarities Stc ≥ 0, with Stc = 0 for c ≥ t. We normalize within each receiving chapter: 
+
+Wtc = Stc 
+
+P 
+
+> h<t
+
+Sth 
+
+, c < t, (5) when the denominator is positive, and set Wtc = 0 otherwise. Thus, W is nonnegative, strictly lower triangular, and row-normalized for chapters with earlier connections. Rows index receiving chapters and columns source chapters; the computational notation is ωct =17 Wtc . Conditional on zi = k,
+
+θit ∼ N (μit , σ 2 
+
+> ϵ
+
+), (6) where 
+
+μi1 = fk,m (1) (xi1) + δ1 (7) and, for t = 2 , . . . , T ,
+
+μit = fk,m (t)(xit ) + λk
+
+X
+
+> c<t
+
+Wtc θic + δt. (8) The terms represent current acquisition, curriculum-mediated dependence, and residual chapter effects. The centered effects satisfy δt = δraw  
+
+> t
+
+− T −1 PTh=1 δraw  
+
+> h
+
+and P 
+
+> t
+
+δt = 0. 
+
+Transfer persistence and propagation. The parameter λk ∈ (0 , 1) controls profile-specific persistence. Independent logit-scale priors use weak anchors equally spaced from 0.56 to 0 .44: 
+
+ηk = logit( λk), ηk ∼ N (η⋆k, 0.75 2). (9) Higher baseline response propensity therefore need not imply stronger transfer. For profile k, define Hk = λkW, let θi = ( θi1, . . . , θ iT )⊤, and let ui collect fk,m (t)(xit )+ δt
+
+over chapters. Then θi = Hkθi + ui + ϵi.
+
+Theorem 1 (Finite curriculum-path representation) . For each learner profile k, Hrk = 0
+
+for r ≥ T , and 
+
+θi = ( I − Hk)−1(ui + ϵi) =  
+
+> T−1
+
+X
+
+> r=0
+
+Hrk(ui + ϵi). (10) 
+
+Moreover, for c < t ,
+
+τk,tc = (I − λkW)−1 − I 
+
+> tc
+
+= 
+
+> T−1
+
+X
+
+> r=1
+
+λrk[Wr]tc , (11) 18 which sums the contributions of all directed curriculum paths from chapter c to chapter t.
+
+The r = 1 term in τk,tc is direct propagation; terms with r ≥ 2 pass through intermediate chapters. Effective curriculum cohesion, 
+
+Ck = 2
+
+T (T − 1) 
+
+X
+
+> t>c
+
+τk,tc , (12) averages this propagation over ordered chapter pairs. Both quantities are model-based sensitivity summaries, not causal effects. The proof and additional propagation properties appear in Appendix B; remaining prior specifications appear in Appendix A. 
+
+## 3.4 Posterior Inference and Educational Interpretation 
+
+We fit the model by MCMC in NIMBLE with different K. Convergence is assessed using multiple chains, trace plots, effective sample sizes, and potential scale reduction diagnostics. Model choice combines WAIC with posterior predictive adequacy, effective profile sizes, classification certainty, and substantive stability. Predictive checks use overall accuracy and chapter-level variation in accuracy. Appendix A provides the monitored quantities, sampler, and WAIC calculation. Because transfer is unordered and real-data profile labels are unknown, posterior summaries are aligned draw by draw by the average terminal spline coefficient across topics. Aligned Profile 1 has the highest terminal acquisition level in each draw. This alignment is used only for summarization and visualization; it does not constrain transfer during fitting. The case-study summaries are fkm and Gkm for acquisition, λk, τk,tc ,and Ck for transfer, and profile probabilities and γr for learner heterogeneity. 19 4 Simulation Validation 
+
+We validated NAFI using 200 Monte Carlo replications calibrated to the CourseKata sample size, curriculum length, item density, topic structure, and engagement measurement. Model comparison for K ∈ { 2, 4, 8} favored the true four-profile specification over under-extraction and removal of curriculum transfer, while eight profiles provided no meaningful predictive gain. Under the correctly specified model, aligned learner-profile classification accuracy averaged 0.955; transfer parameters were recovered with average bias −0.001 and RMSE 0 .080; and engagement-acquisition curves achieved mean curve-level RMSE 0.127 and pointwise coverage 0 .964, even though the generating curves were exponential rather than B-splines. These results support recovery of the three mechanisms motivating the empirical analysis while indicating greater uncertainty for covariate effects and some profile-specific curves. The full simulation design, evaluation metrics, tables, figures, and detailed results are provided in Appendix C. 
+
+# 5 Learning Acquisition and Curriculum Transfer in CourseKata 
+
+We now return to the three empirical features that motivated the model in Figure 2: variation in performance and engagement across chapters, nonlocal connections in the cur-riculum, and heterogeneous student trajectories. The analysis below addresses the corre-sponding educational questions in the same order. We first examine engagement-associated acquisition across topics (Q1), then curriculum-mediated transfer across chapters (Q2), and finally differences in these learning patterns across learner profiles and presurvey char-acteristics (Q3). All estimates remain associational and are interpreted as model-based 20 summaries of the observed longitudinal response patterns. Before addressing these questions, we compared models with K ∈ { 2, 4, 8} and selected 
+
+K = 4 as the best balance of predictive fit, classification quality, and substantive inter-pretability. Although K = 8 yielded slightly lower WAIC, it produced an empty profile and substantially weaker classification stability; K = 2 had substantially worse predictive fit. Ablation checks further supported retaining both learner profiles and curriculum-mediated transfer. The full model-comparison and ablation results are reported in Appendix D. 
+
+## 5.1 Empirical Answers to the Motivating Questions 
+
+5.1.1 Engagement-Associated Acquisition Across Topics (Q1) 
+
+The chapter-level variation in performance and engagement in Figures 2(a)–(b) motivates our first question: how is engagement with current material associated with new knowl-edge acquisition? In the selected model, standardized engagement xit enters the acquisition component through a monotone total-gain spline, fkm (x) = PLℓ=1 Bℓ(x)βkmℓ , PL−1 
+
+> ℓ=1
+
+∆kmℓ =
+
+Gkm . Thus, Gkm summarizes the total engagement-related increase for profile k and topic 
+
+m, while the normalized increments determine how the increase is distributed over the engagement range. Figure 4a shows the estimated acquisition curves by topic and pro-file. The curves reveal substantial heterogeneity in both baseline acquisition levels and engagement-related gains. Across topics, Profile 1 consistently had the highest acquisition functions, followed by Profiles 2, 3, and 4. This ordering foreshadows the learner-profile differences addressed under Q3: learners with stronger prior preparation, lower anxiety, and higher engagement also showed higher estimated acquisition levels. We summarize gains as fkm (x0.95 ) − fkm (x0.05 ) in Figure 4b, where x0.05 and x0.95 denote the lower and upper bounds of the central 90% observed engagement range. The gains 21 were positive across profiles and topics, indicating that greater engagement was generally associated with higher latent acquisition. However, the magnitude of this gain varied substantially across profiles. Profile 1 showed the largest engagement-related gains, whereas Profile 4 showed the weakest gains. Thus, the answer to Q1 is not a single common learning curve. Greater engagement was generally associated with higher latent acquisition, but both the baseline level of acquisition and the size of the engagement-related gain differed across topics and learner profiles. In particular, students with weaker prior preparation and lower baseline performance showed weaker associations between additional engagement and acquisition, suggesting that time-on-task alone may not yield comparable learning benefits for all learners.  
+
+> (a) Estimated engagement-acquisition curves. (b) Estimated engagement-associated learning gains.
+
+Figure 4: Estimated engagement-acquisition curves and engagement-associated learning gains by learner profile and pedagogical topic. 
+
+5.1.2 Curriculum-Mediated Transfer Across Chapters (Q2) 
+
+The nonadjacent pedagogical links in Figure 2(c) motivate our second question: how does knowledge developed earlier contribute to learning later in the curriculum? The dynamic 22 component represents this contribution through 
+
+λzi
+
+X
+
+> c<t
+
+ωct θic .
+
+In the selected K = 4 model, the posterior means of λk were positive across all profiles. Stronger performance in prior chapters was therefore associated with higher latent response propensity in later chapters connected through the curriculum network, including nonad-jacent chapters. Although the posterior means differ numerically, the overlapping intervals indicate that the data provide stronger support for the existence of positive curriculum-linked dependence than for large profile-specific differences in transfer strength. 
+
+Figure 5: Posterior means and credible intervals for profile-specific curriculum-transfer parameters. We also examined the centered chapter effects δt, which represent residual chapter-level shifts after accounting for engagement-associated acquisition, curriculum-mediated trans-fer, learner profiles, and item difficulties. Figure 6a shows that Chapters 1 and 2 had positive residual effects, whereas Chapters 7 and 9 had the most negative residual effects. These patterns echo the observed chapter-level performance differences in Figure 2(a); the 23 direct comparison with observed accuracy is shown in Figure 6b. Negative residual effects identify chapters where students performed worse than expected given their engagement, profile membership, prior curriculum performance, and item difficulty. Chapters 7 and 9 therefore emerge as potential curriculum bottlenecks whose prerequisite dependencies, explanations, practice opportunities, and assessment alignment may warrant closer inspec-tion.  
+
+> (a) Estimated centered chapter effects. (b) Estimated chapter effects in relation to observed chapter-level accuracy.
+
+Figure 6: Estimated chapter effects and their relation to observed chapter-level accuracy. 
+
+5.1.3 Learner Profiles and Presurvey Characteristics (Q3) 
+
+Finally, the heterogeneous student-by-chapter trajectories in Figure 2(d) motivate our third question: do students differ in how they acquire new knowledge and build on earlier learn-ing, and are these differences related to presurvey characteristics? Under the selected K = 4 model, posterior modal classification identified four learner profiles with distinct combina-tions of performance, engagement, prior preparation, affective characteristics, and learning beliefs. The largest profile contained 105 students, whereas the smallest contained 12 stu-dents. The average maximum posterior profile probability was 0.800, indicating reasonably 24 well-identified but uncertain profile assignments. Table 1 summarizes the student-level characteristics of the four profiles. Profile 1 comprised well-prepared, high-engagement learners with the highest observed accuracy, strongest prior mathematics preparation, lowest mathematics anxiety, and highest engage-ment. Profile 2, the largest subgroup, combined moderate-to-high accuracy and relatively high engagement with elevated mathematics anxiety and memorization-oriented learning beliefs. Profile 3 showed lower observed accuracy and the highest mathematics anxiety, together with relatively high memorization-oriented beliefs. Profile 4 was a small at-risk subgroup with the lowest observed accuracy, weakest prior mathematics preparation, and lowest engagement. Together with the profile-specific acquisition curves under Q1, these differences show that students followed distinct learning patterns rather than simply occu-pying different points on a single performance scale. Table 1: Characteristics of the four learner profiles. Profile Size Observed accuracy Engagement Math anxiety Prior math Memorization belief Coding experience 1 57 0.880 159.984 0.333 0.772 0.719 0.667 2 105 0.764 135.984 0.581 0.438 0.733 0.638 3 24 0.602 134.542 0.708 0.458 0.792 0.583 4 12 0.403 124.253 0.500 0.250 0.833 0.583 Figure 7a visualizes these profile-level differences. Although the profiles also differed somewhat in observed gender composition and coding experience, the covariate effect es-timates below provide limited evidence that these variables systematically drove profile membership. Covariate effects in the balanced-tree stick-breaking model are reported in Figure 7b. These coefficients characterize how student background variables are associated with pro-file membership through internal tree-branching probabilities, with positive values making assignment to the left branch more likely at a given node. Overall, the effects were esti-25 (a) Observed characteristics by learner profile. (b) Estimated presurvey covariate effects. 
+
+Figure 7: Learner-profile characteristics and presurvey covariate effects in the balanced-tree stick-breaking profile model. mated with considerable uncertainty, and most credible intervals overlapped zero. Prior mathematics preparation showed the most consistent positive association with left-branch assignment, while mathematics anxiety tended to have negative effects at some nodes. Gender, memorization beliefs, and coding experience showed little evidence of system-atic associations with profile membership. Thus, the descriptive differences across profiles should be interpreted primarily as profile-level patterns rather than as sharply identified covariate-driven assignment mechanisms. 
+
+## 5.2 Implications for Online Learning Practice 
+
+The empirical answers to Q1–Q3 lead to three practical implications. First, the acquisition results show that engagement was generally associated with higher acquisition, but the size of the gain varied across profiles. Simply increasing time-on-task or completed activ-ities may therefore be insufficient, especially for at-risk learners. Online platforms may need to scaffold engagement through adaptive hints, worked examples, targeted review, and metacognitive prompts. Instructors should consider not only how much students en-26 gage but also whether their engagement translates into meaningful knowledge acquisition. Monitoring acquisition trajectories alongside engagement could help identify students who remain active but make limited progress. Second, the positive curriculum-mediated transfer parameters indicate that prior chapter performance is informative for later learning within the curriculum network. This supports curriculum-aware adaptive sequencing: when a student struggles in an earlier chapter that supports later topics, the platform may provide targeted review before the student proceeds. The negative residual effects for Chapters 7 and 9 identify priorities for instructional redesign, including clearer explanations, addi-tional formative assessment, prerequisite reminders, and more gradual transitions between concepts. More broadly, estimated transfer pathways could help instructors identify foun-dational chapters that deserve additional attention because performance in these chapters is associated with learning across multiple subsequent topics. Third, the learner profiles suggest moving beyond one-size-fits-all interventions. Profile 2 students performed rela-tively well but began the course with higher mathematics anxiety, suggesting a need for affective support and feedback that promotes confidence and conceptual understanding. These students may not be identified by accuracy-based early warning systems, despite their initially high mathematics anxiety and memorization-oriented beliefs that suggest potential benefits from affective and metacognitive support. Profile 4 students combined low prior preparation, low engagement, and low performance, suggesting a need for early warning systems, prerequisite review, and intensive remediation. Together, these profiles illustrate how longitudinal learning patterns and presurvey characteristics can complement conventional performance measures in identifying students who may benefit from additional support. They also provide a basis for teaching experiments that compare differentiated instructional strategies across learner profiles and evaluate their effects on knowledge ac-quisition and transfer. 27 6 Conclusion and Discussion 
+
+We developed NAFI to study acquisition, curriculum-mediated transfer, and learner het-erogeneity in longitudinal embedded-assessment data. The model combines Rasch-type measurement, monotone acquisition splines, an expert-designed curriculum network, and covariate-dependent learner profiles. Simulations calibrated to CourseKata support recov-ery of these components, including acquisition curves under functional misspecification. The CourseKata analysis produced three main findings. First, engagement was generally associated with higher latent response propensity, but baseline acquisition and engagement-associated gains differed across profiles and topics. The lowest-performing profile showed weaker gains, suggesting that additional time-on-task may need to be accompanied by scaffolding, feedback, and prerequisite support. Second, transfer parameters were positive across profiles, including through nonadjacent curriculum connections. Their overlapping intervals provide stronger evidence of general curriculum-linked dependence than of sharply different transfer strengths. Negative residual effects in Chapters 7 and 9 identified possi-ble curriculum bottlenecks. Third, the four profiles differed in accuracy, engagement, prior preparation, mathematics anxiety, and learning beliefs. In particular, relatively strong performance could coexist with elevated anxiety, while the smallest profile combined low preparation, engagement, and performance. The uncertainty in covariate effects and profile assignments argues against treating these profiles as fixed student types. These findings suggest three practical directions: scaffold engagement rather than simply increase activity, use curriculum connections to target prerequisite review, and look beyond accuracy when identifying students who may need support. Several directions offer opportunities for future research. One promising extension is to incorporate richer measures of engagement quality to better understand how different 28 learning behaviors relate to knowledge acquisition and transfer. Another direction is to develop data-driven approaches for learning and refining curriculum networks, allowing the relationships among chapters to be informed by both pedagogical knowledge and stu-dent response patterns. It would also be interesting to extend the framework to finer curricular scales, such as individual pages and learning activities, to characterize more de-tailed learning processes. Finally, integrating the proposed framework with randomized or quasi-experimental designs could provide new opportunities to evaluate how instruc-tional interventions influence knowledge acquisition, transfer, and heterogeneous learning trajectories. 
+
+# Data and Code Availability Statement 
+
+The CourseKata data used in this study are publicly available by request for research pur-poses. The R code for implementing the proposed model is available on Github github/NAFI. 
+
+# References 
+
+Abbakumov, D., Desmet, P. & Van den Noortgate, W. (2019), ‘Measuring growth in stu-dents’ proficiency in MOOCs: Two component dynamic extensions for the Rasch model’, 
+
+Behavior Research Methods 51 (1), 332–341. Anderson, J. R. (1982), ‘Acquisition of cognitive skill’, Psychological Review 89 (4), 369– 406. Ashcraft, M. H. & Krause, J. A. (2007), ‘Working memory, math performance, and math anxiety’, Psychonomic Bulletin & Review 14 (2), 243–248. 29 Baker, F. B. (2001), The Basics of Item Response Theory , 2nd edn, ERIC Clearinghouse on Assessment and Evaluation, College Park, MD. Barnett, S. M. & Ceci, S. J. (2002), ‘When and where do we apply what we learn? Ataxonomy for far transfer’, Psychological Bulletin 128 (4), 612–637. Black, P. & Wiliam, D. (2009), ‘Developing the theory of formative assessment’, Educational Assessment, Evaluation and Accountability 21 (1), 5–31. Bransford, J. D. & Schwartz, D. L. (1999), ‘Rethinking transfer: A simple proposal with multiple implications’, Review of Research in Education 24 , 61–100. Cai, L., Choi, K., Hansen, M. & Harrell, L. (2016), ‘Item response theory’, Annual Review of Statistics and Its Application 3, 297–321. Cen, H., Koedinger, K. R. & Junker, B. (2006), Learning factors analysis – a general method for cognitive model evaluation and improvement, in ‘Intelligent Tutoring Systems: 8th International Conference, ITS 2006’, Vol. 4053 of Lecture Notes in Computer Science ,Springer, Berlin, Heidelberg, pp. 164–175. Chen, Y., Culpepper, S. A., Wang, S. & Douglas, J. (2018), ‘A hidden Markov model for learning trajectories in cognitive diagnosis with application to spatial rotation skills’, 
+
+Applied Psychological Measurement 42 (1), 5–23. Chi, M. T. H. & Wylie, R. (2014), ‘The ICAP framework: Linking cognitive engagement to active learning outcomes’, Educational Psychologist 49 (4), 219–243. Chipman, H. A., George, E. I. & McCulloch, R. E. (1998), ‘Bayesian CART model search’, 
+
+Journal of the American Statistical Association 93 (443), 935–948. 30 Cho, S.-J., Cohen, A. S., Kim, S.-H. & Bottge, B. (2010), ‘Latent transition analysis with a mixture item response theory measurement model’, Applied Psychological Measurement 
+
+34 (7), 483–504. Corbett, A. T. & Anderson, J. R. (1995), ‘Knowledge tracing: Modeling the acquisition of procedural knowledge’, User Modeling and User-Adapted Interaction 4(4), 253–278. CourseKata (2023), ‘CourseKata statistics and data science’. Online learning platform. 
+
+URL: https://coursekata.org 
+
+diSessa, A. A. (1993), ‘Toward an epistemology of physics’, Cognition and Instruction 
+
+10 (2-3), 105–225. diSessa, A. A. (2014), ‘The construction of causal schemes: Learning mechanisms at the knowledge level’, Cognitive Science 38 (5), 795–850. Dunson, D. B. (2006), ‘Bayesian dynamic modeling of latent trait distributions’, Biostatis-tics 7(4), 551–568. Eccles, J. S. & Wigfield, A. (2020), ‘From expectancy-value theory to situated expectancy-value theory: A developmental, social cognitive, and sociocultural perspective on moti-vation’, Contemporary Educational Psychology 61 , 101859. Fox, J.-P. (2005), ‘Multilevel IRT using dichotomous and polytomous response data’, 
+
+British Journal of Mathematical and Statistical Psychology 58 (1), 145–172. Fries, L., Son, J. Y., Givvin, K. B. & Stigler, J. W. (2021), ‘Practicing connections: Aframework to guide instructional design for developing understanding in complex do-mains’, Educational Psychology Review 33 (2), 739–762. 31 Hart, S. A. (2016), ‘Precision education initiative: Moving toward personalized education’, 
+
+Mind, Brain, and Education 10 (4), 209–211. Hickendorff, M., Heiser, W. J., van Putten, C. M. & Verhelst, N. D. (2009), ‘Solution strategies and achievement in Dutch complex arithmetic: Latent variable modeling of change’, Psychometrika 74 (2), 331–350. Hoch, S., Reinhold, F., Werner, B., Richter-Gebert, J. & Reiss, K. (2018), ‘Design and research potential of interactive textbooks: The case of fractions’, ZDM Mathematics Education 50 (5), 839–848. Horiguchi, A., Chan, C. & Ma, L. (2025), ‘A tree perspective on stick-breaking models in covariate-dependent mixtures (with discussion)’, Bayesian Analysis 20 (3), 1139–1230. Hu, G., Ma, Z. & Paek, I. (2024), ‘A nonparametric Bayesian item response modelling approach for clustering items and individuals simultaneously’, Journal of Nonparametric Statistics .Jeon, M. & Rabe-Hesketh, S. (2016), ‘An autoregressive growth model for longitudinal item analysis’, Psychometrika 81 (3), 830–850. Kovanovi´ c, V., Gaˇ sevi´ c, D., Dawson, S., Joksimovi´ c, S., Baker, R. S. & Hatala, M. (2015), ‘Does time-on-task estimation matter? implications on validity of learning analytics findings’, Journal of Learning Analytics 2(3), 81–110. Linn, M. C. & Eylon, B.-S. (2011), Science Learning and Instruction: Taking Advantage of Technology to Promote Knowledge Integration , Routledge. Liu, Y. & Wang, X. (2020), ‘Bayesian nonparametric monotone regression of dynamic latent 32 traits in item response theory models’, Journal of Educational and Behavioral Statistics 
+
+45 (3), 274–296. Liu, Z., Wang, S., Xiao, H., Zhang, S. & Qiu, T. (2025), ‘A general dynamic learning model framework for cognitive diagnosis’, British Journal of Mathematical and Statistical Psychology 78 , 856–888. Lord, F. M. & Novick, M. R. (1968), Statistical Theories of Mental Test Scores , Addison-Wesley, Reading, MA. Meyer, M. C. (2008), ‘Inference using shape-restricted regression splines’, The Annals of Applied Statistics 2(3), 1013–1033. Nylund-Gibson, K., Garber, A. C., Carter, D. B., Chan, M.-k., Arch, D. A. N., Simon, O., Whaling, K., Tartt, E. & Lawrie, S. I. (2023), ‘Ten frequently asked questions about latent transition analysis’, Psychological Methods 28 (2), 284–300. Pan, T., Shen, W., Davis-Stober, C. P. & Hu, G. (2024), ‘A Bayesian nonparametric approach for handling item and examinee heterogeneity in assessment data’, British Journal of Mathematical and Statistical Psychology 77 (1), 196–211. Pavlik, Philip I., J., Cen, H. & Koedinger, K. R. (2009), Performance factors analysis – a new alternative to knowledge tracing, in ‘Proceedings of the 14th International Confer-ence on Artificial Intelligence in Education’, Vol. 200 of Frontiers in Artificial Intelligence and Applications , IOS Press, Amsterdam, pp. 531–538. Pekrun, R. (2006), ‘The control-value theory of achievement emotions: Assumptions, corol-laries, and implications for educational research and practice’, Educational Psychology Review 18 (4), 315–341. 33 Piech, C., Bassen, J., Huang, J., Ganguli, S., Sahami, M., Guibas, L. J. & Sohl-Dickstein, J. (2015), Deep knowledge tracing, in ‘Advances in Neural Information Processing Systems’, Vol. 28, pp. 505–513. Polson, N. G., Scott, J. G. & Windle, J. (2013), ‘Bayesian inference for logistic models using P´ olya–Gamma latent variables’, Journal of the American Statistical Association 
+
+108 (504), 1339–1349. Pya, N. & Wood, S. N. (2015), ‘Shape constrained additive models’, Statistics and Com-puting 25 (3), 543–559. Rasch, G. (1960), Probabilistic Models for Some Intelligence and Attainment Tests , Dan-ish Institute for Educational Research, Copenhagen. Expanded edition, University of Chicago Press, 1980. Ren, L., Du, L., Carin, L. & Dunson, D. B. (2011), ‘Logistic stick-breaking process’, Journal of Machine Learning Research 12 , 203–239. Rittle-Johnson, B., Siegler, R. S. & Alibali, M. W. (2001), ‘Developing conceptual under-standing and procedural skill in mathematics: An iterative process’, Journal of Educa-tional Psychology 93 (2), 346–362. Roˇ ckov´ a, V. & van der Pas, S. (2020), ‘Posterior concentration for Bayesian regression trees and forests’, The Annals of Statistics 48 (4), 2108–2131. Saqr, M., L´ opez-Pernas, S., Helske, S. & Hrastinski, S. (2023), ‘The longitudinal association between engagement and achievement varies by time, students’ profiles, and achievement state: A full program study’, Computers & Education 199 , 104787. 34 Shah, S. S. (2024), ‘The economics of education: Evaluating the impact of digital learning platforms’, Premier Journal of Computer Science .Stigler, J. W., Son, J. Y., Givvin, K. B., Blake, A. B., Fries, L., Shaw, S. T. & Tucker, M. C. (2020), ‘The better book approach for education research and development’, Teachers College Record 122 (9), 1–32. Sun, J., Liu, Y., Wang, X. & Chen, M.-H. (2026), ‘Bayesian variable selection in dy-namic item response theory models’, Journal of Educational and Behavioral Statistics 
+
+51 (2), 255–280. Sutter, C. C., Jackson, M. C. & Son, J. Y. (2026), ‘High school students’ perceptions of and attitudes toward R programming in statistics and data science’, Journal of Statistics and Data Science Education pp. 1–16. Advance online publication. Tamano, H. & Mochihashi, D. (2023), ‘Dynamical non-compensatory multidimensional IRT model using variational approximation’, Psychometrika 88 (2), 487–526. Taple, B. J., Chapman, R., Schalet, B. D., Brower, R. & Griffith, J. W. (2022), ‘The impact of education on depression assessment: Differential item functioning analysis’, 
+
+Assessment 29 (2), 272–284. Tetzlaff, L., Schmiedek, F. & Brod, G. (2021), ‘Developing personalized education: Adynamic framework’, Educational Psychology Review 33 (3), 863–882. Wang, C., Kohli, N. & Henn, L. (2016), ‘A second-order longitudinal model for binary out-comes: Item response theory versus structural equation modeling’, Structural Equation Modeling: A Multidisciplinary Journal 23 (3), 455–465. 35 Wang, C. & Nydick, S. W. (2020), ‘On longitudinal item response theory models: Adidactic’, Journal of Educational and Behavioral Statistics 45 (3), 339–368. Wang, S., Yang, Y., Culpepper, S. A. & Douglas, J. A. (2018), ‘Tracking skill acquisition with cognitive diagnosis models: A higher-order, hidden Markov model with covariates’, 
+
+Journal of Educational and Behavioral Statistics 43 (1), 57–87. Wang, X., Berger, J. O. & Burdick, D. S. (2013), ‘Bayesian analysis of dynamic item response models in educational testing’, The Annals of Applied Statistics 7(1), 126–153. Zheng, K., Brockbank, E., Schwartz, S. T., Yeager, D. S., Bryan, C. J., Dweck, C. S. & Fan, J. E. (2025), Linking student psychological orientation, engagement, and learning in college-level introductory data science, in ‘Proceedings of the Annual Meeting of the Cognitive Science Society’, Vol. 47, pp. 4071–4078. 
+
+URL: https://escholarship.org/uc/item/4fb8m5c9 
+
+Zimmerman, B. J. (2002), ‘Becoming a self-regulated learner: An overview’, Theory Into Practice 41 (2), 64–70. 36 Supplementary Material 
+
+# A Prior Specifications and Computational Details 
+
+## A.1 Priors and Anchor Values 
+
+The uncentered item difficulties satisfy 
+
+braw  
+
+> jt
+
+∼ N (0 , σ 2
+
+> b,t
+
+), σb,t ∼ HalfNormal(0 , 22).
+
+Tree coefficients have γr1 ∼ N (0 , 12) and γrp ∼ N (0 , 0.52) for p ≥ 2, allowing flexible marginal profile sizes while regularizing covariate associations. The baseline anchors a⋆
+
+> 1
+
+, . . . , a ⋆K are equally spaced from 1 .20 to −1.00, covering ap-proximately 0 .27 to 0 .77 on the probability scale before item and chapter adjustments. We use 
+
+a1 ∼ N (a⋆
+
+> 1
+
+, 0.35 2), gak ∼ N (a⋆k − a⋆k+1 , 0.25 2) truncated below at 0 .02 .
+
+The fixed topic anchors are ( c1, c 2, c 3, c 4) = (0 .10 , 0.05 , −0.05 , −0.10), and σβ0 ∼ HalfNormal(0 , 0.52). These small centered offsets weakly regularize curve baselines; they are not estimated topic effects. The total-gain prior is 
+
+Gkm ∼ N (G⋆km , σ 2
+
+> G
+
+) truncated below at 0 , σG ∼ HalfNormal(0 , 12),
+
+where G⋆km = g⋆kh⋆m. The profile anchors g⋆k are equally spaced from 0 .95 to 0 .35, and (h⋆
+
+> 1
+
+, h ⋆
+
+> 2
+
+, h ⋆
+
+> 3
+
+, h ⋆
+
+> 4
+
+) = (1 .00 , 0.95 , 0.85 , 0.75). These anchors provide weakly regularized positive starting values consistent with monotone acquisition. 1For the dynamic components, 
+
+σϵ ∼ HalfNormal(0 , 0.50 2), δraw  
+
+> t
+
+∼ N (0 , σ 2 
+
+> δ
+
+), σδ ∼ HalfNormal(0 , 0.35 2).
+
+Transfer anchors λ⋆k are equally spaced from 0 .56 to 0 .44, with η⋆k = logit( λ⋆k). They provide mild regularization without ordering posterior transfer parameters. 
+
+## A.2 Sampling and Model Evaluation 
+
+We monitor transfer parameters, profile locations and gaps, acquisition coefficients and gains, chapter effects, latent states, item difficulties, tree coefficients, profile indicators, and pointwise log-likelihood contributions. Block random-walk updates are used for the tree coefficients at each internal node and for the transfer logits ( η1, . . . , η K ). Slice sampling is used for σϵ, σβ0, σG, and σδ.WAIC is computed from the monitored pointwise log-likelihood terms log p(Yijt | θit , b jt ) = Yijt log pijt + (1 − Yijt ) log(1 − pijt ).
+
+Posterior predictive checks compare observed and replicated overall accuracy and the vari-ance of chapter-level accuracy. 
+
+# B Technical Properties of the Model 
+
+## B.1 Proof of Monotone Acquisition 
+
+Proof of Proposition 1. The derivative of a B-spline expansion of degree p is a B-spline expansion of degree p − 1 whose coefficients are positive multiples of adjacent coefficient 2differences: 
+
+f ′
+
+> km
+
+(x) = 
+
+> L−1
+
+X
+
+> ℓ=1
+
+cℓ(βkm,ℓ +1 − βkmℓ ) eBℓ(x),
+
+where eBℓ(x) ≥ 0 and, with the knot vector indexed in the standard way, cℓ > 0. Nonnega-tive adjacent differences therefore imply f ′
+
+> km
+
+(x) ≥ 0. 
+
+## B.2 Proof of the Finite Curriculum-Path Representation 
+
+Proof of Theorem 1. Strict lower triangularity of W implies Wr = 0 for r ≥ T , and the same holds for Hk = λkW. The vector recursion gives ( I − Hk)θi = ui + ϵi. Nilpotency yields ( I − Hk)−1 = PT −1 
+
+> r=0
+
+Hrk, establishing (10). Finally, [ Hrk]tc = λrk[Wr]tc sums products of edge weights over directed paths of length r from c to t; summing over r gives τk,tc .The representation separates direct transfer, λkWtc , from indirect propagation, PT −1 
+
+> r=2
+
+λrk[Wr]tc .It also gives the model-based sensitivity 
+
+∂E (θit | xi, z i = k)
+
+∂u ic 
+
+= τk,tc , c < t. 
+
+Because W is nonnegative and λk ∈ (0 , 1), 
+
+τk,tc ≥ 0, ∂τ k,tc 
+
+∂λ k
+
+= 
+
+> T−1
+
+X
+
+> r=1
+
+rλ r−1 
+
+> k
+
+[Wr]tc ≥ 0.
+
+Thus, pairwise propagation and effective curriculum cohesion Ck are non-decreasing in transfer persistence when the curriculum network is fixed. 3C Simulation Study Details 
+
+## C.1 Simulation Design 
+
+Each simulated data set contained N = 198 students observed across T = 9 chapters, with chapter-specific item counts (J1, . . . , J 9) = (13 , 32 , 31 , 32 , 32 , 30 , 12 , 20 , 29) ,
+
+for a total of 45 ,738 binary item responses. Chapters were assigned to M = 4 pedagogical topics using the mapping 
+
+m(t) = (1 , 1, 2, 2, 3, 3, 3, 3, 4) .
+
+We repeated the data-generation and model-fitting procedure for R = 200 independent replications. The true population contained Ktrue = 4 learner profiles. Profile membership was gen-erated using the same balanced-tree stick-breaking construction as in the proposed model. Five binary student characteristics were generated for each student: gender, mathematics anxiety, memorization-oriented beliefs, prior mathematics preparation, and prior coding experience. The covariate distributions were chosen to resemble those in the motivating data. The tree-branch coefficients were specified to create moderate, rather than nearly deterministic, separation among the four profiles. Student engagement was generated at the chapter level from three observed compo-nents: submission frequency, average activity duration, and engagement rate. Submission frequency was generated from a Poisson model, activity duration from a Gamma distri-bution, and engagement rate from a Beta distribution. These components were combined 4into a raw engagement measure, 
+
+xraw  
+
+> it
+
+= nit dit eit ,
+
+and then transformed as 
+
+xit = log(1 + xraw  
+
+> it
+
+) − ¯xlog 
+
+slog 
+
+,
+
+where ¯ xlog and slog are the mean and standard deviation of log(1 + xraw  
+
+> it
+
+) over all students and chapters in the simulated data set. This standardized engagement variable xit was used directly as the spline input in the fitted model. Engagement depended on learner profile, chapter, prior mathematics preparation, and mathematics anxiety, thereby creating realistic dependence between engagement behavior and latent learning patterns. For learner profile k and topic m, the true novel-acquisition function was generated from a monotone concave exponential curve, 
+
+f true  
+
+> km
+
+(x) = ak + cm + gprofile  
+
+> k
+
+gtopic 
+
+> m
+
+h
+
+1 − exp 
+
+n
+
+−rprofile  
+
+> k
+
+rtopic  
+
+> m
+
+(x − xmin )
+
+oi 
+
+,
+
+where xmin is the minimum standardized engagement value in the simulated data set. The shift by xmin ensures that the exposure distance is nonnegative over the observed support of standardized engagement. The profile baseline values were (a1, a 2, a 3, a 4) = (1 .20 , 0.40 , −0.30 , −1.00) ,
+
+and the topic anchors were (c1, c 2, c 3, c 4) = (0 .10 , 0.05 , −0.05 , −0.10) .
+
+Profiles differed in baseline acquisition, total gain, and acquisition rate, whereas topics 5differed in their gain and rate multipliers. Curriculum-mediated transfer was generated using the curriculum similarity matrix from the CourseKata application. For chapter t, the accumulated contribution from earlier chapters was 
+
+Ait = X
+
+> c<t
+
+ωct θic ,
+
+where ωct is the normalized pedagogical similarity between earlier chapter c and current chapter t. The four learner profiles had transfer parameters (λ1, λ 2, λ 3, λ 4) = (0 .60 , 0.55 , 0.50 , 0.45) .
+
+The latent response propensity was generated as 
+
+θit = λzi Ait + f true 
+
+> zi,m (t)
+
+(xit ) + δt + εit , εit ∼ N (0 , 0.65 2),
+
+where δt is a centered chapter effect. Chapter effects were generated from a normal distri-bution with additional linear chapter-level structure and then centered to satisfy 
+
+> T
+
+X
+
+> t=1
+
+δt = 0 .
+
+Finally, item difficulties were generated within chapter and centered so that the chapter-specific item difficulties had mean zero. Binary item responses followed the Rasch obser-vation model 
+
+Yijt ∼ Bernoulli( pijt ), logit( pijt ) = θit − bjt .
+
+6For each simulated data set, we fitted NAFI with 
+
+K ∈ { 2, 4, 8}.
+
+The fitted acquisition functions were represented using L = 8 cubic B-spline basis functions. The spline was evaluated directly on standardized engagement xit , with boundary knots set to the observed minimum and maximum of xit and inner knots placed at empirical quantiles. Monotonicity was enforced through positive spline increments, and diminishing marginal gains were encouraged through the normalized-increment construction described in Section 3. The profile-level baselines were ordered to stabilize profile labels. For each fitted model and replication, we ran a single-chain NIMBLE MCMC sampler for 30,000 iterations, discarded the first 15,000 iterations as burn-in, and retained every tenth remaining draw. This yielded 1,500 posterior draws per fitted model. Recovery was evaluated using profile classification accuracy, latent-state error, transfer-parameter recovery, chapter-effect recovery, covariate-effect recovery, learning-curve recovery over the central 90% of the observed engagement support, WAIC, and posterior predictive checks. 
+
+## C.2 Evaluation Metrics 
+
+For each replication, we evaluated recovery under the correctly specified profile number K =4. Because mixture labels are arbitrary, profile-level quantities were evaluated after aligning fitted profiles to the true profiles. The alignment was chosen to maximize modal profile classification accuracy, with the identity mapping preferred when tied. We report both raw and aligned profile classification accuracy, but all profile-specific recovery summaries below use the aligned labels. We evaluated learner-profile recovery using overall aligned classification accuracy, per-7profile classification rates, posterior classification certainty, and recovered modal profile sizes. Dynamic latent-state recovery was summarized by the RMSE and MAE of posterior mean θit relative to the true simulated values. For scalar parameters, including transfer parameters λk, chapter effects δt, and balanced-tree stick-breaking covariate effects γrp , we report Monte Carlo bias, RMSE, MAE, posterior standard deviation, credible-interval coverage, and credible-interval width. For engagement-acquisition curves, recovery was evaluated over the central 90% of the observed standard-ized engagement support. We report RMSE, MAE, bias, pointwise coverage, and credible-interval width for each profile-topic combination. We also separately examined curve re-covery near the lower and upper edges of the engagement support, where spline estimates are typically less stable. Posterior predictive checks were based on two summaries: overall response accuracy and the variance of chapter-level accuracy. Posterior predictive p-values near 0.5 indicate that the fitted model reproduces these empirical features without systematic over- or under-dispersion. 
+
+## C.3 Simulation results 
+
+C.3.1 Selection of the number of learner profiles 
+
+We first examined whether the simulation results supported the true number of learner profiles. The data-generating model contained Ktrue = 4 profiles. For each simulated data set, we compared models with K ∈ { 2, 4, 8} and further considered a restricted no-transfer specification under K = 4 with λ = 0. The purpose of these comparisons was to evalu-ate whether the fitted model could distinguish under-extraction of learner heterogeneity, unnecessary over-partitioning, and misspecification of curriculum-mediated transfer. 8Table 2 summarizes the Monte Carlo means of the main model comparison and diag-nostic quantities across the simulation replications. The correctly specified K = 4 model achieved the smallest mean WAIC among the profile-number specifications. The K = 2 model had a substantially larger mean WAIC, with an increase of 52.88 relative to K = 4, indicating that two profiles were insufficient to capture the heterogeneity generated by the four-profile data-generating process. Although the K = 2 model had a high mean maxi-mum posterior profile probability, this mainly reflects the fact that it partitions students into fewer, broader classes; it should therefore not be interpreted as better recovery of the true latent structure. The K = 8 model produced a mean WAIC nearly identical to that of the K = 4 model, but slightly larger by 0.60 on average. Thus, doubling the number of profiles did not yield a meaningful predictive improvement. Given the increased interpretive complexity of the eight-profile solution, the simulation supports the more parsimonious K = 4 specification. Thus, the model comparison indicates that the proposed approach avoids the clear under-fitting associated with K = 2 while not requiring unnecessary over-partitioning beyond the true four-profile structure. The restricted transfer specifications provide additional information about the dynamic component of the model. Removing curriculum-mediated transfer by setting λ = 0 led to a noticeably worse mean WAIC, increasing by 65.37 relative to the selected K = 4 model. It also degraded recovery of the latent states, chapter effects, and engagement-acquisition curves. The large increase in curve error under the no-transfer model suggests that, when curriculum-mediated dependence is omitted, the acquisition functions and chap-ter effects compensate for the missing dynamic structure, leading to distorted estimates of engagement-associated acquisition. This confirms that curriculum-mediated transfer is an important component of the data-generating mechanism and is needed for accurate recov-9ery. Overall, the simulation model-selection results support the use of K = 4 as the main specification. The K = 4 model balances predictive fit, correct recovery of the true latent-profile structure, and interpretability. The subsequent simulation results therefore focus on recovery under the correctly specified K = 4 model. Table 2: Simulation model comparison and restricted transfer checks. 
+
+Specification WAIC Max prob. Min. size θ RMSE Ch. RMSE Curve RMSE 
+
+K = 4 35256.79 0.954 35.43 0.496 0.119 0.127 
+
+K = 2 35309.67 0.963 84.57 0.519 0.234 –
+
+K = 8 35257.39 0.594 2.805 0.499 0.069 –
+
+K = 4, λ = 0 35322.16 0.983 36.67 0.527 0.323 0.937    
+
+> Note. Entries: Monte Carlo means across simulation replications. Max prob.: the average maximum pos-terior profile probability. Min. size denotes the mean of the smallest modal profile size across replications. Ch. RMSE: the root mean square error between true values and posterior mean estimates of δtat the chapter level. Curve RMSE: reported for specifications where profile-specific curve recovery was computed.
+
+These results justify focusing the remaining simulation analysis on recovery under the correctly specified K = 4 model, while also showing that the proposed framework de-tects underfitting, avoids a clear need for over-partitioning, and benefits from including curriculum-mediated transfer. We next assessed overall fit and posterior predictive calibration for the correctly spec-ified K = 4 model. Table 3 summarizes WAIC, effective complexity, posterior predictive checks, and runtime across the 200 replications. The posterior predictive checks used the same discrepancy statistics as in the empirical analysis: overall response accuracy and the variance of chapter-level accuracy. The posterior predictive p-values were centered near 0.5 for both summaries, with mean values of 0.495 for overall accuracy and 0.480 for chapter-level accuracy variation. This 10 Table 3: Simulation fit and posterior predictive summaries under K = 4. Metric Mean SD Median 2.5% 97.5% WAIC 35256.79 1693.63 35331.66 31721.93 38025.75 elpd WAIC -17628.39 846.81 -17665.83 -19012.87 -15860.96 
+
+pWAIC 1071.64 38.50 1074.20 997.16 1141.02 PPC p-value: overall accuracy 0.495 0.038 0.490 0.440 0.565 PPC p-value: chapter variance 0.480 0.039 0.480 0.405 0.555 Runtime minutes 85.88 3.20 85.56 81.08 91.75     
+
+> Note. Summaries are computed over 200 Monte Carlo replications under the correctly specified K= 4 model. Posterior predictive checks use overall response accuracy and the variance of chapter-level accuracy as discrepancy statistics. Posterior predictive p-values near 0.5 indicate adequate calibration with respect to the corresponding summary.
+
+Figure 8: Posterior predictive p-value distributions under K = 4. indicates that, when the data were generated from the proposed dynamic profile model, the fitted model reproduced both the overall response rate and the between-chapter variation in accuracy without systematic misfit. The distributions of posterior predictive p-values are shown in Figure 8. 11 Table 4: Learner-profile recovery under K = 4. Metric Mean SD MCSE Raw classification accuracy 0.825 0.236 0.017 Aligned classification accuracy 0.955 0.027 0.002  
+
+> Note. Profile labels were aligned within each replication by max-imizing modal classification accuracy. MCSE denotes Monte Carlo standard error across replications.
+
+C.3.2 Recovery of learner profile 
+
+We next evaluated whether the model recovered the true learner profiles. Because profile labels are arbitrary in mixture models, we aligned fitted profile labels to the true labels within each replication before computing profile-specific recovery metrics. Table 4 summa-rizes the raw and aligned classification accuracy under the correctly specified four-profile solution. Before label alignment, the mean modal classification accuracy was relatively low, ¯Araw = 0 .825, with substantial variability across replications. After label alignment, the mean classification accuracy increased to ¯Aaligned = 0 .955, with a much smaller standard deviation. The median alignment gain was zero, indicating that many replications al-ready had stable label ordering. However, the mean alignment gain was 0 .130, and 26% of replications showed gains larger than 0 .20, suggesting that non-negligible label switching occurred in a subset of replications. Thus, label alignment was important for obtaining an interpretable assessment of profile recovery. Figure 9 reports aligned classification rates by true profile. Classification performance was highest for Profile 1, whose mean aligned classification rate was 0 .985. Profiles 2 and 4 also showed strong recovery, with mean aligned classification rates of 0 .949 and 0 .949, respectively. Profile 3 was the most difficult to recover, with a mean classification rate of 12 0.926 and a wider empirical interval across replications. This pattern suggests that Profile 3 had greater overlap with neighboring profiles in the latent acquisition and engagement processes. Nevertheless, all four profiles were recovered with high average accuracy, and the lower bounds of the empirical 95% intervals remained above approximately 0 .81 for all profiles. 
+
+Figure 9: Aligned profile classification rates by true profile under K = 4. Error bars show the 2.5% and 97.5% empirical quantiles across the 200 simulation replications. Table 5 provides the profile-specific recovery results. The mean maximum posterior profile probabilities closely tracked the classification rates, ranging from 0 .930 for Profile 3 to 0 .980 for Profile 1. This indicates that the model not only assigned most learners to the correct profile, but also did so with high posterior certainty. The recovered modal profile sizes were also close to the true profile sizes. As shown in Table 6, the mean recovered modal sizes were 58 .40, 53 .70, 47 .85, and 38 .06 for Profiles 1– 4, respectively, compared with true mean sizes of 59 .28, 54 .64, 47 .69, and 36 .39. The corresponding mean differences were small, ranging from −0.94 to 1 .67 students. Therefore, 13 Table 5: Aligned classification rates by true learner profile under K = 4. True profile Mean n Mean rate SD MCSE 2.5% 97.5% Mean max prob. 1 59.28 0.985 0.027 0.002 0.941 1.000 0.980 2 54.64 0.949 0.039 0.003 0.847 1.000 0.952 3 47.69 0.926 0.082 0.006 0.808 1.000 0.930 4 36.39 0.949 0.083 0.006 0.857 1.000 0.945 
+
+> Note. Rates are computed after aligning fitted profile labels to the true labels within each replication. Mean max prob. denotes the average maximum posterior probability for students whose true profile is the corresponding row.
+
+Table 6: True and recovered modal profile sizes under K = 4. Profile True mean n True SD Modal mean n Modal SD 1 59.28 6.66 58.40 7.32 2 54.64 6.21 53.70 8.72 3 47.69 6.54 47.85 8.08 4 36.39 5.70 38.06 8.50 
+
+> Note. True size refers to the number of students generated from each true profile. Modal size refers to the number of students assigned to each aligned profile by modal posterior classification.
+
+when K was correctly specified, the fitted model did not systematically collapse or split the four true learner groups. Figure 10 further displays the distribution of recovered modal profile sizes. The central tendency of each recovered profile size closely matched the corresponding true profile size. Some outlying replications were observed, especially for Profiles 2 and 4, but these did not indicate systematic profile collapse. Instead, they reflect occasional sampling and classification variability across replications. 14 Figure 10: Distribution of recovered modal profile sizes under K = 4. Table 7 summarizes recovery of the main dynamic and structural parameters under 
+
+K = 4. The profile-specific transfer parameters λk were recovered with negligible average signed bias ( −0.001) and small average RMSE (0 .080). The empirical coverage of the nominal 95% posterior credible intervals was 0.934 on average, slightly below but close to the nominal level. As shown in Figure 11, the posterior mean estimates closely tracked the true transfer parameters across the four profiles. These results indicate that the model can identify curriculum-mediated transfer when the curriculum similarity matrix is known and the number of profiles is correctly specified. The centered chapter effects were also well recovered. The average signed bias was essen-tially zero, and the average RMSE and MAE were 0.119 and 0.082, respectively. Coverage was mildly conservative on average, with empirical coverage of 0.975 and mean credible-interval width of 0.463. As shown in Figure 12, the estimated chapter-effect trajectory closely tracked the true trajectory across chapters, including the transition from posi-tive early-chapter effects to negative later-chapter effects. This suggests that the model 15 can distinguish residual chapter-level variation from engagement-related acquisition and curriculum-mediated transfer. The balanced-tree stick-breaking covariate effects were estimated with greater uncer-tainty than the lower-dimensional dynamic parameters. Their average RMSE was 0.295 and the mean credible-interval width was 1.266, reflecting the fact that these covariates affect the likelihood only indirectly through latent profile membership. Nevertheless, the average signed bias was small ( −0.006), and empirical coverage was close to nominal on average (0.960). The main directional patterns were recovered, especially for covariates with larger true effects, such as prior mathematics preparation and mathematics anxiety. At the same time, the estimates showed some shrinkage toward zero for the largest effects, particularly for the prior mathematics preparation effects and the negative mathematics-anxiety effects. Monte Carlo recovery of the balanced-tree stick-breaking covariate effects is shown in Figure 13. The total gain parameters Gkm were recovered with moderate accuracy. The average signed bias was −0.039, with average RMSE 0.118 and MAE 0.090. Coverage was high on average (0.979), although the largest gain parameters in the first profile showed some downward bias. This pattern indicates that the model recovered the overall profile-topic gain structure well, while tending to slightly attenuate the largest gain effects. Finally, posterior mean latent states θit showed moderate prediction error across stu-dents and chapters, with average RMSE 0.496 and average MAE 0.384. Given that the latent states are inferred from binary item-response data, this level of error indicates that the model recovered individual-level latent response propensities with reasonable accuracy. 16 Table 7: Monte Carlo recovery of key parameters under K = 4. Parameter class Bias RMSE MAE Coverage Mean CI width Transfer parameters λk -0.001 0.080 0.059 0.934 0.283 Chapter effects δt 0.000 0.119 0.082 0.975 0.463 TSB covariate effects γ -0.006 0.295 0.232 0.960 1.266 Total gain parameters Gkm -0.039 0.118 0.090 0.979 0.581 Latent states θit – 0.496 0.384 – –  
+
+> Note. Entries summarize Monte Carlo performance across replications and, where applicable, across profiles, chapters, topics, nodes, or covariates. Bias is the signed average bias. Coverage is the empirical coverage of nominal 95% posterior credible intervals. For θit , the table reports RMSE and MAE of posterior means rather than credible-interval coverage.
+
+Figure 11: Monte Carlo recovery of profile-specific transfer parameters under K = 4. Red points denote true values; blue points denote average posterior mean estimates across replications; blue intervals show Monte Carlo variation in posterior mean estimates across replications. 
+
+C.3.3 Recovery of engagement-acquisition curves 
+
+We then evaluated recovery of the nonlinear engagement-acquisition functions. The data were generated from monotone concave exponential curves, whereas the fitted model used 17 Figure 12: Monte Carlo recovery of centered chapter effects under K = 4. Red points denote true chapter effects; blue points denote average posterior mean estimates across replications. 
+
+Figure 13: Monte Carlo recovery of balanced-tree stick-breaking covariate effects under 
+
+K = 4. Red points denote true values; blue points denote average posterior mean estimates across replications. Error bars show posterior mean estimates plus or minus one RMSE. monotone B-splines. Thus, recovery assesses whether the spline representation can approx-imate the main acquisition patterns without being given the true functional form. Figure 14 compares the average aligned estimated curves with the true curves for each 18 profile-topic combination. The estimated curves closely followed the true curves over the central region of the observed engagement support. The model recovered both the ordering of profiles and the topic-specific differences in acquisition gains. Recovery was particularly strong for Profiles 2–4, whereas Profile 1 showed somewhat larger errors, especially for topics with larger acquisition gains and stronger curvature. Table 8 summarizes aligned curve recovery by learner profile, averaging across the four topics. Overall, the mean RMSE was 0.127 and the mean MAE was 0.124 across the 16 profile-topic curves. The average signed bias was small, 0.008, indicating little systematic over- or under-estimation after alignment. Pointwise credible-interval coverage was gen-erally close to the nominal level, with an overall mean coverage of 0.964. Coverage was slightly lower for Profile 1, where the acquisition curves had larger gains and were therefore more difficult to approximate, but remained close to 0.95 on average. The uncertainty calibration results in Table 9 show a similar pattern. The mean point-wise coverage was close to nominal across profiles. The uncertainty ratio, defined as the empirical standard deviation of posterior mean estimates divided by the average posterior standard deviation, was close to one for Profiles 1 and 2 but larger for Profiles 3 and 4. This suggests that uncertainty for lower-performing profiles may be somewhat underes-timated relative to Monte Carlo variability, although the resulting credible intervals still achieved high pointwise coverage. Overall, the simulation indicates that the monotone spline representation can recover the main engagement-acquisition patterns under func-tional misspecification. 19 Figure 14: Average aligned recovery of engagement-acquisition curves under K = 4. Red curves denote the true acquisition functions, blue curves denote Monte Carlo average pos-terior mean estimates, and shaded bands show Monte Carlo variation across replications. 
+
+C.3.4 Summary of simulation findings 
+
+The simulation study supports the use of NAFI for recovering the main learning mecha-nisms targeted by the proposed model. The model comparison results favored the correctly specified K = 4 solution over the under-extracted K = 2 model, while the over-extracted 
+
+K = 8 model provided no meaningful predictive gain. The no-transfer model performed substantially worse, confirming that curriculum-mediated transfer is needed to recover the simulated learning process. 20 Table 8: Aligned engagement-acquisition curve recovery under K = 4. Profile RMSE MAE Bias Coverage Mean CI width Max abs. error 1 0.166 0.158 -0.032 0.945 0.827 0.212 2 0.124 0.120 0.044 0.967 0.667 0.151 3 0.101 0.099 0.014 0.972 0.550 0.114 4 0.118 0.117 0.008 0.973 0.628 0.128 Overall 0.127 0.124 0.008 0.964 0.668 0.152  
+
+> Note. Curve recovery is computed after aligning fitted profiles to true profiles within each replication. Entries average recovery metrics across topics within each profile. The overall row averages across all 16 profile-topic curves. Coverage is pointwise coverage of nominal 95% pos-terior credible intervals over the central 90% of the observed standardized engagement support.
+
+Table 9: Pointwise calibration of aligned engagement-acquisition curves under K = 4. Profile Pointwise RMSE Pointwise coverage Mean uncertainty ratio Median uncertainty ratio 1 0.239 0.945 1.088 1.090 2 0.168 0.967 0.945 0.947 3 0.184 0.972 1.327 1.331 4 0.238 0.973 1.506 1.509 Overall 0.207 0.964 1.217 1.219   
+
+> Note. Pointwise RMSE and coverage are averaged over engagement-grid points, topics, and replications within each profile. The uncertainty ratio is the empirical standard deviation of posterior mean estimates divided by the average posterior standard deviation approximated from the 95% credible interval width. Values near one indicate close agreement between Monte Carlo variation and posterior uncertainty.
+
+Under K = 4, the model reproduced the main posterior predictive features of the data, recovered the four learner profiles with high aligned classification accuracy, and produced modal profile sizes close to the true profile sizes. Transfer parameters, chapter effects, total gain parameters, and latent response propensities were recovered with reasonable accuracy. The balanced-tree stick-breaking covariate effects were estimated with greater uncertainty, which is expected because these parameters affect the response data indirectly through 21 latent profile membership. The nonlinear engagement-acquisition curves were also recovered well. The fitted curves preserved the main profile-topic ordering, showed modest average error, and achieved close-to- nominal pointwise coverage over the observed engagement support. The main limita-tions were occasional label switching, weaker separation for one profile, and greater uncer-tainty for covariate effects and some lower-performing profile-specific curves. Overall, the simulation results indicate that NAFI can recover latent learner hetero-geneity, curriculum-mediated transfer, and nonlinear acquisition patterns in a CourseKata-like setting. These findings support the empirical interpretation of learner profiles and acquisition curves, while motivating a cautious interpretation of fine-grained transfer dif-ferences and covariate effects. 
+
+# D CourseKata Model Selection and Structural Checks 
+
+Table 10 reports the comparison of models with K = 2, K = 4, and K = 8 latent profiles. The K = 8 model achieved the smallest WAIC, but this apparent improvement in predictive fit came at the cost of poor profile stability: the model contained an empty profile and had a low mean maximum posterior profile probability. This suggests that the additional profiles in the K = 8 solution may reflect over-partitioning rather than substantively interpretable learner heterogeneity. By contrast, the K = 2 model was stable and well separated, but its WAIC was substan-tially larger, indicating that two profiles were insufficient to capture the observed hetero-geneity in learner performance, engagement, and background characteristics. The K = 4 model provided the best balance between predictive fit, classification quality, and substan-tive interpretability. Its WAIC was within 6 points of the minimum, it had no empty 22 Table 10: CourseKata model comparison across profile specifications. 
+
+K WAIC max k p(zi = k | data) Min. size Empty Max PSRF Min ESS 2 38638.71 0.894 52 0 1.042 160.9 4 38610.16 0.800 12 0 1.012 302.8 8 38604.20 0.422 0 1 1.087 154.0  
+
+> Note. WAIC is the widely applicable information criterion, with smaller values indicating better expected predictive fit. The posterior classification certainty is summarized by the average maximum posterior profile probability.
+
+Table 11: CourseKata ablation checks for learner heterogeneity and curriculum-mediated transfer. Model specification K WAIC ∆WAIC PPC overall PPC chapter var. Selected model 4 38610.16 0.00 0.455 0.420 No transfer: λ = 0 4 38618.77 8.61 0.455 0.485 No learner profiles 1 38675.74 65.58 0.525 0.480       
+
+> Note. ∆WAIC is computed relative to the selected K= 4 model. The no-transfer model removes curriculum-mediated dependence, while the K= 1 model removes latent learner-profile heterogeneity.
+
+profiles, and its mean maximum posterior profile probability was 0.800. We therefore use the K = 4 model as the primary specification for substantive interpretation. We conducted two ablation checks to evaluate the roles of learner-profile heterogeneity and curriculum-mediated transfer. As shown in Table 11, the no-profile model ( K = 1) had substantially worse WAIC than the selected K = 4 model, supporting the need to model latent learner heterogeneity. The no-transfer model ( λ = 0) also had worse WAIC, indicating that curriculum-mediated dependence contributes to predictive fit. Together, these results support the two central structural components of the empirical model: learner profiles and curriculum-based transfer. 23

@@ -1,0 +1,730 @@
+Title: Automated Grading of Handwritten Assessments with Multimodal Large Language Models: Methodology and Empirical Evaluation
+
+URL Source: https://arxiv.org/pdf/2611.35608v1
+
+Published Time: Mon, 30 Nov 2026 02:05:58 GMT
+
+Number of Pages: 21
+
+Markdown Content:
+# Automated Grading of Handwritten Assessments with Multimodal Large Language Models: Methodology and Empirical Evaluation 
+
+Pierre Schaus a, ∗, Benoît Ronval a
+
+> aICTEAM Institute, Université catholique de Louvain (UCLouvain), Place Sainte Barbe 2, bte L5.02.01, 1348 Louvain-la-Neuve, Belgium
+
+Abstract 
+
+While the proliferation of generative artificial intelligence has prompted many institutions to return to supervised, pen-and-paper examinations to ensure academic integrity, grading large cohorts of handwritten scripts remains a severe bottleneck. Manual marking is time-consuming, vulnerable to inter-rater and intra-rater noise and cognitive biases, and rarely leaves instructors time to write individualized formative feedback beyond bare rubric labels. In this paper, we present and empirically evaluate a stateless multimodal Large Language Model (LLM) grading methodology for open-ended handwritten assessments. For each question, the pipeline evaluates a cropped image of the student’s handwritten response against explicit, strictly additive rubric criteria in a single model invocation—outputting Boolean criterion selections, an auditable justification for the examiner, and personalized formative feedback for the student—while computing the numerical score deterministically outside the LLM. We evaluate this approach on a high-stakes civil engineering entrance examination in mathematics comprising 1 ,752 handwritten copies across four subjects (Geometry, Trigonometry, Analysis, and Algebra) previously graded by human instructors. Across five research questions, we show that: (1) frontier multimodal grading aligns closely with human scores (Pearson correlation r between 0 .92 and 0.97, and mean absolute error between 4 .7% and 7 .1% of the exam scale); (2) a frontier model substantially reduces leniency bias and dispersion compared to a compact open-weights alternative on multi-step symbolic derivations; (3) the generated feedback is genuinely copy-specific, enabling a blind judge to match a feedback paragraph back to its target script among five candidates in 90% of cases; (4) all 94 rubric criteria are meaningfully utilized across the cohort; and (5) grading is highly repeatable across independent runs, achieving a single-run intraclass correlation of 0 .99 and a mean pairwise score di ff erence of 1 .4% of the scale. 
+
+Keywords: Artificial intelligence in education, Multimodal vision-language models, Automated grading, Handwritten assessment, Formative feedback 
+
+1. Introduction 
+
+Grading is a fundamental pillar of education, serving both as a summative measure of student mastery and as a vehicle for formative feedback that guides learning (Black and Wiliam, 1998; Sadler, 1989; Shute, 2008). In recent years, the ubiquitous availability of conversational Generative Artificial Intelligence (GenAI) has made it increasingly di ffi cult for universities to trust unproctored take-home projects, programming assignments, or homework as authentic reflections of student understanding (Baidoo-Anu and Owusu Ansah, 2023; Kasneci et al., 2023; Cotton et al., 2024). Consequently, institutions have shifted weight back toward supervised, in-person assessments. Because oral interviews cannot scale to large cohorts, educators typically face a trade-o ff between Multiple-Choice Questions (MCQs) and open-ended pen-and-paper examinations. While MCQs automate grading, they cannot directly evaluate multi-step mathematical derivations, proof construction, or graphical sketching, are often disfavored by students when minor slips at the end of a long calculation yield zero credit, and introduce psychometric biases such as test-wiseness (Millman et al., 1965) and di ff erential risk-taking under negative or threshold scoring (Baldiga, 2014). Open-ended handwritten       
+
+> ∗Corresponding author.
+> Email addresses: pierre.schaus@uclouvain.be (Pierre Schaus ), benoit.ronval@uclouvain.be (Benoît Ronval )arXiv:2611.35608v1 [cs.AI] 26 Nov 2026
+
+examinations avoid these pitfalls by directly assessing students’ reasoning processes, but grading them manually at scale creates a severe operational bottleneck that is structurally vulnerable to the two fundamental flaws of human judgment formalized by Kahneman et al. (2021): systematic bias and unwanted noise .The pervasiveness of noise in examination marking has been documented since the landmark studies of Starch and Elliott (1913) and Piéron (1963), who showed that independent examiners grading the exact same mathematics or Baccalauréat scripts exhibit massive score dispersion. In the taxonomy of Kahneman et al. (2021), multi-grader marking su ff ers from both level noise (baseline di ff erences in grader severity or leniency) and pattern noise (idiosyncratic reactions to specific solution strategies or errors). Even when a single instructor grades an entire cohort—eliminating inter-rater level noise—human evaluation remains heavily distorted by intra-rater occasion noise , whereby the same evaluator assigns di ff erent scores to equivalent work depending on when and in what sequence it is inspected. Prolonged grading sessions induce cognitive overload and rater fatigue (Sweller, 1988), causing severity to drift over time (Mahshanian and Shahnazari, 2020). Moreover, sequential grading stacks expose evaluators to strong contrast eff ects : an average script receives significantly higher marks when graded immediately after weak scripts and lower marks after strong ones (Daly and Dickson-Markman, 1982; Spear, 1997). Compounding this stochastic and sequential variability are systematic cognitive biases (Malou ff and Thorsteinsson, 2016), such as halo e ff ects and handwriting bias, where messy or less legible handwriting significantly depresses content scores even when graders are instructed to evaluate substance alone (Briggs, 1980; Klein and Taub, 2005). To improve fairness and consistency, modern assessment workflows rely on analytic scoring rubrics (Andrade, 2005; Panadero and Jonsson, 2013) and digital platforms such as Gradescope 1 (Singh et al., 2017). From the students’ perspective, rubric-based grading is widely appreciated because explicit criteria are perceived as transparent and objective (Andrade, 2005; Panadero and Jonsson, 2013). However, reviews of the rubric literature and empirical studies of assessors show that written rubric descriptors remain ambiguous without intensive rater calibration (Jonsson and Svingby, 2007; Brookhart and Chen, 2015; Bloxham et al., 2016), and human graders frequently form an immediate holistic impression before reverse-engineering criterion selections to match it (Sadler, 2009). Furthermore, because platforms like Gradescope do not automate the evaluation itself, instructors must still manually inspect every copy and click criteria one by one. Standard rubric labels remain generic and succinct: they tell a student what criterion was missed, but rarely explain why their specific handwritten derivation failed or how to correct their reasoning (Shute, 2008). Prior e ff orts to automate the grading of open-ended assessments have evolved through three main paradigms (Burrows et al., 2015). Early Automated Short-Answer Grading (ASAG) systems relied on lexical, semantic-similarity, or rule-based text matching (Leacock and Chodorow, 2003; Burrows et al., 2015), restricting their applicability to short typed text rather than handwritten multi-step derivations. Subsequent pipelines for handwritten STEM assessments adopted a two-stage architecture combining optical character recognition (OCR) or mathematical expression recognition with a downstream symbolic or text evaluator (Kortemeyer et al., 2024); however, transcription errors in dense or crossed-out handwriting propagate directly to the grading stage, and text-only OCR pipelines cannot evaluate geometric drawings, sign tables, or spatial layouts. More recently, Large Language Models (LLMs) have demonstrated strong capabilities in complex reasoning tasks (Zhao et al., 2026; Ferrag et al., 2026), and multimodal Vision-Language Models extend these capabilities to directly process handwritten images, mathematical notation, and diagrams alongside text (Xie et al., 2025; Yan et al., 2025). Yet asking a language model to directly output a holistic numerical score for an exam script remains vulnerable to arithmetic summing errors, uncalibrated scoring drift, and opaque reasoning (Kortemeyer et al., 2024). Combining multimodal Vision-Language Models with explicit criterion-level decomposition off ers the possibility of uniting the scalability of MCQs with the transparency of analytic rubrics, while going a step further: generating individualized formative feedback tailored to each student’s script. To investigate this potential, we formalize a stateless, criterion-based multimodal LLM grading methodology (Section 2) and conduct a large-scale empirical evaluation of its accuracy, feedback specificity, and reliability on a high-stakes, real-world benchmark: the June 2026 session of the mandatory mathematics entrance examination for civil engineering studies in Wallonia (Belgium), organized at UCLouvain. Our dataset comprises 1 ,752 handwritten copies across four distinct examinations—Geometry, Trigonometry, Analysis, and Algebra (435 to 442 copies per 
+
+> 1https://www.gradescope.com/
+
+2subject)—featuring symbolic calculations, multi-step proofs, tables, and geometric drawings, all previously graded by teams of human instructors on Gradescope. To compare AI grading directly against operational human Gradescope evaluations, we retained the exact question point weightings and reformulated the instructors’ Gradescope rubrics into explicit additive criteria calibrated on at most 4 to 5 sample copies per question. Through this experimental study, we investigate five core research questions, ordered as they are addressed in Section 4: 
+
+• RQ1 (Alignment with Human Grading): Are automated evaluations produced by multimodal LLMs consistent with those of expert human graders across di ff erent mathematical subjects and question types? 
+
+• RQ2 (Open-Weights vs. Frontier Models): Are open-weights multimodal LLMs competitive with proprietary frontier models in grading accuracy? 
+
+• RQ3 (Generated Feedback): Are the generated feedbacks specific to each of the evaluated questions and students? 
+
+• RQ4 (Criterion Utilization): Are all defined rubric criteria e ff ectively and meaningfully utilized by the model across the student cohort? 
+
+• RQ5 (Run-to-Run Stability): To what extent does stochasticity in LLM inference cause score variations from one grading run to another on the exact same copies? Our results show that multimodal AI grading strongly aligns with human grading—reaching a Pearson correlation between 0 .92 and 0 .97 across the four exams with gemini-3.8-flash —while outperforming compact open-weights alternatives on multi-step derivations, generating feedback specific enough that an LLM judge identifies the target copy among five candidates in 90% of cases, utilizing the full spectrum of rubric criteria, and exhibiting high run-to-run stability (a mean di ff erence of 0 .58 points on a 40-point scale across independent runs). The remainder of this paper is structured as follows: Section 2 details the global multimodal grading methodology and pipeline. Section 3 describes the benchmark datasets and evaluated multimodal LLMs, and Section 4 presents and analyzes the empirical results for RQ1–RQ5. Finally, Section 5 outlines limitations and future work, and Section 6 concludes the paper. 
+
+2. Automated Grading Methodology 
+
+2.1. Global Grading Pipeline 
+
+Rather than asking an LLM to directly predict an arbitrary holistic numerical score for an entire examination script—a setting prone to hallucination, arithmetic summing errors, and opaque reasoning—the grading pipeline illustrated in Figure 1 decomposes assessment evaluation along two axes: spatial decomposition (isolating individual question responses from the scanned copy) and criterion-level decomposition (evaluating explicit rubric items while keeping numerical summation outside the LLM). 
+
+Question-Level Inputs (Stage 1). For each question q with maximum score S max (q), the prompt submitted to the multimodal LLM combines three components: 
+
+• Cropped Question Image: A cropped image extracted from the student’s scanned examination copy according to a rectangular bounding box defined on the blank assessment template. It contains both the printed question statement and the designated workspace where the student wrote their answer, providing the model with a focused visual input restricted to the relevant problem and handwritten work. 
+
+• Additive Rubric Criteria ( Cq): A set of k explicit rubric items Cq = {(c1, w1, d1), . . . , (ck, wk, dk)}, where each criterion i ∈ { 1, . . . , k} comprises a unique identifier label ci (e.g., C1 ), a positive numerical score reward wi > 0indicating the points awarded when satisfied, and a descriptive text di specifying the mathematical property, reasoning step, or result being evaluated. Unlike manual grading grids that sometimes mix positive credit and negative penalty items within the same question, our methodology restricts criteria to strictly positive (additive) score rewards such that Pki=1 wi = S max (q); a student satisfying all k criteria thus obtains full marks. 31. Cropped Question Image                       
+
+> Isolated bounding box from scan:
+> Q1: Solve sin 2(4 x)+cos 4(2 x)=1sin(4 x)=2 sin(2 x) cos(2 x)=⇒. . .
+> sin 2(2 x)[3 cos 2(2 x)−1] =0=⇒. . .
+> 2. Additive Rubric Criteria Cq
+> C1 ( +2.0 pt) : “Double-angle step”
+> C2 ( +2.0 pt) : “Factorization step”
+> C3 ( +1.5 pt) : “Solve branch 1”
+> C4 ( +2.0 pt) : “Solve branch 2 ( ±)”
+> C5 ( +0.5 pt) : “Solution set & k∈Z”
+> 3. Grading &Feedback Instructions
+> “Evaluate each criterion independently; ac-cept equivalent methods; explain any error constructively in LaTeX. . . ”
+
+Stage 1: Question-Level Inputs Stage 2: Multimodal LLM                  
+
+> Single Stateless Call (Schema-Constrained)
+> A. Boolean Criteria Selection ( true /false )
+> C1: true C2: true C3: true C4: false C5: true
+> B. Criterion Justification (for Examiner)
+> “C1–C3 met. In C4 , student wrote cos(2 x)=
+> √33,omitting the negative root −
+> √33.C5 met.”
+> C. Personalized Feedback (for Student)
+> “Clear factorization and Case 1 solution. In Case 2, remember to include both signs ±
+> √33when taking the square root of cos 2(2 x)=13. . . ”
+
+Stage 3: Structured JSON Output Stage 4: Deterministic Score Aggregation          
+
+> S(q)=Pki=1wi·I[criterion ci=true ]
+
+= 2.0 + 2.0 + 1.5 + 0.0 + 0.5 = 6.0/8.0 pts  
+
+> Criterion weights wi
+
+Figure 1: Overview of the multimodal AI grading pipeline for a single question response. 
+
+• Grading and Feedback Instructions: Pedagogical and mathematical directives guiding the evaluation. The grading instructions direct the model to evaluate each criterion in Cq independently based on the Question Image 
+
+and encode global evaluation rules (e.g., validating criteria by mathematical equivalence when a student uses a valid alternative method, forgiving minor transcription slips in intermediate steps, and ignoring crossed-out scratch work). The feedback instructions specify how to address the student in a constructive, formative tone and explain the mathematical nature of detected errors rather than merely repeating raw rubric labels. 
+
+Stateless Multimodal Inference and Structured Outputs (Stages 2–3). Given the question-level prompt, the multimodal LLM is invoked in a single stateless call constrained by a JSON schema dynamically built from the question’s criterion labels {c1, . . . , ck}. This invocation returns three structured fields: 
+
+• Boolean Criteria Selection: For each criterion ci ∈ { c1, . . . , ck}, a Boolean value ( true if the criterion is satisfied in the student’s answer, or false otherwise). 
+
+• Criterion Justification: A detailed step-by-step evaluation intended for the examiner, explaining for each criterion ci why it is or is not satisfied by the student’s handwritten derivation. 
+
+• Personalized Feedback: A formative paragraph addressed to the student, summarizing what was done correctly, pinpointing the exact nature of any mathematical errors, and o ff ering constructive guidance for improvement. Generating all three fields in a single stateless invocation per question avoids multi-turn prompting over the same high-resolution image, while ensuring that the evaluation of one question or student never influences another. Moreover, because autoregressive generation conditions later tokens on earlier ones, producing the step-by-step criterion justifica-tions prior to the feedback ensures that the student feedback is grounded in an explicit analysis of the handwriting. 
+
+Deterministic Score Aggregation (Stage 4). Crucially, the LLM never computes a numerical grade itself. Once the Boolean criterion selections are returned by the model, the numerical grade S (q) awarded to the student for question q
+
+is computed deterministically outside the LLM by summing the score rewards of all selected criteria: 
+
+S (q) =
+
+> k
+
+X
+
+> i=1
+
+wi · Icriterion ci is selected ( true ).
+
+4LAST NAME NUMBER UCLouvain First name page 2/4  
+
+> 2026.9.11.912
+> Question 1 – Trigonometric equation ( ≈8 points)
+> Find all real solutions to the following trigonometric equation sin 2(4 x) + cos 4(2 x) = 1 .
+
+• Double-angle formula: sin (4 x) = 2 sin (2 x) cos (2 x) =⇒ sin 2(4 x) = 4 sin 2(2 x) cos 2(2 x)
+
+• Substitution into the equation: 
+
+4 sin 2(2 x) cos 2(2 x) + cos 4(2 x) = 1 ⇐⇒ 4 sin 2(2 x) cos 2(2 x) = 1 – cos 4(2 x)
+
+• But 1 – cos 4(2 x) = (1 – cos 2(2 x))(1 + cos 2(2 x)) = sin 2(2 x)(1 + cos 2(2 x)) .
+
+• Factoring out sin 2(2 x):sin 2(2 x)[4 cos 2(2 x) – (1 + cos 2(2 x)) ] = 0 ⇐⇒ sin 2(2 x)[3 cos 2(2 x) – 1] = 0 
+
+• Case 1: sin (2 x) = 0 ⇐⇒ 2x = kπ ⇐⇒ x = kπ
+
+2 , k ∈ Z.
+
+• Case 2: 3 cos 2(2 x) – 1 = 0 ⇐⇒ cos 2(2 x) = 13 ⇐⇒ cos (2 x) = 
+
+√33 .Hence 2x = ± arccos 
+
+(√33
+
+)
+
++ 2 kπ ⇐⇒ x = ±12 arccos 
+
+(√33
+
+)
+
++ kπ, k ∈ Z.
+
+• Conclusion: 
+
+S =
+
+{
+
+kπ
+
+2
+
+∣∣∣ k ∈ Z
+
+}
+
+∪
+
+{
+
+±12 arccos 
+
+(√33
+
+)
+
++ kπ
+
+∣∣∣∣ k ∈ Z
+
+}Question 1 – Trigonometric equation ( ≈ 8 points) 
+
+> Find all real solutions to the following trigonometric equation sin 2(4 x) + cos 4(2 x) = 1 .
+
+• Double-angle formula: sin (4 x) = 2 sin (2 x) cos (2 x) =⇒ sin 2(4 x) = 4 sin 2(2 x) cos 2(2 x)
+
+• Substitution into the equation: 
+
+4 sin 2(2 x) cos 2(2 x) + cos 4(2 x) = 1 ⇐⇒ 4 sin 2(2 x) cos 2(2 x) = 1 – cos 4(2 x)
+
+• But 1 – cos 4(2 x) = (1 – cos 2(2 x))(1 + cos 2(2 x)) = sin 2(2 x)(1 + cos 2(2 x)) .
+
+• Factoring out sin 2(2 x):sin 2(2 x)[4 cos 2(2 x) – (1 + cos 2(2 x)) ] = 0 ⇐⇒ sin 2(2 x)[3 cos 2(2 x) – 1] = 0 
+
+• Case 1: sin (2 x) = 0 ⇐⇒ 2x = kπ ⇐⇒ x = kπ
+
+2 , k ∈ Z.
+
+• Case 2: 3 cos 2(2 x) – 1 = 0 ⇐⇒ cos 2(2 x) = 13 ⇐⇒ cos (2 x) = 
+
+√33 .Hence 2x = ± arccos 
+
+(√33
+
+)
+
++ 2 kπ ⇐⇒ x = ±12 arccos 
+
+(√33
+
+)
+
++ kπ, k ∈ Z.
+
+• Conclusion: 
+
+S =
+
+{
+
+kπ
+
+2
+
+∣∣∣ k ∈ Z
+
+}
+
+∪
+
+{
+
+±12 arccos 
+
+(√33
+
+)
+
++ kπ
+
+∣∣∣∣ k ∈ Z
+
+}Figure 2: Illustrative cropped Question Image for a trigonometric equation question ( S max = 8.0 pts), containing the printed problem statement and a synthetic, LLM-generated handwritten solution created to preserve student anonymity. 
+
+2.2. Illustrative Example of Question Grading 
+
+To make this grading process concrete, we illustrate in Figure 2 how the pipeline evaluates a response to a trigonometric equation question (worth S max = 8.0 points), which asks the student to find all real solutions to sin 2(4 x) + cos 4(2 x) = 1. To protect student privacy and avoid reproducing an authentic candidate’s handwriting, the handwritten response in Figure 2 is a synthetic example generated for the purpose of this illustration. The question is decomposed into k = 5 strictly positive criteria whose score rewards sum to 8 .0 points: 
+
+• C1 — Double-angle formula (w1 = 2.0 pts): Correct application of the double-angle formula sin(4 x) =
+
+2 sin(2 x) cos(2 x) to obtain sin 2(4 x) = 4 sin 2(2 x) cos 2(2 x) and substitution into the equation. 
+
+• C2 — Factorization (w2 = 2.0 pts): Use of the identity 1 − cos 4(2 x) = sin 2(2 x)(1 + cos 2(2 x)) and correct factorization yielding sin 2(2 x)[3 cos 2(2 x) − 1] = 0 (or a valid equivalent such as a quadratic equation in 
+
+u = cos 2(2 x)). 
+
+• C3 — Solution of Case 1 (w3 = 1.5 pts): Complete and exact solution of the first case sin(2 x) = 0, yielding 2x = kπ and x = k π 
+
+> 2
+
+, with correct division of the period by 2. 5Criteria Selection & Resulting Score 
+
+[✓] C1 Double-angle formula sin 2(4 x) = 4 sin 2(2 x) cos 2(2 x) and substitution +2.0 / 2.0 pt 
+
+[✓] C2 Factorization into sin 2(2 x)[3 cos 2(2 x) − 1] = 0 +2.0 / 2.0 pt 
+
+[✓] C3 Complete solution of Case 1: sin(2 x) = 0 ⇐⇒ x = k π 
+
+> 2
+
++1.5 / 1.5 pt 
+
+[×] C4 Complete solution of Case 2: 3 cos 2(2 x) − 1 = 0 (both signs ± √33 ) 0.0 / 2.0 pt 
+
+[✓] C5 Synthesis of solution set S and explicit mention of k ∈ Z +0.5 / 0.5 pt Deterministic Total Score S (Q1) = 2.0 + 2.0 + 1.5 + 0.0 + 0.5 6.0 / 8.0 pts Criterion-Level Justification (for the Examiner) 
+
+The student correctly applies the double-angle formula sin(4 x) = 2 sin(2 x) cos(2 x) to obtain sin 2(4 x) = 4 sin 2(2 x) cos 2(2 x)and substitutes it into the original equation ( C1 is met). The student rewrites 1 − cos 4(2 x) as sin 2(2 x)(1 + cos 2(2 x)) and successfully factors the equation to obtain sin 2(2 x)[3 cos 2(2 x) − 1] = 0 ( C2 is met). Case 1 is solved correctly, yielding x = k π 
+
+> 2
+
+with k ∈ Z (C3 is met). However, in Case 2, the student writes cos 2(2 x) = 13 ⇐⇒ cos(2 x) = √33 ,missing the negative root cos(2 x) = − √33 . Consequently, the solutions generated with period +kπ miss the negative-root branches, which would have yielded ± 12 arccos  √33
+
+ + k π 
+
+> 2
+
+(C4 is not met). Finally, the synthesis of the set S and the explicit condition k ∈ Z are properly presented ( C5 is met). 
+
+Personalized Formative Feedback (for the Student) 
+
+The student demonstrated a clear and structured approach to transforming and factoring the trigonometric equation, and solved Case 1 perfectly. However, in Case 2, when taking the square root of cos 2(2 x) = 13 , the student omitted the negative root cos(2 x) = − √33 . Taking both signs into account would have yielded the full set of solutions x = ± 12 arccos  √33
+
+ + k π
+
+> 2
+
+for k ∈ Z. The student should be cautious not to omit the ± sign when solving equations of the form X 2 = c.   
+
+> Figure 3: Formatted evaluation output produced by gemini-3.8-flash for the handwritten response in Figure 2, showing the selected criteria, the examiner justification, and the personalized student feedback.
+
+• C4 — Solution of Case 2 (w4 = 2.0 pts): Exact solution of the second case 3 cos 2(2 x)−1 = 0, including consider-ation of both signs cos(2 x) = ± 
+
+> √33
+
+and correct division of the angle and period, yielding x = ± 12 arccos 
+
+ √33
+
+
+
++ k π 
+
+> 2
+
+.
+
+• C5 — Synthesis and k ∈ Z (w5 = 0.5 pt): Clear synthesis of the solution set S and explicit mention that the periodicity constant belongs to Z (k ∈ Z). Accompanying these criteria, the Grading Instructions direct the model to evaluate each criterion independently, to accept mathematically equivalent resolution paths, and to invalidate the corresponding solving criterion ( C3 or C4 ) if the student forgets to divide the period by 2 when isolating x.Given the cropped image in Figure 2 and the rubric above, gemini-3.8-flash produces the evaluation rendered in Figure 3 (the corresponding JSON schema and raw payload are provided in Appendix A). The model validates C1 ,
+
+C2 , C3 , and C5 (6 .0/8.0 points) while withholding C4 and pinpointing the omitted negative root − 
+
+> √33
+
+in both the examiner justification and the student feedback. 
+
+3. Benchmarks and Multimodal LLMs 
+
+To assess how accurately multimodal LLMs grade authentic handwritten assessments, we evaluate the proposed grading pipeline across four real-world university entrance examinations and compare representative frontier proprietary and open-weights multimodal models. 6Table 1: Summary of the four exams and of the grades given by the human graders on Gradescope. # Questions counts main questions only (not subquestions). # Human Graders is the number of graders listed on Gradescope. Scale is the range of points achievable on the exam. Std is the sample standard deviation. Min and Max are the lowest and highest total grades observed on the students’ copies. Pass is the share of copies scoring at least half of the maximum.                                                    
+
+> Dataset Human grades (pts) Exam Copies # Human Graders # Questions Scale Mean Std Median Min Max Pass Geometry 435 440–40 16.18 8.56 16.50 037.5 37.5% Trigonometry 442 430–20 10.20 4.77 11.00 020 65.2% Algebra 438 430–20 8.70 4.63 8.50 020 39.5% Analysis 437 740–50 20.34 10.86 20.00 048 34.1%
+
+3.1. Benchmarks 
+
+Our benchmark dataset comes from the June 2026 session of the mandatory mathematics entrance examination for admission to civil engineering programs in Wallonia (Belgium), administered over two days at UCLouvain. Every year, between 400 and 500 prospective engineering students sit this examination, which is divided into four independent written tests: Geometry, Trigonometry, Algebra, and Analysis (Calculus). Each test is composed of three to four main open-ended questions, where expected answers range from a single numerical value or symbolic expression to complex multi-step mathematical derivations, geometric constructions, or tables. All scripts are handwritten by students on structured paper templates and subsequently scanned, yielding between 435 and 442 graded copies per subject (1,752 copies in total). For several years, this entrance examination has been graded using Gradescope. For each of the four subjects, two university professors design the examination questions and construct the corresponding analytic grading rubrics; however, due to the large number of copies and the strict turnaround deadlines required to publish admission results, a team of 4 to 7 human graders (professors and teaching assistants) is mobilized per subject to carry out the manual grading on Gradescope. These o ffi cial Gradescope evaluations serve as the human ground-truth baseline against which we evaluate automated AI grading. Complete details on the four exams, their grading scales, and the human score distributions are reported in Table 1. To configure the multimodal AI grading pipeline for these four examinations, we preserved the exact point weighting of every question from the o ffi cial exam. We started directly from the Gradescope rubrics created by the instructors for each question and used an LLM to make the criterion descriptions more explicit and self-contained (as human Gradescope items are often written as brief reminders for fellow instructors). Whereas some instructors combined positive (additive) and negative (deductive penalty) rubric items within the same question on Gradescope, we standardized all AI rubrics to use strictly positive criteria, ensuring that the sum of criterion weights equals the question’s maximum score and that a student validating every criterion receives full marks. Finally, prior to grading the full cohort, we calibrated the wording of these criteria on at most 4 to 5 copies per question to verify that a poor copy was consistently graded as poor, an average copy remained average, and a strong copy obtained a high score. All experiments were conducted using Gradaly 2, a desktop application developed by the first author that implements the pipeline of Section 2 and provides an interactive interface to define question cropping regions on the examination template, edit and calibrate the additive rubric criteria, and execute the multimodal LLM evaluations. 
+
+3.2. Evaluated Multimodal LLMs 
+
+To evaluate both the overall alignment of AI grading with human examiners (RQ1) and the competitiveness of open-weights models against proprietary frontier models (RQ2) across the entire 1,752-copy benchmark, we evaluate two representative multimodal Vision-Language Models: 
+
+• Google Gemini 3.8 Flash ( gemini-3.8-flash ): A proprietary multimodal model developed by Google Deep-Mind belonging to the lightweight “Flash” tier. It is engineered for high-throughput, low-latency multimodal 
+
+> 2https://gradaly.io
+
+7Table 2: Comparison of automated grading performance between glm-5.3-flash (open-weights) and gemini-3.8-flash (proprietary frontier Flash tier) against the human Gradescope baseline across all four mathematics entrance examinations ( N = 1,752 copies total). Bias is the mean signed di ff erence (AI − Human); MAE is the Mean Absolute Error (with percentage of total exam scale in parentheses); r, ρ, and CCC denote Pearson linear correlation, Spearman rank correlation, and Lin’s Concordance Correlation Coe ffi cient, respectively; Pass Agr. is the classification agreement at the 50% pass threshold. Exam (Scale, N) Model Mean ± Std Bias (pts / %) MAE (pts / %) RMSE Pearson r Spearman ρ Lin’s CCC Pass Agr.                                                                                                                                                     
+
+> Geometry Human Baseline 16 .18 ±8.56 ———————(0–40 pts, N=435) glm-5.3-flash 15 .90 ±8.67 −0.28 (−0.7%) 2.39 (6 .0%) 3.24 0.930 0.929 0.931 89 .7%
+> gemini-3.8-flash 15 .09 ±8.54 −1.10 ( −2.7%) 1.89 (4.7%) 2.49 0.966 0.966 0.960 92 .0%
+> Analysis Human Baseline 20 .34 ±10 .86 ———————(0–50 pts, N=437) glm-5.3-flash 25 .19 ±11 .68 +4.85 ( +9.7%) 5.92 (11 .8%) 7.64 0.865 0.858 0.791 77 .1%
+> gemini-3.8-flash 20 .87 ±11 .49 +0.53 (+1.1%) 2.78 (5.6%) 3.82 0.944 0.940 0.944 89 .0%
+> Algebra Human Baseline 8.70 ±4.63 ———————(0–20 pts, N=438) glm-5.3-flash 9.91 ±4.44 +1.20 ( +6.0%) 1.89 (9 .5%) 2.45 0.889 0.883 0.860 82 .0%
+> gemini-3.8-flash 8.62 ±4.53 −0.09 (−0.4%) 1.19 (6.0%) 1.58 0.940 0.934 0.942 88 .6%
+> Trigonometry Human Baseline 10 .20 ±4.77 ———————(0–20 pts, N=442) glm-5.3-flash 11 .25 ±4.61 +1.05 ( +5.2%) 2.56 (12 .8%) 3.35 0.769 0.711 0.752 81 .9%
+> gemini-3.8-flash 9.53 ±4.95 −0.67 (−3.4%) 1.42 (7.1%) 2.07 0.919 0.890 0.912 85 .3%
+
+reasoning, combining native high-resolution vision encoding—well suited for reading dense handwritten mathe-matical notation, crossed-out derivations, and geometric sketches—with structured output generation and internal reasoning tokens. Notably, while gemini-3.8-flash is already a strong model, it is not the largest model in the Gemini family: Google o ff ers even more capable flagship models (such as the Pro tier), but gemini-3.8-flash 
+
+provides a highly attractive balance between reasoning quality and inference speed (a few seconds per copy) for large-scale cohort grading. 
+
+• GLM 5.3 Flash ( glm-5.3-flash ): An open-weights multimodal Vision-Language Model from the General Language Model (GLM) family developed by Zhipu AI (THUDM). Designed as a compact, fast-inference multi-modal model capable of joint visual-textual reasoning over document images and diagrams, glm-5.3-flash 
+
+represents a compelling open-weights alternative that can be deployed either via third-party inference providers or on local GPU infrastructure. Both models are evaluated in a zero-shot setting without task-specific fine-tuning. Because the entrance examinations were held in June 2026, none of the models could have encountered these exam problems or solutions during pre-training, ruling out data contamination. 
+
+4. Empirical Evaluation 
+
+In this section, we experimentally address our research questions by evaluating the multimodal grading pipeline across the four mathematics entrance examinations (1,752 copies in total). We first examine the alignment of AI grades with human Gradescope evaluations (RQ1) and compare the frontier gemini-3.8-flash model against the open-weights glm-5.3-flash model (RQ2). We then assess whether the generated feedback is specific to each student’s answer (RQ3), analyze the usage of the grading criteria across each cohort (RQ4), and investigate run-to-run grading stability (RQ5). 
+
+4.1. Alignment with Human Grading and Comparison of Frontier vs. Open-Weights Models (RQ1 & RQ2) 
+
+Table 2 summarizes the inter-rater agreement metrics across all four examinations, while Figures 4 and 5 display representative copy-level scatter plots for Geometry and Analysis comparing total scores awarded by the human graders (horizontal axis) against those awarded by glm-5.3-flash (left panel) and gemini-3.8-flash (right panel); the corresponding scatter plots for Algebra and Trigonometry are provided in Appendix B. 80 10 20 30 40 
+
+Human Score 
+
+> 0510 15 20 25 30 35 40
+> GLM 5.3 Flash Score
+
+Geometry — GLM 5.3 Flash vs. Human (/40 pts)           
+
+> Exam copies ( N= 435 )Perfect agreement ( y=x)Linear fit: y= 0.94 x+ 0.65
+> 010 20 30 40
+
+Human Score 
+
+> 0510 15 20 25 30 35 40
+> Gemini 3.8 Flash Score
+
+Geometry — Gemini 3.8 Flash vs. Human (/40 pts)       
+
+> Exam copies ( N= 435 )Perfect agreement ( y=x)Linear fit: y= 0.96 x− 0.51
+> 0246810
+> Absolute Error  |AI − Human|  (/40 pts)
+> 0246810
+> Absolute Error  |AI − Human|  (/40 pts)
+
+Figure 4: Total score scatter plot and linear regression on the Geometry examination ( N = 435, scale /40 pts) for glm-5.3-flash (left) and 
+
+gemini-3.8-flash (right) against human Gradescope scores. 0 10 20 30 40 50 
+
+Human Score 
+
+> 010 20 30 40 50
+> GLM 5.3 Flash Score
+
+Analysis — GLM 5.3 Flash vs. Human (/50 pts)            
+
+> Exam copies ( N= 437 )Perfect agreement ( y=x)Linear fit: y= 0.93 x+ 6.26
+> 010 20 30 40 50
+
+Human Score 
+
+> 010 20 30 40 50
+> Gemini 3.8 Flash Score
+
+Analysis — Gemini 3.8 Flash vs. Human (/50 pts)       
+
+> Exam copies ( N= 437 )Perfect agreement ( y=x)Linear fit: y= 1.00 x+ 0.55
+> 0246810 12
+> Absolute Error  |AI − Human|  (/50 pts)
+> 0246810 12
+> Absolute Error  |AI − Human|  (/50 pts)
+
+Figure 5: Total score scatter plot and linear regression on the Analysis (Calculus) examination ( N = 437, scale /50 pts) for glm-5.3-flash (left) and gemini-3.8-flash (right) against human Gradescope scores. Scatter plots for Algebra and Trigonometry are reported in Appendix B. 
+
+High Alignment of gemini-3.8-flash with Human Graders (RQ1). As reported in Table 2 and illustrated in the right-hand panels of Figures 4 and 5, gemini-3.8-flash achieves a remarkably tight alignment with human Gradescope grading across all four mathematical disciplines. Pearson linear correlation reaches r = 0.966 ( R2 = 93 .3%) on Geometry, r = 0.944 ( R2 = 89 .1%) on Analysis, r = 0.940 ( R2 = 88 .4%) on Algebra, and r = 0.919 ( R2 = 84 .5%) on Trigonometry. More importantly, because high correlation alone does not guarantee calibration if a grader exhibits systematic shift or scale compression, Lin’s Concordance Correlation Coe ffi cient (CCC) confirms strong absolute agreement alongside correlation, ranging from CCC = 0.912 (Trigonometry) to CCC = 0.960 (Geometry). Across all four subjects, the linear regression fit (solid red line) tracks the perfect-agreement diagonal y = x (dashed black line) very closely, with slopes between 0 .92 and 1 .00 ( y = 1.00 x + 0.55 in Analysis and y = 0.96 x − 0.51 in Geometry). Systematic bias is minimal: the mean di ff erence between gemini-3.8-flash and the human graders 9is only −0.09 pts ( −0.4% of the scale) in Algebra, +0.53 pts ( +1.1%) in Analysis, −1.10 pts ( −2.7%) in Geometry, and −0.67 pts ( −3.4%) in Trigonometry. The Mean Absolute Error (MAE) remains consistently between 4 .7% and 7.1% of the total exam scale (1 .89 /40 pts in Geometry, 2 .78 /50 pts in Analysis, 1 .19 /20 pts in Algebra, and 1 .42 /20 pts in Trigonometry). At the standard 50% pass /fail threshold, gemini-3.8-flash agrees with the human pass /fail decision on 85 .3% to 92 .0% of scripts, with nearly all disagreements occurring on borderline copies whose human scores lie within ±1.5 points of the threshold. It is worth emphasizing that this level of accuracy is achieved using a fast, lightweight “Flash” model without any task-specific fine-tuning; even more capable frontier reasoning models in the Gemini lineup could further reduce residual errors on complex proofs, albeit at higher latency. Crucially, a manual audit of the few outlier copies showing a pronounced discrepancy between the human Gradescope score and the gemini-3.8-flash evaluation revealed that, on several occasions, the AI assessment was in fact correct and exposed clerical errors in the human reference grading. For instance, when grading hundreds of scripts sequentially in the Gradescope interface, human examiners occasionally clicked the wrong rubric checkbox when two contrasting options were positioned immediately next to each other—such as accidentally selecting the “100% correct answer” item (awarding full credit) instead of the adjacent “question not answered” item (awarding zero points) on a blank response. Whereas clerical errors that penalized students were generally identified and rectified when candidates reviewed their graded copies, errors made in a student’s favor were understandably never reported by the beneficiaries and thus persisted in the human ground-truth dataset. This finding highlights that a non-negligible share of the residual gap between the LLM and the human benchmark stems from human occasion noise and interface misclicks rather than model failure, and demonstrates the utility of the pipeline as a systematic quality-assurance mechanism. 
+
+Comparison with Open-Weights glm-5.3-flash (RQ2). Comparing the two models in Table 2 and the left and right panels of Figures 4 and 5 reveals both the promise and the current limitations of compact open-weights multimodal models relative to frontier proprietary models: 
+
+• Strong performance on structured geometric and algebraic tasks: On Geometry (Figure 4, left), the open-weights glm-5.3-flash model achieves a high correlation with human graders ( r = 0.930, CCC = 0.931) and an almost negligible mean bias of −0.28 pts ( −0.7%), reaching 89 .7% pass /fail agreement. On Algebra (Table 2), it similarly attains a solid correlation of r = 0.889 (CCC = 0.860, MAE = 1.89 /20 pts). This demonstrates that modern open-weights vision-language models can already capture the overall structure of handwritten mathematical solutions. 
+
+• Leniency bias and higher dispersion on multi-step calculus and trigonometry: Despite these encouraging results, gemini-3.8-flash consistently outperforms glm-5.3-flash across every exam, reducing the MAE by 21% on Geometry (1 .89 vs. 2 .39 pts), 37% on Algebra (1 .19 vs. 1 .89 pts), 45% on Trigonometry (1 .42 vs. 2.56 pts), and 53% on Analysis (2 .78 vs. 5 .92 pts). In Analysis (Figure 5, left), glm-5.3-flash exhibits a pronounced positive leniency bias of +4.85 pts ( +9.7% of the scale, regression intercept +6.26), visible as a cluster of yellow /green points shifted above the y = x diagonal for copies scoring between 10 and 30 /50. Inspection of individual justifications indicates that when students write lengthy multi-step calculus derivations containing subtle algebraic or limit-evaluation errors, glm-5.3-flash is more prone to validating intermediate criteria based on surface formula resemblance, whereas gemini-3.8-flash more reliably verifies the mathematical validity of each transition. 
+
+• Sensitivity to equivalent trigonometric forms: The largest correlation gap appears in Trigonometry (Ta-ble 2), where glm-5.3-flash drops to r = 0.769 ( R2 = 59 .2%) compared to r = 0.919 ( R2 = 84 .5%) for 
+
+gemini-3.8-flash . Trigonometric problems frequently admit multiple valid transformation paths and re-quire distinguishing legitimate identity substitutions from sign or periodicity errors in dense handwriting—a high-precision visual and symbolic task where the frontier model maintains a decisive advantage. 
+
+4.2. Specificity of the Generated Feedback (RQ3) 
+
+Beyond the numerical grade, the pipeline returns a personalized feedback paragraph for every answer (Section 2). Such feedback is only formative if it engages with what the individual student actually wrote. A known risk of LLM-generated feedback is that it collapses into generic, template-like text—for instance, a paraphrase of the grading 10 2 3 4 5
+
+> Number of proposed feedbacks ( n)
+> 0.0 0.2 0.4 0.6 0.8 1.0
+> Accuracy
+> Acc. 0.90 Random
+
+A. Selecting the copy's own feedback    
+
+> 2345
+> Number of proposed feedbacks ( n)
+> 0.0 0.2 0.4 0.6 0.8 1.0
+> Mean reciprocal rank
+> MRR 0.94 Random
+
+B. Rank of the copy's own feedback Figure 6: Identification of a copy’s own feedback among n candidates on Question 1 of the Trigonometry examination ( N = 442 copies, judge:                             
+
+> gemini-3.8-flash ). (A) Top-1 accuracy: share of copies for which the judge ranks the copy’s own feedback first. (B) Mean reciprocal rank of the copy’s own feedback. Shaded bands are 95% percentile bootstrap confidence intervals over copies (2 ,000 resamples); dashed lines indicate the random-chance level. C1 C2 C3 C4 C5 C6 C7 C8 C9 C10 C11 C12
+> 00.25 0.5 0.75 1
+> Usage rate
+> Q1
+> C1 C2 C3 C4 C5 C6 C7
+> Q2
+> C1 C2 C3 C4
+> Q3
+> C1 C2 C3 C4 C5 C6 C7
+> Q4
+> Figure 7: Usage rate of each grading criterion, per question, for the Analysis examination ( N=437 copies, gemini-3.8-flash ). The corresponding distributions for Algebra, Trigonometry, and Geometry are reported in Appendix B.
+
+criteria—that could be attached interchangeably to many copies. Measuring the pedagogical usefulness of feedback ultimately requires judgments from students and instructors, which we leave for future work (Section 5). Here, we evaluate a necessary condition for usefulness that can be measured at scale without human annotation: specificity ,i.e., whether the feedback written for a copy can be told apart from the feedback written for other copies of the same question, given only the student’s answer. We frame specificity as an identification task on Question 1 of the Trigonometry examination. We use the feedback generated by gemini-3.8-flash for all 442 copies during the grading run analyzed for RQ1. For each copy, a multimodal LLM judge, gemini-3.8-flash , receives the cropped image of the student’s answer together with n
+
+candidate feedbacks: the copy’s own feedback and n − 1 distractors drawn at random, from the feedbacks of the 441 other copies. The candidates are shu ffl ed and labelled with letters, and the judge is asked to rank all n feedbacks from the most to the least appropriate for this answer, based on what the student actually wrote (methods, computations, errors, missing or present steps, and final results). Importantly, although LLM evaluators can exhibit self-preference bias when comparing their own outputs against texts authored by humans or other models (Zheng et al., 2023; Panickssery et al., 2024), this bias is neutralized by construction in our within-model identification setup: because both the target feedback and all n − 1 distractors were generated by the exact same model ( gemini-3.8-flash ) under identical prompt instructions, superficial stylistic cues cannot distinguish the correct candidate, forcing the judge to rely on mathematical and semantic correspondence with the handwritten image. We repeat the task for n ∈ { 2, 3, 4, 5}, drawing 11 Human Run 1 Run 2 Run 3 Run 4 Human Run 1 Run 2 Run 3 Run 4                                              
+
+> r= 0.963 r= 0.966 r= 0.966 r= 0.962
+> MAD = 1.93 r= 0.990 r= 0.991 r= 0.991
+> MAD = 1.89 MAD = 0.64 r= 0.992 r= 0.991
+> MAD = 1.88 MAD = 0.59 MAD = 0.52 r= 0.993
+> MAD = 2.01 MAD = 0.61 MAD = 0.57 MAD = 0.54
+> μ= 16.2
+> (σ= 8.6 )
+> μ= 15.2
+> (σ= 8.6 )
+> μ= 15.1
+> (σ= 8.5 )
+> μ= 15.2
+> (σ= 8.6 )
+> μ= 15.1
+> (σ= 8.5 )
+
+Pairwise Concordance Matrix (/40 pts) (Upper: Pearson r | Lower: MAD)            
+
+> −6 −4 −2 0246
+> Pairwise Score Difference: Run j−Run i(/40 pts)
+> 010 20 30 40 50 60 70
+> Percentage of Run Pairs (%)
+
+Distribution of Pairwise Run-to-Run Score Shifts 
+
+Δ = Run j − Run i (/40 pts)             
+
+> 67.5% Run-pair Δ
+> Mean shift = -0.01 pt Figure 8: Pairwise run-to-run concordance across 4 independent grading runs of the Geometry examination ( N=435, /40 pts) with
+> gemini-3.8-flash : matrix of pairwise Pearson correlations (upper triangle) and Mean Absolute Di ff erences (MAD, lower triangle) between the human baseline and the 4 runs, with each grader’s mean and standard deviation on the diagonal (left), and distribution of pairwise score shifts
+> ∆ = Run j−Run iacross 2 ,610 run pairs (right).
+
+new distractors for each n, which yields 4 × 442 = 1,768 trials, all of which returned a valid ranking. We report two metrics: the top-1 accuracy , i.e., the share of copies for which the judge ranks the copy’s own feedback first, and the mean reciprocal rank (MRR) of the copy’s own feedback, which also credits near misses. A judge ranking the candidates at random achieves an expected accuracy of 1 /n and an expected MRR of 1
+
+> n
+
+Pnj=1 1 
+
+> j
+
+. The 95% confidence intervals (CIs) are obtained with a percentile bootstrap over copies (2 ,000 resamples). Figure 6 shows that the judge recovers the copy’s own feedback far above chance for every n. With two candidates, the correct feedback is selected for 95 .9% of the copies (95% CI [94 .1, 97 .7]) and, with five candidates, accuracy remains at 89 .6% (95% CI [86 .7, 92 .3]). The MRR follows the same trend, decreasing only from 0 .980 (95% CI [0 .971 , 0.989]) at n = 2 to 0 .944 (95% CI [0 .928 , 0.959]) at n = 5, against chance levels of 0 .750 and 0 .457. When the judge misses, it usually ranks the correct feedback second (38 of the 46 errors at n = 5), so that the copy’s own feedback is among the top two candidates for 98 .2% of the copies even with five candidates. These results indicate that the generated feedback is specific to each student’s answer rather than a generic restatement of the grading criteria: it reflects the particular derivation, errors, and omissions of each copy, to the point that it can be matched back to that copy with high reliability. The residual confusions are concentrated on near-identical, nearly complete solutions, for which similar feedback is expected and pedagogically harmless. 
+
+4.3. Criterion Usage (RQ4) 
+
+To address our fourth research question (RQ4)—whether the multimodal LLM actively and meaningfully uses all defined criteria across the cohort rather than collapsing onto a subset of coarse items—we analyze the usage rate 
+
+of every criterion for gemini-3.8-flash , i.e., the share of copies in which the criterion is validated. Across all 94 criteria of the four examinations, every criterion is actively used, with validation rates ranging from 3 .4% to 92 .7%; no criterion is ever satisfied on all copies or on none (the criterion usage distributions for Algebra, Trigonometry, and Geometry are provided in Appendix B). Figure 7 illustrates this behavior on the Analysis examination (30 criteria across four questions). Even the rarest criterion—the final result of the second journey in Question 2 ( C7 )—is validated on 15 of the 437 copies (3 .4%), whereas the two most frequently validated criteria—identifying the function’s domain in Question 1 ( C1 , 90 .2%) and stating the basic physical and financial relations in Question 2 ( C1 , 92 .7%)—are still missed by 7% to 10% of the cohort. No criterion is therefore redundant, tailored to an isolated script, or granted indiscriminately. 12 0 50 100 150 200 250 300 350 400 
+
+Student Copies Ordered by 4-Run Mean Score (Rank 1 to 435) 
+
+> −4 −2 024
+> Score Deviation
+> Si, m −̄  Si (pts)
+
+Copy-Level Score Deviation From 4-Run Mean ( N = 435 Copies Ordered by Mean AI Score)       
+
+> 10/40 20/40 (Pass) 30/40
+> 02468
+
+4-Run Score Range: Max − Min (/40 pts) 
+
+> 050 100 150 200
+> Number of Copies
+
+Distribution of 4-Run Score Range           
+
+> 4-run score range Mean Range = 1.06 pt
+> 0/4 pass 1/4 pass 2/4 pass 3/4 pass 4/4 pass 020 40 60
+> Percentage of Copies (%)  65.3% (n= 284 )1.8% (n= 8 )1.6% (n= 7 )1.8% (n= 8 )29.4% (n= 128 )
+
+Pass/Fail Decision Repeatability Figure 9: Copy-level score spread across the 4 independent grading runs on Geometry ( N = 435): individual student min–max score deviations from each copy’s 4-run mean score ordered by mean score with vertical score-threshold markers at 10 /40, 20 /40 (pass), and 30 /40 (top), distribution of the 4-run score range max − min per copy (bottom left), and repeatability of the pass /fail classification ( ≥ 20 /40 pts) across the 4 runs (bottom right). 
+
+Moreover, the usage profile within each question reflects its pedagogical structure. In sequential multi-step problems where each step builds on the previous ones, validation rates decrease steadily along the resolution path so that later criteria discriminate among the strongest copies: in Figure 7, usage drops from 90 .2% for the domain ( C1 ) down to 23%–31% for the final asymptotic and graph-sketching steps ( C10 –C12 ) in Question 1 (function study), and from 92 .7% for the initial model setup ( C1 ) down to 17 .4% and 3 .4% for setting up and solving the system of the second journey ( C6 –C7 ) in Question 2 (maritime transport cost optimization). In contrast, when a question comprises more independent parts—such as Question 4 in Figure 7, where criteria C5 and C6 evaluate a separate sub-problem after a harder intermediate step ( C4 ), or in exercises composed of independent short items—usage rates reflect the intrinsic di ffi culty of each sub-question rather than its position. 
+
+4.4. Run-to-Run Grading Stability (RQ5) 
+
+Because LLM inference involves stochastic sampling and high-dimensional visual-textual reasoning, a critical requirement for high-stakes educational assessment is test-retest reliability (RQ5): if the exact same examination cohort is graded multiple times independently by the same model, do individual students receive consistent grades, or does stochasticity introduce unacceptable occasion noise? To answer this question, we executed M = 4 completely independent grading runs of the entire Geometry examination ( N = 435 copies, 4 questions, 28 rubric criteria, scale 
+
+/40 points) using gemini-3.8-flash .
+
+Pairwise Run-to-Run Concordance and Macro-Level Stability. Figure 8 summarizes the consistency across all 42
+
+ = 6pairs of independent runs (6 × 435 = 2,610 copy-level comparisons). At the cohort level, the four runs exhibit virtually identical global alignment with the human baseline: the AI mean score across the 435 copies fluctuates by less than 0 .113 point across runs ( μ = 15 .16, 15 .09, 15 .18, and 15 .10 /40 pts for Runs 1 to 4), Pearson correlation with human graders remains tightly within r ∈ [0 .9617 , 0.9663], and MAE versus human graders stays within [1 .88 , 2.01] pts. Averaging the scores across the 4 runs yields a slight ensemble gain against the human baseline ( r = 0.9673, MAE = 1.87 pts). Comparing the AI runs directly against one another reveals exceptionally high test-retest reliability: 
+
+• The single-run Intraclass Correlation Coe ffi cient (two-way random e ff ects, absolute agreement; Shrout and Fleiss, 1979) is ICC(2 , 1) = 0.9912 (ICC(2 , 4) = 0.9978 for the 4-run average), well above the 0 .90 threshold for excellent reliability (Koo and Li, 2016), while the mean pairwise Pearson correlation between any two runs is 
+
+r = 0.9913 (ranging from 0 .9902 to 0 .9925). 
+
+• As shown in the lower triangle of the matrix in Figure 8 (left), the mean pairwise Mean Absolute Di ff erence (MAD) between two independent runs is only 0.578 pt on the 40-point scale (1 .4% of the maximum grade)—more than three times smaller than the discrepancy between AI and human graders (MAE ≈ 1.9 pts). 
+
+• Across all 2 ,610 pairwise copy comparisons (Figure 8, right), the score shift ∆ = Run j − Run i is symmetrically centered at zero (mean shift = −0.01 pt, SD = 1.14 pt): in 67 .5% of run pairs, the student receives the exact same total score (∆ = 0) out of 40 points, and in 77 .2% of pairs the di ff erence is at most 1 .0 pt (2 .5% of the scale). 
+
+Copy-Level Score Range and Pass /Fail Repeatability. To examine how run-to-run variability a ff ects individual students across all four runs simultaneously, Figure 9 plots the minimum-to-maximum score range Range i = max m∈{ 1.. 4} S i,m −
+
+min m∈{ 1.. 4} S i,m for each of the 435 copies. Remarkably, 49 .0% of students (213 /435) achieve exact 4 /4 unanimity 
+
+(Range = 0 pt), receiving the exact same total score across all four independent executions. The mean 4-run range across the entire cohort is only 1 .06 pts (median = 1.0 pt), with a mean within-copy standard deviation of σ = 0.52 pt. Overall, 59 .5% of copies vary by at most 1 .0 pt across the four runs, 87 .1% (379 /435) vary by at most 2 .0 pts (5% of the exam scale), and 93 .1% (405 /435) vary by at most 3 .0 pts. From a decision-making perspective, the bottom-right panel of Figure 9 evaluates the stability of binary pass /fail outcomes at the o ffi cial 20 /40 threshold. Across all four grading runs, 94 .7% of candidates (412 /435) receive a unanimous 4 /4 classification (65 .3% unanimous fail and 29 .4% unanimous pass). Only 23 copies (5 .3%) experience a split pass /fail outcome across the four runs, and their mean AI score is 19 .88 /40—confirming that pass /fail flips are strictly confined to borderline scripts sitting immediately on the 20 .0-point cuto ff .
+
+Criterion-Level Decision Repeatability. Finally, we examine the microscopic source of run-to-run variance across all 28 criteria × 435 copies = 12 ,180 Boolean criterion evaluations per run on the Geometry examination (the per-criterion breakdown is provided in Appendix B). At the cohort level, the validation rates of all 28 criteria are virtually indistinguishable across Runs 1 to 4. At the individual copy-criterion level, the mean pairwise agreement across the 6 run pairs is 98 .39 %, and 97 .07 % of all 12 ,180 copy-criterion pairs achieve unanimous 4 /4 agreement across all four runs; only 2 .09% result in a 3-vs-1 split and 0 .84% in a 2-vs-2 tie. The few criteria with slightly lower 4-run unanimity (88 .3% and 91 .5%) belong to an open-ended synthetic geometry proof (Question 3) where the model must judge the su ffi ciency of a student’s written geometric argumentation, whereas criteria assessing algebraic equations, coordinates, or exact numerical values in Questions 1, 2, and 4 routinely exceed 96%–100% unanimity. In short, decomposing grading into explicit binary criteria makes multimodal LLM evaluation highly repeatable, with residual stochasticity restricted to genuinely ambiguous handwritten arguments. 
+
+5. Limitations and Future Work 
+
+First, our spatial decomposition strategy relies on cropping each student’s answer from a predefined bounding box on the structured examination template. While this isolates question-level context and prevents cross-question halo e ff ects, an operational limitation arises when a student crosses out their workspace and writes the continuation of their solution outside the designated box, in the margins, or on an unlinked scratch page. In production deployments, handling such out-of-box responses requires either automated anomaly detection (e.g., flagging scripts where the model detects a pointer to another page or an unexpected zero score) or human review of flagged copies. Second, although the pipeline automates the evaluation of thousands of scripts, its accuracy remains bounded by the clarity of the additive rubric Cq. Converting implicit or mixed positive /negative human grading grids into self-contained, 14 strictly positive criteria requires a brief upfront calibration phase by the instructor on a handful of sample copies (4 to 5 copies per question in our study) to verify that alternative valid resolution paths are properly covered. Third, our evaluation of the generated feedback (RQ3) measures its copy-level specificity rather than its direct pedagogical impact on student learning. Establishing that the feedback actually helps learners correct their mis-conceptions requires dedicated follow-up studies—such as measuring instructors’ ratings of mathematical accuracy, conducting functional repair tests where students (or simulated student models) revise their flawed solutions using only the feedback, and evaluating perceived usefulness with student cohorts across all questions and subjects. Finally, the current set of examinations, the students’ handwritten answers, and the grading prompts are all in French and focus on university-level mathematics. While the proposed multimodal grading methodology is language-agnostic, further empirical validation across other languages, educational levels, and non-STEM disciplines is left for future work. 
+
+6. Conclusion 
+
+While the proliferation of generative AI has reinforced the importance of supervised pen-and-paper examinations for assessing authentic student reasoning, manual grading at scale remains constrained by time costs, rater fatigue, sequential contrast e ff ects, and both inter-rater and intra-rater noise. In this paper, we presented and evaluated a stateless multimodal LLM grading methodology that addresses these limitations by evaluating spatially cropped question responses against strictly additive rubric criteria ( wi > 0). Through a single schema-constrained model call per question followed by deterministic external score summation, the pipeline decouples semantic evaluation from numerical arithmetic and simultaneously generates auditable examiner justifications and individualized formative feedback for students. Our empirical evaluation on the June 2026 civil engineering entrance examination in mathematics at UCLouvain (1 ,752 handwritten copies across Geometry, Trigonometry, Analysis, and Algebra) demonstrates that frontier multi-modal models such as gemini-3.8-flash align closely with multi-grader human reference scores ( r ∈ [0 .92 , 0.97], CCC ∈ [0 .91 , 0.96], and MAE between 4 .7% and 7 .1%), actively utilize the full spectrum of rubric criteria, and outperform compact open-weights alternatives ( glm-5.3-flash ) on complex multi-step derivations. The generated feedback is also specific to each student’s answer: an LLM judge recognizes the feedback written for a copy among five candidates in 89 .6% of cases (chance level: 20%), with residual confusions confined to near-identical, nearly complete solutions. Furthermore, four independent grading runs on the Geometry exam confirm high test-retest stability (ICC(2 , 1) = 0.9912, mean pairwise di ff erence of 0 .58 /40 pts, and 97 .1% four-run criterion unanimity). Taken together, these findings indicate that criterion-based multimodal LLM grading can provide reliable, low-cost, and transparent evaluation of complex handwritten STEM assessments while delivering individualized formative feedback at scale. 15 Appendix A. Structured JSON Input and Output for the Illustrative Example 
+
+This appendix reports the exact JSON structures exchanged with the multimodal LLM for the illustrative Trigonom-etry question (sin 2(4 x) + cos 4(2 x) = 1, worth 8 .0 points) presented in Section 2.2. 
+
+Appendix A.1. JSON Schema Enforced at Inference 
+
+To ensure deterministic parsing, the multimodal LLM is constrained via structured output decoding to adhere to the following JSON schema dynamically generated from the question’s criterion labels: 
+
+{"type": "OBJECT", "properties": { "JUSTIFICATION": { "type": "STRING" }, "FEEDBACK": { "type": "STRING" }, "C1_Double_Angle": { "type": "BOOLEAN" }, "C2_Factorization": { "type": "BOOLEAN" }, "C3_Solve_Case1": { "type": "BOOLEAN" }, "C4_Solve_Case2": { "type": "BOOLEAN" }, "C5_Synthesis_and_kZ": { "type": "BOOLEAN" } }, "required": [ "JUSTIFICATION", "FEEDBACK", "C1_Double_Angle", "C2_Factorization", "C3_Solve_Case1", "C4_Solve_Case2", "C5_Synthesis_and_kZ" ]}
+
+Appendix A.2. Raw JSON Response Returned by gemini-3.8-flash 
+
+For the cropped handwritten student answer shown in Figure 2, gemini-3.8-flash returns the following raw JSON payload (rendered visually in Figure 3): 
+
+{"JUSTIFICATION": "The student correctly applies the double-angle formula $\sin(4x) = 2\sin(2x)\cos(2x)$ to get $\sinˆ2(4x) = 4\sinˆ2(2x)\cosˆ2(2x)$ and substitutes it into the original equation (C1 is met). The student rewrites $1 - \cosˆ4(2x)$ as $\sinˆ2(2x)(1 + \cosˆ2(2x))$ and successfully factors the equation to obtain $\sinˆ2(2x)[3\cosˆ2(2x) - 1] = 0$ (C2 is met). Case 1 is solved correctly, yielding $x = k\frac{\pi}{2}$ with $k \in \mathbb{Z}$ (C3 is met). However, in Case 2, the student writes $\cosˆ2(2x) = \frac{1}{3} \iff \cos(2x) = \frac{\sqrt{3}}{3}$, missing the negative root $\cos(2x) = -\frac{\sqrt{3}}{3}$. Consequently, the solutions generated with period $+k\pi$ miss the negative-root branches (which would have yielded $\pm \frac{1}{2} \arccos(\frac{\sqrt{3}}{3}) + k\frac{\pi}{2}$). Thus, C4 is not met. Finally, the synthesis of the set $S$ and the explicit condition $k \in \mathbb{Z}$ are properly presented (C5 is met).", "FEEDBACK": "The student demonstrated a clear and structured approach to transforming and factoring the trigonometric equation, and solved Case 1 perfectly. However, in Case 2, when taking the square root of $\cosˆ2(2x) = \frac{1}{3}$, the student omitted the negative root $\cos(2x) = -\frac{\sqrt{3}}{3}$. Taking both signs into account would have yielded the full set of solutions $x = \pm \frac{1}{2} \arccos(\frac{\sqrt{3}}{3}) + k\frac{\pi}{2}$ for $k \in \mathbb{Z}$. The student should be cautious not to omit the $\pm$ when solving equations of the form $Xˆ2 = c$.", "C1_Double_Angle": true, "C2_Factorization": true, "C3_Solve_Case1": true, "C4_Solve_Case2": false, "C5_Synthesis_and_kZ": true }
+
+16 Appendix B. Additional Empirical Figures 
+
+This appendix provides the supplementary figures referenced in Section 4: the copy-level total score scatter plots for the Algebra and Trigonometry examinations (Figures B.10 and B.11), the criterion usage distributions for Algebra, Trigonometry, and Geometry (Figures B.12, B.13, and B.14), and the criterion-level stability across the 4 independent runs on Geometry (Figure B.15). 0 5 10 15 20 
+
+Human Score 
+
+0.0 2.5 5.0 7.5 10.0 12.5 15.0 17.5 20.0 
+
+> GLM 5.3 Flash Score
+
+Algebra — GLM 5.3 Flash vs. Human (/20 pts)       
+
+> Exam copies ( N= 438 )Perfect agreement ( y=x)Linear fit: y= 0.85 x+ 2.48
+
+0 5 10 15 20 
+
+Human Score 
+
+0.0 2.5 5.0 7.5 10.0 12.5 15.0 17.5 20.0 
+
+> Gemini 3.8 Flash Score
+
+Algebra — Gemini 3.8 Flash vs. Human (/20 pts)       
+
+> Exam copies ( N= 438 )Perfect agreement ( y=x)Linear fit: y= 0.92 x+ 0.61
+> 012345
+> Absolute Error  |AI − Human|  (/20 pts)
+> 012345
+> Absolute Error  |AI − Human|  (/20 pts)
+
+Figure B.10: Total score scatter plot and linear regression on the Algebra examination ( N = 438, scale /20 pts) for glm-5.3-flash (left) and 
+
+gemini-3.8-flash (right) against human Gradescope scores. 0 5 10 15 20 
+
+Human Score 
+
+0.0 2.5 5.0 7.5 10.0 12.5 15.0 17.5 20.0 
+
+> GLM 5.3 Flash Score
+
+Trigonometry — GLM 5.3 Flash vs. Human (/20 pts)       
+
+> Exam copies ( N= 442 )Perfect agreement ( y=x)Linear fit: y= 0.74 x+ 3.65
+
+0 5 10 15 20 
+
+Human Score 
+
+0.0 2.5 5.0 7.5 10.0 12.5 15.0 17.5 20.0 
+
+> Gemini 3.8 Flash Score
+
+Trigonometry — Gemini 3.8 Flash vs. Human (/20 pts)       
+
+> Exam copies ( N= 442 )Perfect agreement ( y=x)Linear fit: y= 0.95 x− 0.20
+> 012345
+> Absolute Error  |AI − Human|  (/20 pts)
+> 012345
+> Absolute Error  |AI − Human|  (/20 pts)
+
+Figure B.11: Total score scatter plot and linear regression on the Trigonometry examination ( N = 442, scale /20 pts) for glm-5.3-flash (left) and 
+
+gemini-3.8-flash (right) against human Gradescope scores. 
+
+17 C1 C2 C3 C4 C5 C6 C7 
+
+00.25 0.5 0.75 1
+
+> Usage rate
+
+Q1       
+
+> C1 C2 C3 C4 C5 C6 C7
+
+Q2     
+
+> C1 C2 C3 C4 C5
+
+Q3 Figure B.12: Usage rate of each grading criterion, per question, for the Algebra examination ( N = 438 copies, gemini-3.8-flash ). C1 C2 C3 C4 C5 C6 C7 
+
+00.25 0.5 0.75 1
+
+> Usage rate
+
+Q1     
+
+> C1 C2 C3 C4 C5
+
+Q2     
+
+> C1 C2 C3 C4 C5
+
+Q3 
+
+Figure B.13: Usage rate of each grading criterion, per question, for the Trigonometry examination ( N = 442 copies, gemini-3.8-flash ). C1 C2 C3 C4 C5 C6 C7 
+
+00.25 0.5 0.75 1
+
+> Usage rate
+
+Q1       
+
+> C1 C2 C3 C4 C5 C6 C7
+
+Q2    
+
+> C1 C2 C3 C4
+
+Q3         
+
+> C1 C2 C3 C4 C5 C6 C7 C8 C9 C10
+
+Q4 
+
+Figure B.14: Usage rate of each grading criterion, per question, for the Geometry examination ( N = 435 copies, gemini-3.8-flash ). 
+
+18 020 40 60 80 100 
+
+> Usage Rate (%)
+
+Q1 Q2 Q3 Q4 
+
+Criterion Usage Rate (%) Across All 28 Rubric Criteria and 4 Independent Runs (Geometry, N = 435 )
+
+Run 1 Run 2 Run 3 Run 4 
+
+> Q1.C1 Q1.C2 Q1.C3 Q1.C4 Q1.C5 Q1.C6 Q1.C7 Q2.C1 Q2.C2 Q2.C3 Q2.C4 Q2.C5 Q2.C6 Q2.C7 Q3.C1 Q3.C2 Q3.C3 Q3.C4 Q4.C1 Q4.C2 Q4.C3 Q4.C4 Q4.C5 Q4.C6 Q4.C7 Q4.C8 Q4.C9 Q4.C10
+
+86 88 90 92 94 96 98 100 
+
+> Agreement Rate (%)
+
+Criterion-Level Decision Repeatability Across 28 Criteria × 435 Copies = 12,180 Evaluations (3-vs-1 = 2.09%, 2-vs-2 = 0.84%) 
+
+Mean Pairwise Agreement Across 6 Run Pairs (Overall Mean = 98.39%) Unanimous 4-Run Agreement: 4/4 Identical (Overall Mean = 97.07%) Figure B.15: Criterion-level stability across the 4 independent runs on Geometry (28 criteria ×435 copies = 12 ,180 criterion evaluations per run): usage rate of each criterion across runs (top) and criterion-level decision repeatability showing mean pairwise agreement and 4 /4 unanimous agreement (bottom). 
+
+19 References 
+
+Andrade, H.G., 2005. Teaching with rubrics: The good, the bad, and the ugly. College Teaching 53, 27–31. Baidoo-Anu, D., Owusu Ansah, L., 2023. Education in the era of generative artificial intelligence (AI): Understanding the potential benefits of ChatGPT in promoting teaching and learning. Journal of AI 7, 52–62. doi: 10.61969/jai. 1337500 .Baldiga, K., 2014. Gender di ff erences in willingness to guess. Management Science 60, 434–448. Black, P., Wiliam, D., 1998. Assessment and classroom learning. Assessment in Education: Principles, Policy & Practice 5, 7–74. Bloxham, S., Den-Outer, B., Hudson, J., Price, M., 2016. Let’s stop the pretence of consistent marking: exploring the multiple limitations of assessment criteria. Assessment & Evaluation in Higher Education 41, 466–481. Briggs, D., 1980. A study of the influence of handwriting upon grades using examination scripts. Educational Review 32, 186–193. doi: 10.1080/0013191800320207 .Brookhart, S.M., Chen, F., 2015. The quality and e ff ectiveness of descriptive rubrics. Educational Review 67, 343–368. Burrows, S., Gurevych, I., Stein, B., 2015. The eras and trends of automatic short answer grading. International Journal of Artificial Intelligence in Education 25, 60–117. doi: 10.1007/s40593-014-0026-8 .Cotton, D.R.E., Cotton, P.A., Shipway, J.R., 2024. Chatting and cheating: Ensuring academic integrity in the era of ChatGPT. Innovations in Education and Teaching International 61, 228–239. Daly, J.A., Dickson-Markman, F., 1982. Contrast e ff ects in evaluating essays. Journal of Educational Measurement 19, 309–316. doi: 10.1111/j.1745-3984.1982.tb00136.x .Ferrag, M.A., Tihanyi, N., Debbah, M., 2026. From LLM reasoning to autonomous AI agents: A comprehensive review. IEEE Access 14, 84237–84285. doi: 10.1109/ACCESS.2026.3698694 .Jonsson, A., Svingby, G., 2007. The use of scoring rubrics: Reliability, validity and educational consequences. Educational Research Review 2, 130–144. Kahneman, D., Sibony, O., Sunstein, C.R., 2021. Noise: A Flaw in Human Judgment. Little, Brown Spark, New York. Kasneci, E., Seßler, K., Küchemann, S., Bannert, M., Dementieva, D., Fischer, F., Gasser, U., Groh, G., Günnemann, S., Hüllermeier, E., et al., 2023. ChatGPT for good? on opportunities and challenges of large language models for education. Learning and Individual Di ff erences 103, 102274. Klein, J., Taub, D., 2005. The e ff ect of variations in handwriting and print on evaluation of student essays. Assessing Writing 10, 134–148. doi: 10.1016/j.asw.2005.05.002 .Koo, T.K., Li, M.Y., 2016. A guideline of selecting and reporting intraclass correlation coe ffi cients for reliability research. Journal of Chiropractic Medicine 15, 155–163. doi: 10.1016/j.jcm.2016.02.012 .Kortemeyer, G., Nöhl, J., Onishchuk, D., 2024. Grading assistance for a handwritten thermodynamics exam using artificial intelligence: An exploratory study. Physical Review Physics Education Research 20, 020144. doi: 10. 1103/PhysRevPhysEducRes.20.020144 .Leacock, C., Chodorow, M., 2003. C-rater: Automated scoring of short-answer questions. Computers and the Humanities 37, 389–405. Mahshanian, A., Shahnazari, M., 2020. The e ff ect of raters’ fatigue on scoring EFL writing tasks. Indonesian Journal of Applied Linguistics 10, 1–13. doi: 10.17509/ijal.v10i1.24956 .20 Malou ff , J.M., Thorsteinsson, E.B., 2016. Bias in grading: A meta-analysis of experimental research findings. Australian Journal of Education 60, 245–256. Millman, J., Bishop, C.H., Ebel, R.L., 1965. An analysis of test-wiseness. Educational and Psychological Measurement 25, 707–726. Panadero, E., Jonsson, A., 2013. The use of scoring rubrics for formative assessment purposes revisited: A review. Educational Research Review 9, 129–144. Panickssery, A., Bowman, S.R., Feng, S., 2024. LLM evaluators recognize and favor their own generations, in: Advances in Neural Information Processing Systems, pp. 68772–68802. Piéron, H., 1963. Examens et docimologie. Presses Universitaires de France, Paris. Sadler, D.R., 1989. Formative assessment and the design of instructional systems. Instructional Science 18, 119–144. Sadler, D.R., 2009. Indeterminacy in the use of preset criteria for assessment and grading. Assessment & Evaluation in Higher Education 34, 159–179. doi: 10.1080/02602930801956059 .Shrout, P.E., Fleiss, J.L., 1979. Intraclass correlations: Uses in assessing rater reliability. Psychological Bulletin 86, 420–428. doi: 10.1037/0033-2909.86.2.420 .Shute, V.J., 2008. Focus on formative feedback. Review of Educational Research 78, 153–189. Singh, A., Karayev, S., Gutowski, K., Abbeel, P., 2017. Gradescope: a fast, flexible, and fair system for scalable assessment of handwritten work, in: Proceedings of the fourth (2017) acm conference on learning@ scale, pp. 81–88. Spear, M., 1997. The influence of contrast e ff ects upon teachers’ marks. Educational Research 39, 229–233. doi: 10.1080/0013188970390209 .Starch, D., Elliott, E.C., 1913. Reliability of grading work in mathematics. The School Review 21, 254–259. Sweller, J., 1988. Cognitive load during problem solving: E ff ects on learning. Cognitive Science 12, 257–285. Xie, J., Chen, Z., Zhang, R., Li, G., 2025. Large multimodal agents: A survey. Visual Intelligence 3, 24. Yan, Y., Su, J., He, J., Fu, F., Zheng, X., Lyu, Y., Wang, K., Wang, S., Wen, Q., Hu, X., 2025. A survey of mathematical reasoning in the era of multimodal large language model: Benchmark, method & challenges, in: Findings of the Association for Computational Linguistics: ACL 2025, Association for Computational Linguistics. pp. 11798–11827. doi: 10.18653/v1/2025.findings-acl.614 .Zhao, W.X., Zhou, K., Li, J., Tang, T., Dong, Z., Hou, Y., Zhang, B., Min, Y., Zhang, J., Liu, P., et al., 2026. A survey of large language models. Frontiers of Computer Science 20, 2012627. Zheng, L., Chiang, W.L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z., Li, Z., Li, D., Xing, E.P., Zhang, H., Gonzalez, J.E., Stoica, I., 2023. Judging LLM-as-a-judge with MT-Bench and Chatbot Arena, in: Advances in Neural Information Processing Systems, pp. 46595–46623. 21

@@ -1,0 +1,825 @@
+Title: EduGraph: A Data Infrastructure Connecting Curriculum Knowledge and Learner Evidence for Teaching Agents
+
+URL Source: https://arxiv.org/pdf/2611.37200v1
+
+Published Time: Mon, 30 Nov 2026 04:49:06 GMT
+
+Number of Pages: 20
+
+Markdown Content:
+# EduGraph: A Data Infrastructure Connecting Curriculum Knowledge and Learner Evidence for Teaching Agents 
+
+## Hexuan Jin 1*, Xinglong Xu 1∗, Yuxia Zhu 2∗, Caijun Jia 1, Bihui Yu 1, Asher Qin 3†, Cheng Tan 3†
+
+> 1
+
+## University of Chinese Academy of Sciences 2Peking University 3Tencent 
+
+## Abstract 
+
+Teaching agents need to connect curriculum expectations with evidence of individual learning. However, curriculum standards, textbook catalogs, and learner observations are organized around different knowledge units, making their relationships difficult to establish and maintain. We present EduGraph, a data infrastructure that uses curriculum stan-dards as the central anchor to construct a shared and ver-sioned concept space, onto which 527 textbook volumes from 18 publishers and editions are mapped as publisher-specific views. The knowledge space spans the K–12 education sys-tem, covering 5,269 teachable concepts from primary, junior, and senior education across ten subjects. It further orga-nizes 4,882 prerequisite relations among concepts to rep-resent structured learning paths across educational stages. Building on this unified foundation, EduGraph grounds each learning observation in two distinct roles: the concept tar-geted by the question and, when the evidence supports one, the learner issue it exposes. These groundings are recorded as append-only evidence and projected into a replayable learner state. An agent-facing interface exposes curriculum knowledge and learner state to teaching agents. Through re-source audits, grounding evaluations, and teaching-decision assessments, we demonstrate how EduGraph provides a reusable data foundation that agents can directly consume or integrate with existing memory. 
+
+Code Website 
+
+## 1. Introduction 
+
+Teaching agents must interpret learner interactions and deter-mine how instruction should proceed, whether to continue an explanation, revisit a prerequisite, or probe understanding. Such decisions require more than the immediate response: agents need to locate the question within the broader cur-riculum and relate the learner’s response to accumulated evidence. For example, an incorrect answer to a fraction addition problem does not necessarily reveal the underlying 
+
+> *Equal contribution
+> †Corresponding author
+
+difficulty. The issue may concern the target concept, a prereq-uisite, or remain indeterminable from the available evidence. Thus, effective teaching requires connecting curricular ex-pectations with evidence of individual learning. Recent tu-toring systems have explored pedagogical planning based on demonstrations, feedback, and dialogue [20, 23, 25], while long-term tutoring benchmarks distinguish evidence acquisi-tion, learner-state diagnosis, and action selection [21]. De-spite these advances, the educational data needed to support such capabilities remains fragmented and lacks a unified rep-resentation of curriculum knowledge and learner evidence. As illustrated in Figure 1, existing educational data faces three fundamental challenges: (1) Curriculum knowledge is fragmented across educational resources. Although curriculum standards define what students should learn, text-books from different publishers and editions vary in concept naming, organization, and grade placement, making it dif-ficult to establish shared knowledge identities and learning paths. (2) Learner observations are inherently ambigu-ous. A question identifies its target concept, but the learner’s actual difficulty may lie in a prerequisite or remain inde-terminable from the available evidence. (3) Curriculum knowledge and learner evidence remain disconnected. 
+
+Without a shared representation linking curricular concepts to questions and learner observations, evidence cannot be associated with the same knowledge concepts. Consequently, teaching agents lack a unified understanding of both what should be learned and what a learner has demonstrated. We present EduGraph, a data infrastructure that con-nects curriculum knowledge with learner evidence through a shared, versioned concept space. EduGraph uses curriculum standards as the central anchor to organize K12 knowledge across subjects and educational stages, mapping textbook catalogs from different publishers and editions onto shared concept identities as publisher-specific views. Prerequisite relations further organize concepts into structured learning paths. Building on this foundation, EduGraph introduces dual-role grounding to distinguish the question target, which identifies what an item assesses, from the learner issue, which identifies the concept or prerequisite supported by the learner’s evidence. The two roles are grounded sepa-1arXiv:2611.37200v1 [cs.AI] 27 Nov 2026 rately, with abstention when evidence is insufficient. The resulting groundings are stored as append-only evidence and projected into a deterministic, replayable learner state. An agent-facing interface exposes curriculum position, prereq-uisite relations, and supporting evidence to teaching agents. Our work bridges educational knowledge graphs and agent-based tutoring. Existing graphs organize curriculum concepts and relations [24, 28, 36], while tutoring systems use demonstrations, feedback, and dialogue for pedagogical planning [20, 23, 25]. Long-term tutoring benchmarks fur-ther emphasize the connection between evidence acquisition, learner-state diagnosis, and teaching action selection [21]. However, a unified data foundation connecting standards-aligned curriculum knowledge with individual learning ev-idence remains underexplored. EduGraph addresses this gap through a shared concept space and persistent learner evidence, providing structured context for teaching agents. We systematically evaluate EduGraph through studies of resource quality, knowledge grounding, and agent integra-tion. The results demonstrate its ability to organize educa-tional resources, connect curriculum concepts with learner evidence, and provide structured context for teaching agents with or without existing memory. Together, these findings establish EduGraph as a reusable data infrastructure that teaching agents can directly consume. Our contributions are summarized as follows: • We present EduGraph, a standards-anchored K12 data infrastructure that unifies curriculum knowledge across textbook publishers and editions. • We introduce dual-role grounding to distinguish question targets from learner issues, with append-only evidence and replayable states connecting individual learning observa-tions to curriculum knowledge. • We evaluate EduGraph across resource quality, knowledge grounding, and teaching-agent integration with different memory settings, with or without raw history. 
+
+## 2. Related Work 
+
+2.1. Knowledge Graphs and Data Infrastructure 
+
+Knowledge graph construction organizes heterogeneous text into consistent entities and relations through information extraction, schema induction, and entity consolidation [2, 34, 51]. Tree-KG uses textbook hierarchies to construct an initial graph and iteratively expands its relations [36].For integration across sources,ChatEA combines graph structure with language model reasoning to align equivalent entities across graphs [18]. To support graph expansion and reuse, construction and enrichment methods incorporate generation verification, expansion control, and conflict resolution to maintain the quality and consistency of new knowledge [3, 29]. Domain knowledge graphs connect textbooks, exercises, and multimodal materials through shared concepts while encoding curricular relations and learning objectives [28]. These graphs are also used to generate curriculum knowledge benchmarks, fine-tuning examples, and adaptive tutoring dialogues for evaluation and training [24, 49]. For knowledge access, RAPTOR enables hierarchical re-trieval [40], while graph-based retrieval methods combine textual and relational information for question answering and external memory [15, 17, 30]. Benchmarks evaluate joint re-trieval over text and relations, as well as graph construction, retrieval, and generation pipelines, distinguishing retrieval quality from downstream performance [46, 47]. This work focuses on mappings across resources, versioned knowledge access, and evidence traceability to provide a shared knowl-edge basis for maintaining learner states. 
+
+2.2. Learner Modeling and Knowledge Tracing 
+
+Learner modeling characterizes individual knowledge mas-tery and difficulties from learning records, while knowledge tracing models their evolution through interactions. Existing methods incorporate cognitive traits, prerequisite relations, and multiple levels of concept granularity [52, 55]. Semantic approaches combine language, behavioral representations, and cross-course concept graphs for diagnosis and knowl-edge transfer [9, 16, 26]. Interpreting learner evidence is essential for maintaining these representations. Student ques-tions and erroneous reasoning provide diagnostic cues, while benchmarks assess misconception understanding [5, 19, 53]. CIKT constructs learner profiles from historical performance and prediction feedback [22], while heterogeneous networks and learning communities support trajectory retrieval and comparison [11, 12]. ParLD continuously updates cognitive states through dialogue feedback [48]. Learner models also inform personalized teaching de-cisions, including review scheduling, adaptive exercise se-lection, and learning path planning through reinforcement learning [38, 44]. LongTutor separately evaluates historical evidence acquisition, knowledge state diagnosis, and teach-ing action selection to assess how models leverage long-term learning records for personalized tutoring [21]. In EduGraph, we separately ground problem targets and learner issues in a shared curriculum knowledge space, retain supporting ev-idence and revision links for traceability, and continuously maintain individual learner states across teaching sessions. 
+
+2.3. LLM-based Tutoring Agents 
+
+LLM tutors develop pedagogical strategies through demon-strations, error verification, and interaction feedback [7, 25]. Online reinforcement learning and preference optimiza-tion further improve teaching strategies and interaction effi-ciency [8, 43]. BIPED separates pedagogical action predic-tion from response generation, while ScaffoldLM combines stepwise planning with assessment-driven memory [20, 23]. LearnerCoMPASS uses cognitive diagnosis and prerequisite 21 Curriculum-side fragmentation     
+
+> one concept many names and positions Decimal–fraction conversion
+> PEP ’13 V2·U4
+> Grade 4
+> Jiangsu ’22 V1·U3 BNU ’22 V1·U5
+> Grade 5
+> Hebei ’22 V1·U3 Qingdao ’22 V1·U5 SHE ’22 V1·U6
+> Grade 3
+> 2
+
+Observation-side ambiguity ½ + ⅓ = ?      
+
+> target: fraction addition
+> 5/6 ✓no issue
+> 2/5 ✗
+> “just add tops and bottoms?”
+> fraction unit
+> a prerequisite the item never names
+> 2/5 ✗
+> no work shown
+> unclear
+> a wrong answer is not a diagnosis
+> 3
+
+Cross-side disconnection 
+
+> curriculum units
+> Standard item
+> a requirement
+> Textbook unit
+> a catalog position
+> Concept
+> a teachable unit
+> text match ≠ shared identity
+> evidence units
+> Homework photo
+> a free-text label
+> Practice log
+> a knowledge concept
+> Dialogue
+> a tutoring turn
+
+Teaching agent         
+
+> reads question, answer, history
+> question ½ + ⅓ = ? answer 2/5
+> turn “just add tops and bottoms?” history 14 earlier turns
+> label “fraction calc.”
+> 1What is the student learning
+
+?  
+
+> 2What has the student shown
+
+?  
+
+> 3What should be fixed next
+
+?    
+
+> Next teaching move — no grounded basis to choose
+> review prerequisite similar problem increase difficulty review earlier unit diagnostic probe
+> ?
+> continue explanation
+
+Figure 1. Three challenges in supporting teaching agents with educational data. (1) Curriculum-side fragmentation: Textbook editions differ in naming, organization, and grade placement. (2) Observation-side ambiguity: Learner difficulties may involve prerequisites or remain unclear. (3) Cross-side disconnection: Curriculum knowledge and learner evidence lack shared identities. 
+
+graphs for learning path planning, while REAT retrieves rel-evant teaching experience [42, 56]. SimClass coordinates instructional interactions across classroom roles [54]. Evaluation must distinguish tutoring output quality from subsequent learner responses. MRBench and MathTutor-Bench assess tutoring quality through pedagogical criteria and task capabilities [31, 32]. LongTutor connects evidence retrieval, state diagnosis, and teaching actions in a layered evaluation framework [21]. Student simulation studies ex-amine behavioral fidelity, dialogue generation conditioned on historical profiles, and code revisions following feedback, respectively [10, 35, 41]. This work examines the role of shared knowledge and state services in selecting teaching actions, with new interactions continually updating evidence and learner states to close the tutoring loop. 
+
+## 3. EduGraph 
+
+EduGraph connects curriculum knowledge and learner ev-idence in three layers. Shared Concept identities unify textbook views and prerequisite paths (Sec. 3.1). Role-specific grounding separates question targets from evidence-supported learner issues and accumulates a structured learner profile (Sec. 3.2). An agent-facing interface exposes both for teaching decisions with or without raw memory, so the agent can consult both layers together (Sec. 3.3). 
+
+3.1. Curriculum Knowledge Infrastructure 
+
+Because resources name, organize and place the same knowl-edge at different grades, a Concept cannot be referenced across resources by title or position alone. EduGraph anchors the knowledge space in common curriculum requirements, treats senior-school examination outlines as a supplementary alignment source, not standards, and represents each text-book as a view over shared Concepts; Figure 2 illustrates the construction. Let S be standard items, K Concepts, the smallest teachable, assessable and exercisable units, T
+
+Topics, and B textbook chapters. The conceptual core is 
+
+R = ( S, K, T, B, E cov , E ref , E pre , E tea ), (1) where COVERS ⊆ S × K records requirements that Concepts represent, REFINES ⊆ (K ∪ T ) × (K ∪ T ),
+
+PREREQUISITE ⊆ K × K, and TEACHES ⊆ B × K
+
+with a role attribute ( primary , mentioned or review ). A standard item is a requirement, not a Concept or teach-able unit, so COVERS records represented requirements without asserting total coverage. REFINES is a single-parent containment forest, and PREREQUISITE is a di-rected acyclic graph over Concepts; containment is never read as learning order, and a prerequisite need not contain its successor. Key points, exercises and typed facets (Skill, Problem Type, Misconception proxy) attach to Concepts as auxiliary records where supported, outside the conceptual core. Official table-of-contents chapters are mapped to exist-ing Concepts: each TEACHES endpoint is checked against the chapter and Concept records, and an unsupported match stays unmapped rather than creating an edition-specific key. Grade, volume and unit position are textbook-view metadata, not attributes of the Concept itself. Construction starts from China’s 2022 compulsory-education curriculum standards [33], with senior-school ex-amination outlines as supplementary alignment. Models propose Concepts, containment edges, prerequisite links and standard-to-Concept alignments; deterministic gates ad-mit proposals that satisfy the schema, REFINES forest and 3(a) Standards (b) Shared Concept network (c) Textbook views 
+
+Grades 3–4 
+
+> Recognise decimals, fractions and fraction add/subtract like-denominator fractions and one-decimal numbers.
+> COVERS 4 Concepts
+
+Grades 5–6 
+
+> Understand decimals, fractions and counting convert between decimals and fractions.
+> COVERS 4 Concepts
+> Other requirements …
+
+Decimals Fractions  
+
+> Decimal–fraction conversion
+> Base-ten numeration Fraction unit Counting units Decimal arithmetic Fraction arithmetic Fraction & decimal arithmetic Like-denominator & one-decimal add/sub. Multi-digit ×/÷ >10,000 Mixed decimal / fraction operations Consistency Fractions and decimals Factors / multiples Primes & composites
+> Division–fraction relationship Common factors (GCF) Common multiples (LCM)
+> Compare & add/sub.
+> Four operations Number operations Divisibility Integer mixed operations Number comparison Multiplication Abacus Comparison within 10,000 Numbers ≤10,000
+> Ratio Proportion
+> Proportional allocation Addition
+> Division Estimation
+> Calculator Meaning of numbers Integer multiplication and division Common quantitative relationships
+> Grades 3–4 Grades 5–6
+
+People’s Education Press 
+
+Fractions 
+
+Grade 3 
+
+> Volume 1
+> Unit order 8
+
+Decimals 
+
+Grade 3 
+
+> Volume 2
+> Unit order 7
+
+Decimal–fraction conversion 
+
+Grade 6 
+
+> Volume 1
+> Unit order 6
+
+Beijing Normal University 
+
+Decimals 
+
+Grade 3 
+
+> Volume 1
+> Unit order 8
+
+Fractions 
+
+Grade 3 
+
+> Volume 2
+> Unit order 6
+
+Decimal–fraction conversion 
+
+Grade 5  
+
+> Volume 1
+> Unit order 5
+> Other views
+> Jiangsu Phoenix
+> Grade 3 · Vol. 1 · Unit 7
+> Shanghai Education
+> Grade 3 · Vol. 1 · Unit 5
+> Hebei Education
+> Grade 3 · Vol. 1 · Unit 7
+> Qingdao
+> Grade 3 · Vol. 1 · Unit 8
+> Opposite order
+
+15.9%  
+
+> 25,587/161,124 pairs
+> Different grades
+
+29.4%    
+
+> 755/2,569 Concepts COVERS PREREQUISITE TEACHES Textbook order
+> units; units;
+
+Figure 2. Standards-anchored concept network and textbook views. (a) Curriculum standards define learning requirements and cover shared concepts. (b) A unified concept network connects knowledge through prerequisite relations across grades. (c) Publisher-specific textbook views map to shared concepts despite differences in teaching order and grade placement. 
+
+PREREQUISITE DAG. Because Concept keys are stable and renames or merges append aliases, references from ques-tions, exercises and evidence survive catalog edits. These identities form the shared coordinate system. 
+
+3.2. Learner Evidence Grounding and State 
+
+An observation answers two questions at once. The question target is the knowledge the item was designed to assess, a property of the problem. The learner issue is the difficulty the attempt evidences, a property of the learner’s evidence; it may lie in an unnamed prerequisite, or the evidence may locate nothing. A ranked list conflates them, so a salient problem word can stand in for a diagnosis. EduGraph grounds both roles of an observation x—a question, a response, or dialogue—in a five-type interface vocabulary: Concept, Skill, Problem Type, Prerequisite and Misconception proxy. The core provides shared Concept identities; Skill, Problem Type and Misconception proxy are auxiliary facets with Concept associations where sup-ported; Prerequisite denotes a Concept reached through a dependency edge. For role r ∈ { qt , li }, retrieval is scoped by subject, stage and topic and combines lexical, dense, alias, key-point and exercise channels over core and auxil-iary records. The target query uses the problem statement; the issue query uses the available response and dialogue, expands candidates to prerequisite ancestors and matches pitfall entries, producing a role-specific candidate set Cr (x).A candidate-constrained binder br (x, C r (x)) = ( σr , Σr , c r )
+
+returns a status σr ∈ { present , none , unclear }, an entity set 
+
+Σr ⊆ Cr (x) of at most three, and a confidence cr. Targets use Concepts, Skills or Problem Types; issues can use all five types. The binder may abstain: none means no candidate is supported, while unclear means the evidence cannot decide; a wrong answer alone establishes neither a misconception nor a specific prerequisite diagnosis. Each attempt is one learner’s evidence record e =(i, x, g qt , g li , y, n, e sup ): i is a unique identifier, x the ob-servation, gqt and gli the two role groundings, y an optional graded outcome, n the append position, and esup optionally points to an earlier record of the same learner being corrected. Records are immutable: corrections append revisions, and a revision chain that crosses learners or forms a cycle is rejected. The learner state after n records is the projection 
+
+Ln = Project( E≤n, R ), E≤n = {e1, . . . , e n}, (2) of one learner’s evidence prefix through the graph. Project uses the effective corrected records of the prefix: a super-seded value remains for audit but is not added again to cur-rent summaries. It groups records by supported Concept identities and associations into Concept profiles: observa-tions and role groundings, target evidence, issue evidence indexed under the issue entity’s own associated Concept rather than automatically under the question target, graded outcomes where available, unresolved unknowns, and sup-porting evidence identifiers; typed records without a sup-ported association stay in evidence, not forced into Concept profiles. Because the projection reads only E≤n and R un-der fixed settings, the same prefix and graph reproduce the same state, and rebuilding an earlier prefix never consults observations from that learner’s later recorded history. 4An outcome contributes to a Concept’s graded-outcome summary only when the grade and that Concept are explicitly available; a common response grade is not copied to every target or issue entity. Ungraded observations add ground-ing and evidence, not graded-outcome estimates; corrected profiles are recomputed from valid graded evidence. A miss-ing grade is not a failure, and performance is not inferred through prerequisite or containment neighbors; mastery is claimed only where graded evidence narrowly supports it. Concepts without graded evidence remain unknown or insuf-ficient rather than zero mastery. 
+
+3.3. Agent-facing Interface 
+
+A shared graph and projected state still leave the agent to join them, and a teaching agent must write its next observation back into the same evidence base. EduGraph exposes the join as four calls, search , ingest , state and context ,plus an optional decide call recording a policy’s action and the evidence identifiers that it cites. 
+
+search returns ranked typed entities within a subject, stage or topic scope, from the conceptual core and auxiliary records. ingest grounds both roles of an observation, ap-pends the resulting evidence record, and returns its identifier and groundings; appending is the only evidence write path, so history cannot be rewritten. state returns Ln for the current evidence prefix of that learner. 
+
+context starts from a target τ , which may be an exter-nal curriculum label, aligns it to a shared Concept with a re-lation ρ ∈ { exact , broader , narrower , related , unmapped },and returns a target-centered card: the aligned Concept, its prerequisite ancestors and successors, same-topic Concepts with evidence, and the learner profile restricted to those Con-cepts. An unmapped target returns the alignment status and no invented Concept. The card joins curriculum knowledge and learner evidence around the target while keeping them separate in the returned context. 
+
+decide is optional and records an action a chosen by a policy, a target Concept k, reasons Rd, cited evidence identi-fiers Eids and a confidence cd; it does not choose the move. Recorded decisions cite evidence available to that learner at decision time, so they are traceable. Possible actions are explaining further, reviewing a prerequisite, giving a similar problem, increasing difficulty, revisiting earlier material, or posing a diagnostic probe. A host may execute the move and pass the next observation back, closing the loop Evidence 
+
+→ Grounding → State → Decision → New Evidence. Two integration settings share the contract. In the direct setting, the agent answers from the target-centered card with-out a raw transcript. In the augmenting setting, the graph and state accompany existing raw memory, adding stable curriculum identities and an evidence-linked profile without replacing it. In both, the agent sees the same typed entities, state projection and append semantics, so a recorded deci-sion is traceable and the next observation extends the same state through the same append path. 
+
+## 4. Experiments 
+
+Three questions organize the evaluation. RQ1 asks whether the curriculum infrastructure is usable: broad, structurally sound, with preserved textbook views, coverage, and quality. 
+
+RQ2 asks whether it retrieves and binds learner evidence correctly. RQ3 asks whether it supports teaching-agent deci-sions with and without raw history. RQ1 counts use release v0.21.0; RQ2 and RQ3 use the release-plus-overlay snapshot with 4,882 prerequisite edges, and RQ2’s stored baselines and ablation panel use the initial 3,238-edge annotation. 
+
+Protocol. Final reference labels were model-prefilled and confirmed by two teachers. RQ1 used a three-model prefill panel; RQ2 and RQ3 used a five-model panel (GPT-6.1-Sol [37], Claude-Opus-5.5 [1], Gemini-4-Argon [14], Kimi-K3 [45], and GLM-5.3 [50]). Prefill agreement is κ = 0 .479 
+
+to 0.600 among prefilling models, not teachers; all reported values use stored references and splits. 
+
+4.1. RQ1: Resource Usability 
+
+Breadth. EduGraph spans ten subjects and the primary, junior-secondary, and senior-secondary stages (Figure 3a), with 35,937 major resource records. Its 5,269 Concepts and 1,322 Topics form the knowledge core, and KeyPoints and Exercises extend the index to explanations, methods, and practice, with Concept associations where supported. 
+
+Structure. REFINES organizes content containment and 
+
+PREREQUISITE learning dependencies; the 4,882 prereq-uisite edges form a directed acyclic graph whose longest path contains 12 Concepts across all three stages (Figure 3b). 
+
+Textbook views. Among eligible Concept pairs co-taught in a grade, 15.9% appear in opposite orders across publishers, and 29.4% of multi-publisher Concepts have different first teaching grades. COVERS links standard items to multiple Concepts, while TEACHES maps chapters onto the same nodes retaining grades and order (Figure 2c); identifiers stay stable across editions. Prerequisite direction matches text-book order in 78.3% of comparable same-stage observations, 28 points above random pairs and REFINES siblings. 
+
+Coverage. Internally, 91.2% of alignable standard items have a COVERS link, 71.9% of Concepts link to textbook chapters, and 70.1% of volumes and 45.6% of chapters carry a TEACHES edge (Figure 3c). 
+
+Quality. Teacher-confirmed audits give 98.5% precision for definitions; 98.5% decided and 97.5% conservative for exercises; 93.2% for prerequisites (95% CI 90.1 to 95.3); 85.3% decided and 61.0% conservative for TEACHES with 28.5% abstention; and 64.3% decided and 59.5% conserva-tive for COVERS , including 19.4% for English and 16.7% 5a Concept landscape 5,269 concepts · 10 subjects · 3 stages                  
+
+> Fractions Derivative Newton’s laws Photosynthesis Simple present Plate tectonics Chemical equation Water cycle
+> Mathematics 632 Physics 365
+> Chemistry 388 Biology 405
+> Science 1,130
+> Chinese 434
+> English 693
+> History 405
+> Geography 155
+> Politics 662 stage shade primary junior senior prerequisite (4,882) cross-stage (1,669)
+> b
+
+One prerequisite chain across stages 
+
+> Primary · 1,328
+
+¾
+
+> Fractions
+> Junior · 2,258
+
+−3, 2/5  
+
+> Negative & rational Number line
+
+|−3| = 3 
+
+> Opposites & abs. value
+
+−2 + 5    
+
+> Rational operations Integer exponents
+> Senior · 1,683
+> Operations on powers Rational exponents
+> Primary → Junior
+
+676 Junior → Senior 846 Primary → Senior 147 within a stage 3,213  
+
+> c
+
+Coverage           
+
+> Alignable standards
+> 1,514 / 1,660 91.2%
+> Textbook volumes
+> 527 / 752 70.1%
+> Textbook chapters
+> 3,138 / 6,878 45.6%
+> Concepts taught
+> 3,789 / 5,269 71.9%
+> 98.5
+> 98.5
+> 93.2
+> 85.3
+> 64.3
+> 50 60 70 80 90 100
+> d
+
+Precision by layer       
+
+> decided items unsure Definition 0.0% Exercise 1.0% PREREQUISITE 0.0% TEACHES 28.5% COVERS 7.5%
+
+Figure 3. EduGraph knowledge structure, coverage, and quality. (a) Concept landscape showing 5,269 concepts across ten subjects and three educational stages, connected by prerequisite relations. (b) An illustrative prerequisite chain spanning primary, junior, and senior education, with cross-stage relation counts. (c) Coverage of curriculum standards, textbook volumes, chapters, and concepts. (d) Teacher-confirmed precision by data layer with 95% confidence intervals; unsure cases are excluded from precision and reported separately. 
+
+for geography (Figure 3d). These are per-layer estimates on different populations, not one overall score; the supplement reports the prerequisite sensitivity as 114/122 = 93.4%. 
+
+4.2. RQ2: Evidence Grounding 
+
+RQ2 contains 1,000 real observations (200 development, 800 test, 956 groups) with shuffled pools of 36 to 57 (mean 48.6). Task A retrieves over the full 5,269-Concept catalog: Skill and Misconception-proxy key points project to their parent Concept, prerequisite proxies keep Concept IDs, and Prob-lem Type labels are excluded because they lack a Concept target. Against the leave-one-out GPT-6.1-Sol reference (635 question targets, 117 learner issues), hierarchical retrieval reaches .437 and .462, above the strongest routed baseline. Tuned fusion reaches .809 and .756, and equal-weight fusion .793 and .782, well above the LLM ranker on learner issues. The graph alone trails LLM-direct on question targets (.437 versus .608) and is comparable on learner issues (.462 versus .436, a paired bootstrap interval crossing zero). Task B is entity-ID micro-F1 over the fixed pool. Across five backbones, the EduGraph binder reaches .744 and .563, above a single-label model and a names-only role-separated model (Table 1b). On reference-none learner-issue cases the single-label model emits an issue in 95.7%, the binder in 2.9%, and names-only in 3.1%. The typed view adds .151 and .073 over names-only in an observed comparison, not a controlled causal ablation: the binder uses 4,882 edges while stored baselines use 3,238. Removing abstention drops 
+
+Table 1. Retrieval and role binding fail differently, and Edu-Graph addresses both. (a) Recall@10 on the RQ2 test cases with a question target ( n = 635 ) or learner issue ( n = 117 ). (b) Binding on the fixed candidate pool, mean over five backbones. Best in bold; metric definitions are in the text. 
+
+(a) Retrieval, Recall@10 
+
+Method QT LI Routed hybrid + reranker .404 .373 EduGraph hierarchical .437 .462 LLM-direct, 3 labels .608 .436 LLM-ranked top-10 .771 .564 + LLM fusion, tuned .809 .756 + LLM fusion, equal RRF .793 .782 
+
+(b) Binding, fixed candidate pool 
+
+Binder QT F1 LI F1 FP Single label, no roles .515 .231 .957 Two roles, names only .593 .490 .031 EduGraph binder .744 .563 .029 
+
+learner-issue F1 from .475 to .238 on GPT-6.1-Sol and .568 to .311 on DeepSeek-V4.1-Flash; removing prerequisite or misconception annotations changes F1 by less than .04. On the ablation panel, densification left learner-issue R@10 at .472 and lowered MRR; the unified view is adopted for coverage, not measured retrieval gain. 6020 40 60 80 100 Accuracy (%)  67.0 68.8                      
+
+> Δ+1.8
+> 70.4 71.4
+> Δ+1.0 75.6 74.5
+> Δ−1.1
+> 67.8 72.5
+> Δ+4.7
+> 70.6 75.3
+> Δ+4.7
+> 67.5 70.1
+> Δ+2.6
+> 44.7 56.2
+> Δ+11.5 59.0 64.8
+> Δ+5.8 69.3 72.8
+> Δ+3.5
+> GPT-6.1-Sol
+> Claude-Opus-5.5
+> Gemini-4-Argon
+> DeepSeek-V4.1-Flash
+> Qwen3.8-Max
+> Gemini-3.8-Flash
+> GPT-5.4-Nano
+> Gemini-3.5-Flash-Lite
+> Qwen3.8-Flash
+> (a) Development Set (n = 724)
+> 020 40 60 80 100 Accuracy (%) 58.1 63.0
+> Δ+4.9 65.1 65.3
+> Δ+0.3 70.5 69.0
+> Δ−1.5
+> 58.9 63.0
+> Δ+4.1
+> 64.4 69.5
+> Δ+5.1
+> 62.1 65.4
+> Δ+3.3
+> 35.7 47.5
+> Δ+11.8
+> 44.2 58.1
+> Δ+13.9 64.6 65.3
+> Δ+0.7
+> GPT-6.1-Sol
+> Claude-Opus-5.5
+> Gemini-4-Argon
+> DeepSeek-V4.1-Flash
+> Qwen3.8-Max
+> Gemini-3.8-Flash
+> GPT-5.4-Nano
+> Gemini-3.5-Flash-Lite
+> Qwen3.8-Flash
+> (b) Held-out Set (n = 500)
+> Memory Memory + EduGraph
+
+Figure 4. EduGraph improves teaching-action agreement across model backbones. Accuracy of Memory and Memory + EduGraph on (a) the development set (724 cases) and (b) the held-out set (500 cases), across six large and three compact models. ∆ denotes the accuracy difference in percentage points; higher values indicate closer agreement with the stored evaluation references. 
+
+4.3. RQ3: Teaching Decisions 
+
+Raw history is the strongest core context; adding EduGraph raises average teacher-action agreement, but unevenly across backbones. RQ3 evaluates six large backbones (GPT-6.1-Sol, Claude-Opus-5.5, Gemini-4-Argon, DeepSeek-V4.1-Flash, Qwen3.8-Max, and Gemini-3.8-Flash) and three compact ones (GPT-5.4-Nano, Gemini-3.5-Flash-Lite, and Qwen3.8-Flash) with three seeds each. The Development Set contains 724 real decision points, 500 historical decision trajectories and 224 tutoring-dialogue turns, and is descriptive because its cases had been inspected during prompt design. The 
+
+Held-out Set contains 500 decision points from 500 distinct primary-mathematics learners, opened after the call was frozen and pre-registered. Trajectory inputs contain up to 30 real attempts and a knowledge-component summary; di-alogue cases end at the student turn without the assistant answer. The reference is a five-model panel prompted as se-nior teachers and confirmed by two teachers. Panel members evaluated as backbones are scored against the leave-one-out plurality of the other four; non-panel backbones use the full panel. An audit found that the leave-one-out ref-erences used for evaluated panel members differ from the final teacher-confirmed labels on some cases; those accuracy values therefore use a model-specific reference and were not rescored. Vanilla sees the observation and goal; RAG adds the top five EduGraph passages; Memory adds raw within-session history; EduGraph+State without raw history adds structured state and the target prerequisite subgraph; Memory + EduGraph adds the position card and state to the same raw history and goal (Figure 4). On the Development Set, Memory + EduGraph improves average accuracy over Memory by 2.3 points for large mod-els and 6.9 for compact models. On the Held-out Set, the corresponding gains are 2.7 points (95% CI 0.6 to 5.0) and 8.8 points (6.3 to 11.2; p < . 001 ). The large-model held-out gain is positive by bootstrap interval but not significant under the exact McNemar test at p = .076 .The averages hide real heterogeneity: eight of nine backbones improve accuracy on each set, while Gemini-4-Argon declines. Without raw history, EduGraph+State raises compact-model accuracy by 3.7 points on the Devel-opment Set but leaves large-model accuracy 2.7 points below Memory, which uses raw history (McNemar p = .143 ). Teacher-action agreement is not a learning outcome. Re-view is too rare for a stable per-action estimate (one case in each set). These results therefore describe agreement under the stored evaluation references, not a measured learning outcome for any student in either set. 7Case A · RQ2 test DeepSeek-V4.1-Flash · seed 1 Recreated worksheet view  
+
+> Rewritten dialogue excerpt Student:
+
+How do I write the combined expression?  
+
+> Tutor:
+
+For the third circle, write 492 − (15 − 3) = 480.  
+
+> Student:
+
+So it is 492 + 15 − 3 , with 15 − 3 in parentheses. 
+
+> No completed student answer stored.
+
+Single-label  
+
+> same label QT
+
+Order of operations  
+
+> LI
+
+Order of operations EduGraph  
+
+> matches
+> QT
+
+Mixed operations with whole numbers; Order of operations  
+
+> LI
+
+Subtraction 
+
+Reference  
+
+> QT
+
+Mixed operations with whole numbers; Order of operations  
+
+> LI
+
+Subtraction 
+
+Case B · RQ2 test DeepSeek-V4.1-Flash · seed 1 Recreated worksheet view 
+
+> Text-only input
+
+Stored input is text only; no student work. 
+
+Single-label  
+
+> despite no work QT
+
+Length-unit conversion  
+
+> LI
+
+Length-unit conversion EduGraph  
+
+> matches
+> QT
+
+Length-unit conversion; Units of length  
+
+> LI
+
+NONE Reference QT Length-unit conversion; Units of length  
+
+> LI
+
+NONE     
+
+> QT — question target: what the item assesses.
+> LI — learner issue: what stored evidence supports · NONE = no supported issue.
+
+(a) A prerequisite issue, not the item target (b) No learner evidence, so no supported issue 
+
+> Mixed operations
+
+492 − (15 − 3) 
+
+> Show your steps.
+> Length units 80 cm − 50 cm = ( ) dm
+> Show your steps.
+
+Figure 5. Restatements can expose a hidden issue. (a) The rewritten English dialogue exposes an outer-operator error. (b) No student work supports a unit-conversion issue. Worksheet views are generated illustrations of stored text-only inputs. Blue: EduGraph; mint: reference; coral: unsupported binding or the student’s operator error shown in the rewritten dialogue. Case C · RQ3 held-out stored practice history · no dialogue 
+
+Target: Rectangle perimeter 1 observation   
+
+> 1/1 correct · mastery 1.00 · con fi dence 0.32 (developing)
+> Generated practice scene Stored history · 3 of 4 items shown 5 records · ribbon item in 2 tags
+> 1
+
+Find a rectangle's length: width 5 dm, perimeter 40 dm. correct 2 Cut a 2 cm square from the edge of a 6 × 4 cm rectangle; 
+
+fi nd the perimeter.  
+
+> incorrect 3
+
+Digit formation from 1, 2, 3 · latest, unrelated correct 
+
+Memory 
+
+> di ff ers
+
+Same stored history 
+
+> no added card
+
+Ask a diagnostic question Memory + EduGraph 
+
+> matches
+> Graph-native prerequisite
+
+Perimeter · mastery 0.66 
+
+> 3 attempts · recent 2/3 · not weak
+
+Give a similar problem Reference Give a similar problem 
+
+Case D · RQ3 held-out stored practice history · no dialogue 
+
+Target: One-stroke judgment 3 observations   
+
+> 1/3 correct · mastery 0.33 · con fi dence 0.60 (mixed)
+> Generated practice scene Stored history · 4 of 6 records shown target attempts + latest
+> 1
+
+One-stroke judgment incorrect 2 One-stroke statement completion correct 3 Five bridges, three islands: cross each bridge once? incorrect 4 Minimum strokes for six  fi gures · latest, multi-stroke incorrect 
+
+Memory 
+
+> matches
+
+Same stored history 
+
+> no added card
+
+Ask a diagnostic question Memory + EduGraph 
+
+> di ff ers
+> Source-aligned summary
+
+Graph-theory problems · 40% 
+
+> 5 attempts · weak · not graph-native
+
+Review a prerequisite Reference Ask a diagnostic question 
+
+(a) Graph-native card; action matches reference (b) No graph mapping; divergent action 
+
+Figure 6. Curriculum context can help or mislead. Generated practice scenes accompany identical stored histories in both arms. (a) C maps broadly to rectangle perimeter and area formulas; its added card contains a native prerequisite. (b) D is unmapped; its source-aligned summary supplies no native edge. No learner dialogue is stored. Blue: Memory + EduGraph; butter: Memory; mint: reference. 
+
+4.4. Case Studies 
+
+Figure 5 shows why one label cannot support instruction. The student’s outer-operator error sits in a prerequisite, while the item targets mixed operations. EduGraph returns both roles separately; the baseline collapses them. When no student work exists, only abstention is evidence-safe, yet the baseline still invents an unsupported issue. Figure 6 shows value and failure. In C, a graph-native prerequisite lets Memory + EduGraph choose the similar-problem reference; Memory asks a diagnostic question. In D, a source-aligned summary for an unmapped target triggers prerequisite review, while Memory follows the diagnostic reference. The interface supports useful adaptation, yet can also produce unsupported remediation when mappings fail. 
+
+## 5. Conclusion 
+
+EduGraph treats curriculum structure and learner evidence as one shared teaching substrate. Standards anchor concept identity, textbook catalogs expose alternative curricula, and role-specific grounding distinguishes an item’s target from the issue exposed by a learner. Append-only evidence yields a reproducible state for downstream agents. Experiments show closer agreement with teacher-confirmed decisions, especially for compact models, while the large-model result remains inconclusive. Cases also expose a boundary: source-aligned summaries can support useful actions without graph-native prerequisites, and missing mappings can cause over-remediation. Broader coverage and evaluation of student learning in interactive settings remain future work. 8LLM Usage Statement 
+
+OpenAI Codex was used to assist with manuscript prepara-tion, including drafting and revising the conclusion, adapting the existing L ATEX project to the CVPR template, formatting tables and figures, and resolving L ATEX compatibility issues. 
+
+## References 
+
+[1] Anthropic. Claude Opus 5.5 system card. System card, Anthropic, 2026. Accessed: 2026-11-09. [2] Jiaxin Bai, Wei Fan, Qi Hu, Qing Zong, Chunyang Li, Hong Ting Tsang, Hongyu Luo, Yauwai Yim, Haoyu Huang, Xiao Zhou, et al. Autoschemakg: Autonomous knowledge graph construction through dynamic schema induction from web-scale corpora. In Proceedings of the 64th Annual Meet-ing of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 20557–20584, 2026. [3] Hanzhu Chen, Xu Shen, Qitan Lv, Jie Wang, Xiaoqi Ni, and Jieping Ye. Sac-kg: exploiting large language models as skilled automatic constructors for domain knowledge graph. In Proceedings of the 62nd Annual Meeting of the Associa-tion for Computational Linguistics (Volume 1: Long Papers) ,pages 4345–4360, 2024. [4] Jianlyu Chen, Shitao Xiao, Peitian Zhang, Kun Luo, Defu Lian, and Zheng Liu. M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation. In Findings of the Association for Computational Linguistics: ACL 2024 , pages 2318–2335. Association for Computational Linguistics, 2024. [5] Xinghe Chen, Naiming Liu, and Shashank Sonkar. Mal-rulelib: large-scale executable misconception reasoning with step traces for modeling student thinking in mathematics. In 
+
+Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 15112–15138, 2026. [6] Gordon V. Cormack, Charles L. A. Clarke, and Stefan B¨ uttcher. Reciprocal rank fusion outperforms condorcet and individual rank learning methods. In Proceedings of the 32nd International ACM SIGIR Conference on Research and De-velopment in Information Retrieval , pages 758–759. ACM, 2009. [7] Nico Daheim, Jakub Macina, Manu Kapur, Iryna Gurevych, and Mrinmaya Sachan. Stepwise verification and remediation of student reasoning errors with large language model tutors. In Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing , pages 8386–8411, 2024. [8] David Dinucu-Jianu, Jakub Macina, Nico Daheim, Ido Hakimi, Iryna Gurevych, and Mrinmaya Sachan. From problem-solving to teaching problem-solving: Aligning llms with pedagogy using reinforcement learning. In Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing , pages 272–292, 2025. [9] Zhiang Dong, Jingyuan Chen, and Fei Wu. Knowledge is power: Harnessing large language models for enhanced cog-nitive diagnosis. In Proceedings of the AAAI Conference on Artificial Intelligence , pages 164–172, 2025. [10] Zhangqi Duan, Shuyan Huang, Alexander Scarlatos, Jaewook Lee, Simon Woodhead, and Andrew Lan. Who am i? history-aware profiles for student simulation in tutoring dialogues. 
+
+arXiv preprint arXiv:2605.30051 , 2026. [11] Zhiyi Duan, Zixing Shi, Bing Jia, and Qi Wang. Microc-kt: Modeling community effect via learning micro-environment for evidence-grounded explainable knowledge tracing. In 
+
+Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 25781–25803, 2026. [12] Zhiyi Duan, Zixing Shi, Hongyu Yuan, and Qi Wang. Hise-kt: Synergizing heterogeneous information networks and llms for explainable knowledge tracing with meta-path optimiza-tion. In Proceedings of the AAAI Conference on Artificial Intelligence , pages 14693–14701, 2026. [13] Eedi. Eedi Misconceptions Graph v1.0. https : / / huggingface . co / datasets / Eedi / Eedi -Misconceptions-Graph , 2026. [14] Google DeepMind. Gemini 4 Argon model card. Model card, Google DeepMind, 2026. Accessed: 2026-11-09. [15] Bernal Jim´ enez Guti´ errez, Yiheng Shu, Weijian Qi, Sizhe Zhou, and Yu Su. From rag to memory: Non-parametric continual learning for large language models. arXiv preprint arXiv:2502.14802 , 2025. [16] Wenkang Han, Wang Lin, Liya Hu, Zhenlong Dai, Yiyun Zhou, Mengze Li, Zemin Liu, Chang Yao, and Jingyuan Chen. Contrastive cross-course knowledge tracing via concept graph guided knowledge transfer. arXiv preprint arXiv:2505.13489 ,2025. [17] Xiaoxin He, Yijun Tian, Yifei Sun, Nitesh V Chawla, Thomas Laurent, Yann LeCun, Xavier Bresson, and Bryan Hooi. G-retriever: Retrieval-augmented generation for textual graph understanding and question answering. Advances in Neural Information Processing Systems , 37:132876–132907, 2024. [18] Xuhui Jiang, Yinghan Shen, Zhichao Shi, Chengjin Xu, Wei Li, Zixuan Li, Jian Guo, Huawei Shen, and Yuanzhuo Wang. Unlocking the power of large language models for entity alignment. In Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 7566–7583, 2024. [19] Doyoun Kim, Suin Kim, and Yohan Jo. Knowledge tracing in programming education integrating students’ questions. In 
+
+Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 27703–27718, 2025. [20] Soonwoo Kwon, Sojung Kim, Minju Park, Seunghyun Lee, and Kyuseok Kim. Biped: Pedagogically informed tutoring system for esl education. In Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 3389–3414, 2024. [21] Ning Li, Zheng Zhang, Zhenya Huang, Rui Li, Yi Zhan, Yinbo Luo, Qi Liu, and Enhong Chen. Longtutor: Bench-marking large language models for long-term personalized tutoring. In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 29712–29737, 2026. [22] Runze Li, Siyu Wu, Jun Wang, and Wei Zhang. Cikt: A collaborative and iterative knowledge tracing framework with 
+
+9large language models. In Proceedings of the 2025 Confer-ence on Empirical Methods in Natural Language Processing ,pages 19332–19345, 2025. [23] Zechen Li, Qiannan Zhu, Mei Wang, Jia Li, and Hua Huang. Planning-guided tutoring with assessment-driven memory for pedagogical llm tutors. In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 7165–7188, 2026. [24] Hao Liang, Qihan Lin, Zhaoyang Han, Xiaochen Ma, Zhen Hao Wong, Meiyi Qiang, Linzhuang Sun, and Wen-tao Zhang. K12-kgraph: A curriculum-aligned knowledge graph for benchmarking and training educational llms. arXiv preprint arXiv:2605.09635 , 2026. [25] Jiayu Liu, Zhenya Huang, Tong Xiao, Jing Sha, Jinze Wu, Qi Liu, Shijin Wang, and Enhong Chen. Socraticlm: Ex-ploring socratic personalized teaching with large language models. Advances in Neural Information Processing Systems ,37:85693–85721, 2024. [26] Shuo Liu, Zihan Zhou, Yuanhao Liu, Jing Zhang, and Hong Qian. Language representation favored zero-shot cross-domain cognitive diagnosis. In Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Min-ing V. 1 , pages 836–847, 2025. [27] Zitao Liu, Qiongqiong Liu, Teng Guo, Jiahao Chen, Shuyan Huang, Xiangyu Zhao, Jiliang Tang, Weiqi Luo, and Jian Weng. XES3G5M: A Knowledge Tracing Benchmark Dataset with Auxiliary Information. In Advances in Neural Informa-tion Processing Systems, Datasets and Benchmarks Track ,pages 32958–32970, 2023. [28] Tong Lu, Zhichun Wang, Yaoyu Zhou, Yiming Guan, Zhiy-ong Bai, and Junsheng Du. Scimkg: a multimodal knowledge graph for science education with text, image, video and au-dio. In Proceedings of the AAAI Conference on Artificial Intelligence , pages 15466–15474, 2026. [29] Yuxing Lu, Wei Wu, Xukai Zhao, Rui Peng, and Jinzhuo Wang. Karma: Leveraging multi-agent llms for automated knowledge graph enrichment. Advances in Neural Informa-tion Processing Systems , 38:56421–56453, 2026. [30] Linhao Luo, Zicheng Zhao, Junnan Liu, Zhangchi Qiu, Jun-nan Dong, Serge Panev, Chen Gong, Thuy-Trang Vu, Gholam-reza Haffari, Dinh Phung, et al. G-reasoner: Foundation mod-els for unified reasoning over graph-structured knowledge. In 
+
+International Conference on Learning Representations , pages 63769–63793, 2026. [31] Jakub Macina, Nico Daheim, Ido Hakimi, Manu Kapur, Iryna Gurevych, and Mrinmaya Sachan. Mathtutorbench: A bench-mark for measuring open-ended pedagogical capabilities of llm tutors. In Proceedings of the 2025 Conference on Empiri-cal Methods in Natural Language Processing , pages 204–221, 2025. [32] Kaushal Kumar Maurya, Kv Aditya Srivatsa, Kseniia Petukhova, and Ekaterina Kochmar. Unifying ai tutor evalua-tion: An evaluation taxonomy for pedagogical ability assess-ment of llm-powered ai tutors. In Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers) , pages 1234–1251, 2025. [33] Ministry of Education of the People’s Republic of China. Compulsory Education Curriculum Standards (2022 Edition). 
+
+http://www.moe.gov.cn/srcsite/A26/s8001/ 202204/t20220420_619921.html , 2022. Official Ministry of Education notice, 21 April 2022. [34] Belinda Mo, Kyssen Yu, Joshua Kazdan, Proud Mpala, Lisa Yu, Charilaos Kanatsoulis, and Sanmi Koyejo. Kggen: Ex-tracting knowledge graphs from plain text with language mod-els. Advances in Neural Information Processing Systems , 38: 30092–30115, 2026. [35] Rose Niousha, Mihran Miroyan, Abigail O’Neill, Joseph E Gonzalez, Gireeja Ranade, John DeNero, and Narges Norouzi. Parastudent: Closing the sim2real gap in user simulators for ai tutor evaluation. In Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing , pages 56493–56511, 2026. [36] Songjie Niu, Kaisen Yang, Rui Zhao, Yichao Liu, Zonglin Li, Hongning Wang, and Wenguang Chen. Tree-kg: an expand-able knowledge graph construction framework for knowledge-intensive domains. In Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 18516–18529, 2025. [37] OpenAI. Addendum to GPT-6 Astra system card: GPT-6.1 Sol. System card addendum, OpenAI, 2026. Accessed: 2026-11-09. [38] Yilmazcan Ozyurt, Tunaberk Almaci, Stefan Feuerriegel, and Mrinmaya Sachan. Personalized exercise recommendation with semantically-grounded knowledge tracing. Advances in Neural Information Processing Systems , 38:13019–13059, 2026. [39] Stephen Robertson and Hugo Zaragoza. The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and Trends in Information Retrieval , 2009. [40] Parth Sarthi, Salman Abdullah, Aditi Tuli, Shubh Khanna, Anna Goldie, and Christopher Manning. Raptor: Recur-sive abstractive processing for tree-organized retrieval. In 
+
+International Conference on Learning Representations , pages 32628–32649, 2024. [41] Alexander Scarlatos, Jaewook Lee, Simon Woodhead, and Andrew Lan. Simulated students in tutoring dialogues: Sub-stance or illusion? In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 42349–42385, 2026. [42] Ziji Sheng, Guiyao Tie, Weidong Wang, Pan Zhou, and Daizong Liu. Learnercompass: Intelligent tutoring system with dynamic cognitive diagnosis and multi-model path plan-ning. In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 9016–9042, 2026. [43] Xin Shi, Chao Zhang, Yifan Zhu, Xueqiao Zhang, and Yawei Luo. Beyond pedagogical principles: Multi-horizon pref-erence optimization for efficient socratic tutoring. In Pro-ceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 11289–11306, 2026. [44] Matthew Shu, Nishant Balepur, Shi Feng, and Jordan Lee Boyd-Graber. Karl: Knowledge-aware retrieval and represen-tations aid retention and learning in students. In Proceedings 
+
+10 of the 2024 Conference on Empirical Methods in Natural Language Processing , pages 14161–14178, 2024. [45] Kimi Team, Tongtong Bai, Yifan Bai, Yiping Bao, Jianfeng Cai, Xinyuan Cai, Peizhou Cao, Yuxuan Cao, Ziwei Chai, Y Charles, et al. Kimi k3: Open frontier intelligence. arXiv preprint arXiv:2607.24653 , 2026. [46] Shirley Wu, Shiyu Zhao, Michihiro Yasunaga, Kexin Huang, Kaidi Cao, Qian Huang, Vassilis N Ioannidis, Karthik Sub-bian, James Zou, and Jure Leskovec. Stark: Benchmarking llm retrieval on textual and relational knowledge bases. Ad-vances in Neural Information Processing Systems , 37:127129– 127153, 2024. [47] Zhishang Xiang, Chuanjie Wu, Qinggang Zhang, Shengyuan Chen, Zijin Hong, Xiao Huang, and Jinsong Su. When to use graphs in rag: A comprehensive analysis for graph retrieval-augmented generation. In International Conference on Learn-ing Representations , pages 66145–66178, 2026. [48] Fangzhou Yao, Sheng Chang, Weibo Gao, and Qi Liu. Con-versational learning diagnosis via reasoning multi-turn inter-active learning. In Proceedings of the AAAI Conference on Artificial Intelligence , pages 34387–34395, 2026. [49] Ding Yu, Yu Lu, Tengju Li, Shasha Xiong, and Shengquan Yu. Cognet-kg: Empowering tutoring dialogues with a cognitively-structured knowledge graph for stem learning. In Findings of the Association for Computational Linguistics: ACL 2026 , pages 13101–13121, 2026. [50] Aohan Zeng, Xin Lv, Zhenyu Hou, Zhengxiao Du, Qinkai Zheng, Bin Chen, Da Yin, Chendi Ge, Chenghua Huang, Chengxing Xie, et al. Glm-5: from vibe coding to agentic engineering. arXiv preprint arXiv:2602.15763 , 2026. [51] Bowen Zhang and Harold Soh. Extract, define, canonicalize: An llm-based framework for knowledge graph construction. In Proceedings of the 2024 conference on empirical methods in natural language processing , pages 9820–9836, 2024. [52] Yuhong Zhang, Tiancheng He, Chenyang Bu, Kui Yu, Xue-gang Hu, and Xindong Wu. Mgcd: Multiple-granularity cognitive diagnosis in intelligent education systems. ACM Transactions on Information Systems , 44(5):1–23, 2026. [53] Ying Zhang, Zhaoji Wang, Chenyu Zhang, Yizhu Gao, Wen-chao Ma, and Xiaoming Zhai. Misconceptionbench: Evalu-ating llms on science misconceptions and student response distributions. In Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing , pages 16525–16539, 2026. [54] Zheyuan Zhang, Daniel Zhang-Li, Jifan Yu, Linlu Gong, Jin-chang Zhou, Zhanxin Hao, Jianxiao Jiang, Jie Cao, Huiqin Liu, Zhiyuan Liu, et al. Simulating classroom education with llm-empowered agents. In Proceedings of the 2025 confer-ence of the nations of the americas chapter of the association for computational linguistics: Human language technologies (volume 1: Long papers) , pages 10364–10379, 2025. [55] Hanqi Zhou, Robert Bamler, Charley Wu, and ´ Alvaro Tejero-Cantero. Predictive, scalable and interpretable knowledge tracing on structured domains. In International Conference on Learning Representations , pages 35609–35622, 2024. [56] Jianheng Zhou, Chaoli Zhang, Xingjun Wei, Xinliang Zhou, Giancarlo Fortino, Xing Fan, Yanfeng Wang, Qingsong Wen, and Haoyang Li. Reat: A reflective experience-augmented tutoring framework for multi-turn mathematical instruction. In Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing , pages 13945–13967, 2026. 
+
+11 EduGraph: A Data Infrastructure Connecting Curriculum Knowledge and Learner Evidence for Teaching Agents 
+
+# Supplementary Material 
+
+This supplement details the implementation (Section A), sources and evaluation protocol (Section B), and additional resource, grounding and teaching-decision analyses (Sec-tions C–E). Reported counts and results retain the frozen experimental snapshots. 
+
+## A. Implementation Details of EduGraph 
+
+This section complements the main paper’s three method components: curriculum infrastructure, evidence grounding and state, and the agent interface. Resource statistics are col-lected in Section C; evaluation snapshots and reproducibility settings are specified in Section B. 
+
+A.1. Curriculum infrastructure and stable identi-ties 
+
+Models propose Concepts, content and relations; determinis-tic gates validate the schema, endpoints, containment forest and prerequisite DAG before release. Table S1 summarizes the documented process. Stage scripts 01–13 are described in the construction record but are not part of the paper pack-age; released files support the statistics in Table S3. A standard item may cover several Concepts, and a Concept can recur in multiple requirements and text-book views. The grade-3–4 example in main-paper Figure 2 covers decimals, fractions, fraction units, and like-denominator fraction and one-decimal addi-tion/subtraction through four COVERS edges (method 
+
+standard-ref , score 1.0). These Concepts share the path 
+
+mathematics.primary.number-and-algebra. number-and-operations under two sibling Topics. Their 67 TEACHES links span 26 volumes from six publishers (61 primary, six review). Shared keys and containment paths stay fixed; grade, volume and unit order belong to each textbook view. Catalog edits therefore do not create edition-specific Concept identities. Keys encode subject, stage and up to four English path segments. They are never reused: renames and merges append aliases, splits append tombstones with successors, and removals append tombstones without successors. Alias chains must be acyclic, terminate at an active key, and con-tain at most eight hops; undeclared disappearance aborts the build. The registry contains 6,591 active keys, 4,395 aliases (4,308 renames, 87 merges) and one split tombstone. Version levels track resolvable identities: patches change content, minor releases add keys or aliases, and major changes in-troduce tombstones or change the key format. Evaluated snapshots are listed in Section B.2. 
+
+A.2. Grounding adapters and learner-state projec-tion 
+
+The RQ2 benchmark combines lexical and dense retrieval, topic-subtree expansion, up to two prerequisite hops, role-specific channels and a fitted linear score. The runtime adapter instead uses BM25 over names, aliases and paths, a subject/stage prior, an exercise-text index, KeyPoint-derived Skills and pitfall proxies, and one-hop prerequisites capped at six incoming edges per seed; binding is deterministic. These adapters share the data and evidence contract, but the runtime does not execute the strongest RQ2 operator end to end. For numeric outcomes assigned to Concept k, the stored projection uses 
+
+wi = 2 −(t−ti)/H ci, bmk =
+
+P 
+
+> i
+
+wiyi
+
+P 
+
+> i
+
+wi
+
+, qk =
+
+P 
+
+> i
+
+wi
+
+P 
+
+> i
+
+wi + 2 ,
+
+(S1) where yi is an outcome and ci is binding confidence. The runtime and XES adapter use H = 30 days; the dialogue adapter uses a six-turn half-life. The runtime uses an explicit evaluation time, or otherwise the maximum recorded time in the evidence prefix. XES uses the last observed attempt time; dialogue replay uses the current prefix’s turn index. The main paper’s Project( E≤n, R ) therefore fixes the evaluation time and adapter settings as well as the evidence prefix and graph. The runtime accepts an explicit outcome only for an un-ambiguous Concept target; it does not propagate grades through prerequisite or containment neighbors. Ungraded observations add evidence and advance the revision with-out changing the graded-outcome summary. The historical RQ3 dialogue adapter additionally codes binder-labelled correct-answer and understanding turns as 1, incorrect an-swers as 0, and other turns, including confusion, as missing. Understanding includes stated comprehension or a correct restatement: these are model-derived proxies, not externally supplied grades. The distinction is in evidence construction; the projector aggregates only non-missing outcomes. The weighted mean is a heuristic performance summary, not a calibrated mastery posterior. 
+
+A.3. Agent interface and policy scope 
+
+The interface is distributed: state , ingest and decide 
+
+belong to the agent object, search to the graph read model, and the RQ3 position-card context to an evalua-tion adapter. They share read-only graph access and append-only evidence rather than one deployed facade. The deter-ministic reference policy is separate from the evaluated LLM 12 Table S1. Construction stages and deterministic gates. Proposals enter the release after structural checks; semantic quality is assessed separately in Section C.          
+
+> Stage Operations Checks Requirements Parse compulsory standards and supplementary senior examination outlines; retain theme hierarchy and alignable items. Field whitelist; separate content requirements from non-alignable rows. Knowledge core Propose Concepts and path-based keys; merge them into the
+> REFINES forest. Unique keys; one containment parent; no cycles or undeclared key loss. Prerequisites Propose within-topic and bridge relations; merge duplicates and reduce transitive edges. Valid endpoints and stage direction; no cycles or containment contradictions. Teaching content Author KeyPoints and Exercises; review with a second model family. Field and length limits; provenance and hash keys; option/weight constraints; hard faults sent to a worklist. Standard alignment Build the release index; link requirements by explicit reference and literal name. Reference score 1.0; literal score below 1; at most 20 literal links per item; index self-check. Textbook views Parse official catalogs; map chapters to existing Concepts; emit an immutable package. Valid identifiers; missing sources skipped; parse errors abort; restricted fields removed; recount, leak scan and idempotent emission.
+
+policies. Its prerequisite filter requires retained review sta-tus reviewed or approved and confidence at least 0.5, admitting at most the initial 3,238 edges. This is a metadata filter, not a statement about teacher confirmation. The action contract admits nine actions, while the reference policy emits the six evaluated in Section E. 
+
+## B. Data Sources and Evaluation Protocol 
+
+B.1. Sources and reference-label lineage 
+
+Curriculum construction uses China’s 2022 compulsory-education standards, with senior examination outlines as a supplementary alignment source rather than the complete senior standards corpus. Table S2 identifies the external re-sources and their experimental roles. Group-level splits and task-specific sampling are detailed in Sections D and E. Final consolidated labels were model-prefilled and con-firmed by two teachers. RQ1 quality prefill used GPT-6.1-Sol, Claude-Opus-5.5 and Gemini-4-Argon; alignment used a primary judge and an independent-family second judge on a sample. RQ2 and RQ3 used those three models plus Kimi-K3 and GLM-5.3. Reported κ values measure agreement among prefilling models before confirmation, not teacher–teacher agreement. The documented process estab-lishes teacher confirmation; it does not supply a separate inter-teacher agreement estimate or independent adjudica-tion statistic. 
+
+Evaluation references. Consolidated labels and the refer-ences actually used for scoring must be distinguished. Eval-uated panel members use stored leave-one-out (LOO) ref-erences; non-panel backbones use the full panel. RQ2 uses entity-level majority rules, whereas RQ3 uses plurality with a confidence tie-break. The RQ3 audit found that some LOO labels differ from the final teacher-confirmed labels; the reported accuracies were not rescored. Accordingly, agreement is with the stored evaluation reference and does not imply that every model-specific LOO label was inde-pendently teacher-confirmed. Sections D and E give the reference-specific denominators, missing-vote handling and metrics. 
+
+B.2. Evaluation snapshots and statistical settings 
+
+RQ1 counts use EduGraph’s fixed evaluation snapshot. Its 4,882 prerequisites comprise 3,238 initial edges and 1,644 added edges; 742 transitive-reduction rows are excluded. The added edges do not change Concept keys. Retained 
+
+candidate metadata is not a teacher-annotation status. RQ2 retrieval and the EduGraph binder use the unified layer, while stored binder baselines and ablations use the initial 3,238-edge annotation; their difference is not a controlled typed-view ablation. RQ3 uses a separately staged Edu-Graph snapshot combining the base graph with an evaluation overlay. Sampling uses seed 20261105 for quality, alignment and K12-KGraph samples. RQ2/RQ3 model runs use seeds 0/1/2 at temperature 0.3, except the explicitly listed incom-plete baseline runs. RQ2 retrieval intervals use 1,000 group-bootstrap resamples (seed 0); RQ3 uses 2,000. The headline prerequisite quality interval uses effective-sample-size Wil-son. A 100,000-draw stratified parametric bootstrap (seed 20261105) and finite-population-corrected Wilson are sen-sitivity analyses, yielding 90.5–95.7% and 90.2–95.3%, re-spectively; the sampling-frame restriction is discussed in Section C. 
+
+B.3. Artifacts, data handling and reproducibility 
+
+The paper package contains manuscript and figure sources, sanitized aggregates, validation scripts, and the four rewrit-ten English cases in main-paper Figures 5–6, with selected stored predictions and teacher-confirmed references. The graph, schema, runtime and evaluation code are separate research resources. Full benchmark text, original identifiers, model outputs and row-level labels remain private; exact reruns additionally require the private sources and historical 13 Table S2. External sources and their roles. Route nodes and leaf knowledge components are distinct units; private source text is not released.       
+
+> Source Representation used Role XES3G5M [27] 7,652 questions, 865 leaf KCs; 1,175 KC-route nodes in our alignment representation; 7,295,810 raw-file interactions. RQ1 alignment; RQ2 wrong-answer evidence; RQ3 trajectories. K12-KGraph [24] 10,685 nodes and 23,278 edges, including 6,574 Concepts, 2,518 prerequisite edges, 1,174 Exercises and 48 books. Resource comparison and RQ1 bidirectional coverage. Eedi [13] 2,258 constructs and 8,117 misconceptions. Resource comparison only. Private homework and dialogue Homework alignment: 840 rows, 535 distinct labels; observation and dialogue subsets specified per benchmark. RQ1 label alignment; RQ2 grounding; RQ3 dialogue decisions.
+
+model endpoints. The included validator checks selected quantities against aggregates; separate experiment resources provide run all.sh entry points. These availability levels should not be read as a claim that the paper package alone reproduces every model call. Textbook releases retain publisher, series, edition, grade, volume and catalog structure (chapter identifier, parent, level, order and available page starts), but omit chapter titles and printed numbers. Schema, writer and leak checks enforce this boundary. RQ1’s TEACHES audit used private titles and publishes only aggregate verdicts. Case grouping uses pseudonymous identifiers; no student names or contact de-tails are released. No new student data were collected and no student behavior was experimentally changed. Fixed proposal files and gate code yield byte-identical releases. Model requests are cached by the complete re-quest hash; a cache hit reuses the stored proposal, rather than demonstrating deterministic fresh model generation. The release verifier reports zero validation errors and 7,329 non-blocking metadata warnings. Dense retrieval and reranking run on CPU; model calls use a shared cache and cost ledger. Endpoints and credentials remain in environment variables. Per-query costs are reported in Section D; aggregate spend-ing is not separated from development and extension calls in the ledger. 
+
+## C. Additional Resource Analyses (RQ1) 
+
+This section supplements the main paper’s resource land-scape, textbook views, coverage and precision analyses. Counts are recomputed from the frozen release; annotation conventions are given in Section B. 
+
+C.1. Resource composition and graph structure 
+
+Table S3 gives the subject and stage breakdown underly-ing the main paper’s Figure 3a. The knowledge core addi-tionally contains 1,322 Topics and 6,417 REFINES edges. Auxiliary resources comprise 2,844 standard/outline items (1,660 alignable), 7,694 COVERS edges, 6,878 textbook chapters and 21,971 TEACHES edges. KeyPoints com-prise 5,268 definitions, 2,628 properties, 2,454 methods, 590 formulas, 426 connections and 399 pitfalls; TEACHES roles are 19,985 primary, 1,820 mentioned and 166 re-view. By primary/junior/senior stage, KeyPoints number 3,058/5,070/3,637; Exercises 2,217/3,171/1,719; outgoing prerequisites 1,495/2,182/1,205; and volumes 344/266/142. The standards corpus comprises 1,956 compulsory-education items and 888 senior examination-outline items. Its 1,660 alignable items comprise 772 compulsory require-ments and all 888 outline items; the remaining 1,184 compul-sory rows are non-alignable. Concept resources occupy 24 subject–stage partitions; english/unspecified and 
+
+politics/unspecified contain standards only. The PREREQUISITE DAG reaches 79.8% of Concepts; its longest path has 11 edges and 12 Concepts across all three stages of mathematics. Stage-pair counts are primary to pri-mary/junior/senior: 672/676/147; junior to junior/senior: 1,336/846; senior to senior: 1,205. Thus 1,669 edges cross stages, as summarized in the main paper’s Figure 3b. Mean in- and out-degree are both 0.93 (maxima 16 and 26), with 2,099 sources and 2,989 sinks. Densification reduces iso-lated Concepts from 31.9% to 20.2% (1,065), leaving 1,341 weakly connected components, the largest with 569 Con-cepts. Isolation ranges from 2.7% in mathematics (17/632) to 39.5% in history (chemistry 6.2%, physics 13.2%); absent edges do not establish that no prerequisite exists. Internal association coverage is 5,259/5,269 (99.81%) for Concepts having both a KeyPoint and an Exercise, 4,922/5,269 (93.41%) for Concepts with a COVERS link, and 4,918/5,269 (93.34%) for Concepts citing a stan-dard item in standard refs . In the reverse direction, 1,514/1,660 alignable standard/outline items have COVERS links (91.2%). These measure association presence; mapping precision is audited separately below. 
+
+C.2. Textbook views and ordering evidence 
+
+A volume is a distinct catalogued book; a line is a (pub-lisher, subject) curriculum sequence joining its volumes across stages and series. The catalogue contains 752 vol-umes, 20 publishers and 54 publisher–subject pairs. Mapped resources comprise 527 volumes (70.1%), 3,138/6,878 chap-ters (45.6%), and 3,789/5,269 Concepts (71.9%) with any TEACHES role. Only primary-role anchors define first teaching positions: 3,416 Concepts (64.8%) across 47 lines from 18 publishers, yielding 10,753 Concept–line pairs. The other two publishers have no mapped chap-14 Table S3. EduGraph by subject and school stage. Concepts are split by stage; other columns give subject totals. Prerequisite edges are counted once by source Concept; none crosses subjects. Separately catalogued edition variants count as distinct volumes.                                                                                                 
+
+> Concepts Subject primary junior senior all KeyPoints Exercises Prereq. from Volumes Science 536 594 01,130 2,765 2,194 1,012 94 English 100 253 340 693 1,423 693 675 250 Politics 290 103 269 662 1,495 994 447 44 Mathematics 166 143 323 632 1,440 669 876 184 Chinese 236 133 65 434 941 570 300 41 Biology 0301 104 405 892 559 361 35 History 0281 124 405 866 528 220 17 Chemistry 0150 238 388 844 388 463 24 Physics 0223 142 365 771 357 397 28 Geography 077 78 155 328 155 131 35 Total 1,328 2,258 1,683 5,269 11,765 7,107 4,882 752
+
+ter. All 225 unmapped volumes have unit-only contents metadata ( toc completeness=unit only gap ); 321 additional unit-only volumes nevertheless have an anchor. Missing mappings do not imply that a book omits the knowl-edge. Publisher views preserve organizational differences. Among 161,124 eligible Concept pairs co-taught in the same grade, 15.9% appear in opposite orders across publishers. Rates are below 1% in biology, chemistry, physics and ge-ography, 21.5% in science and 14.7% in mathematics; En-glish’s 63.8% rests on only 69 pairs. Median Kendall τb
+
+is .490, with 49.3% of cell estimates at least .5. Of 2,569 multi-publisher Concepts, 755 (29.4%) have different first teaching grades and 488 (19.0%) differ by exactly one grade. A Concept is taught by 3.15 publishers on average (5.43 in mathematics). These statistics extend the main paper’s Figure 2c using teaching positions; chapter titles are not released. Textbook order checks prerequisite direction using a source separate from the prerequisite-proposal stage. For 1,890 observations with same-stage endpoints taught in dif-ferent units of one line, order agrees in 78.3% of cases (95% CI 75.0–81.6), versus 50.7% for matched random pairs (49.5– 51.9) and 50.0% for REFINES siblings (47.4–52.7). Agree-ment is 88.7% in mathematics (84.9–91.9) but 51.0% in integrated science (42.1–59.9). The aggregate supports an ordering signal, with substantial subject variation. 
+
+C.3. External alignment 
+
+BM25 over Concept names, aliases, paths and KeyPoint titles retrieves 20 candidates; CPU bge-m3 [4] retrieves another 20. Reciprocal-rank fusion ( k = 60 ) retains 12 [6]. Given names, paths, stages and up to five KeyPoint titles, the judge assigns exact, broader, narrower, related or none; coverage counts exact or broader matches. The primary judge is GPT-6.1-Sol. Claude-Opus-5.5 repeats a random 300-item XES sample with the same candidates and prompt (299 usable): agreement is 80.3%, with Cohen’s κ = .722 for five labels and .759 for covered/not covered. Its coverage is 51.17% (95% CI 45.53–56.79), versus the primary judge’s 55.57%; the 4.4-point difference indicates judge sensitivity. For photographed homework, deduplicating 840 rows yields 535 distinct labels and 76.1% coverage (95% CI 72.3– 79.5), versus 77.1% when row-weighted; the latter interval does not account for repeated labels. Row-level coverage ranges from biology’s 39.4%, where labels describe finer-grained processes, to chemistry’s 89.3%; Chinese, physics, mathematics, geography and English reach 81.3%, 81.2%, 79.6%, 70.0% and 66.3%, respectively. History has only one row and is not interpreted. XES alignment is stronger for curriculum content than extension content. Module rates are 78.45% (116 in-curriculum Concepts), 74.55% (224 Concepts), 51.72% (58 in-curriculum problem types), 48.21% (755 extension Con-cepts), 25.00% (four mathematical-idea Concepts) and 0% (18 ability and thinking Concepts); 17.2% of all compo-nents are unrelated. K12-KGraph alignment is direction-dependent: mapping its Concepts into EduGraph yields 16.0% exact and 52.75% broader matches, whereas the re-verse direction gives 48.75% exact matches. Both directions cover roughly two-thirds of the sampled Concepts, reflecting different granularity. These resources support different tasks: K12-KGraph has 10,685 nodes and 23,278 edges, including 6,574 Concepts, 2,518 Concept prerequisites, 1,174 Exercises and 48 books across four subjects; XES provides 7,652 questions and 865 leaf KCs (1,175 KC-route nodes in our representation), whose hierarchy is not an explicit prerequisite graph; the Eedi resource contains 2,258 constructs and 8,117 miscon-ceptions. EduGraph additionally connects standards, text-book views and learner evidence through versioned Concept identities. Source uses and release boundaries are recorded in Section B. 15 C.4. Quality audit and sensitivity 
+
+The audit independently samples 200 definitions from 5,268, 200 Exercises from 7,107, 200 COVERS edges from 7,694 and 200 TEACHES edges from 21,971. Sampling is strati-fied by subject, and also by stage for definitions and Exer-cises (seed 20261105). PREREQUISITE uses two 200-edge samples: one from the 3,238-edge initial stratum and one from the 2,386-row pre-reduction overlay; 122 rows of the latter survive in the final 1,644-edge added stratum. Three-model prefills use majority correct/incorrect/unsure verdicts, with ties marked unsure , followed by teacher confirmation (Section B). Decided precision is correct/(correct+incorrect); conservative precision counts unsure as not correct. Layers have different sampling units and are not pooled into an overall precision. Table S4 supplies the counts behind the main paper’s Fig-ure 3d. COVERS illustrates why presence is insufficient: 91.2% item coverage coexists with 64.3% decided edge pre-cision. English reaches 19.4% (6/31 decided edges), often linking broad ability requirements to Concepts represent-ing only part of the requirement; geography reaches 16.7%. Other subject rates are Chinese 61.5%, physics/chemistry 66.7%, mathematics 70.0%, politics 76.2%, biology/history 76.9% and science 87.5%. Prefill correct rates vary most for COVERS (50.5/77.0/50.5%) and least for definitions (99.5/98.0/97.5%); the latter’s low κ reflects a ceiling effect. TEACHES has 28.5% unsure cases, explaining its 85.3% decided versus 61.0% conservative precision. The PREREQUISITE estimate weights initial and added strata by 3,238/4,882 and 1,644/4,882. The stored 93.2% uses the full overlay sample’s 93.5% as a proxy for the added stratum, transferring a broader sampling frame to the final population. Its 90.1–95.3% interval uses effective-n
+
+Wilson ( neff = 358 .3), not 400 identically sampled edges; finite population correction gives 90.2–95.3%. Restricting to the 122 sampled rows in the final view gives 114/122 
+
+= 93 .4% (Wilson 87.6–96.6). Neither interval eliminates the sampling-frame mismatch. 
+
+## D. Additional Grounding Results (RQ2) 
+
+This section supplies the benchmark protocol, complete re-trieval results, binding results, and ablations behind RQ2. Question targets describe what an item assesses; learner is-sues describe difficulties supported by an attempt. Retrieval and role binding are evaluated separately. 
+
+D.1. Benchmark and protocol 
+
+The 1,000 real K12 observations are divided into 200 de-velopment and 800 test cases at the student, session, or item-family level (956 groups), with no group crossing splits. Test/development counts are 332/83 photographed home-work questions, 144/36 wrong answers with prior attempts, 105/26 follow-ups, 155/39 tutoring-dialogue turns, and 64/16 feedback cases. Homework is stratified by subject and stage within covered partitions; primary physics, chemistry, biol-ogy, history, and geography are absent. XES cases require a name-level correspondence to an EduGraph mathematics Concept so their targets can be annotated. Candidate pools combine subject/stage-restricted BM25 [39], CPU bge-small-zh-v1.5 retrieval, the agent’s lexical search, and a non-panel model’s proposals matched to graph entities, including up to six cross-subject slots. Expansion adds skills, misconception proxies, prerequisites, and problem-type cues. Each pool contains 36–57 nodes (mean 48.6, median 49) and is shuffled to hide retrieval rank. The five-model panel in Section B labels this same pool. Targets admit Concept, Skill, and Problem Type; issues ad-mit Concept, Skill, Prerequisite, and Misconception. Multi-selection is allowed, with explicit none and unclear states. A wrong answer alone does not establish a misconception; no student work requires learner issue=none . An entity needs a strict majority of available votes (three of five); status is resolved separately if the majority set is empty. Evaluated panel members use the other four models’ leave-one-out reference; non-panel backbones use the full panel. These are the stored evaluation references; teacher confirmation and reference provenance are distinguished in Section B. Prefill Fleiss κ is .577/.479 and mean pairwise micro-F1 .683/.410 for targets/issues, respectively, not teacher agreement. Under the full-panel reference, test target statuses are 712/71/17 present/none/unclear and issue statuses are 137/350/313. 
+
+Task A: catalog retrieval. Search covers all 5,269 Con-cepts, not the annotated pool. Global baselines score all nodes; routed methods search the subject/stage partition and supplement it with the outside global ranking at half weight. Skill and Misconception key-point IDs project to their parent Concept; prerequisite proxies retain Concept IDs; Problem Type labels lack a Concept target and are excluded. The full-panel reference yields 673 of 712 present target cases and all 137 present issue cases; the GPT-excluded reference yields 635 of 681 and all 117, respectively. Metrics are mean per-case Recall@ {1, 5, 10 , 20 } and MRR, with group-bootstrap 95% intervals. Table S5 keeps these references in separate panels; Figure S1 uses only the GPT-excluded ref-erence (view G). The pool-level graph-gap flag instead uses all 800 test cases: 152/800 (19.0%) under the full panel and 134/800 (16.75%) under GPT exclusion. Its complements, .810 and .833, are not catalog-recall ceilings because the denominators and search spaces differ. 
+
+Task B: candidate binding. Binding uses the fixed pool and entity IDs without Concept projection. We report micro-F1 and exact-set match on present cases, all-case micro-F1 on present plus none cases, false-positive rate on none cases, and abstention on unclear cases. None contributes an empty reference; unclear is excluded from F1 because 16 Table S4. Quality audit by graph layer. Cons. counts unsure as not correct; κ is prefill-model Fleiss agreement, not teacher agreement. Intervals are Wilson 95%, with an effective-n interval for the combined PREREQUISITE estimate. Its overlay sample predates reduction; only 122 rows remain in the final view. TEACHES was judged using private chapter titles.                                                                 
+
+> Category Judged Correct Incorrect Unsure Precision (%) 95% CI Cons. (%) κ
+> Concept definition 200 197 3098.5 95.7–99.5 98.5 0.288 Exercise (answer + explanation) 200 195 3298.5 95.6–99.5 97.5 0.648 COVERS edge 200 119 66 15 64.3 57.2–70.9 59.5 0.452 TEACHES edge 200 122 21 57 85.3 78.6–90.2 61.0 0.393 PREREQUISITE, release-stratum sample 200 186 14 093.0 88.6–95.8 93.0 0.381 PREREQUISITE, added-edge overlay sample 200 187 13 093.5 89.2–96.2 93.5 0.667
+> PREREQUISITE layer (4,882) 400 373 27 093.2 90.1–95.3 93.2 –
+
+it has no resolved ground truth. Test runs use seeds 0/1/2 at temperature .3 and development uses seed 0; baseline exceptions are listed with the binding table. 
+
+D.2. Retrieval results 
+
+Complementary recall. Under the full-panel reference, Hier improves R@10 over the strongest routed baseline by .033 for targets (95% CI [.001, .065]) and .131 for issues ([.040, .220]); its issue gain over the strongest flat baseline is .054 ([.009, .101]). Under GPT exclusion, however, Hier trails LLM-direct on targets by .171 ([ −.218 , −.128 ]) and has no resolved advantage on issues (+.026 [ −.115 , .170], 
+
+p = .73 ). Fusion combines their rankings: tuned GPT fusion gains .038 [.025, .053] target R@10 and .192 [.123, .271] issue R@10 over the LLM ranker; equal weights gain .023 [.004, .041] and .218 [.137, .313]. This improves candidate recall, but lowers target R@1 (.415 to .331) and MRR (.659 to .592) for tuned fusion. For non-panel DeepSeek-V4.1-Flash, tuned fusion reaches .765/.702 target/issue R@10 under the full-panel ref-erence, improving over its ranker by .023 [.013, .034]/.223 [.142, .302]. Equal weighting has no resolved target gain (+.002 [ −.014 , .017], p = .842 ), with the same issue gain. Thus neither weighting is uniformly best. The strongest source-specific issue gain occurs on wrong-answer histories: GPT ranker, Hier, tuned fusion, and equal fusion reach .510, .621, .774, and .853 R@10. The .782 aggregate issue recall is a mean over 117 localized issue cases, not a success rate over all observations; its any-hit rate is 93/117, versus 67/117 for the ranker. 
+
+Ablations and scope. Removing the topic layer or routing prior reduces target R@10 by .053 [.035, .071] or .057 [.039, .075]; removing exercise-dense or lexical channels reduces issue R@10 by .033 [.007, .065] or .029 [.007, .057]. Prereq-uisite expansion contributes .015 [0, .039]. Misconception proxies show no measurable effect with only four labelled cases, and the key-point dense channel is inactive in this build (lexical key-point evidence remains). Densification from 3,238 to 4,882 edges leaves issue R@10 at .472 and re-duces MRR by .019–.027 ( p = .008 –.026); the tuned-fusion gain of .0085 is not significant. The unified graph is retained for coverage, not a measured retrieval gain. Although Task A searches the full catalog, its references were annotated from a proposed pool, favoring proposal channels, particularly DeepSeek, which also proposed candidates. GPT exclusion reduces panel-membership bias but does not remove this pool-selection bias. 
+
+D.3. Role binding 
+
+Role separation and abstention. Table S6 reports baseline means and per-backbone EduGraph results. The single-label model remains competitive on present issues but emits an issue on 95.7% of reference-none cases. Role separation low-ers this to 3.1% with names only; the typed binder reaches 2.9%. On unclear cases it abstains 63.7–88.1% of the time (mean 77.7%), versus 5.3–18.4% for the single-label model. The typed binder’s observed gains over names only are .151 in target F1 and .073 in all-case issue F1, but graph anno-tations differ (4,882 versus 3,238 edges), so these do not isolate a typed-view effect. Per-case issue gains range from .013 to .048, significant on four of five backbones; Kimi-K3 is not significant and its baseline has only one seed. Performance depends on the evidence source. The binder improves issue F1 on dialogues (.68 versus .48) and follow-ups (.50 versus .38), but is worse on wrong-answer histories (.45 versus .54). On present issues, the single-label model also has higher exact-set match (.450 versus .280). These dif-ferences prevent interpreting the aggregate gain as uniformly better diagnosis. 
+
+Controlled binding ablations. The archived ablations use the initial 3,238-edge annotation throughout and were not rerun on the unified graph. For GPT-6.1-Sol and DeepSeek-V4.1-Flash, respectively, full QT/all-case LI F1 is .757/.475 and .747/.568; removing prerequisite annota-tion gives .754/.509 and .748/.603; removing misconception candidates gives .762/.502 and .742/.583. These two re-movals change F1 by less than .04 ( p = .22 –.97). Removing abstention instead lowers all-case LI F1 to .238 and .311; stored per-case present-F1 differences are −.78 and −.75 
+
+(both p < . 001 ), and target differences are −.10 and −.05 .This supports retaining abstention; it does not establish an independent benefit from the prerequisite or misconception 17 Table S5. Task A: Concept-level retrieval. Mean per-case Recall@ k and MRR over the full 5,269-Concept catalog. Panel A uses the stored five-model reference (673 question-target and 137 learner-issue cases); Panel B uses the GPT-excluded reference (635 and 117). References and denominators must not be mixed across panels. LLM-direct returns at most three labels. EduGraph rows use the 4,882-edge graph. 
+
+Question target Learner issue Method R@1 R@5 R@10 R@20 MRR R@1 R@5 R@10 R@20 MRR 
+
+A. Graph-native methods (five-model reference) 
+
+BM25, flat 0.084 0.180 0.224 0.278 0.186 0.101 0.344 0.394 0.470 0.238 Dense bge-m3, flat 0.084 0.223 0.290 0.370 0.212 0.079 0.308 0.365 0.422 0.210 Hybrid RRF, flat 0.103 0.235 0.292 0.380 0.236 0.130 0.358 0.419 0.484 0.276 BM25, routed 0.116 0.266 0.331 0.391 0.263 0.080 0.172 0.223 0.304 0.153 Dense, routed 0.128 0.286 0.364 0.474 0.297 0.062 0.186 0.218 0.302 0.150 Hybrid RRF, routed 0.144 0.295 0.391 0.518 0.317 0.066 0.157 0.263 0.425 0.164 Hybrid + reranker 0.101 0.287 0.394 0.518 0.266 0.090 0.253 0.341 0.425 0.192 EduGraph-Hier 0.138 0.322 0.427 0.555 0.321 0.150 0.381 0.472 0.520 0.290 
+
+B. GPT-6.1-Sol operators (leave-one-out GPT reference) 
+
+Hybrid + reranker 0.109 0.301 0.404 0.519 0.256 0.080 0.284 0.373 0.450 0.195 EduGraph-Hier 0.145 0.331 0.437 0.570 0.306 0.133 0.385 0.462 0.517 0.268 LLM-direct, GPT 0.415 0.608 0.608 0.608 0.623 0.256 0.436 0.436 0.436 0.365 LLM-ranked top-10, GPT 0.415 0.732 0.771 0.771 0.659 0.282 0.539 0.564 0.564 0.423 Hier + LLM, GPT tuned 0.331 0.712 0.809 0.840 0.592 0.197 0.509 0.756 0.816 0.388 Hier + LLM, GPT equal RRF 0.309 0.689 0.793 0.840 0.568 0.180 0.539 0.782 0.816 0.379 1 5 10 20 
+
+k (log scale) 
+
+> 00.2 0.4 0.6 0.8
+> Recall@k
+
+(a) Question target (n = 635)    
+
+> GPT-excluded reference (view G)
+> 1510 20
+
+k (log scale) 
+
+(b) Learner issue (n = 117)     
+
+> same GPT-excluded reference
+> 1310 30 100
+
+No-issue FP rate (%, log) reference-none learner-issue cases EduGraph F1 0.563 Names only F1 0.490 Single-label F1 0.231 
+
+> 2.9 3.1 95.7
+
+(c) No-issue false positives    
+
+> fi ve-backbone mean; lower is better
+> EduGraph-Hier (graph only) LLM-ranked (GPT) Fusion, tuned Fusion, equal RRF
+
+Figure S1. Retrieval and binding have different failure modes. (a, b) Recall@ k under the GPT-excluded reference, with the same 635 target or 117 issue cases for every curve; k uses a log scale. Tuned fusion is best at k = 10 for targets, equal-weight fusion for issues. (c) Binding on the fixed pool, averaged over five backbones: reference-none issue false-positive rate (log scale, lower is better), with all-case issue F1 in the labels. The EduGraph annotation uses 4,882 edges and stored baselines use 3,238. 
+
+annotations, nor isolate the typed-view contribution in the unmatched headline comparison. 
+
+D.4. Cost and latency 
+
+Hier runs on CPU without an API call: warm retrieval p50 is 75 ms, bge-m3 encoding 181 ms, and end-to-end p50 256 ms (mean 672 ms). LLM ranking costs approximately $0.00547 per GPT-6.1-Sol query and $0.00149 per DeepSeek-V4.1-Flash query, with p50 latency 6.6 s and 9.1 s. Fusion adds the CPU graph path without another API call; its measured benefit is complementary recall rather than lower end-to-end latency. 
+
+## E. Additional Teaching-Decision Results (RQ3) 
+
+RQ3 measures action agreement under fixed observations and stored evaluation references. It compares direct use of structured context with augmentation of the same raw history; it does not measure the effect of executing an action. 18 Table S6. Task B: Binding results on the fixed candidate pool. QT F1 uses present question targets; LI F1 present and LI exact use present learner issues; LI F1 all includes present and none, excluding unclear; LI FP is the issue rate on reference-none cases. Baseline means cover five backbones; Qwen3.8-Max lacked a complete grid. Runs use seeds 0/1/2 except the Kimi-K3 baseline (seed 0 only). Evaluated panel members use their leave-one-out reference; other backbones use the full panel. The EduGraph candidate annotation uses 4,882 edges, whereas stored baselines use 3,238; this is not a controlled ablation of the typed view.                                                             
+
+> Binder Backbone QT F1 LI F1 present LI F1 all LI exact LI FP Top-1 lexical mean 0.104 0.030 0.012 0.016 1.000 Single-label LLM mean 0.515 0.560 0.231 0.450 0.957 Role-separated, no graph mean 0.593 0.523 0.490 0.251 0.031 EduGraph binder GPT-6.1-Sol 0.752 0.483 0.462 0.311 0.032 EduGraph binder Claude-Opus-5.5 0.742 0.659 0.604 0.243 0.032 EduGraph binder Gemini-4-Argon 0.711 0.580 0.522 0.141 0.046 EduGraph binder DeepSeek-V4.1-Flash 0.754 0.592 0.587 0.316 0.007 EduGraph binder Kimi-K3 0.760 0.675 0.641 0.391 0.028 EduGraph binder mean 0.744 0.598 0.563 0.280 0.029
+
+E.1. Splits, inputs, and actions 
+
+An earlier 600-case design sample (300 trajectories and 300 dialogue scenes; 100 prompt-development and 500 internal-test cases) informed prompt design and is not a confirmation split. The Development Set contains 724 decision points (500 trajectories and 224 dialogue turns) inspected before the round-7 schemes were designed; its results are descriptive. The Held-out Set contains 500 decision points from 500 distinct primary-mathematics learners, opened after the call was frozen and pre-registered. It is disjoint from RQ2, the earlier design sample, and the Development Set at student and case levels. Trajectory cases fill a 3 × 3 grid of history length and recent target accuracy. Their source inputs contain at most 30 preceding attempts, a knowledge-component summary, the next question’s knowledge component as the goal, and a source-provided prerequisite view. Dialogue cases end at the student turn, with an inferred goal and no assistant answer. The reference panel sees neither an action label nor EduGraph state or retrieved context; this input specification does not establish neutrality across information conditions. In the Held-out Set, mapping strata are 298 mapped, 116 nearest, and 86 outside the curriculum. There are 174 weak source-prerequisite signals and 13 mapped targets with weak curriculum prerequisites (mastery below 0.45); these are distinct counts whose intersection was not independently re-derived. The six-action reference vocabulary is 
+
+continue explanation , prerequisite review ,
+
+similar problem , increase difficulty ,
+
+review , and diagnostic probe . The corresponding criteria are uncomprehended new material, a weak prerequi-site, insufficient fluency, stable correct work, a long review gap, and insufficient or contradictory evidence. A wrong answer alone does not identify which remediation is needed. The runtime action contract admits nine actions, while its reference policy emits these six; review has only one reference case in each evaluation set, precluding a stable per-action interpretation. 
+
+E.2. Models and evaluation references 
+
+The six large backbones are GPT-6.1-Sol, Claude-Opus-5.5, Gemini-4-Argon, DeepSeek-V4.1-Flash, Qwen3.8-Max, and Gemini-3.8-Flash; the three compact backbones are GPT-5.4-Nano, Gemini-3.5-Flash-Lite, and Qwen3.8-Flash. Each runs three seeds at temperature 0.3, giving 27 backbone–seed units. The five-model prefill panel defined in Section B uses plurality with a confidence-based tie-break, rather than a fixed majority threshold. Evaluated panel members use the leave-one-out plurality of the other four; non-panel back-bones use the full-panel reference. The consolidated prefills were confirmed by two teachers, but an audit found that some stored leave-one-out references differ from those final labels. The reported accuracies retain these model-specific evalu-ation references and were not rescored against a common teacher-confirmed reference. Fleiss κ is 0.600 on 459 complete Development cases and 0.505 on 411 complete Held-out cases; mean pairwise accuracy is 0.687 and 0.636. Kimi-K3 failed 265 and 89 requests respectively; these cases use the remaining four models, without dropping cases or replacing the panel. These statistics measure prefill agreement, not teacher agreement. A secondary panel shown the frozen EduGraph block has 
+
+κ = 0 .525 on 380 complete Held-out cases; because it sees the system’s output, it is not independent evidence. 
+
+E.3. Information conditions and results 
+
+Table S7 specifies the additional inputs; every condition receives the current observation and goal. Memory and Memory + EduGraph share the same raw history, so their comparison measures the added structured context. The no-history condition is a separate setting. Table S8 complements the main paper’s per-backbone comparison with all core conditions. Raw history improves 19 Table S7. RQ3 input conditions. Additional context beyond the current observation and goal; the same raw history is used wherever it is included.      
+
+> Condition Additional input Vanilla None RAG Top five EduGraph passages Memory Raw within-session history EduGraph+State, no raw history Structured learner state and target prerequisite subgraph Memory + EduGraph Same raw history, plus the target-centered position card and learner state
+
+Table S8. Action accuracy under stored evaluation references. 
+
+Development: 724 inspected cases; Held-out: 500 learners eval-uated after the call was frozen. L/S: means over six large/three compact backbones, each with three seeds. Panel members use leave-one-out references; other models use the full panel. These references are not uniformly identical to the final teacher-confirmed labels. — = condition not run on that split.                          
+
+> Development Held-out Information given to the agent LSLSObservation only (Vanilla) 0.512 0.471 ——+ EduGraph passages (RAG) 0.516 0.481 ——History (Memory) 0.698 0.577 0.632 0.482 EduGraph+State, no raw history 0.671 0.613 ——Memory + EduGraph 0.721 0.646 0.659 0.570
+
+Development accuracy over Vanilla by 18.6 points for large models and 10.5 for compact models; RAG changes it little. Without raw history, EduGraph+State is 2.7 points below Memory for large models (McNemar p = 0 .143 ) and 3.7 above it for compact models; this condition was not run on the Held-out Set. Adding EduGraph to the same history improves large/compact accuracy by 2.3/6.9 points on Development (95% CIs 0.6–3.9/5.1–8.6) and 2.7/8.8 on Held-out (0.6– 5.0/6.3–11.2). The Held-out compact-model gain has exact McNemar p < 0.001 ; the large-model gain is bootstrap-positive but not exact-McNemar significant ( p = 0 .076 ). Eight of nine backbones improve on each set, while Gemini-4-Argon declines. Thus the cohort means summarize hetero-geneous effects under the stored references. Agreement on fixed inputs does not establish how learners would respond to the selected actions or demonstrate learning gains. 20

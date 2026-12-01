@@ -1,0 +1,488 @@
+Title: Scout: A Game-Based Framework for Teaching Token, Energy, and Water Awareness in AI-Assisted Programming
+
+URL Source: https://arxiv.org/pdf/2611.36822v1
+
+Published Time: Mon, 30 Nov 2026 04:08:24 GMT
+
+Number of Pages: 32
+
+Markdown Content:
+# Scout: A Game-Based Framework for Teaching Token, Energy, and Water Awareness in AI-Assisted Programming 
+
+## Abdur R. Shahid 1* and Ahmed Imteaj 21* School of Computing, Southern Illinois University Carbondale, Carbondale, 62901, IL, USA. 
+
+2Electrical Engineering and Computer Science, Florida Atlantic University, Boca Raton, 33431, FL, USA. *Corresponding author(s). E-mail(s): shahid@cs.siu.edu; Contributing authors: aimteaj@fau.edu; 
+
+Abstract 
+
+Programming is the largest and one of the most token-intensive uses of coding assistants, yet their interfaces conceal the tokens, energy, and water behind each request, and introductory courses do not teach this cost. Resource-awareness instruction must make these requirements understandable without discouraging productive help-seeking. This paper develops Scout, a game-based instruc-tional framework that connects programming practice with the interpretation of resource demand. A design synthesis of self-regulated learning, formative feedback, and conjecture mapping yields six instructional principles. A for-mal scenario model represents complete interaction histories, separates energy from water, and preserves incomplete information. Analytical cases, based on declared teaching assumptions, establish conditions under which workflow rank-ings reverse, equal-energy alternatives differ in attributed water, and incomplete histories prevent defensible comparisons. A working prototype, played in one supervised sitting of an introductory programming course, implements ten mis-sions with resource briefings, a graduated coach, five comparison challenges, evidence-labelled records, GPU-metered and token-accounted requests to a local open-weight model, and resource and control conditions. The contributions are a design rationale, a tested scenario model, an instrumented prototype, and a construct-aligned validation strategy. Empirical effectiveness remains to be established through expert appraisal and student studies. 
+
+1arXiv:2611.36822v1 [cs.AI] 27 Nov 2026 Keywords: Programming education, Coding assistants, Token consumption, Energy and water footprint, Resource literacy, Educational games 
+
+# 1 Introduction 
+
+Coding large language models (LLMs) have changed the conditions under which stu-dents obtain programming assistance [1–4]. Explanations, debugging suggestions, and complete implementations can be requested during the same problem-solving session, and instructors have responded with policies ranging from prohibition to deliberate integration [5]. Educational coding assistants have responded by introducing guidance policies that emphasize conceptual explanations and incremental support [6–8]. These developments create opportunities for timely feedback [9, 10], but also raise questions about how students decide when to request assistance, how unequal benefits accrue to students with different metacognitive skills [11, 12], and how students interpret the consequences of those decisions. The resource requirements of assistance are largely absent from the student’s immediate experience. A response appears in an editor or conversation window, while computation occurs on a local device or shared infrastructure. The computational cost of modern language models has become a recognized sustainability concern [13–15], and electricity demand from data centers is projected to grow substantially [16, 17]. Energy demand depends on the workload and its execution conditions [18, 19], and water accounting introduces additional geographic and facility boundaries [20–22]. Neither a visible message nor a prompt count fully represents that activity. A learning environment concerned with resource awareness must therefore connect the student’s interaction with an interpretable account of the underlying workflow. This connection presents an instructional tension. Additional assistance can be educationally valuable, particularly when it resolves a misconception or enables a student to make progress. A resource display that implicitly rewards fewer requests may instead encourage avoidance of necessary help, a well-documented failure mode in interactive learning environments [23]. Conversely, a display that attaches pre-cise numbers to opaque infrastructure may create confidence without understanding. Resource-aware programming education consequently requires more than a running tally of prompts or watt-hours: it requires opportunities to compare alternatives, iden-tify missing evidence, and justify decisions in relation to both learning and resource demand. 
+
+## 1.1 Why Tokens, and Why Coding? 
+
+Tokens are the unit through which language-model assistance is both computed and metered. Every request is processed as a sequence of prompt tokens and produces a sequence of output tokens; commercial services price usage per token, and local serving engines report the same counts. Inference energy tracks these counts closely: workload-based models fitted to measured runs explain more than 96% of the variance in energy from input and output token counts, with output tokens having the larger 2effect [24], and energy per prompt differs by more than an order of magnitude across models and prompt lengths [25]. Some services also generate internal reasoning tokens that are computed and billed but not shown to the user [26]. A token count is therefore not itself an energy or water quantity, because the conversion depends on the model, hardware, and facility, but it is the closest learner-visible trace of the computation that a request triggers. Coding is where this trace grows fastest. Software-related work forms the largest category of observed use of a general-purpose assistant, 37.2% of sampled conversations in one large-scale analysis [27], and 84% of respondents to a 2025 developer survey used or planned to use AI tools, including most respondents who were learning to code [28]. Programming requests are also unusually token-intensive. A prompt typically carries source code, error messages, and test output in addition to the question; debugging proceeds in loops of request, execution, and revision; and a learner can regenerate an answer or request a complete solution with no visible consequence. In agentic coding, where a tool reads a repository and iterates autonomously, one recent analysis found tasks consuming roughly three orders of magnitude more tokens than code chat, total tokens varying by up to 30-fold across repeated runs of the same task, input context rather than generated text dominating the cost, and accuracy saturating beyond intermediate cost [29]. The help-seeking habits that drive these patterns begin when students first learn to program. Programming education has not yet treated this cost as course content. Introduc-tory courses teach the time and space complexity of the programs that students write, but not the computational cost of the assistance used to write them. Sustainabil-ity remains weakly integrated into computing education more broadly, and employers report difficulty finding graduates who can reason about it [30]. Research on gener-ative AI in programming education has concentrated on learning gains, overreliance, academic integrity, and equity [3, 4, 11, 12]. Introductory programming therefore offers a point of high leverage: it reaches large cohorts, precedes professional habits, and already asks students to reason about cost, correctness, and evidence. Scout targets this point by making token counts, energy, and water visible at the moment a stu-dent chooses how to seek help, while treating a larger request as legitimate when it supports learning. 
+
+## 1.2 Research Gap and Motivation 
+
+Relevant research addresses different parts of this problem. Guided coding assistants investigate how to support students without routinely revealing complete solutions [6–8]. Resource-feedback interfaces investigate awareness and selected usage responses [31], building on a longer tradition of eco-feedback design [32, 33]. Sustainability has entered computing curricula, but mostly through software-engineering and ethics con-tent rather than through the act of seeking programming help [34, 35], and none of these streams treats the token, the unit through which assistance is computed and metered, as an object of learning. Serious-game research examines learning and moti-vation under different instructional arrangements [36–38], while measurement methods characterize energy and water within specified technical boundaries [18, 20, 39–41]. 3These streams provide complementary foundations, but do not by themselves specify how resource interpretation should be integrated into the cycle of learning to program. The gap addressed here is the absence of an explicit design account linking four elements: programming activity, assistance decisions, interpretable resource represen-tations, and independently assessable educational outcomes. This is a design gap identified through a focused synthesis of the selected literature, rather than a claim that no related platform exists. Its significance lies in the possibility that a technically correct resource interface can still teach an incorrect decision rule, such as equating fewer prompts with better learning or equal energy with equal water. A game provides a suitable setting for examining these relationships because programming actions can have visible consequences and resource comparisons can be embedded within meaningful decisions. Its educational value depends on those relationships, rather than on narrative or visual polish alone. Scout uses the restora-tion and operation of a rover to connect introductory Python concepts with action, feedback, and reflection. 
+
+## 1.3 Aim, Objectives, and Research Questions 
+
+The aim of this study is to develop a theoretically grounded and technically inter-pretable framework for teaching resource-aware help-seeking during LLM-assisted programming. Resource awareness is treated as a capacity to interpret and justify a decision, rather than as a requirement to minimize assistance. Four objectives guide the work. O1 is to derive instructional requirements from research on guided programming assistance, self-regulation, feedback, and resource communication. O2 is to define a scenario model that represents complete workflows, compatible energy-and-water boundaries, and missing information. O3 is to instantiate the requirements in Scout’s mission structure and specify the responsibilities of browser and institutional services. O4 is to establish an evaluation framework that distinguishes resource literacy, help-seeking, usability, and independent programming learning. These objectives motivate three research questions. RQ1 asks which design prin-ciples can connect resource explanations with productive programming activity. RQ2 asks how scenario representations can expose workflow trade-offs and uncertainty with-out implying unsupported measurements. RQ3 asks what observable evidence would support or challenge the educational mechanisms embodied in the design. The present paper addresses these questions through design synthesis, formal specification, and analytical demonstration. Estimating educational effects is reserved for the empirical validation stage. 
+
+## 1.4 Contributions 
+
+The first contribution is a traceable instructional framework comprising six design principles and a conjecture map. Each principle links a design decision to a proposed learning process and specifies observations that could contradict the intended mech-anism. The contribution is the integrated account of these relationships, rather than the invention of self-regulation, feedback, or hint-based tutoring. 4Table 1 Objectives, contributions, and evidence status.                
+
+> Objective Research output Evidence status
+> O1: Instructional requirements Six principles and conjecture map (C1) Theory-informed design synthesis O2: Scenario representation Formal model and analytical cases (C2) Specification and reproducible calcu-lations O3: Scout instantiation Mission design, prototype, and refer-ence architecture (C3) Implemented and automatically tested (Table 4); measurement vali-dation on study hardware pending; in-browser runtime and institutional services specified O4: Educational validation Constructs, tasks, rubric, and study design (C4) Evaluation framework; participant studies remain future work
+
+The second contribution is an operation-based scenario model with explicit system boundaries, water-accounting definitions, missing-data semantics, and interval-based comparison rules. Its analytical cases demonstrate how seemingly intuitive resource rankings can reverse. The underlying physical equations and comparison relations are established tools; their contribution here is their use as inspectable instructional content. The third contribution is a Scout instantiation and modular reference architec-ture that separates learning interaction from resource scenarios and optional live services. A working local prototype implements the missions with resource briefings, a graduated assistance policy, the scenario engine, evidence-labelled resource records, GPU-metered and token-accounted assistance requests, and support for compara-tive studies; a zero-installation in-browser runtime and institutional services remain specified extensions. This distinction prevents architectural possibilities from being presented as deployed capabilities. The fourth contribution is a construct-aligned validation framework, including can-didate resource-literacy tasks, an explanation rubric, a formative evaluation strategy, and a controlled-comparison design. Together, these contributions make the proposed instructional mechanisms and the limits of the current evidence explicit. Table 1 maps the objectives to the resulting artifacts and their evidence status. 
+
+# 2 Related Work 
+
+Table 2 summarizes the five research streams on which the framework draws, the contribution each stream makes, and the integration gap that motivates Scout. The subsections below discuss each stream in turn. 
+
+## 2.1 Generative AI in Programming Education 
+
+Early evaluations showed that code-generating models could solve typical introductory exercises with high accuracy [1], prompting analyses of the opportunities and risks for computing education [2–4]. Models can generate exercises and explanations [50], enhance error messages [9], and respond to novice help requests, although response quality varies and errors are not always detected by learners [10]. Controlled and 5Table 2 Research streams informing the framework and the integration gap addressed by Scout.        
+
+> Stream Representative work Established contribution Gap relative to this study
+> Generative AI in programming education [1–4, 11, 12] Capabilities, risks of over-reliance, instructor responses Resource consequences of assistance are not represented Guided coding assistants [6–10] Guardrailed, conceptual, or incremental help policies No link between help policy and complete-workflow resource demand Help-seeking and self-regulation [23, 42–46] Help avoidance and abuse; metacognitive scaffolds Resource information as an input to help decisions is unexamined Eco-feedback and sustainable computing [31–34, 47, 48] Awareness interfaces; sustainability in curricula and software Awareness and behavior rarely separated from learning outcomes AI energy and water accounting [13, 18–21, 41, 49] Boundary-specific measurement and estimation methods Accounting distinctions rarely treated as instructional content
+
+observational studies indicate that access to code generators can improve task com-pletion without necessarily impairing later performance [11], but also that benefits depend on metacognitive skill, so that the same tool may widen gaps between students [12]. Instructors’ planned responses range from restriction to deliberate integration [5]. These studies establish that assistance design and students’ regulation of assis-tance matter educationally; they do not address the resource consequences of the help-seeking decisions they study. 
+
+## 2.2 Guided Coding Assistance 
+
+CodeAid provides conceptual explanations, pseudocode, and debugging suggestions within a classroom programming assistant [6]. CodeHelp describes a guardrailed prompting pipeline intended to support learners without directly supplying complete solutions [7]. Both provide relevant precedents for assistance that leaves meaning-ful programming work with the student. They do not establish a universal ordering between hints and worked solutions, nor do they demonstrate that restricted output necessarily reduces resource demand. The CS50 tutor research illustrates the need to evaluate instructional behavior as prompts and models change [8]. A response may be technically correct yet pro-vide too much of the solution, or may preserve the answer while offering insufficient guidance. Assistance should therefore be represented as an instructional policy with explicit expectations about relevance, disclosure, and the learner’s subsequent action, consistent with research on hint design in intelligent tutoring systems [23, 42]. This distinction matters for resource instruction. The visible response is not nec-essarily the complete workload: generation, checking, or rewriting can occur before a short hint is displayed. A comparison that counts only visible messages can conse-quently mischaracterize the work performed. Scout’s scenario model represents those internal operations when they are part of the declared scenario. 62.3 Help-Seeking and Self-Regulation 
+
+Help-seeking research distinguishes productive help use from help avoidance and help abuse, such as rapidly requesting hints until a solution is revealed [23]. Metacognitive feedback on help-seeking behavior can improve help-seeking skill in tutoring environ-ments, although transfer to domain learning is not automatic [42]. In programming, explicit guidance on problem-solving stages and self-monitoring improves productivity and self-efficacy [45]. Generative AI places new metacognitive demands on users, who must formulate requests, evaluate outputs, and decide how much to rely on them [46]. These findings suggest that resource information should be introduced as one further input to a regulated help-seeking decision, rather than as an external constraint that substitutes for that decision. 
+
+## 2.4 Resource Feedback and Resource Literacy 
+
+GPTFootprint introduced resource feedback into ChatGPT interactions and reported increased awareness alongside limited success in reducing use in an exploratory study [31]. The findings demonstrate why awareness and behavior should be assessed sep-arately. Eco-feedback research in household energy reaches a similar conclusion: feedback can support conservation, but its effects depend on framing, granularity, and the actionability of the information presented [32, 33]. Their implications for pro-gramming education remain conditional on the instructional context, the available assistance, and the reasons students seek help. For this study, resource literacy has three components: interpreting a resource quantity, evaluating whether a comparison is supported, and justifying a decision under stated conditions. Concern, confidence, and willingness to reduce use are related but distinct constructs. A student may accurately understand a resource trade-off and reasonably choose additional assistance. The framework therefore evaluates the quality of reasoning rather than conformity to a predetermined low-use response. Sustainability is increasingly treated as a computing-education objective, but a systematic review found that coverage concentrates on general awareness, software-engineering practice, and ethics [34]. Software-engineering research has articulated sustainability as a design concern [35] and shown that energy efficiency depends on implementation choices, including the programming language [47, 48]. These lines of work treat the student as a future producer of efficient software. Scout addresses a complementary and more immediate role: the student as a present consumer of computationally intensive assistance. 
+
+## 2.5 Game-Based Learning and Feedback 
+
+Wouters and colleagues distinguish learning, retention, and motivation in their meta-analysis of serious games [36]. Their findings, together with subsequent systematic reviews [37, 38], indicate that the instructional arrangement matters and do not sup-port treating a game format as sufficient evidence of educational value. Reviews of serious games for programming similarly report a wide range of designs, but limited evaluation of learning outcomes beyond the game itself [51]. Constructionist accounts emphasize that games are most productive when learners act on and reason about a 7system rather than merely receive rewards [52]. For Scout, the relevant mechanism is the connection between code, system behavior, and revision: a program changes a rover capability, and test feedback makes the consequences inspectable. Self-regulated learning provides a structure for this cycle. Forethought includes interpreting a task and selecting a strategy; performance includes implementation, monitoring, and help-seeking; reflection includes evaluating the outcome and revis-ing the strategy [43, 44]. Formative feedback supports this process when it provides information that can guide the next action, with its usefulness depending on the task and learner [53, 54]. Automated feedback on programming exercises has been studied extensively, with most systems focusing on correctness and fewer on strategy or pro-cess [55]. Resource explanations are integrated into this cycle rather than appended as unrelated warnings. 
+
+## 2.6 Energy and Water Accounting 
+
+Energy measurement depends on a defined hardware boundary. CodeCarbon docu-ments the use of energy counters and power-based alternatives, including their different measurement properties [39]. Standardized reporting frameworks and calculators for machine-learning energy and emissions emphasize the declaration of hardware, loca-tion, and boundary [41, 56, 57]. Training-focused studies first exposed the scale of these costs [13, 58], while life-cycle and system-level analyses showed that inference, idle capacity, and embodied impacts can be substantial [49, 59]. Inference benchmarks report energy that varies with model size, hardware, batch configuration, and output length [19, 25]. Work on AI deployment energy further motivates reporting work-load and execution conditions instead of assuming a universal per-message factor [18]. Water introduces a separate set of distinctions among site cooling, electricity-related use, consumption, and withdrawal [20, 21, 40]. Electricity-related water depends on the generation mix [60], and data-center footprints vary geographically with both cooling technology and local water stress [22]. These distinctions constrain the design of educational scenarios. A physically cor-rect equation with assumed parameters remains an estimate. A component measure-ment does not automatically represent an entire device. A facility-average allocation does not establish the marginal water consequence of a particular request. The frame-work makes these qualifications objects of instruction, with unfamiliar comparisons used to assess whether learners can apply them. 
+
+# 3 Methodological Approach 
+
+## 3.1 Conceptual Development and Design Synthesis 
+
+The work follows a design-science-informed approach in which a relevant problem is translated into design objectives, an artifact, demonstration, and evaluation [61, 62]. It also draws on design-based research in education, which treats an intervention as an embodiment of testable conjectures about learning [63]. Following Gregor and Hevner [64], the contribution is positioned as an improvement: a new solution design for a recognized problem, with knowledge claims limited to the level of evidence presented. 8The present contribution comprises the conceptual framework, a system specifica-tion grounded in an existing prototype, and analytical validation of the scenario relationships. Participant evaluation is a subsequent stage. The evidence base is a focused synthesis of primary studies, established educational methods, and technical accounting sources. Sources were selected for direct relevance to guided programming, resource feedback, game learning, self-regulation, design eval-uation, or physical accounting. This selection supports a bounded design argument; it does not constitute a systematic review or establish exhaustive coverage of related platforms. The synthesis was organized around four tensions: assistance versus independent application; visibility versus interpretability; individual interaction versus complete workflow; and actionable choice versus infrastructure uncertainty. The six principles in Section 4 respond to these tensions. Their justification is recorded in the principle-to-evidence matrix, allowing subsequent evaluations to revise a principle rather than merely add interface features. 
+
+## 3.2 Conjecture Mapping and Claim Boundaries 
+
+Conjecture mapping distinguishes the features of a learning environment from the processes and outcomes those features are expected to produce [65]. Figure 1 applies this distinction to Scout. For example, displaying a session history is a design feature; comparing attempts is a proposed process; interpreting an unfamiliar workflow is an assessable outcome. Observing the feature alone does not establish either the process or the outcome. The evaluation strategy also distinguishes formative and summative purposes and controlled and naturalistic settings, following the logic of the Framework for Evalua-tion in Design Science [66]. Arithmetic checks establish internal scenario consistency. Expert review can establish the presence of identified content or usability problems. Student observations can reveal how the design is interpreted. Causal claims about learning require a suitable comparative design. These distinctions determine the scope of the paper’s conclusions. 
+
+# 4 Instructional Framework 
+
+## 4.1 Staged Programming and Resource Concepts 
+
+The first principle (P1) is progressive integration. Introductory missions isolate print-ing, variables, and simple expressions before combining decisions, repetition, lists, and functions. Resource concepts follow a parallel progression: identifying energy and water as separate quantities; interpreting a scenario value; comparing complete work-flows; and recognizing uncertainty. This arrangement limits the number of unfamiliar demands introduced simultaneously, consistent with cognitive-load accounts of novice problem solving [67]. Figure 2 shows the parallel progression across mission stages and its relation to the self-regulated learning cycle. The second principle (P2) is actionable assistance. A student should be able to relate a hint or explanation to a specific difficulty and make a subsequent code change 9High-level conjecture. Integrating resource reasoning into routine help-seeking decisions builds resource literacy without reducing independent programming performance. 
+
+EMBODIMENT (DESIGN FEATURES ) MEDIATING PROCESSES LEARNING OUTCOMES 
+
+Staged missions with public checks Graduated coach (nudge, point, explain) Evidence-labelled resource ledger Workflow-comparison challenges 
+
+> P1, P6 P2, P5 P3, P4 P4, P6
+
+Predict, test, revise Deliberate help-seeking Calibrate claims to evidence Compare complete workflows Independent programming 
+
+(new and delayed tasks) 
+
+Help-seeking quality 
+
+(actions and reasons) 
+
+Resource literacy 
+
+(unfamiliar scenarios) conjectured relationship (to be tested; no effects established) P1–P6: design principles (Section IV) Fig. 1 Instructional conjecture map, following Sandoval [65], linking Scout design features to pro-posed mediating processes and separately assessed learning outcomes. Tags P1–P6 indicate the design principles (Section 4) that each feature embodies. Dashed arrows denote conjectures to be investi-gated empirically; no effects are established by this paper. MISSION 
+
+> PYTHON CONCEPT
+> ASSISTANCE
+> RESOURCE CONDITION
+> CONTROL CONDITION
+> All ten missions in one supervised sitting (about 75–95 min), after basic Python has been taught in class.
+
+First contact Explore the basics Expedition skills 
+
+1
+
+> print
+
+2
+
+> variables
+
+3
+
+> arithmetic
+
+4
+
+> expressions
+
+5
+
+> if / else
+
+6
+
+> for loops
+
+7
+
+> lists
+
+8
+
+> functions
+
+9
+
+> debugging
+
+10 
+
+> application
+
+Class reminder (syntax only) Coach: nudge → point → explain    
+
+> + explain error, solution (confirmed), follow-up, regenerate none briefings, ledger, all missions C1
+> reversal
+> C2
+> water
+> C3
+> missing data
+> C4
+> boundary C5
+> trade-off matched reflection matched reflection matched reflection matched reflection matched reflection
+> Same missions, checks, coach; time-matched rover briefings
+
+Fig. 2 Mission sequence in the Scout prototype. Ten missions in three phases introduce one Python concept each. Assistance moves from a syntax-only class reminder (missions 1–3) to a graduated coach (4–9) and is withdrawn for the independent mission (10). All ten missions are completed in one supervised sitting after the corresponding Python constructs have been taught in class. In the resource condition each mission opens with a short energy-and-water briefing, an evidence-labelled ledger is visible throughout, and five comparison challenges follow missions 5 and 7–10: C1 workflow-length reversal, C2 equal energy with unequal water, C3 missing data, C4 boundary mismatch, C5 trade-off. The control condition receives rover-engineering briefings of the same length and time-matched reflection prompts at the same points. 
+
+or test. The relevant educational process is deliberate help-seeking, as distinct from help avoidance and help abuse [23, 42]. Additional support is appropriate when it enables understanding or progress; an assistance policy should not designate the short-est response as inherently preferable. Scout operationalizes this principle as graduated help in the tradition of intelligent tutoring systems [23]: the learner chooses a nudge 
+
+(a diagnostic question), a pointer to the relevant line or construct, or an explanation 
+
+of the concept using a different example. After a failed run the learner can also ask for an explanation of the error, and a complete worked solution is available only after 10 an explicit confirmation that offers a hint first. Each response supports a follow-up question in the same thread and can be regenerated; both are recorded because they add processing to the workflow. The chosen action, the preceding attempts, and the subsequent revision are recorded, so that help-seeking can be analyzed as a sequence rather than a count. Because model-generated hints may disclose too much, generated text passes through an answer guard that removes code blocks and lines reproducing the reference solution, and withholds the hint when too much would remain. The third principle (P3) is workflow visibility. A resource comparison includes the sequence of attempts, model interactions, and declared internal processing required to reach an outcome. This representation encourages learners to examine the relationship between an assistance request and the work that follows. It also exposes cases in which a superficially brief interaction requires substantial additional activity. 
+
+## 4.2 Epistemic Transparency and Learner Agency 
+
+The fourth principle (P4) is epistemic transparency. Each resource quantity has a mode, boundary, provenance, and completeness status. Each value carries one of four evidence labels: measured (a hardware energy counter), estimated (a calibrated average power multiplied by elapsed time), authored (a declared teaching range multiplied by elapsed time, reported as an interval), or unknown . Missing information produces an incomplete comparison rather than a zero value. The intended process is calibration: learners recognize the strength and limits of the evidence supporting a decision. The fifth principle (P5) is nonpunitive agency. Resource information informs a decision but does not remove necessary assistance or penalize accommodations. Scout does not rank students by prompts, energy, or water. Such rankings would confound preparation, task difficulty, and support needs with a narrow resource indicator, and could amplify the unequal benefits of AI assistance already observed among novices [12]. Reflection instead asks students to explain why an action was useful and what could be inferred from its scenario profile. The sixth principle (P6) is transfer-oriented assessment. Supported task per-formance, resource interpretation, and independent programming are evaluated separately. An unfamiliar resource scenario tests whether the student can apply a distinction outside the game’s wording; a new unassisted coding task examines appli-cation beyond the supported exercise. A delayed assessment is required when the claim concerns retention. Table 3 summarizes the principles and the evidence that would challenge their pro-posed mechanisms. The framework thus specifies failure conditions as well as intended effects. A student who avoids help because of the display, or selects a lower prompt count despite contrary workflow evidence, provides a diagnostic observation that the corresponding principle has not been successfully realized. 11 Table 3 Design principles, proposed mechanisms, and observations that would challenge them.                              
+
+> Principle Proposed mechanism Disconfirming observation
+> P1 Progressive integration Coordinate programming and resource concepts Correct interface selections without explanations P2 Actionable assistance Connect support to asubsequent revision or test Copying responses or avoiding neces-sary help P3 Workflow visibility Compare complete histories Ranking by prompt count despite contrary workflow evidence P4 Epistemic transparency Calibrate interpretation to evidence Treating missing values as zero or estimates as measurements P5 Nonpunitive agency Consider resources while retaining access to help Guilt, exclusion, or strategic help avoidance P6 Transfer-oriented assessment Apply concepts beyond familiar cues In-game success without unfamiliar-task performance
+
+# 5 Scout Instantiation and System Architecture 
+
+## 5.1 Mission Structure and Interaction 
+
+Scout is placed within an introductory programming course rather than replacing its Python instruction. Students complete all ten missions in one supervised sitting of approximately 75–95 minutes, scheduled after the course has introduced output, variables, arithmetic, selection, iteration, lists, and functions. Python is therefore the medium of the activity, and resource reasoning is its instructional content. The mis-sions are framed as an expedition in which a rover progressively gains operational capabilities. The student establishes communication, assigns an identity, calculates available power, interprets weather, handles a warning, controls movement, inspects readings, constructs a reusable function, repairs a collector, and completes an inde-pendent application. Each task links a Python concept to a visible consequence in the game world. The learning cycle comprises task interpretation, implementation, execution, feed-back inspection, revision, and explanation. Each mission opens with a briefing of two to three minutes that presents one resource idea, a worked numerical example, a small calculator (energy, water, data-center water, or repetition), and an ungraded quick check whose first answer is recorded; a glossary defines the eighteen terms used in the briefings. The first missions provide a one-line syntax reminder and a short path to successful execution. Later activities introduce assistance choices and comparisons of complete histories. Reflection is placed after relevant experience rather than used as a lengthy entry requirement before the first code attempt. The current prototype implements this sequence as a locally hosted web applica-tion (Table 4). Student code runs in a resource-limited child process on the learner’s computer and is evaluated against public checks held by the host rather than the browser. Coach requests are metered on the study workstation’s GPU (Section 5.3). Because CPU energy counters are often unreadable without administrator access, code executions, and coach requests on computers without a supported GPU, receive an authored interval when neither a measurement nor a calibration is available, and are labelled accordingly. The same comparison activities can therefore be delivered on any 12 Progress: ten missions in one sitting 
+
+> 1
+
+Mission header and Python concept 2
+
+Mission list in three phases 3
+
+Rover feed: code has visible effects 4
+
+Resource observatory: energy and water intervals with evidence label 
+
+> 5
+
+Briefing: one idea and a worked example 
+
+> 6
+
+Calculator (data-center water) 7
+
+Quick check (first answer recorded) 8
+
+Task and syntax-only class reminder 9
+
+Python editor (local, resource-limited) 10 
+
+Mission console: public checks 11 
+
+Glossary, tutorial, theme, journal, export 12 
+
+Ledger & evidence: per-event records 13 
+
+Session activity: runs, hints, tokens 
+
+> 14
+
+Assistant choice (fixed in study mode) 15 
+
+Hint levels with estimate before asking 
+
+> 16
+
+Explain error; solution after confirming 
+
+> 17
+
+Response: source, tokens, regenerate, follow-up 
+
+> 18
+
+Saved to session file 19 Fig. 3 Scout student interface in the resource condition (mission 7, after a failed check and one Nudge request). Numbered callouts mark the main components. The screenshot was taken without a local model or GPU, so the coach shows an authored hint and resource values carry the authored 
+
+label; on the study workstation, coach requests are labelled measured .
+
+computer without live resource telemetry. Figure 3 shows the student interface during a mission. 13 Table 4 Implementation status of the Scout prototype (version 5.4). “Tested” refers to automated software tests, not to evaluation with learners. 
+
+Component Implementation Status 
+
+Missions and checks Ten missions; public checks with input substitution; reference solutions held server-side Implemented, tested Python execution Local child process with CPU, memory, and output limits; per-run stop; not a security sandbox Implemented, tested Briefings Ten resource briefings with worked examples, calculators, and quick checks; glossary; length-matched control briefings Implemented, end-to-end tested Assistance Class reminder (missions 1–3); coach (4–9) with three hint levels, error explanation, confirmed solution, follow-up, and regeneration, using a local open model or labelled authored hints; answer guard; none on mission 10 Implemented, tested with a mock model; exercised with a local 7B model Scenario engine Equations (1)–(6); five comparison states; five authored challenges Implemented, unit-tested Resource records Measured, estimated, authored, or unknown energy and electricity-related water per event; prompt and output tokens and model timings per request Implemented, tested Inference metering GPU board power sampled at 100 ms with idle-baseline subtraction; token-based estimate calibrated against measured requests Implemented, tested with simulated sensor; validation on study hardware pending Study support Resource and control conditions; pseudonymous identifiers; consent gate; automatic per-session files; analysis tables Implemented, end-to-end tested Accessibility Keyboard operation, live regions, reduced motion; automated WCAG 2 A/AA audit No violations detected In-browser runtime Pyodide worker for zero-installation use Specified Institutional services Authentication, isolated execution, instructor views Specified 
+
+## 5.2 Authored and Live Assistance 
+
+Assistance can be supplied through versioned authored responses or through a live model. Authored responses make the instructional sequence reproducible across par-ticipants and allow the prototype to run without a model. A planned extension will also execute Python in the browser; Pyodide provides a documented option for running Python in a browser worker [68], which would remove the local installation step. An authored response is visibly identified as such. Its scenario resource profile rep-resents a teaching case, not a model call that actually occurred. Live-service mode instead sends a request to a local or institutional model; the prototype uses a locally served open-weight coding model through the Ollama interface [69]. For a study, a single model version (for example, a 32-billion-parameter coding model on one work-station GPU) is fixed for all participants, and its name and content digest are stored with every request. The model, prompt policy, generated response, and internal opera-tions then become part of the observed record. These modes are distinct experimental conditions and should not be silently combined. 14 A session record includes task and scenario versions, code revisions, executions, outcomes, assistance requests and responses, and explanations. The resource interpre-tation is stored alongside the operation history so that a later analysis can reconstruct what information was available when the student chose an action. Identifiers used for research should be pseudonymous, with consent and retention rules established before participant collection, in line with ethical frameworks for learning analytics [70]. The prototype saves every session automatically as two local files, a complete session snap-shot and an append-only event log, and also offers a browser export; every event carries a sequence number so that duplicate records from the two sources are merged dur-ing analysis. Sessions interrupted by a closed browser can be resumed from the saved snapshot. 
+
+## 5.3 Measured Inference Energy and Token Accounting 
+
+On the study workstation each coach request is metered. A sampler reads board power for all NVIDIA GPUs through nvidia-smi every 100 ms while the request runs and integrates the readings, Egross = P 
+
+> i
+
+Pi ∆ti. At start-up the host averages idle GPU power Pidle over 10 s, and each request is charged the energy above idle, 
+
+Enet = Egross − Pidle t; both values are stored. The model is kept resident and warmed before the session, and the model-loading duration reported by the serving engine is stored with every request so that requests that include loading can be identified. These records carry the label measured and the boundary GPU boards ; processor, memory, storage, and power-supply losses are outside the boundary, and a whole-computer figure requires a wall-plug measurement of the same request set. Water for a measured request is the measured energy multiplied by a grid water-intensity coefficient that the researcher records with its region, year, and source, as in Eq. (3). The serving engine reports the number of prompt tokens processed, the number of output tokens generated, and the durations of prompt processing and generation; these are stored with the energy record, the model name, and the model digest. Before each request the resource condition displays an estimated interval. A calibration tool sends a fixed set of requests covering every coach mission, hint level, error explanation, and solution, fits E ≈ a n prompt + b n output to the measured energies by least squares, and sets the displayed interval to the fitted value multiplied by the 10th and 90th percentiles of the measured-to-fitted ratios. The interface states whether a displayed estimate is derived from these measurements or from declared teaching ranges, and the ledger shows the recorded value after the response. This arrangement allows a student to compare an anticipated cost with an observed one, and allows analysis to relate help-seeking choices to both token counts and energy. 
+
+## 5.4 Multiple Students and Institutional Delivery 
+
+The reference architecture in Figure 4 separates the learning interface, scenario engine, execution service, assistance service, and records. The current prototype operates on a single computer and saves each session to local files. An institutional deployment adds authentication, persistent per-student records, authorized instructor views, and isolated execution when student code runs on a server. 15 Mission interface      
+
+> briefings, editor, checks, coach, review
+> Session recorder
+> events and snapshots
+> Scenario engine
+> Eqs. (1)–(6)
+> Resource ledger
+> evidence labels
+> In-browser Python runtime (Pyodide worker)
+> Browser client
+> Local API
+> loopback only, origin and policy checks
+> Runner
+> resource-limited process
+> Hint broker
+> levels, answer guard
+> GPU meter
+> 100 ms power, idle baseline, tokens
+> Content missions, checks; solutions server-only
+> Energy profile
+> E=ap +bo
+> Local host (Python standard library)
+> HTTP
+> Local open LLM
+> Ollama on NVIDIA GPU
+> Session files
+> saved by default
+> Analysis tool
+> tables for coding
+> Isolated execution and SSO gateway
+> implemented (v5.4) implements the formal model (Section 6) planned extension
+
+Fig. 4 Scout architecture. Solid outlines mark components implemented in the prototype; the shaded component implements the formal model of Section 6; dashed outlines mark planned extensions. The local open model is optional for demonstrations: without it the coach serves labelled authored hints. On the study workstation the GPU meter records each coach request, the energy profile holds the calibrated token coefficients, and every session is saved to local files. 
+
+A shared model service also requires admission control, scheduling, and records of queueing, failures, and cancellation. Serving engines can change batching and memory management [71], and measured inference energy varies with these configurations [19]; therefore, prompt counts alone cannot characterize shared infrastructure. Physical per-student attribution would require additional telemetry and an explicit allocation rule. These engineering responsibilities are represented in the architecture without attributing deployment capacity to the single-user prototype. The architecture preserves an important experimental separation: the learning activity can remain fixed while the assistance provider changes, and a resource scenario can remain fixed while interface explanations are varied. This modularity supports interpretable comparisons and avoids confounding an educational intervention with an unrelated change in model capability. 
+
+# 6 Formal Scenario Model 
+
+## 6.1 Session Representation and Boundary Compatibility 
+
+Let a learning session be an ordered sequence of operations, each associated with a task state, action, outcome, and resource description. The operation sequence includes code execution, assistance processing, response generation, and any checking or regeneration represented by the scenario. Its modeled energy is defined over a stated boundary B: 
+
+Ss = ( o1, . . . , o m), E(B)
+
+s = X
+
+o∈S s
+
+E(B)
+
+o ,E(B)
+
+o = 13600 
+
+Z To
+
+0
+
+Po(t) d t. 
+
+(1) 16 Here Po(t) is the power profile assigned to operation o and To is its duration. The equation expresses energy in watt-hours when power is in watts and time in seconds. In a teaching scenario the profile is authored; in a measurement study it would need a compatible observation source. A constant-power profile reduces to Eo = PoTo/3600. A comparison is admissible only when the task outcome and accounting boundaries are compatible. For example, comparing one workflow’s CPU-package energy with another’s facility energy does not establish a like-for-like ranking; this is the same boundary-declaration principle advocated for machine-learning energy reporting [41, 57]. The representation therefore records boundary, included components, excluded components, parameter source, and data completeness as first-class attributes. Let Ks and Us denote the known and unknown operation sets. The system reports a known-component subtotal and a separate completeness indicator: 
+
+EKs = X
+
+> o∈Ks
+
+Eo, Etot  
+
+> s
+
+= EKs + EUs ,EUs ≥ 0, χs = 1{Us = ∅}.
+
+(2) Provided that unknown operation energy is nonnegative, the known subtotal is a lower bound on total energy, not a complete estimate. If no defensible bound exists for the unknown part, a complete-workflow ranking may be indeterminate. The interface exposes this state rather than substituting a visually convenient zero. 
+
+## 6.2 Water Accounting 
+
+For electricity-related water, the relevant energy is multiplied by a location- and period-specific water intensity. When energy is expressed in watt-hours and inten-sity in liters per kilowatt-hour, the numerical product gives milliliters. A data-center scenario additionally distinguishes IT energy from facility electricity: 
+
+Welec [mL] = Eelec [Wh] Igrid [L /kWh] , (3) 
+
+Efacility = PUE EIT , (4) 
+
+Wsite [L] = WUE site [L /IT −kWh] EIT [kWh] . (5) PUE denotes power usage effectiveness [40], WUE site denotes site water usage effectiveness with IT energy as its denominator, and Igrid denotes electricity-related water intensity. The formulation prevents site WUE from being incorrectly multiplied by facility energy. A source-based WUE that already includes upstream electricity water must be treated under its own boundary to avoid double counting [20, 40]. The model records whether a coefficient refers to consumption or withdrawal and whether it is an annual allocation or an operational observation. These quantities are not interchangeable. A local air-cooled computer scenario can exclude a remote facility’s cooling term while retaining electricity-related water, whose intensity depends on the generation technologies serving the grid [60]. Location follows the computing service, rather than automatically following the student’s browser. 17 energy water       
+
+> (a) Supported ordering
+> AB
+> A’s upper bounds below B’s lower bounds on both energy water
+> (b) Trade-off
+> AB
+> A lower in energy; B lower in water energy water
+> (c) Insufficient evidence
+> AB
+> ranges overlap, or a total has no upper bound
+> (d) Not comparable
+> CPU package facility
+> AB
+> different boundaries or outcomes
+
+Fig. 5 Comparison states under the interval relation in Equation (6). Rectangles show declared energy and water ranges for workflows A and B. (a) Supported ordering: A’s upper bounds do not exceed B’s lower bounds on either dimension. (b) Trade-off: energy and water favor different workflows. (c) Insufficient evidence: the ranges overlap, or an unknown operation leaves a total without an upper bound. (d) Not comparable: the workflows use different accounting boundaries or reach different outcomes. 
+
+## 6.3 Partial Ordering and Uncertainty 
+
+Resource alternatives need not admit a single ranking. Consider alternatives a and b with compatible outcomes and boundaries. If the upper bounds of both a’s energy and water are no greater than the corresponding lower bounds for b, with at least one strict inequality, a robustly dominates b within the declared interval assumptions: 
+
+a ≺R b ⇐= Ea ≤ Eb ∧ W a ≤ W b, (6) This relation is deliberately conservative. If the intervals overlap, the ranking may depend on the chosen parameters; if energy and water favor different alternatives, the comparison presents a trade-off. Neither case justifies a universal “best” button. The intervals describe declared scenario ranges and are not statistical confidence intervals unless a probability model supports that interpretation. Combining this relation with the admissibility condition of Section 6.1, the instruc-tional model distinguishes four comparison states, illustrated in Figure 5: a supported ordering (in either direction), a trade-off between dimensions, insufficient evidence for an ordering, and a comparison that is not admissible because outcomes or accounting boundaries differ. The prototype presents the supported ordering as two options, so learners choose among five responses. Students can be asked to identify the state before selecting an action. Educational adequacy remains a separate constraint: dominance among resource quantities does not establish equivalence in learning support. 
+
+# 7 Analytical Characterization 
+
+## 7.1 Workflow Ranking Reversal 
+
+The first analytical case examines whether a guided workflow necessarily requires less energy than a direct response. Let a direct response use a constant profile PD for duration TD . Let each of n guided interactions use profile PH for duration TH . For the operations included in the declared boundary, the guided workflow has lower modeled energy precisely when: 18 EH (n) = nP H TH
+
+3600 < PD TD
+
+3600 = ED
+
+⇐⇒ n < PD TD
+
+PH TH
+
+, PH TH > 0.
+
+(7) This condition makes the inference conditional on both the per-interaction profile and the number of interactions. It provides a counterexample to any universal ranking based only on whether the interface supplies a hint or a full answer. For illustration, set PD = 60 W, TD = 20 s, PH = 15 W, and TH = 15 s. These are selected teaching assumptions. The direct workflow uses 0.333 Wh; four guided interactions use 0.250 Wh; six use 0.375 Wh. Their ordering reverses at n = 16 /3, approximately 5.33 interactions. Figure 6a shows this example, and Figure 6b shows how the crossover n∗ = PD TD /(PH TH ) moves across a range of guided-interaction profiles. Because inference energy depends on model, hardware, and output length [19, 25], any realistic crossover would need to be established for a specific deployment. The crossover characterizes the authored scenario and is not a real-model efficiency threshold. 
+
+## 7.2 Equal Energy and Unequal Water 
+
+The second case holds IT energy and facility electricity constant across two hypothet-ical serving windows. With 0.5 Wh of IT energy, PUE = 1.2, and Igrid = 0.4 L/kWh, electricity-related water is 0.24 mL in each window. If WUE site is 0.2 L/IT-kWh in one window and 1.0 L/IT-kWh in the other, site water is 0.10 and 0.50 mL, respectively. The resulting attributed totals are 0.34 and 0.74 mL (Figure 6c). Site water usage effectiveness varies widely in practice with climate, season, and cooling technology [21, 22], which makes this distinction instructionally relevant. The values are authored assumptions, but the distinction follows directly from the separate water terms. Equal energy does not imply equal attributed water when compatible water intensities differ. Nor does the example imply that later execution generally has higher or lower water demand. It identifies information that a timing comparison would require. 
+
+## 7.3 Incomplete Histories and Underdetermined Comparisons 
+
+The third case contains a known local-run energy of 0.1 Wh and an unknown remote interaction. The complete-session energy is at least 0.1 Wh under the nonnegativity assumption, but cannot be compared conclusively with a complete workflow of, for example, 0.2 Wh without further information. The unknown component could be smaller or larger than 0.1 Wh (Figure 6d). These cases establish three analytical properties of the instructional model: resource ordering can reverse with workflow length; energy and water can imply differ-ent comparisons; and incomplete information can prevent an ordering. They validate the internal logic of the representations rather than the realism of selected profiles. The same parameter values are used in the prototype’s comparison challenges C1– C3, and automated tests confirm that the scenario engine reproduces each value and 19 1 2 3 4 5 6 7 8 9 10 00.20.40.6  
+
+> n∗=16 /3
+
+guided interactions n
+
+> energy (Wh)
+
+(a) Ranking reversal with workflow length guided ( n short hints) direct (one long answer)       
+
+> 10 20 30 40 50 60 12510 20
+> TH=10 s 15 s 20 s 30 s
+> example in (a)
+
+guided-interaction power PH (W) crossover  n∗
+
+(b) Crossover point under other assumptions window A window B  
+
+> 00.20.40.60.80.74 0.34
+> attributed water (mL)
+
+(c) Equal energy, unequal water site cooling electricity-related      
+
+> 00.10.20.30.40.5
+
+workflow T session S  
+
+> known unknown remote step 0.2 Wh, complete ordering indeterminate
+
+energy (Wh) 
+
+(d) Incomplete history Fig. 6 Analytical cases computed from authored teaching assumptions, not measured inference data. (a) Ranking reversal between a direct workflow ( PD = 60 W, TD = 20 s) and n guided interactions (PH = 15 W, TH = 15 s); the ordering reverses at n∗ = 16 /3. (b) Crossover n∗ (contours) for the same direct profile across guided-interaction power and duration; the star marks the example in (a). (c) Two serving windows with identical IT energy and grid water intensity but different site WUE yield different attributed water. (d) A session with an unknown component has only a lower bound and cannot be ranked against a complete 0.2 Wh workflow. 
+
+Table 5 Analytical cases and their instructional interpretations. Numeric profiles are authored assumptions. 
+
+Case Analytical result Instructional interpretation 
+
+Workflow length Direct: 0.333 Wh; four guided inter-actions: 0.250 Wh; six: 0.375 Wh A resource ordering can reverse as a workflow expands Water boundary Equal IT energy; attributed water: 0.34 versus 0.74 mL Equal energy does not establish equal water Missing component Known subtotal: 0.1 Wh; total remains unknown Incomplete histories may not sup-port a ranking 
+
+classifies each case into the intended state. Table 5 summarizes the interpretations relevant to instruction. 
+
+# 8 Empirical Validation Framework 
+
+## 8.1 Constructs and Formative Evaluation 
+
+The framework’s educational mechanisms require validation beyond analytical con-sistency. Resource literacy, help-seeking, usability, and programming learning are 20 therefore defined as separate constructs. Resource literacy concerns interpretation and justification; help-seeking concerns actions and reasons; usability concerns interac-tion success; programming learning concerns independent application. Concern and confidence are supplementary self-reports rather than substitutes for these constructs. A first formative episode should combine technical verification with structured expert appraisal. Experts in introductory programming, learning/HCI design, and energy-and-water accounting independently inspect selected missions and scenarios. They assess instructional appropriateness, technical accuracy, possible misconceptions, accessibility, and the adequacy of the evidence plan. Written explanations and dis-agreements are retained alongside any ratings. A revision ledger links each issue to a design decision and artifact version. Student walkthroughs then examine whether the intended processes occur. Novice learners complete selected missions and unfamiliar interpretation tasks under a fixed script. Code histories, decisions, explanations, observed breakdowns, and retrospective interviews provide complementary evidence. Researcher assistance is recorded because it can affect both task success and interpretation. Think-aloud data [72] are treated as diagnostic observations, rather than naturalistic estimates of prompt frequency or completion time. Analysis can begin with categories from the conjecture map and extend them to unanticipated responses. Avoidance of necessary help, guilt, distrust, and ignoring the resource information are relevant negative cases. The report should specify the coding unit, independent coding procedure, reconciliation, and version changes. Recruitment and consent require an institution-specific ethics determination before data collection. 
+
+## 8.2 Instrument Development and Comparative Study 
+
+The candidate resource-literacy tasks in Appendix A cover units, complete histories, energy-water separation, missingness, and execution timing. Three of them (A2–A4) are already embodied in the prototype’s comparison challenges, which add two further distinctions: boundary compatibility (C4) and a trade-off in an unfamiliar context (C5). Each challenge requires a written justification, which the analysis tables export with an empty rubric column for independent coding. Content review and cognitive interviewing [73] are needed before the tasks can be treated as an instrument. A correct choice without a relevant explanation may reflect guessing; the proposed 0-3 explanation rubric therefore evaluates reasoning as well as selection. Item-specific anchors and rater disagreement should be reported. A later controlled study can hold programming tasks, assistance options, pacing, and completion criteria constant while varying the resource explanations and reasoning activities. The prototype implements this contrast directly: in the control condition the resource ledger and estimates are hidden, the resource briefings are replaced by rover-engineering briefings of the same length and format, and each comparison challenge is replaced by a time-matched reflection prompt about the programming task, while missions, checks, the coach, and the model are unchanged. This comparison estimates the contribution of the resource-learning component. Changing the model or hint availability at the same time would yield a different, broader contrast. 21 The primary confirmatory analysis can compare post-intervention resource-literacy performance between conditions while adjusting for baseline literacy and prespecified prior experience. Randomization and analysis must preserve the participant or class-room as the experimental unit, with repeated missions treated as nested observations [74]. The score, model, exclusion rules, missing-data treatment, meaningful effect, and multiplicity strategy should be preregistered [75]. A sample-size justification follows from those decisions rather than an arbitrary target. Independent programming performance should be assessed using a new task, with a delayed assessment if retention is a claim. A noninferiority conclusion requires a sub-stantively justified margin and adequate power [76]; a nonsignificant difference alone does not show that learning was preserved. The logs support prespecified behavioural outcomes on the same model and hardware in both conditions: the distribution of hint levels, error explanations, solutions requested and declined at the confirmation step, follow-ups, regenerations, prompt and output tokens, and measured GPU energy per mission. Because fewer requests can reflect either deliberate help-seeking or dis-engagement, these outcomes must be interpreted together with mission success and the independent task. Other help-seeking patterns and subgroup differences remain exploratory unless separately specified and supported. Measured GPU energy per request can show whether behaviour in the study changes the energy of local assis-tance; it cannot establish a change in data-center load, which would require a separate deployment measurement study. 
+
+# 9 Discussion 
+
+## 9.1 Educational Contribution and Generalizability 
+
+The framework reframes resource awareness as instruction in evidence-based decision-making during programming. Its distinctive feature is the connection among an assistance choice, a complete workflow, a technically interpretable resource represen-tation, and an independently assessable outcome. This connection can be realized in games, notebooks, or conventional programming environments; Scout provides a con-crete setting in which to specify it. It complements curricular efforts that address sustainability through software-engineering content [34] by locating resource reasoning in a routine learning decision. The framework also makes disagreement with the intended design empirically use-ful. A learner who requests more assistance but later performs better independently is not automatically an adverse case. A learner who reduces prompting while failing to understand the program is not automatically a success. Keeping the constructs sepa-rate permits a more informative account of educational value than a single resource score. 
+
+## 9.2 Token Awareness as a Transferable Literacy 
+
+Scout records prompt and output tokens for every coach request and displays them beside the energy and water records. This element may transfer beyond the game because tokens are the shared unit of commercial pricing, rate limits, context windows, 22 and local serving logs. A student who has learned that a request includes all the code and conversation history it carries, that a regenerated answer repeats the full computation, and that a complete solution produces far more output than a targeted hint has acquired reasoning that applies to cloud assistants, institutional services, and agentic tools alike. Corresponding practices include sending the relevant function rather than an entire file, asking a narrower question before requesting a solution, and starting a new thread when earlier context is no longer needed. Whether students adopt these practices, and whether they do so without avoiding necessary help, is an empirical question that the logged behavioural outcomes in Section 8 are designed to answer. Token awareness also has limits that the framework makes explicit. Token counts depend on the tokenizer, so counts from different models are not directly comparable; the energy of a token depends on model size, hardware, batching, and caching [19, 24]; and hidden reasoning tokens can make the visible exchange an underestimate of the computation [26]. Scout therefore presents a token count as an evidence-labelled proxy that must be converted through a declared boundary, consistent with principle P4. For institutions, token logs offer a practical basis for course-level budgeting and for comparing assistance policies, provided that they are interpreted alongside learning outcomes rather than treated as a target to minimize. 
+
+## 9.3 Scenarios, Measurement, and Institutional Responsibility 
+
+Authored scenarios support controlled exposure, reproducible comparisons, and delib-erate counterexamples. They are particularly useful when live telemetry is unavailable or when an instructional contrast requires conditions that would otherwise be diffi-cult to reproduce. Their ecological validity depends on subsequent work with relevant learners and deployments. Live measurement can be introduced as a separate mode with appropriate source and boundary labels. It should not erase uncertainty or be interpreted as automatically measuring a student’s marginal effect. Institutions and providers retain responsibility for model serving, infrastructure efficiency, access, and reporting [17, 59]. Student resource literacy complements those responsibilities rather than transferring them to individual learners. 
+
+## 9.4 Limitations and Scope of Inference 
+
+The present work is a theory-informed design and analytical contribution. The liter-ature synthesis is selective, the prototype has been verified with automated tests but not evaluated with learners, and no participant outcomes are reported. Its execution limits protect against accidental errors but do not isolate untrusted code, so classroom deployment on shared machines requires the specified isolated-execution service; the answer guard is a heuristic whose effectiveness with real model output remains to be measured. The GPU meter covers the graphics boards only, and the power reported by 
+
+nvidia-smi can be averaged or sampled over windows comparable to a short request [77]; its accuracy for individual requests should therefore be checked against an exter-nal meter and repeated batches before per-request values are interpreted. The optional 23 large-cloud assistant offered in non-study mode is a labelled simulation rather than a measured service. The analytical examples establish mathematical relationships within declared assumptions. They do not validate hardware profiles, model quality, water coefficients, or learning effects. Future studies must address construct validity, novelty effects, uneven prior knowl-edge, outside-tool use, and the possibility that resource displays discourage necessary help. Scenario sets should include reversals, unknowns, and cases where additional assistance is educationally justified. Generalizability will require different tasks and institutions, while claims about shared-server performance require measured con-current workloads. These limitations delimit the conclusions without reducing the framework to a claim of effectiveness made in advance of evidence. 
+
+# 10 Conclusions 
+
+Resource-aware LLM-assisted programming education requires students to understand what a resource comparison represents and how it relates to a learning decision. Scout connects that objective with staged Python activity, actionable assistance, workflow visibility, epistemic transparency, learner agency, and transfer-oriented assessment. The formal scenario model supplies compatible energy-and-water definitions, explicit missingness, and comparison rules that accommodate uncertainty and trade-offs. Ana-lytical cases establish why prompt counts, equal energy, and incomplete histories cannot support simplistic rankings. Because programming is both the largest and one of the most token-intensive uses of coding assistants, and because introductory courses are where help-seeking habits form, token awareness, measured locally and interpreted through declared boundaries, belongs in programming education alongside the com-plexity of the programs that students write. The framework’s next validation step is a documented cycle of expert appraisal, student observation, and revision, followed by a controlled assessment of resource literacy and independent programming. Its edu-cational value will depend on those outcomes, rather than on reduced prompting or visual sophistication alone. 
+
+Acknowledgements. OpenAI ChatGPT and Codex, and Anthropic Claude, assisted literature discovery, synthesis, drafting, figure preparation, and prototype development. The authors reviewed the final manuscript. 
+
+# Appendix A Candidate Resource-Literacy Assessment 
+
+The following tasks operationalize the working construct and require content review and cognitive interviewing before use as a validated instrument. They are intended for unfamiliar contexts rather than repetition of the teaching examples. Tasks A2, A3, and A4 correspond to prototype challenges C1, C2, and C3; A1, A5, and A6 are not yet implemented in the game. A1. A request has a recorded duration but no power reading or calibrated power profile. What additional information is required to estimate its energy? The target distinction is the difference between elapsed time and energy. 24 A2. Two workflows complete the same task, one with two long responses and another with five short hints. What evidence is needed to compare them? The target distinction is the difference between visible interaction counts and complete workload. A3. Two serving windows have equal IT energy but different site-water intensities. Can their attributed cooling water differ? The target distinction is the independence of energy equality and water equality under different intensities. A4. A session includes one known-energy run and one unknown-energy remote interaction. What does the known-component sum establish? The target distinction is the difference between a subtotal and a complete total. A5. A student requests an additional conceptual explanation and subsequently solves a new problem independently. How should the request be interpreted? The target distinction is the separation of resource use from educational adequacy. A6. An interface waits before displaying an answer that has already been gener-ated. What evidence would show whether computation was rescheduled? The target distinction is execution timing versus display timing. Explanations can be scored from 0 to 3 with item-specific anchors: 0 identifies the target misconception; 1 indicates a partly correct choice without a relevant reason; 2 identifies the distinction but omits an important boundary or condition; and 3 identifies the distinction and the relevant condition or missing evidence. Raters should remain blind to condition where feasible and report agreement before adjudication. Aggregation into a total score requires additional evidence about the interpretation and reliability of that score. 
+
+# References 
+
+[1] Finnie-Ansley, J., Denny, P., Becker, B.A., Luxton-Reilly, A., Prather, J.: The robots are coming: Exploring the implications of OpenAI Codex on introductory programming. In: Proceedings of the 24th Australasian Computing Education Conference (ACE ’22), pp. 10–19. ACM, New York, NY, USA (2022). https: //doi.org/10.1145/3511861.3511863 [2] Becker, B.A., Denny, P., Finnie-Ansley, J., Luxton-Reilly, A., Prather, J., Santos, E.A.: Programming is Hard—Or at least it used to be: Educational opportunities and challenges of AI code generation. In: Proceedings of the 54th ACM Technical Symposium on Computer Science Education (SIGCSE 2023), pp. 500–506. ACM, New York, NY, USA (2023). https://doi.org/10.1145/3545945.3569759 [3] Prather, J., Denny, P., Leinonen, J., Becker, B.A., Albluwi, I., Craig, M., Keun-ing, H., Kiesler, N., Kohn, T., Luxton-Reilly, A., et al. : The robots are here: Navigating the generative AI revolution in computing education. In: Proceedings of the 2023 Working Group Reports on Innovation and Technology in Computer Science Education (ITiCSE-WGR ’23), pp. 108–159. ACM, New York, NY, USA (2023). https://doi.org/10.1145/3623762.3633499 [4] Denny, P., Prather, J., Becker, B.A., Finnie-Ansley, J., Hellas, A., Leinonen, J., Luxton-Reilly, A., Reeves, B.N., Santos, E.A., Sarsa, S.: Computing education in 25 the era of generative AI. Commun. ACM 67 , 56–67 (2024) https://doi.org/10.1 145/3624720 [5] Lau, S., Guo, P.: From “ban it till we understand it” to “resistance is futile”: How university programming instructors plan to adapt as more students use AI code generation and explanation tools such as ChatGPT and GitHub Copilot. In: Proceedings of the 2023 ACM Conference on International Computing Education Research (ICER ’23), vol. 1, pp. 106–121. ACM, New York, NY, USA (2023). https://doi.org/10.1145/3568813.3600138 [6] Kazemitabaar, M., Ye, R., Wang, X., Henley, A.Z., Denny, P., Craig, M., Grossman, T.: CodeAid: Evaluating a classroom deployment of an LLM-Based programming assistant that balances student and educator needs. In: Proceed-ings of the 2024 CHI Conference on Human Factors in Computing Systems (CHI ’24) (2024). https://doi.org/10.1145/3613904.3642773 [7] Liffiton, M., Sheese, B., Savelka, J., Denny, P.: CodeHelp: Using Large Lan-guage Models with Guardrails for Scalable Support in Programming Classes. arXiv:2308.06921 (2023). https://arxiv.org/abs/2308.06921 [8] Liu, R., Zhao, J., Xu, B., Perez, C., Zhukovets, Y., Malan, D.J.: Improving AI in CS50: Leveraging human feedback for better learning. In: Proceedings of the 56th ACM Technical Symposium on Computer Science Education (SIGCSE TS 2025), pp. 715–721. ACM, New York, NY, USA (2025). https://doi.org/10.114 5/3641554.3701945 [9] Leinonen, J., Hellas, A., Sarsa, S., Reeves, B., Denny, P., Prather, J., Becker, B.A.: Using large language models to enhance programming error messages. In: Proceedings of the 54th ACM Technical Symposium on Computer Science Education (SIGCSE 2023), pp. 563–569. ACM, New York, NY, USA (2023). https://doi.org/10.1145/3545945.3569770 [10] Hellas, A., Leinonen, J., Sarsa, S., Koutcheme, C., Kujanp¨ a¨ a, L., Sorva, J.: Exploring the responses of large language models to beginner programmers’ help requests. In: Proceedings of the 2023 ACM Conference on International Comput-ing Education Research (ICER ’23), vol. 1, pp. 93–105. ACM, New York, NY, USA (2023). https://doi.org/10.1145/3568813.3600139 [11] Kazemitabaar, M., Chow, J., Ma, C.K.T., Ericson, B.J., Weintrop, D., Gross-man, T.: Studying the effect of AI code generators on supporting novice learners in introductory programming. In: Proceedings of the 2023 CHI Conference on Human Factors in Computing Systems (CHI ’23) (2023). https://doi.org/10.114 5/3544548.3580919 [12] Prather, J., Reeves, B.N., Leinonen, J., MacNeil, S., Randrianasolo, A.S., Becker, B.A., Kimmel, B., Wright, J., Briggs, B.: The widening gap: The benefits and harms of generative AI for novice programmers. In: Proceedings of the 2024 ACM 26 Conference on International Computing Education Research (ICER ’24), vol. 1. ACM, New York, NY, USA (2024). https://doi.org/10.1145/3632620.3671116 [13] Strubell, E., Ganesh, A., McCallum, A.: Energy and policy considerations for deep learning in NLP. In: Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics, Florence, Italy, 28 July–2 August 2019, pp. 3645– 3650. ACL, Stroudsburg, PA, USA (2019). https://doi.org/10.18653/v1/P19-1 355 [14] Schwartz, R., Dodge, J., Smith, N.A., Etzioni, O.: Green AI. Commun. ACM 63 ,54–63 (2020) https://doi.org/10.1145/3381831 [15] Vries, A.: The growing energy footprint of artificial intelligence. Joule 7, 2191– 2194 (2023) https://doi.org/10.1016/j.joule.2023.09.004 [16] Masanet, E., Shehabi, A., Lei, N., Smith, S., Koomey, J.: Recalibrating global data center Energy-Use estimates. Science 367 , 984–986 (2020) https://doi.org/ 10.1126/science.aba3758 [17] Shehabi, A., Smith, S.J., Hubbard, A., Newkirk, A., Lei, N., Siddik, M.A.B., Holecek, B., Koomey, J.G., Masanet, E.R., Sartor, D.A.: 2024 United States data center energy usage report. Technical Report LBNL-2001637, Lawrence Berkeley National Laboratory, Berkeley, CA, USA (2024). https://doi.org/10.71468/P1W C7Q [18] Luccioni, S., Jernite, Y., Strubell, E.: Power hungry processing: Watts driving the cost of AI deployment? In: Proceedings of the 2024 ACM Conference on Fairness, Accountability, and Transparency (FAccT ’24) (2024). https://doi.org/10.1145/ 3630106.3658542 [19] Samsi, S., Zhao, D., McDonald, J., Li, B., Michaleas, A., Jones, M., Bergeron, W., Kepner, J., Tiwari, D., Gadepally, V.: From words to Watts: Benchmarking the energy costs of large language model inference. In: Proceedings of the 2023 IEEE High Performance Extreme Computing Conference (HPEC) (2023). https: //ieeexplore.ieee.org/document/10363447 [20] Li, P., Yang, J., Islam, M.A., Ren, S.: Making AI Less “Thirsty”: Uncovering and Addressing the Secret Water Footprint of AI Models. arXiv:2304.03271v5. Preprint (2025). https://arxiv.org/abs/2304.03271v5 [21] Mytton, D.: Data centre water consumption. npj Clean Water 4, 11 (2021) https: //doi.org/10.1038/s41545-021-00101-w [22] Siddik, M.A.B., Shehabi, A., Marston, L.: The environmental footprint of data centers in the United States. Environ. Res. Lett. 16 , 064017 (2021) https://doi. org/10.1088/1748-9326/abfba1 27 [23] Aleven, V., Stahl, E., Schworm, S., Fischer, F., Wallace, R.: Help seeking and help design in interactive learning environments. Rev. Educ. Res. 73 , 277–320 (2003) https://doi.org/10.3102/00346543073003277 [24] Wilkins, G., Keshav, S., Mortier, R.: Offline energy-optimal LLM serving: Workload-based energy models for LLM inference on heterogeneous systems. In: Proc. 3rd ACM HotCarbon Workshop on Sustainable Computer Systems (HotCarbon ’24) (2024). arXiv:2407.04014 [25] Jegham, N., Abdelatti, M., Koh, C.Y., Elmoubarki, L., Hendawi, A.: How Hungry is AI? Benchmarking Energy, Water, and Carbon Footprint of LLM Inference. arXiv:2505.09598. Preprint (2025). https://arxiv.org/abs/2505.09598 [26] OpenAI: Reasoning Models. OpenAI API documentation, https://developers.o penai.com/api/docs/guides/reasoning. Accessed: Nov. 26, 2026 (2025) [27] Handa, K., Tamkin, A., McCain, M., Huang, S., Durmus, E., Heck, S., Mueller, J., Hong, J., Ritchie, S., Belonax, T., Troy, K.K., Amodei, D., Kaplan, J., Clark, J., Ganguli, D.: Which Economic Tasks are Performed with AI? Evidence from Millions of Claude Conversations. arXiv:2503.04761 (2025) [28] Stack Overflow: 2025 Developer Survey: AI. https://survey.stackoverflow.co/202 5/ai. Accessed: Nov. 26, 2026 (2025) [29] Bai, L., Huang, Z., Wang, X., Sun, J., Mihalcea, R., Brynjolfsson, E., Pentland, A., Pei, J.: How Do AI Agents Spend Your Money? Analyzing and Predicting Token Consumption in Agentic Coding Tasks. arXiv:2604.22750 (2026) [30] Moreira, A., Leifler, O., Betz, S., Brooks, I., Capilla, R., Coroam˘ a, V.C., Duboc, L., Fernandes, J.P., Heldal, R., Lago, P., Nguyen, N.-T., Oyedeji, S., Penzen-stadler, B., Peters, A.K., Porras, J., Venters, C.C.: A Road Less Travelled and Beyond: Towards a Roadmap for Integrating Sustainability into Comput-ing Education. 2030 Software Engineering Workshop, co-located with FSE 2024; arXiv:2406.18945 (2024) [31] Graves, N., Larrieu, V., Zhang, Y.T., Peng, J., Rao, V.N., Liu, Y., Monroy-Hern´ andez, A.: GPTFootprint: Increasing consumer awareness of the environmen-tal impacts of LLMs. In: Extended Abstracts of the CHI Conference on Human Factors in Computing Systems (CHI EA ’25). ACM, New York, NY, USA (2025). https://doi.org/10.1145/3706599.3719708 [32] Froehlich, J., Findlater, L., Landay, J.: The design of Eco-Feedback technology. In: Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI ’10), pp. 1999–2008. ACM, New York, NY, USA (2010). https://doi.org/ 10.1145/1753326.1753629 [33] Abrahamse, W., Steg, L., Vlek, C., Rothengatter, T.: A review of intervention 28 studies aimed at household energy conservation. J. Environ. Psychol. 25 , 273–291 (2005) https://doi.org/10.1016/j.jenvp.2005.08.002 [34] Peters, A.-K., Capilla, R., Coroam˘ a, V.C., Heldal, R., Lago, P., Leifler, O., Mor-eira, A., Fernandes, J.P., Penzenstadler, B., Porras, J., et al. : Sustainability in computing education: A systematic literature review. ACM Trans. Comput. Educ. 
+
+24 , 13 (2024) https://doi.org/10.1145/3639060 [35] Becker, C., Chitchyan, R., Duboc, L., Easterbrook, S., Penzenstadler, B., Seyff, N., Venters, C.C.: Sustainability design and software: The Karlskrona manifesto. In: Proceedings of the 37th IEEE/ACM International Conference on Software Engineering (ICSE), vol. 2, pp. 467–476. IEEE, Piscataway, NJ, USA (2015). https://doi.org/10.1109/ICSE.2015.179 [36] Wouters, P., Nimwegen, C., Oostendorp, H., Spek, E.D.: A Meta-Analysis of the cognitive and motivational effects of serious games. J. Educ. Psychol. 105 ,249–265 (2013) https://doi.org/10.1037/a0031311 [37] Connolly, T.M., Boyle, E.A., MacArthur, E., Hainey, T., Boyle, J.M.: A system-atic literature review of empirical evidence on computer games and serious games. Comput. Educ. 59 , 661–686 (2012) https://doi.org/10.1016/j.compedu.2012.03. 004 [38] Clark, D.B., Tanner-Smith, E.E., Killingsworth, S.S.: Digital games, design, and learning: A systematic review and Meta-Analysis. Rev. Educ. Res. 86 , 79–122 (2016) https://doi.org/10.3102/0034654315582065 [39] CodeCarbon Contributors: Power Estimation. Technical Documentation. Accessed: 25 November 2026 (2026). https://docs.codecarbon.io/latest/explanat ion/power-estimation/ [40] U. S. Department of Energy: Best practices guide for Energy-Efficient data center design. Technical report, Federal Energy Management Program, Washington, DC, USA (2024). Revised July 2024. Accessed: 25 Nov. 2026. https://www.energy.g ov/sites/default/files/2024-07/best-practice-guide-data-center-design.pdf [41] Henderson, P., Hu, J., Romoff, J., Brunskill, E., Jurafsky, D., Pineau, J.: Towards the systematic reporting of the energy and carbon footprints of machine learning. J. Mach. Learn. Res. 21 , 1–43 (2020) [42] Roll, I., Aleven, V., McLaren, B.M., Koedinger, K.R.: Improving students’ Help-Seeking skills using metacognitive feedback in an intelligent tutoring system. Learn. Instr. 21 , 267–280 (2011) https://doi.org/10.1016/j.learninstruc.2010.07 .004 [43] Zimmerman, B.J.: Becoming a Self-Regulated learner: An overview. Theory Pract. 41 , 64–70 (2002) https://doi.org/10.1207/s15430421tip4102 2 29 [44] Panadero, E.: A review of Self-Regulated learning: Six models and four directions for research. Front. Psychol. 8, 422 (2017) https://doi.org/10.3389/fpsyg.2017.0 0422 [45] Loksa, D., Ko, A.J., Jernigan, W., Oleson, A., Mendez, C.J., Burnett, M.M.: Programming, problem solving, and Self-Awareness: Effects of explicit guidance. In: Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems (CHI ’16), pp. 1449–1461. ACM, New York, NY, USA (2016). https: //doi.org/10.1145/2858036.2858252 [46] Tankelevitch, L., Kewenig, V., Simkute, A., Scott, A.E., Sarkar, A., Sellen, A., Rintel, S.: The metacognitive demands and opportunities of generative AI. In: Proceedings of the 2024 CHI Conference on Human Factors in Computing Systems (CHI ’24) (2024). https://doi.org/10.1145/3613904.3642902 [47] Pinto, G., Castor, F.: Energy efficiency: A new concern for application software developers. Commun. ACM 60 , 68–75 (2017) https://doi.org/10.1145/3154384 [48] Pereira, R., Couto, M., Ribeiro, F., Rua, R., Cunha, J., Fernandes, J.P., Saraiva, J.: Ranking programming languages by energy efficiency. Sci. Comput. Program. 
+
+205 , 102609 (2021) https://doi.org/10.1016/j.scico.2021.102609 [49] Luccioni, A.S., Viguier, S., Ligozat, A.-L.: Estimating the carbon footprint of BLOOM, a 176B parameter language model. J. Mach. Learn. Res. 24 , 1–15 (2023) [50] Sarsa, S., Denny, P., Hellas, A., Leinonen, J.: Automatic generation of pro-gramming exercises and code explanations using large language models. In: Proceedings of the 2022 ACM Conference on International Computing Educa-tion Research (ICER ’22), vol. 1, pp. 27–43. ACM, New York, NY, USA (2022). https://doi.org/10.1145/3501385.3543957 [51] Miljanovic, M.A., Bradbury, J.S.: A review of serious games for programming. In: G¨ obel, S., et al. (eds.) Serious Games: 4th Joint International Conference, JCSG 2018. Lecture Notes in Computer Science, vol. 11243, pp. 204–216. Springer, Cham, Switzerland (2018). https://doi.org/10.1007/978-3-030-02762-9 21 [52] Kafai, Y.B., Burke, Q.: Constructionist gaming: Understanding the benefits of making games for learning. Educ. Psychol. 50 , 313–334 (2015) https://doi.org/ 10.1080/00461520.2015.1124022 [53] Shute, V.J.: Focus on formative feedback. Rev. Educ. Res. 78 , 153–189 (2008) https://doi.org/10.3102/0034654307313795 [54] Hattie, J., Timperley, H.: The power of feedback. Rev. Educ. Res. 77 , 81–112 (2007) https://doi.org/10.3102/003465430298487 30 [55] Keuning, H., Jeuring, J., Heeren, B.: A systematic literature review of automated feedback generation for programming exercises. ACM Trans. Comput. Educ. 19 ,3 (2018) https://doi.org/10.1145/3231711 [56] Lacoste, A., Luccioni, A., Schmidt, V., Dandres, T.: Quantifying the Carbon Emissions of Machine Learning. arXiv:1910.09700 (2019). https://arxiv.org/abs/ 1910.09700 [57] Lannelongue, L., Grealey, J., Inouye, M.: Green algorithms: Quantifying the car-bon footprint of computation. Adv. Sci. 8, 2100707 (2021) https://doi.org/10.1 002/advs.202100707 [58] Patterson, D., Gonzalez, J., Le, Q., Liang, C., Munguia, L.-M., Rothchild, D., So, D., Texier, M., Dean, J.: Carbon Emissions and Large Neural Network Training. arXiv:2104.10350 (2021). https://arxiv.org/abs/2104.10350 [59] Wu, C.-J., Raghavendra, R., Gupta, U., Acun, B., Ardalani, N., Maeng, K., Chang, G., Aga, F., Huang, J., Bai, C., et al. : Sustainable AI: Environmental implications, challenges and opportunities. In: Proceedings of Machine Learning and Systems (MLSys 2022), vol. 4, pp. 795–813 (2022). https://proceedings.ml sys.org/paper files/paper/2022/hash/462211f67c7d858f663355eff93b745e-Abstr act.html [60] Macknick, J., Newmark, R., Heath, G., Hallett, K.C.: Operational water con-sumption and withdrawal factors for electricity generating technologies: A review of existing literature. Environ. Res. Lett. 7, 045802 (2012) https://doi.org/10.1 088/1748-9326/7/4/045802 [61] Peffers, K., Tuunanen, T., Rothenberger, M.A., Chatterjee, S.: A design science research methodology for information systems research. J. Manag. Inf. Syst. 24 ,45–77 (2007) https://doi.org/10.2753/MIS0742-1222240302 [62] Hevner, A.R., March, S.T., Park, J., Ram, S.: Design science in information systems research. MIS Q. 28 , 75–105 (2004) https://doi.org/10.2307/25148625 [63] The Design-Based Research Collective: Design-Based research: An emerging paradigm for educational inquiry. Educ. Res. 32 , 5–8 (2003) https://doi.org/10 .3102/0013189X032001005 [64] Gregor, S., Hevner, A.R.: Positioning and presenting design science research for maximum impact. MIS Q. 37 , 337–355 (2013) https://doi.org/10.25300/MISQ/ 2013/37.2.01 [65] Sandoval, W.: Conjecture mapping: An approach to systematic educational design research. J. Learn. Sci. 23 , 18–36 (2014) https://doi.org/10.1080/10508406.201 3.778204 31 [66] Venable, J., Pries-Heje, J., Baskerville, R.: FEDS: A framework for evaluation in design science research. Eur. J. Inf. Syst. 25 , 77–89 (2016) https://doi.org/10.1 057/ejis.2014.36 [67] Sweller, J.: Cognitive load during problem solving: Effects on learning. Cogn. Sci. 
+
+12 , 257–285 (1988) https://doi.org/10.1207/s15516709cog1202 4 [68] Pyodide Project: Using Pyodide in a Web Worker. Technical Documentation. Accessed: 25 November 2026 (2026). https://pyodide.org/en/stable/usage/webw orker.html [69] Ollama: Generate a Chat Message. API Documentation. Accessed: 25 November 2026 (2026). https://docs.ollama.com/api/chat [70] Slade, S., Prinsloo, P.: Learning analytics: Ethical issues and dilemmas. Am. Behav. Sci. 57 , 1510–1529 (2013) https://doi.org/10.1177/0002764213479366 [71] Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C.H., Gonzalez, J.E., Zhang, H., Stoica, I.: Efficient memory management for large language model serving with PagedAttention. In: Proceedings of the 29th Symposium on Oper-ating Systems Principles (SOSP ’23), pp. 611–626. ACM, New York, NY, USA (2023). https://doi.org/10.1145/3600006.3613165 [72] Ericsson, K.A., Simon, H.A.: Protocol Analysis: Verbal Reports as Data. MIT Press, Cambridge, MA, USA (1993). Rev. ed. [73] Willis, G.B.: Cognitive Interviewing: A Tool for Improving Questionnaire Design. Sage, Thousand Oaks, CA, USA (2005) [74] Raudenbush, S.W., Bryk, A.S.: Hierarchical Linear Models: Applications and Data Analysis Methods, 2nd edn. Sage, Thousand Oaks, CA, USA (2002) [75] Nosek, B.A., Ebersole, C.R., DeHaven, A.C., Mellor, D.T.: The preregistration revolution. Proc. Natl. Acad. Sci. USA 115 , 2600–2606 (2018) https://doi.org/ 10.1073/pnas.1708274114 [76] Walker, E., Nowacki, A.S.: Understanding equivalence and noninferiority testing. J. Gen. Intern. Med. 26 , 192–196 (2011) https://doi.org/10.1007/s11606-010-1 513-8 [77] Yang, Z., Adamek, K., Armour, W.: Part-time Power Measurements: nvidia-smi’s Lack of Attention. arXiv:2312.02741. arXiv preprint (2023) 32
