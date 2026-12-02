@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-01</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-02</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 14 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 0 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
     <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>5</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>9</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>0</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>0</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-01 09:30:30 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-02 16:01:59 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,9 +69,7 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今日扫完 14 篇 AI 教育文献（精读 5 篇、速读 9 篇），主线集中在 NLP 与智能辅导系统的落地应用。</p>
-<p>最值得看的是两篇 9.0 分精读：智能辅导系统中 NLP/AI 应用综述，以及带校准与有据反馈的“人在回路”简答评分系统 CHiLLER。</p>
-<p>普通读者可先读 CHiLLER 理解 AI 批改如何保证评分校准和反馈依据，再按兴趣翻速读里的贝叶斯课程迁移与 AI 写作教学两篇。</p>
+<p>今日无新推荐，系统未产出可展示论文。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -80,12 +78,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">5 篇</strong>
+    <strong class="dpr-home-dashboard-count">0 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="On Applications of Natural Language Processing and Artificial Intelligence in Intelligent Tutoring Systems">On Applications of Natural Language Processing and Artificial Intelligence in Intelligent Tutoring Systems</span></li><li><span class="dpr-home-dashboard-paper-title" title="CHiLLER: Calibrated Human-in-the-Loop Short-Answer Grading with Grounded Feedback">CHiLLER: Calibrated Human-in-the-Loop Short-Answer Grading with Grounded Feedback</span></li><li><span class="dpr-home-dashboard-paper-title" title="Automated Grading of Handwritten Assessments with Multimodal Large Language Models: Methodology and Empirical Evaluation">Automated Grading of Handwritten Assessments with Multimodal Large Language Models: Methodology and Empirical Evaluation</span></li></ul>
+<p class="dpr-home-dashboard-empty">今日暂无推荐。</p>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>5</strong></span></div>
+
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -93,12 +91,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">9 篇</strong>
+    <strong class="dpr-home-dashboard-count">0 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="NAFI: Bayesian Modeling of Acquisition and Curriculum Transfer in Digital Learning">NAFI: Bayesian Modeling of Acquisition and Curriculum Transfer in Digital Learning</span></li><li><span class="dpr-home-dashboard-paper-title" title="When Students Write with AI: Lessons from Power Electronics Education">When Students Write with AI: Lessons from Power Electronics Education</span></li><li><span class="dpr-home-dashboard-paper-title" title="Understanding Oral Presentations Through Audience Gaze: An Explainable Learning Analytics Approach">Understanding Oral Presentations Through Audience Gaze: An Explainable Learning Analytics Approach</span></li></ul>
+<p class="dpr-home-dashboard-empty">今日暂无推荐。</p>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>9</strong></span></div>
+
 </section>
 </div>
 
