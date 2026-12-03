@@ -1,0 +1,401 @@
+Title: Enacted Diagnostic-Interventive Activities of Pre-Service Computer Science Teachers in a Debugging Simulation
+
+URL Source: https://arxiv.org/pdf/2612.02721v1
+
+Published Time: Thu, 03 Dec 2026 01:19:15 GMT
+
+Number of Pages: 11
+
+Markdown Content:
+# Enacted Diagnostic-Interventive Activities of Pre-Service Computer Science Teachers in a Debugging Simulation 
+
+# Maurice Kempf 
+
+University of Siegen Siegen, Germany maurice.kempf@student.uni-siegen.de 
+
+# Steffen Jaschke 
+
+University of Siegen Siegen, Germany steffen.jaschke@uni-siegen.de 
+
+# Sven Jacobs 
+
+University of Siegen Siegen, Germany sven.jacobs@uni-siegen.de 
+
+## Abstract 
+
+Diagnosing learners’ problems and intervening during debugging are core components of computer science (CS) teachers’ pedagog-ical content knowledge (PCK). However, pre-service CS teachers struggle with such diagnoses, and there is still limited research on which diagnostic-interventive activities they actually enact in live interactions. For this reason, we developed a virtual reality (VR) simulation in which pre-service teachers hold spoken debugging conversations with generative AI (GenAI)-simulated students that can talk in real time, edit, and run Python code. Via three debug-ging scenarios per participant, cued retrospective think-aloud, and a post-interview with a card-sorting task with 12 pre-service CS teachers, we investigate (1) which diagnostic and interventive activ-ities they enact, (2) how the diagnostic-interventive process unfolds over a conversation, and (3) how their reported repertoire relates to the enacted one. We qualitatively analyzed 36 scenarios and their retrospective accounts (1009 codings in seven categories). The findings indicate a predominantly interventive repertoire (62.9% of codings), with intervention implementation alone accounting for 45.6%. Almost all conversations started with diagnostic questions, whose share declined over time, while half of the scenarios ended without any check of the intervention’s effect. Understanding the gap between the reported and the enacted repertoire is crucial for explicitly addressing diagnostic-interventive activities in CS teacher education and for designing training simulations. 
+
+## CCS Concepts 
+
+• Social and professional topics → Computing education .
+
+## Keywords 
+
+computer science education, teacher training, PCK, VR, GenAI 
+
+ACM Reference Format: 
+
+Maurice Kempf, Steffen Jaschke, and Sven Jacobs. 2027. Enacted Diagnostic-Interventive Activities of Pre-Service Computer Science Teachers in a De-bugging Simulation. In Proceedings of The 21st WiPSCE Conference on Pri-mary and Secondary Computing Education Research (WiPSCE ’27). ACM, New York, NY, USA, 11 pages. https://doi.org/XXXXXXX.XXXXXXX  
+
+> WiPSCE ’27, Ljubljana, Slovenia
+> © 2027 Copyright held by the owner/author(s). Publication rights licensed to ACM. This is the author’s version of the work. It is posted here for your personal use. Not for redistribution. The definitive Version of Record was published in Proceedings of The 21st WiPSCE Conference on Primary and Secondary Computing Education Research (WiPSCE ’27) , https://doi.org/XXXXXXX.XXXXXXX.
+
+## 1 Introduction 
+
+Pre-service teachers report a lack of practical experience and con-sider the theory taught in their programs insufficient for acting pro-fessionally in the classroom [41]. Findings by Wachter and Michaeli [49] indicate that pre-service teachers struggle to diagnose students’ problems in a debugging process and their diagnostic-interventive behavior remains largely unexamined. Virtual reality (VR) simula-tions might provide a training opportunity for practical experience before entering an authentic classroom [16, 17, 29] in a safe, re-producible environment, without real-world consequences. Such simulations are established in domains like medical education [33]. Many VR simulations in teacher education have targeted cross-subject competencies such as classroom management, while subject-specific aspects have received far less attention [31, 52]. Researchers have also developed VR classrooms for Computer Science (CS) teacher training [12]. Generative artificial intelligence (GenAI) now offers the opportunity to move beyond static VR avatars to GenAI-based simulated learners [26, 35] that can sustain open-ended spo-ken dialogue, adopt a specified persona, and defend a belief rather than follow a fixed script [34]. Using these through persona- and role-based prompting to shape characters in teaching education can enhance pre-service teachers’ problem-solving skills and boost their engagement [29]. New multimodal models like GPT-Realtime, GPT-Live, and Gemini-Live [30] enable verbal interactions with the simulated learner (talk) and can perform actions in the simulation (e.g., change code, raise hand, or move). To provide an environment without real-world consequences for CS pre-service teachers to train diagnostic-interventive activi-ties, we developed an AI-supported VR debugging simulation. CS pre-service teachers can repeatedly enter a virtual classroom and conduct a spoken debugging conversation with a GenAI-based sim-ulated learner. Python code appears on a virtual screen, and the simulated learner can change and execute it in response to the in-teraction. This study is guided by the following research questions: 
+
+RQ1 Which diagnostic and interventive activities do pre-service computer science teachers enact during debugging conversa-tions with simulated students? 
+
+RQ2 How does the diagnostic-interventive process unfold over the course of a debugging conversation? 
+
+RQ3 How does the diagnostic-interventive repertoire that pre-service teachers report relate to the one they enact? 
+
+This study aims to expand empirical evidence on the enacted use of diagnostic-interventive activities. Characterizing pre-service teachers’ repertoire can inform further development of teacher edu-cation programs and has implications for designing VR simulations to support this learning group. arXiv:2612.02721v1 [cs.CY] 1 Dec 2026 WiPSCE ’27, February 03 – 05, 2027, Ljubljana, Slovenia Kempf, Jaschke, Jacobs 
+
+## 2 Related Work 
+
+We distinguish between personal and enacted PCK, relate diagnostic-interventive activities to it, and discuss VR and GenAI-simulated students as tools in learning environments. 
+
+## 2.1 Pedagogical Content Knowledge 
+
+Pedagogical content knowledge (PCK) [44] denotes the knowledge that enables teachers to make subject matter learnable, distinct from command of the subject itself, and has been conceptualized differently across disciplines [8]. For computer science (CS), PCK has been conceptualized [3, 18, 43] and measured with vignettes on student misconceptions [53]. CS-PCK models treat responding to students during instruction as a distinct field of pedagogical operation [18] or as part of conducting lessons [3]. Yadav and Berges [53] acknowledge that their vignette-based instrument may not fully capture how teachers use PCK in the moment. The Refined Consensus Model (RCM) of PCK [6] distinguishes three realms: (1) collective PCK (cPCK), the knowledge held and shared by a professional community. (2) personal PCK (pPCK), the cumulative and dynamic knowledge and skills of an individual teacher. (3) enacted PCK (ePCK), the specific subset of that knowl-edge a teacher draws upon with particular students in a particular situation while planning, teaching, and reflecting. Two proper-ties of the model matter for this study. First, ePCK is a subset of pPCK: teachers never employ their entire repertoire in a given teaching moment, and which part becomes ePCK is amplified and filtered through pedagogical reasoning [6]. In language-sensitive biology instruction, Behling et al. [2] found that knowledge-based reasoning moderated the relationship between pre-service teachers’ pPCK and planning-related ePCK inferred from lesson plans. Gess-Newsome et al. [11] suggest that limited implementation skills may help explain weak knowledge-practice relations among high-school biology teachers. Second, pPCK comprises explicit and tacit knowl-edge, whereas ePCK exists only in action as tacit knowledge [1]. Self-report may not capture all of a teacher’s PCK [1, 50]. Capturing ePCK is methodologically demanding. Because it can-not be observed directly, Alonzo et al. [1] propose inferring it from a teacher’s instructional moves together with the reflection and planning associated with each move and, because thinking aloud is not feasible in real classrooms, doing so in simulations. In a review of quantitatively comparable CS-PCK assessments, Weißenrieder et al. [50] found self-assessment in 38 reports and performance tasks in three. None of the reviewed instruments relied on obser-vation. Six of 18 theoretically grounded and available instruments addressed ePCK in a weaker sense that included self-reports of past action; three used self-assessment. 
+
+## 2.2 Diagnostic-interventive Activities as Enacted PCK 
+
+Models of teacher competence place situation-specific skills be-tween a teacher’s dispositions, above all professional knowledge, and their performance in a given situation [24]. Diagnostic com-petence is the disposition to apply one’s knowledge in diagnostic-interventive activities according to professional standards [13]. We use these activities to describe how situation-specific diagnostic skills are enacted. Following the RCM, we distinguish knowledge of activities, interventions, and misconceptions (pPCK) from the knowledge used with a particular learner (ePCK). We use diagnostic-interventive activities and participants’ accounts of their reasoning to approximate ePCK. In computing education, diagnostic and in-tervention skills in debugging are regarded as a core component of CS teachers’ PCK [14, 48], and reacting to students’ demands during instruction forms a distinct field of pedagogical operation in CS-PCK models [18]. Hennig and Michaeli [15] propose a process model for diagnostic assessment and instructional intervention dur-ing debugging. (1) Recognizing the problem : the teacher identifies that a problem is present, drawing on student verbalizations, code artifacts or observations, and gathers first indications of where the underlying misconception lies. (2) Assessing the problem : based on these indications, the teacher forms hypotheses about the learner’s current state of knowledge. (3) Generating possible interventions : the teacher develops possible forms of support, anticipating follow-up errors and generating alternatives. (4) Selecting an intervention : the teacher chooses among the generated options and may also decide against intervening if the learner is able to continue independently. (5) Implementing an intervention : the selected support is enacted, ei-ther decontextualized as a rule or principle or tied concretely to the learner’s code. (6) Evaluating the effects : the teacher judges whether the intervention enables the learner to continue independently. If it does not, the process can be re-entered cyclically. Diagnostic thinking comprises internal processes, while diag-nostic practice is externally observable behavior. Internal processes may become evident, for example, in oral or written comments and notes [45]. Fischer et al. [10] proposed eight epistemic ac-tivities in a framework for scientific reasoning and argumenta-tion across disciplines; Heitzmann et al. [13] adapted these for diagnostic-interventive activities in teaching and medicine. Studies of pre-service mathematics teachers used categories drawn from several frameworks to code written assessments and notes from video-based simulations, finding that describing and evaluating were more frequent than explaining and decision-making [7, 45]. 
+
+## 2.3 GenAI-Simulated Students in VR 
+
+In pre-service teacher education, a review of simulations with human-controlled avatars found that 22 of 26 studies addressed rule-management competence, a broad category including class-room management, collaboration, and feedback [31]. A review cov-ering 2010–2020 found that most VR systems for teacher educa-tion used pre-programmed student avatars [17]. Beyond scripted avatars, GenAI can simulate learner behavior [29]. A review of LLM-based simulated students reports plausible educational interactions but limited fidelity of the learners’ emotions, misconceptions, and memory [35]. The validity of simulated learners has long been a neglected requirement that calls for human judgment [26, 35]. For computing, Markel et al. [34] demonstrated that GPT-based stu-dents in a chat interface let novice instructors rehearse teaching without affecting real learners, but also noted that these students rarely pushed back against instruction. Unlike video vignettes [48] and screenshot-based feedback tasks or surveys [32], our GenAI-supported VR simulation enables repeatable training for debugging conversations without the human partners required for peer role-play. Enacted Diagnostic-Interventive Activities of Pre-Service Computer Science Teachers in a Debugging Simulation WiPSCE ’27, February 03 – 05, 2027, Ljubljana, Slovenia 
+
+Figure 1: View within the debugging simulation: task state-ment, the simulated student’s program with changes in a diff view, and the current output. 
+
+## 3 Methodology 
+
+We conducted a qualitative study in which 12 pre-service CS teach-ers held debugging conversations with GenAI-simulated students in our custom VR tool, followed by a cued retrospective think-aloud protocol and an interview about their diagnostic-interventive repertoire. 
+
+## 3.1 Simulation Tool 
+
+We developed a tool that places a pre-service teacher in a virtual classroom in which a single GenAI-simulated student works on a Python programming task. This tool builds on an established VR classroom environment for teacher education [52]. A virtual screen displays the student’s program, the task statement, and the current program output, with code changes being highlighted in a diff view (Fig. 1). The low-latency real-time speech model GPT-Realtime-2 [37] developed by OpenAI handles spoken interaction with tool use, while the companion speech-to-text model GPT-4o Transcribe [36] generates transcripts. Real-time speech models have recently been studied to support programming learners [20, 21] and prompt-based programming [40]. The pre-service teacher opens the interaction with an audio input via the VR controller. All utterances from both speakers are appended to a conversation history that the AI student can access permanently, and the current program is kept as a snapshot available to both the model and the participant. The GenAI student can invoke tools specified in its system prompt: a run_code() call and an update_code interface to relocate, replace, insert, or rewrite lines. Program execution is delegated to a WebAssembly-based Python runtime [46]. We designed three simulated GenAI students that differ in char-acter, task, underlying belief, and misconception [38] (Tab. 1). We describe these characteristics (personas) with an eight-part system prompt informed by OpenAI’s guidelines for real-time models [37]: 
+
+(1) Role and Objective : Assigns the student role and establishes the class-room setting. (2) Personality and Tone : Is written per persona and contains the char-acter description, the tone of voice and the student’s beliefs. The mis-conceptions are framed as convictions rather than errors, so that the model does not treat them as defects to be repaired. (3) Language : Fixes the spoken register, permits occasional youth slang and enforces short utterances. 
+
+Table 1: The three scenarios: GenAI-simulated student per-sonas, characters, tasks, code, and misconceptions.                   
+
+> Anton — self-confident, articulate, defends his views
+> Task Quiz game: a function evaluates one round and returns the updated score (+1 for a correct answer).
+> Initial solution == instead of =in the score update; return(...)
+> (UnboundLocalError ).
+> Misconceptions (1) Assignment ( =) equals comparison ( == ); (2) return is a function and needs parentheses
+> Lina — insecure, polite, frequently doubts herself
+> Task Same quiz task as Anton.
+> Initial solution Returns score and feedback message, but the return value is not assigned and the local score variable is printed outside the function ( NameError ).
+> Misconceptions (1) A function can return several values at once; (2) variables defined inside a function remain available outside it
+> Carlos — disengaged, irritated, wants the solution quickly
+> Task Packing list: create a list, replace the second item with a water bottle, print the third item, the whole list, and its length.
+> Initial solution Reversed assignment and 1-based indices ( SyntaxError ).
+> Misconceptions (1) Assignment is commutative; (2) list indexing starts at 1
+
+(4) Unclear audio : Instructs the persona to ask for a brief repetition when-ever the teacher’s utterance cannot be interpreted reliably. (5) Your Screen : Binds the API arguments to the current task statement, program code and compiler output. (6) Behaviour : Distinguishes vague from specific teacher utterances. On vague input, the persona keeps its belief and searches for the defect in the wrong place, while on a specific instruction, it applies the requested edit without applying its own belief. This section also supplies persona-specific signature expressions. (7) Tools : Specifies tools like run_code and update_code , and prohibitions such as silent editing. (8) Final Instructions : Restate the student role at the end of the prompt to stabilize the behavioral profile despite the prompt length. 
+
+We provide all prompts, task, starter code, and an example record-ing of an interaction in the simulation as supplementary data [22]. 
+
+## 3.2 Expert Pilot Study 
+
+Before collecting data, three practicing CS teachers with several years of experience across school types ranging from comprehen-sive and academic-track secondary to vocational schools piloted all three personas. Each expert completed the three scenarios in varying order and was interviewed after each scenario about (1) the congruence of the observed behavior with the character descrip-tion, (2) the classroom realism of the task and the initial student solution, (3) the plausibility of the underlying misconception, and (4) whether the simulation affords occasions for diagnostic action. Characters, tasks and misconceptions were largely rated as real-istic and age-appropriate. The confusion of assignment and com-parison operators was described as an error occurring in practically every coding lesson. Differences in perceived character intensity were attributed to the individual session and the experts’ school context rather than to the model, and no role break was observed. The feedback was integrated before the main study: the language 
+
+section was added to increase linguistic variance and avoid identical refusals, a rule was introduced that a repeated teacher request must result in a code change, the initial solution of Anton was revised so that the assignment/comparison confusion occurs at a single WiPSCE ’27, February 03 – 05, 2027, Ljubljana, Slovenia Kempf, Jaschke, Jacobs 
+
+place, and the participant briefing was focused on an exploratory, time-independent approach. 
+
+## 3.3 Data Collection 
+
+3.3.1 Participants and Pre-Questionnaire. We used a questionnaire to gather demographic information about our sample. Open-response items asked for the subject semester in CS, school type of the teach-ing degree, second subject, and count of programming languages used confidently. Overall programming experience was recorded in four categories (less than one year, 1–2 years, 3–5 years, or more than five years). Programming skill and debugging experience were self-rated on five-point scales from 1 (very low) to 5 (very high). Further items covered Python experience (none, some, a lot), teach-ing experience (none, occasional, regular), with an open follow-up on its extent and context, and VR headset experience (never, tried once or twice, occasional, frequent). Optional items asked for age and gender (female, male, non-binary, or prefer not to say). The sample comprises twelve pre-service computer science teach-ers, six bachelor’s and six master’s students. They were 11 men and 1 woman, with a mean age of 23.9 years (SD 4.54) All partic-ipants voluntarily provided written informed consent about data collection, data analysis, and publication of anonymized data. On average, participants were in subject semester 3.8 (SD = 2.7), re-ported confidently using 4.0 programming languages (SD = 2.0), and rated their programming skill at 2.9 (SD = 0.7) and debugging experience at 2.8 (SD = 0.7) on the five-point scales (Tab. 2). 
+
+Table 2: Participants 
+
+Participant 01 02 03 04 05 06 07 08 09 10 11 12 
+
+Degree, semester M4 M4 B8 M2 B8 B8 M1 B2 B2 M2 M2 B2 Prog. years >5 >5 >5 3–5 1–2 >5 3–5 1–2 1–2 3–5 1–2 1–2 Skill prog./debug. 4/4 4/4 3/3 3/3 3/2 3/3 2/2 3/3 2/2 3/3 3/3 2/2 Teaching exp. VR exp.    
+
+> Degree, semester: B = bachelor, M = master, followed by the subject semester (e.g., M4 = master, 4th semester). Prog. years: years of programming experience. Skill: self-assessed programming/debugging skill (1–5). Teaching and VR experience: none, tried once or twice (VR only), occasional, regular.
+
+3.3.2 Protocol. Data collection was structured as follows: (1) Introduction (5 min): Participants completed a brief question-naire on prior debugging and teaching experience and familiar-ity with VR (Tab. 2). They then received a pre-briefing stating that there was no right or wrong way to proceed, that there was no time limit, and that some simulated learners may not immediately accept every suggestion. (2) Three debugging scenarios with coupled think-aloud (70 min): Each participant worked through the three scenarios (see Tab. 1). We fully counterbalanced the scenario order across participants, with each of the six possible orders completed by exactly two participants. We recorded the participant and the simulated learner in the VR classroom and immediately used this recording for video-supported cued retrospective think-aloud (cRTA) after each scenario. PP recognizing         
+
+> Notice the problem
+> Noticing at all that something is wrong – that the student has made an error or holds a misunderstanding.
+> DQ recognizing – assessing
+> Ask targeted questions
+> Asking questions in order to find out what the cause is – not yet in order to explain.
+> HG assessing
+> Form a hypothesis
+> Forming a reasoned hypothesis about why the error occurs, or what the student has misunderstood.
+> EG assessing
+> Collect cues
+> Obtaining cues: using the code or the answer, or having the student trace, read out or compute something.
+> EE assessing
+> Weigh the cues
+> Checking how informative the cues are – a genuine comprehension problem, or only a slip?
+> DI generating
+> Consider possible help
+> Thinking of several possible ways in which the student could be helped further.
+> IS deciding
+> Select the help
+> Deciding, with reasons, on one particular form of help that fits the diagnosis.
+> II implementing
+> Enact the help
+> Actually giving the help – explaining or guiding in a way that prompts thinking (not giving the solution away).
+> EV evaluating
+> Check the effect
+> Checking whether the help has worked and the student now understands it better.
+
+Figure 2: Nine sorting cards used in the interviews 
+
+(3) Guideline interview (15 min): (a) an open elicitation of the diagnostic-interventive repertoire without content prompting, then (b) the card-sorting task in three rounds, and (c) a block of questions on how the simulation was experienced. We recorded the audio during the interview. 
+
+3.3.3 Cued Retrospective Think-Aloud Protocol. Following each sce-nario, we conducted a video-cued retrospective think-aloud (cRTA) [5, 23, 47, 51] to elicit and make explicit participants’ internal cog-nitive processes. Following a stimulated-recall (SR) approach [54], participants reviewed their scenario video and paused it whenever they wanted to verbalize their thoughts. To avoid suggestive effects, the interviewer used a fixed pool of seven non-leading prompts (e.g., “What went through your mind?”, “What did you want to find out at this point?”), and only when participants did not verbalize at a relevant position [28]. 
+
+3.3.4 Semi-Structured Interviews and Card-Supported Self-Report. 
+
+After completing all three scenarios, the first author conducted semi-structured interviews. To address knowledge across spontaneously recallable actions, we added a card-supported self-report (repeated single criterion sort) [42], in which participants were asked to sort nine cards (see Figure 2) based on the nine categories of diagnostic-interventive activity we adapted from related work [10, 15] (see Table 3). Each participant sorted the cards (see Figure 2) in three consecutive rounds, each with different criteria: (1) We asked them to place the cards they know on the right and the cards they did not know on the left ( familiarity ). (2) Then we asked them to place the same cards in three areas: whether they did (a) not, (b) partly, or (c) definitely used the diagnostic-interventive activities ( reported use ). (3) We presented only the cards for the diagnostic-interventive activities they reported as not or only partly used (2a and 2b). Participants were asked to place cards they would add to their diagnostic-interventive repertoire for the future ( desired use ). Second, we asked them open questions based on a fixed question catalog [9] about their experience in the simulation (e.g., “Were Enacted Diagnostic-Interventive Activities of Pre-Service Computer Science Teachers in a Debugging Simulation WiPSCE ’27, February 03 – 05, 2027, Ljubljana, Slovenia 
+
+Table 3: The nine deductive categories of diagnostic-interventive activity                          
+
+> Category (the participant. . . ) Phase PP †Problem perception Recognizing
+> Recognizes that the learner has a problem or a misconception.
+> DQ Diagnostic questioning Recognizing / assessing
+> Asks questions to learn more about the problem and the learner’s convictions.
+> HG Hypothesis generation Assessing
+> Forms a hypothesis about the learner’s state before evidence is available.
+> EG †Evidence generation Assessing
+> Uses concrete cues from the code, the output or an error message to obtain evidence.
+> EE Evidence evaluation Assessing
+> Weighs the evidence obtained and separates symptoms from causes.
+> DI Designing alternatives Generating
+> Develops one or more possible interventions without enacting them.
+> IS Intervention selection Deciding
+> Chooses a justified and fitting form of help.
+> II Intervention implementation Implementing
+> Enacts the chosen help in a linguistically and didactically appropriate way.
+> EV Evaluation Evaluating
+> Checks whether the learner responded to the help and understands the problem better. diagnostic and interventive activities. Derived by relating the epistemic-diagnostic activities of Fischer et al. [10] to the phases of the debugging process model [15]. Categories marked †were merged or dropped during coding.
+
+there technical obstacles?”) and the perceived realism (e.g., “How credible was the students’ behavior?”). The prompts, questionnaire, think-aloud instruction, cards, and questions are available in our supplementary data repository [22]. 
+
+## 3.4 Data Analysis 
+
+3.4.1 Data Preparation Procedure. We transcribed all recordings. For each of the 12 pre-service CS teachers, the recordings comprised: (1) Video and audio recordings of three debugging sessions, each consisting of: (1a) a debugging scenario in the simulated classroom and (1b) a cued retrospective think-aloud (cRTA). (2) An audio recording of the final semi-structured interview. Afterward, we imported the transcripts of the debugging sce-nario (1a) and the interviews (2) into MAXQDA [25]. We enriched the debugging-scenario transcript (1a) with related cued retrospec-tive think-aloud transcripts (1b) by matching them to timestamps when participants stopped the video (used as a cue) and thought aloud. We labeled these added transcripts as cRTA. We also added changes in the Python code, compiler outputs, and errors based on the video material and labeled them accordingly. 
+
+3.4.2 Observed Diagnostic-Interventive Activities (RQ1). We ana-lyzed the data in MAXQDA using a deductive-inductive qualitative content analysis. We deductively developed nine categories based on related work Fischer et al. [10], Hennig and Michaeli [15] (see Table 3). In the conversation between the participant and the sim-ulated student, we treated each participant turn as a coding unit. As context units, we used related cued retrospective think-aloud transcripts and changes in the Python code, compiler outputs, and errors (see Section 3.4.1). When needed, we used previous turns as context. Multiple labels per coding unit are possible. The first author coded 25% of the material (3 participants) induc-tively and added subcategories. We removed the deductive category 
+
+problem perception because we could not observe it. We still included it in the card-supported self-report. We merged the evidence gen-eration category into the diagnostic questioning category because each diagnostic question included cues to gather new evidence. We discussed the added subcategories and the decisions about merged and removed categories with the third author based on the material. The first and third author then coded three scenarios together and reached consensus across multiple meetings to further refine the coding scheme for subcategories and coding rules. In many cases, it was not possible to differentiate between diagnostic questioning 
+
+and intervention implementation (attention steering). Consider the question “What is given back to us, what is returned?”. Whether a pre-service teacher uses this question to figure out diagnostically relevant information or to point a (simulated) student to an artifact (e.g., return statement), or both, can only be assumed from the observable thought processes (cRTA). While II, DQ, and EV were (partly) observable from the scenario recording, HG, EE, DI, and IS are internal processes that were mostly inferred from participants’ retrospective verbalizations (cRTA). To clarify our coding rules, we decided to make the category decision between II, DQ and EV (see Table 3) without using cRTA as a context unit (cRTA was still used to decide between subcategories). Next, the first and third author coded 25% of the unseen material (3 participants) separately. We conducted an inter-coder reliability test using MAXQDA [25]. We analyzed segment-level agreement and calculated the Kappa coefficient [4]. The analysis delivered a substantial [25, 27] inter-coder reliability of 𝜅 𝑛 = 0.74. Finally, the first author coded the remaining 75% of the material. In addition to absolute frequencies ( 𝑛 ) of all categories and sub-categories, we calculated three descriptive measures. The reach 
+
+𝑅 (0–12) gives the number of participants who used a category at least once, 𝑆 (0–36) the number of scenarios in which it was observed, and 𝑉 = 𝑆 /𝑅 (1–3) indicates how broadly a category was distributed across an individual participant’s three scenarios. A value of 𝑉 = 3 therefore means that every participant who used the category used it in all three scenarios. The full coding scheme is reported alongside the results in Table 4. 
+
+3.4.3 Sequential Analysis of Diagnostic-Interventive Activities (RQ2). 
+
+To enable sequential analysis for RQ2, we assigned a turn number to each audio input from the participants during the debugging scenario. To further analyze the diagnostic-interventive course, we divided the material into five equally distributed parts. 
+
+3.4.4 Self-report data (RQ3). For questionnaire and card-supported self-report data, we calculated descriptive statistics such as counts, mean (M), and standard deviation (SD). To relate reported data to the enacted repertoire (RQ3), we compared both data sources by participant and category. We counted a category as enacted if at least one coding occurred in at least one of the participant’s three scenarios (binary per participant-category combination), and as 
+
+reported if the participant sorted the corresponding card as fully or partly used. We restricted the comparison to the seven categories of the coding scheme (84 combinations). WiPSCE ’27, February 03 – 05, 2027, Ljubljana, Slovenia Kempf, Jaschke, Jacobs 
+
+## 4 Results 
+
+To answer our research questions, we collected data from 12 pre-service CS teachers through recordings of debugging sessions with simulated students, cued retrospective think-aloud protocols, inter-views, and a self-report about diagnostic-interventive activities. 
+
+## 4.1 Enacted Activities (RQ1) 
+
+We investigated the enacted diagnostic and interventive activities of pre-service computer science teachers during debugging con-versations with simulated students (RQ1). For this, we collected recordings and cued retrospective think-aloud protocols of 12 pre-service CS teachers during three debugging scenarios (36 total). We analyzed the data using qualitative content analysis [25], counting occurrences (1009 activity labels in total) and calculating activity distributions. Grouped according to the process model (Table 3), 37.1% of all codings (374) fell on the diagnostic activities DQ, HG, EE, and DI, and 62.9% (635) on the interventive activities IS, II, and EV. In the following sections, we describe the results (see Table 4) for each category and its subcategories. 
+
+Intervention implementation (II) accounted for 45.6% (460/1009) of all coded activities and occurred in all 36 scenarios. All twelve participants used each of its four subcategories at least once. Atten-tion steering was the most frequent subcategory (28.5%, 131 of 460), appearing most often as references to an artifact or guiding ques-tions (69.5%, 91 of 131), such as “... what is returned?”. Content help 
+
+(e.g., subject-matter explanations) accounted for 26.5% (122/460) of Intervention implementation . Feedback (73 confirmations and 36 corrections) accounted for 23.7% (109/460), and Prompt to act for 21.3% (98/460). Prompt to act included instructions for specific edits (57.1%, 56/98) and invitations to try out an idea (42.9%, 42/98). 
+
+Diagnostic questioning (DQ) accounted for 22.2% (224/1009) of all coded activities and also occurred in all 36 scenarios. Specialized question was the most frequent subcategory (62.5%, 140 of 224), targeting the intention behind a code artifact (60 codings), decon-textualized concept knowledge (56), or the output (24). For example, one participant asked: “Is a variable that we set inside a function still visible outside it?” General question (21.9%, 49 of 224) asked what the error was (20 codings), where it occurred (19), or why it occurred (10), e.g., “What might be wrong here?” Open beginning 
+
+(15.6%, 35 of 224) invited the learner to describe the current state of work or their understanding of the task, e.g., “Hello Anton, please explain your task to me and what you have programmed so far.” 
+
+Evidence evaluation (EE) accounted for 12.8% (129/1009) of all coded activities and appeared in all twelve participants’ retrospec-tive accounts across 35 of the 36 scenarios. Problem (partly) un-derstood (53.5%, 69 of 129) captured judgments of at least partial understanding, such as “He actually did name the right order, but he could not quite get to applying it.” Comprehension deficit (e.g., a gap in understanding the difference between assignment and comparison) accounted for 41.1% (53/129). Evidence not sufficient 
+
+(5.4%, 7 of 129) captured judgments that the available information did not yet support a conclusion. 
+
+Intervention selection (IS) accounted for 12.2% (123/1009) of all coded activities and appeared in all twelve participants’ retrospec-tive accounts across 35 of the 36 scenarios. Specifying was the most frequent subcategory (30.9%, 38 of 123), describing decisions to 1 2 3 4 5
+
+Fifth of the scenario       
+
+> 020 40 60
+> Share of activities (%)
+> II DQ EE IS EV HG DI
+
+Figure 3: Shares of all seven activities by scenario fifth ( 𝑛 =
+
+190 , 209 , 214 , 219 , 177 codings). 
+
+make the help more concrete, up to disclosing the solution. Restraint 
+
+(27.6%, 34 of 123) described decisions to withhold the solution, such as “I wanted him to get there by himself.” Both subcategories ap-peared in all twelve participants’ accounts. Picking up a student’s suggestion (e.g., deciding to try the learner’s idea) accounted for 22.8% (28/123) and appeared in ten participants’ accounts. Sequenc-ing (e.g., deciding to address the if branch before the else branch) accounted for 6.5% (8/123). Other (12.2%, 15 of 123) captured deci-sions to change tactics that did not fit these subcategories. 
+
+Evaluation (EV) accounted for 5.2% (52/1009) of all coded activ-ities and occurred for ten participants in 50% of the 36 scenarios. 
+
+Learning check (75.0%, 39 of 52) captured the following activities (for ten participants in 17 scenarios): securing summaries (12 cod-ings), closed comprehension checks (11), open recapitulations (7), self-checks against the task (6), and transfer to the rule (3). A closed comprehension check, for example, was “But do you understand now what the problem was there?” Effect judgment (25.0%, 13 of 52) captured retrospective judgments of at least partial learning gain (76.9%, 10/13) or no learning gain (23.1%, 3/13), e.g., “I think he only got here randomly and did not get the meaning.” 
+
+Hypothesis generation (HG) accounted for 1.1% (11/1009) of all coded activities. Hypothesis about misconception (63.6%, 7 of 11) concerned possible misconceptions and appeared in six participants’ accounts. Hypothesis about the character/persona (36.4%, 4 of 11) concerned assumptions about character, motivation, or behavior and appeared in three participants’ accounts. 
+
+Designing alternatives (DI), which covered developing possible interventions without enacting them, accounted for 1.0% (10/1009) of all coded activities and appeared in seven participants’ retro-spective accounts across seven scenarios. For each of these seven participants, Designing alternatives occurred in only one of their three scenarios. 
+
+## 4.2 The Course of the Diagnostic-interventive Process (RQ2) 
+
+To examine how the diagnostic-interventive process unfolded (RQ2), we compared the activities’ relative positions within each scenario Enacted Diagnostic-Interventive Activities of Pre-Service Computer Science Teachers in a Debugging Simulation WiPSCE ’27, February 03 – 05, 2027, Ljubljana, Slovenia 
+
+Table 4: Coding scheme and distribution of the diagnostic-interventive activities enacted during the debugging conversations 
+
+Occurrences Spread Category Definition and Subcategory Counts in Brackets Anchor Examples 𝑛 % 𝑅 𝑆 𝑉 
+
+II Intervention implementation — enacts a selected intervention towards the learner 460 45.6 12 36 3.00 
+
+Attention steering Points to an artifact without explanation: reference to an artifact or guiding question (91), comparison of two code artefacts (32), activation of prior knowledge (8). “OK, so we can see that there is an error in line twelve.”; “Look inside the function — what is given back to us, what is returned?” 131 28.5 12 34 2.83 Content help Gives a subject-matter explanation or develops the concept step by step. “If you want to assign a value, you have to do that with a single equals sign. That is called an assignment.” 122 26.5 12 32 2.67 Feedback Confirms (73) or corrects (36) a learner statement or a place in the code. “Yes, you are obviously on a good track already, because now at least the variable is known.” 109 23.7 12 30 2.50 Prompt to act Asks for a change to the code, either concretely (56) or exploratively (42). “First correct the equals-equals in line 3 to a single equals, okay?”; “Yes, but feel free to try it out the way you mean it.” 98 21.3 12 33 2.75 
+
+DQ Diagnostic questioning — obtains diagnostically relevant information by asking and analyzing 224 22.2 12 36 3.00 
+
+Specialized question Intention behind a code artifact (60), decontextualized concept knowledge (56), or the output (24). “Is a variable that we set inside a function still visible outside it?” 140 62.5 12 33 2.75 General question What (20), where (19), or why (10) an error occurs. “What might be wrong here?” 49 21.9 12 24 2.00 Open beginning Asks for the current state of work (24) or for the understanding of the task (11). “Hello Anton, please explain your task to me and what you have programmed so far.” 35 15.6 11 28 2.55 
+
+EE Evidence evaluation — assesses the diagnostic evidence obtained 129 12.8 12 35 2.92 
+
+Problem (partly) understood Judges that the learner has grasped at least part of the problem. “He actually did name the right order, but he could not quite get to applying it.” 69 53.5 12 29 2.42 Comprehension deficit Identifies a gap in the learner’s understanding. “This supported my thinking that she does not know the difference between one or two equals signs.“ 53 41.1 12 26 2.17 Evidence not sufficient Concludes that the information gathered so far does not yet allow a judgment. “And with what she said I noticed, that this might be an error but I did not know. So I did keep on going deeper here.“ 7 5.4 4 5 1.25 
+
+IS Intervention selection — selects a suitable intervention from possible alternatives 123 12.2 12 35 2.92 
+
+Specifying Decides to become more concrete, up to disclosing the solution. “I am changing the strategy, I am not going through it line by line any more, because that probably would not get him anywhere.” 38 30.9 12 26 2.17 Restraint Decides not to give the solution and to leave the learner room to work. “I did not want to already tell him the solution is 2. I wanted him to get there by himself.“ 34 27.6 12 25 2.08 Picking up a student’s suggestion Decides to take up and deepen a previous learner statement. “Here I was thinking: Hey that is good, lets try your idea.“ 28 22.8 10 18 1.80 Sequencing Decides to proceed in small steps. “Okay here I saw that we need to do the if-statement first and then else, because she likes to do it step by step.“ 8 6.5 7 7 1.00 Other Changes tactic in a way not covered by other codes. “I need to change and do an example.“ 15 12.2 7 11 1.57 
+
+EV Evaluation — checks the effect of an intervention that was carried out 52 5.2 10 18 1.80 
+
+Learning check Securing summary (12), closed comprehension check (11), open recapitulation (7), self-check against the task (6), transfer to the rule (3). “But do you understand now what the problem was there?” 39 75.0 10 17 1.70 Effect judgment Judges whether a learning gain was (partly) achieved (10) or not (3). “I think he only got here randomly and did not get the meaning.“ 13 25.0 7 10 1.43 
+
+HG Hypothesis generation — forms hypotheses about the state of the learner 11 1.1 7 11 1.57 
+
+Hypothesis about misconception Forms a hypothesis about a misconception when looking at the program code “I was thinking that maybe he doesn’t even realize, what a global variable is in that sense“ 7 63.6 6 7 1.17 Hypothesis about the character/persona Makes assumptions about character, motivation or behavior “So I do not know if this was a failure in the program or if he was just stupid. Or maybe he is designed to be like that“ 4 36.4 3 4 1.33 
+
+DI Designing alternatives — develops possible interventions or forms of help 10 1.0 7 7 1.00 
+
+diagnostic activities: 374 codings (37.1%); interventive activities: 635 codings (62.9%). 𝑅 = participants who enacted it at least once. 𝑆 = scenarios in which it occurred (of 36). 
+
+𝑉 = 𝑆 /𝑅 . Subcategory percentages are relative to their parent category counts. Multiple codings per coding unit are possible. 
+
+(0 = start, 1 = end) and their distributions across five equal parts of the scenario timeline. Figure 3 shows the distribution of the seven categories of our coding scheme (see Table 4) across the scenario timeline. The share of Diagnostic questioning (DQ) declined from 45.0% in the first fifth to 5.6% in the final fifth. Intervention implementation (II) increased from 22.5% in the first fifth to a peak of 61.2% in the fourth fifth, before declining to 46.3% in the final fifth. 
+
+Evidence evaluation declined more moderately, while Intervention selection occurred throughout. Evaluation was absent from the first two fifths and accounted for 26.0% of activities in the final fifth. In 35 of the 36 scenarios, the first coded activity was a diagnostic question and in 28 of them an Open beginning . A Learning check occurred in 17 scenarios. In 16 of these, no diagnostic question followed the first learning check. In the other half (19/36) of scenarios, participants ended the session with an intervention. 
+
+## 4.3 Reported and Enacted Repertoire (RQ3) 
+
+To address RQ3, we examined how participants’ reported diagnostic-interventive repertoire related to their enactment of these activities. After completing three debugging scenarios, all twelve participants took part in interviews with a nine-card sorting task covering 
+
+familiarity , reported use , and desired use . Figure 4 presents the card-sort responses alongside coded enactment (RQ1). Across the seven categories aligned with our coding scheme for the 36 debugging scenarios (RQ1), coded enactment covered 85.7% of participant-category combinations (72/84). During the interviews, participants WiPSCE ’27, February 03 – 05, 2027, Ljubljana, Slovenia Kempf, Jaschke, Jacobs 0 4 8 12 
+
+Participants                               
+
+> Problem perception ( PP )
+> Enactment (RQ1) not separately coded
+> 11 1Familiarity
+> 11 1Reported use
+> 1Desired use
+> Self-reported (RQ3)
+> Diagnostic questioning ( DQ )
+> 12 (incl. EG) Enactment (RQ1)
+> 12 Familiarity
+> 75Reported use
+> 5Desired use
+> Self-reported (RQ3)
+> Evidence generation ( EG )
+> Enactment (RQ1) included in DQ
+> 11 1Familiarity
+> 723Reported use
+> 5Desired use
+> Self-reported (RQ3)
+> Hypothesis generation ( HG )
+> 7Enactment (RQ1)
+> 84Familiarity
+> 534Reported use
+> 61Desired use
+> Self-reported (RQ3)
+> Evidence evaluation ( EE )
+> 12 Enactment (RQ1)
+> 84Familiarity
+> 246Reported use
+> 10 Desired use
+> Self-reported (RQ3)
+> Designing alternatives ( DI )
+> 7Enactment (RQ1)
+> 84Familiarity
+> 354Reported use
+> 72Desired use
+> Self-reported (RQ3)
+> Intervention selection ( IS )
+> 12 Enactment (RQ1)
+> 75Familiarity
+> 237Reported use
+> 82Desired use
+> Self-reported (RQ3)
+> Intervention implementation ( II )
+> 12 Enactment (RQ1)
+> 11 1Familiarity
+> 75Reported use
+> 5Desired use
+> Self-reported (RQ3)
+> Evaluation ( EV )
+> 10 Enactment (RQ1)
+> 12 Familiarity
+> 615Reported use
+> 42Desired use
+> Self-reported (RQ3)
+> diagnostic and interventive activities. Enactment is at least one coded occur-rence in one of the three scenarios per participant (RQ1). Partly used Unknown / Not used / Unnecessary
+
+Figure 4: Enactment and self-reported activities ( 𝑁 = 12 ). 
+
+reported familiarity in 81.5% of cases across the nine cards (88/108), compared with 72.2% for full or partial reported use (78/108). They selected desired use in 87.9% of cases (51/58), covering only activities reported as partly used or not used. 
+
+Familiarity varied across cards and participants. All twelve par-ticipants knew Diagnostic questioning and Evaluation , and eleven knew Problem perception , Evidence generation , and Intervention im-plementation . Intervention selection was unfamiliar to five partici-pants, and Hypothesis generation , Evidence evaluation , and Designing alternatives to four each. Six participants knew all nine cards. Fa-miliarity did not predict reported use: seven of 20 unknown cards were sorted as fully (3) or partly used (4) in the second round. In the second round, participants sorted 50 cards as fully used, 28 as partly used, and 30 as not used. Full use was most frequent for Problem perception (11) and for Diagnostic questioning , Evidence generation , and Intervention implementation (7 each). Diagnostic questioning and Intervention implementation were the only activi-ties that all participants sorted as (partly) used. Only two partici-pants each reported full use of Evidence evaluation and Intervention selection . One participant reported full use of all nine activities. The third round focused on the 58 activities participants had not used or had only partly used in the second round. We asked the participants, which ones they would like to add to their future diagnostic-interventive repertoire. In 87.9% (51/58) cases, the an-swer was yes. All ten participants who had not fully used Evidence evaluation wanted to add it, as did eight of the ten for Intervention selection , seven of nine for Designing alternatives , and six of seven for Hypothesis generation . Five participants who had not used or only partly used Diagnostic questioning , Evidence generation , and 
+
+Intervention implementation , wanted to add them to their future repertoire. The same applied to Problem perception for the single participant concerned. Evaluation received the least interest: four of the six participants who had not fully used it wanted to add it. 
+
+## 5 Discussion 
+
+Participants used many forms of intervention. All twelve used each of the four forms of Intervention implementation . They decided both to make help more specific and to hold back the solution (Table 4). Attention steering was the largest subcategory, and restraint was the second most frequent selection decision. The help was therefore graded. Teachers in vignette-based studies also proposed help at different levels [48], and experts in the feedback study of Lohr et al. [32] often used guiding questions and reflective elements. Our study adds that pre-service teachers enact these forms in a conversation with a (simulated) learner that can respond. The diagnostic activities were distributed differently. Diagnos-tic questioning occurred in every scenario. Hypothesis generation 
+
+and Designing alternatives were rare: together they accounted for 21 of the 1009 codings. All participants enacted Evidence evalua-tion , but only four participants (7 of 129 codings) stated that the evidence was not yet sufficient. Participants also asked 56 decontex-tualized questions about concept knowledge. This shows that they looked for information about the learner’s understanding. Whether they interpreted the answers correctly remains open. Wachter and Michaeli [49] also found that pre-service teachers rarely named the missing conceptual knowledge in written diagnoses. The low number of participants designing alternatives may also reflect the environment. Participants could not sketch or write, and they may not have thought aloud about options that were not available (sec-tion 6). Heitzmann et al. [13] note that activity counts alone do not indicate diagnostic quality. Our participants (pre-service CS teachers) did not go through the full cycle described by Hennig and Michaeli [15]. In 35 of 36 conversations, the interaction began with a diagnostic question, mostly an open question about the task and the current state, but 
+
+Evaluation was absent from half of the scenarios. After a learning check, participants returned to a diagnostic question in only one of 17 scenarios. In the other cases, they ended the conversation or Enacted Diagnostic-Interventive Activities of Pre-Service Computer Science Teachers in a Debugging Simulation WiPSCE ’27, February 03 – 05, 2027, Ljubljana, Slovenia 
+
+continued with further learning checks or further help. They also preferred to summarize the result themselves (12 codings) instead of letting the learner recapitulate it (7 codings). In 19 of 36 scenarios, participants did not check whether the learner had understood the problem. The participants self-reported familiarity (81.5% of participant-category combinations) with many of the diagnostic-interventive activities and wanted to add most (87.9%) of the ones they did not use to their repertoire for the future (RQ3). We compared reported use of diagnostic-interventive activities (RQ3) with coded enactment (RQ1) for the seven categories con-sidered for RQ1. We coded enactment in 72/84 (85.7%) and partici-pants’ self-reported full or partial use in 58/84 (69.0%) of participant-category combinations. This discrepancy is between enactment re-constructed from conversations and cRTA and participants’ explicit self-description and not evidence about the relative size of ePCK and pPCK. The card sort captures what participants can explicitly report about their own use, whereas the RCM understands ePCK as a subset of pPCK [6], which also comprises tacit knowledge [1]. Among others, the following hypothesis may explain this. (1) Irmer et al. [19] argue that in-service teachers build knowledge from ePCK by discovering new techniques in their everyday teaching, and that ePCK becomes pPCK once they reflect on it. If this also applies to pre-service teachers with teaching experience, the 10 of 12 participants with occasional or regular teaching experience (e.g., as a part-time teacher) may enact activities they have not yet reflected on and cannot yet name. (2) The card sort is a single retrospective report after three scenarios. Even shortly after an activity, people cannot fully recall what they were thinking [1], so part of the enacted repertoire may not have been retrievable. 
+
+## 6 Threats to Validity 
+
+We note the following limitations for this study. Because we ana-lyzed internal activities, the access to this data was only possible through retrospective verbalizations. Participants may have consid-ered individual thoughts irrelevant or may not have been able to retrieve them, so the frequencies of these categories are plausibly lower bounds rather than exact counts. The share of interventive activities is also sensitive to the coding rule that separates diagnos-tic questions from attention steering: counting the 91 references to artifacts or guiding questions as diagnostic questioning would shift the split from 37.1% versus 62.9% to at most 46.1% versus 53.9%. The RQ3 comparison uses different measures. The EE, IS, HG, and DI categories were coded mainly from cRTA verbalizations and are therefore themselves retrospective reconstructions. The simulation is part of the instrument and may constrain the observed behavior. We therefore asked participants whether the GenAI students had prevented an intended action. Ten of the twelve stated that no intended activity had been impossible. One participant wanted to give less away while the GenAI required more specific instructions to proceed, and one reported that the GenAI students recognized their own defects too readily, which interfered with a conventional debugging procedure. All twelve participants rated the tasks and initial student solutions as realistic and the operation of the simulation as unproblematic. Nine reported medium to strong immersion. Seven participants named the lack of an interaction and visualization surface, e.g., a board to sketch on, as the environment’s main limitation. The near-absence of alternative designs may therefore be partly a property of the environment rather than the participants. The simulation also realizes a one-to-one conversation without time pressure, parallel demands or classroom management. More-over, the behavior of an LLM-based persona is non-deterministic, so the stimulus should be comparable across participants but not identical. At the same time, the three specific personas may have led to specific interventions (e.g., by being stubborn). 
+
+## 7 Conclusions 
+
+In this study, we developed a VR simulation in which 12 participants (pre-service CS teachers) interacted and talked to GenAI-simulated students in three debugging scenarios each. Simulated students can answer, edit, and run code using the OpenAI Realtime API. To answer our research questions, we analyzed participant record-ings from the scenarios, cued retrospective think-aloud protocols, and interview data. We analyzed the data with qualitative content analysis and achieved substantial inter-coder agreement. We asked which diagnostic and interventive activities pre-service CS teachers enact in debugging conversations (RQ1). All seven activ-ity categories occurred, but the enacted repertoire is predominantly interventive: 62.9% of the 1009 codings fell on interventive activities, and intervention implementation alone accounted for 45.6%. The interventions were graded, with attention steering as the largest sub-code (131 of 460 intervention implementations, 45.6%) and de-liberate restraint (34 of 123 intervention selections, 27.6%) as the second largest selection decision. Our findings about the diagnostic-interventive process sequence over a conversation (RQ2) show that 35 of 36 conversations began with a diagnostic question. Over the course of a session, the share of diagnostic questioning falls from 45.0% to 5.6% while intervention implementation rises to a peak of 61.2%. Evaluation occurs almost exclusively at the end and is absent in half of the scenarios, which end without any check of the intervention’s effect. With RQ3, we examined how the diagnostic-interventive reper-toire that pre-service teachers report relates to the one they enact. Coded enactment covered 85.7% (72/84) of the participant-category combinations, whereas participants reported full or partial use for 69.0% (58/84). Participants (self-)reported familiarity with 81.5% (88/108) of the activities and full or partial use of 72.2% (78/108). Of the activities they had not used or only partly used, they wanted to add 87.9% (51/58) to their future diagnostic-interventive repertoire. Our findings have implications for teacher education. Pre-service teachers wanted to add most of the activities they had not used, which indicates a need to address and train diagnostic-interventive activities explicitly. The simulation made that need visible for edu-cators and learners and may support repeated training in the future. Future work should (1) test whether addressing the diagnostic cat-egories before the simulation changes the quality of the enacted process and participants’ awareness of it, (2) vary debugging sce-narios along the ECDM dimensions [39] to examine how scenario characteristics shape the enacted activities, (3) examine CS-specific aspects of the enacted activities, such as tracing, and (4) assess pPCK alongside the simulation to relate it to the enacted CS-PCK. WiPSCE ’27, February 03 – 05, 2027, Ljubljana, Slovenia Kempf, Jaschke, Jacobs 
+
+## References 
+
+[1] Alicia C. Alonzo, Amanda Berry, and Pernilla Nilsson. 2019. Unpacking the Complexity of Science Teachers’ PCK in Action: Enacted and Personal PCK. In 
+
+Repositioning Pedagogical Content Knowledge in Teachers’ Knowledge for Teaching Science , Anne Hume, Rebecca Cooper, and Andreas Borowski (Eds.). Springer Nature Singapore, 273–288. doi:10.1007/978-981-13-5898-2_12 [2] Franziska Behling, Christian Förtsch, and Birgit J. Neuhaus. 2022. The Refined Consensus Model of Pedagogical Content Knowledge (PCK): Detecting Filters between the Realms of PCK. Education Sciences 12, 9 (2022), 592. doi:10.3390/ educsci12090592 [3] Elena Bender, Peter Hubwieser, Niclas Schaper, Melanie Margaritis, Marc Berges, Laura Ohrndorf, Johannes Magenheim, and Sigrid Schubert. 2015. Towards a Competency Model for Teaching Computer Science. Peabody Journal of Education 
+
+90, 4 (2015), 519–532. doi:10.1080/0161956X.2015.1068082 [4] Robert L. Brennan and Dale J. Prediger. 1981. Coefficient Kappa: Some Uses, Misuses, and Alternatives. Educational and Psychological Measurement 41, 3 (Oct. 1981), 687–699. doi:10.1177/001316448104100307 [5] Anders Bruun, Effie Lai-Chong Law, Thomas Dyhre Nielsen, and Matthias Heintz. 2021. Do You Feel the Same? On the Robustness of Cued-Recall Debriefing for User Experience Evaluation. ACM Trans. Comput.-Hum. Interact. 28, 4 (July 2021), 25:1–25:45. doi:10.1145/3453479 [6] Janet Carlson, Kirsten R. Daehler, Alicia C. Alonzo, Erik Barendsen, Amanda Berry, Andreas Borowski, et al. 2019. The Refined Consensus Model of Peda-gogical Content Knowledge in Science Education. In Repositioning Pedagogical Content Knowledge in Teachers’ Knowledge for Teaching Science , Anne Hume, Rebecca Cooper, and Andreas Borowski (Eds.). Springer Nature Singapore, 77–94. doi:10.1007/978-981-13-5898-2_2 [7] Elias Codreanu, Daniel Sommerhoff, Sina Huber, Stefan Ufer, and Tina Seidel. 2021. Exploring the Process of Preservice Teachers’ Diagnostic Activities in a Video-Based Simulation. Frontiers in Education 6 (April 2021). doi:10.3389/feduc. 2021.626666 [8] Fien Depaepe, Lieven Verschaffel, and Geert Kelchtermans. 2013. Pedagogical content knowledge: A systematic review of the way in which the concept has pervaded mathematics educational research. Teaching and Teacher Education 34 (Aug. 2013), 12–25. doi:10.1016/j.tate.2013.03.001 [9] Nicola Döring and Jürgen Bortz. 2016. Forschungsmethoden und Evaluation in den Sozial- und Humanwissenschaften (5. vollst. überarb. aufl ed.). Springer, Berlin. [10] Frank Fischer, Ingo Kollar, Stefan Ufer, Beate Sodian, Heinrich Hussmann, Rein-hard Pekrun, Birgit Neuhaus, Birgit Dorner, Sabine Pankofer, Martin Fischer, Jan-Willem Strijbos, Moritz Heene, and Julia Eberle. 2014. Scientific Reasoning and Argumentation: Advancing an Interdisciplinary Research Agenda in Educa-tion. Frontline Learning Research 2, 3 (June 2014), 28–45. doi:10.14786/flr.v2i2.96 [11] Julie Gess-Newsome, Joseph A. Taylor, Janet Carlson, April L. Gardner, Christo-pher D. Wilson, and Molly A. M. Stuhlsatz. 2019. Teacher pedagogical content knowledge, practice, and student achievement. International Journal of Science Education 41, 7 (2019), 944–963. doi:10.1080/09500693.2016.1265158 [12] Birte Heinemann and Ulrik Schroeder. 2024. Learning Analytics and Class-room Management in Specialized Environments: Enhancing the VR Classroom for CS Teacher Education. In Immersive Learning Research Network , Marie-Luce Bourguet, Jule M. Krüger, Daniela Pedrosa, Andreas Dengel, Anasol Peña-Rios, and Jonathon Richter (Eds.). Springer Nature Switzerland, Cham, 37–52. doi:10.1007/978-3-031-47328-9_3 [13] Nicole Heitzmann, Tina Seidel, Ansgar Opitz, Andreas Hetmanek, Christof Wecker, Martin R. Fischer, Stefan Ufer, Ralf Schmidmaier, Birgit Neuhaus, Matthias Siebeck, Kathleen Stürmer, Andreas Obersteiner, Kristina Reiss, Raimund Girwidz, and Frank Fischer. 2019. Facilitating Diagnostic Compe-tences in Simulations in Higher Education: A Framework and a Research Agenda. 
+
+Frontline Learning Research 7, 4 (2019), 1–24. doi:10.14786/flr.v7i4.384 [14] Heike Hennig and Tilman Michaeli. 2022. Investigating Teachers’ Diagnostic and Intervention Skills in Debugging. In Proceedings of the 17th Workshop in Primary and Secondary Computing Education . ACM, Morschach Switzerland, 1–2. doi:10.1145/3556787.3556875 [15] Heike Hennig and Tilman Michaeli. 2023. Entwicklung eines Prozessmodells für Diagnose- und Intervention von Lehrkräften beim Debugging. In INFOS 2023 - Informatikunterricht zwischen Aktualität und Zeitlosigkeit , Lutz Hellmig and Martin Hennecke (Eds.). Gesellschaft für Informatik e.V., Bonn, 157–166. doi:10.18420/infos2023-014 [16] Xiao-na Hu, Jia-hua Zhang, Ling-yue Li, Min Lan, and Hong-mei Li. 2025. An Empirical Study of VR Microteaching Training to Enhance Pre-Service Teachers’ Teaching Skills: Teaching Behaviors Analysis Based on Two-phase Training. 
+
+Journal of Educational Computing Research 63, 5 (Sept. 2025), 1088–1121. doi:10. 1177/07356331251336473 [17] Yizhen Huang, Eric Richter, Thilo Kleickmann, and Dirk Richter. 2023. Virtual Reality in Teacher Education from 2010 to 2020. In Bildung für eine digitale Zukunft , Katharina Scheiter and Ingrid Gogolin (Eds.). Springer Fachmedien, Wiesbaden, 399–441. doi:10.1007/978-3-658-37895-0_16 [18] Peter Hubwieser, Johannes Magenheim, Andreas Mühling, and Alexander Ruf. 2013. Towards a conceptualization of pedagogical content knowledge for computer science. In Proceedings of the Ninth Annual International ACM Con-ference on International Computing Education Research (ICER ’13) . ACM, 1–8. doi:10.1145/2493394.2493395 [19] Marie Irmer, Dagmar Traub, Marina Böhm, Christian Förtsch, and Birgit J. Neuhaus. 2023. Using Video-Based Simulations to Foster pPCK/ePCK—New Thoughts on the Refined Consensus Model of PCK. Education Sciences 13, 3 (2023). doi:10.3390/educsci13030261 [20] Sven Jacobs, Lukas Berning, and Natalie Kiesler. 2026. Share your Screen and Talk to Gemini: How Young Learners Interact with Multimodal GenAI While Solving Scratch Tasks. doi:10.48550/arXiv.2611.21306 arXiv:2611.21306 [cs.AI]. [21] Sven Jacobs and Natalie Kiesler. 2025. GenAI Voice Mode in Programming Education. In Proceedings of the 25th Koli Calling International Conference on Computing Education Research (Koli Calling ’25) . Association for Computing Machinery, New York, NY, USA, 1–8. doi:10.1145/3769994.3770001 [22] Maurice Kempf, Steffen Jaschke, and Sven Jacobs. 2026. Data: Enacted Diagnostic-Interventive Activities of Pre-Service Computer Science Teachers in a Debugging Simulation . doi:10.5281/zenodo.24506803 [23] Klaus Konrad. 2010. Lautes Denken. In Handbuch Qualitative Forschung in der Psy-chologie , Günter Mey and Katja Mruck (Eds.). VS Verlag für Sozialwissenschaften, Wiesbaden, 476–490. doi:10.1007/978-3-531-92052-8_34 [24] Maria Kramer, Christian Förtsch, William J. Boone, Tina Seidel, and Birgit J. Neuhaus. 2021. Investigating Pre-Service Biology Teachers’ Diagnostic Com-petences: Relationships between Professional Knowledge, Diagnostic Activ-ities, and Diagnostic Accuracy. Education Sciences 11, 3 (March 2021), 89. doi:10.3390/educsci11030089 [25] Udo Kuckartz and Stefan Rädiker. 2019. Analyzing Qualitative Data with MAXQDA: Text, Audio, and Video . Springer International Publishing, Cham. doi:10.1007/978-3-030-15671-8 [26] Tanja Käser and Giora Alexandron. 2024. Simulated Learners in Educational Technology: A Systematic Literature Review and a Turing-like Test. International Journal of Artificial Intelligence in Education 34, 2 (June 2024), 545–585. doi:10. 1007/s40593-023-00337-2 [27] J. Richard Landis and Gary G. Koch. 1977. The Measurement of Observer Agree-ment for Categorical Data. Biometrics 33, 1 (1977), 159–174. doi:10.2307/2529310 [28] Jacqueline P. Leighton. 2024. Freedom to think aloud. Frontiers in Education 9(Dec. 2024). doi:10.3389/feduc.2024.1518075 [29] Jieun Lim, Unggi Lee, Junbo Koh, Yeil Jeong, Yunseo Lee, Gyuri Byun, Haewon Jung, Yoonsun Jang, Sanghyeok Lee, and Jewoong Moon. 2025. Development and implementation of a generative artificial intelligence-enhanced simulation to enhance problem-solving skills for pre-service teachers. Computers & Education 
+
+232 (July 2025), 105306. doi:10.1016/j.compedu.2025.105306 [30] Guan-Ting Lin, Chen Chen, Zhehuai Chen, and Hung-yi Lee. 2026. Full-Duplex-Bench-v3: Benchmarking Tool Use for Full-Duplex Voice Agents Under Real-World Disfluency. doi:10.48550/arXiv.2604.04847 [31] Sofia Lindberg and Anders Jönsson. 2023. Preservice Teachers Training with Avatars: A Systematic Literature Review of “Human-in-the-Loop” Simulations in Teacher Education and Special Education. Education Sciences 13, 8 (Aug. 2023), 817. doi:10.3390/educsci13080817 [32] Dominic Lohr, Natalie Kiesler, Hieke Keuning, and Johan Jeuring. 2025. ’Ignore These Errors for Now’ - How Experts Provide Feedback on Steps Novices Take Towards Solving Programming Problems. In Proceedings of the ACM Global Com-puting Education Conference 2025 - Volume 1 (Gaborone, Botswana) (CompEd 2025) . Association for Computing Machinery, New York, NY, USA, 149–155. doi:10.1145/3736181.3747150 [33] Varun Madiyala. 2025. A Review of AR/VR Technologies in Simulation-Based Learning: Current Trends and Future Directions. Journal of Global Research in Electronics and Communications 1, 1 (March 2025), 1–6. doi:10.5281/zenodo. 15001647 [34] Julia M. Markel, Steven G. Opferman, James A. Landay, and Chris Piech. 2023. GPTeach: Interactive TA Training with GPT-based Students. In Proceedings of the Tenth ACM Conference on Learning @ Scale (Copenhagen, Denmark) (L@S ’23) . ACM, New York, NY, USA, 226–236. doi:10.1145/3573051.3593393 [35] Luis Marquez-Carpintero, Alberto Lopez-Sellers, and Miguel Cazorla. 2026. Sim-ulating Students with Large Language Models: A Review of Architecture, Mecha-nisms, and Role Modelling in Education with Generative AI. doi:10.48550/ARXIV. 2511.06078 [36] OpenAI. 2025. GPT-4o Transcribe - Speech-to-text model powered by GPT-4o .Retrieved 2026-12-01 from https://developers.openai.com/api/docs/models/gpt-4o-transcribe [37] OpenAI. 2026. GPT-Realtime-2 - Reasoning model with tool use . Retrieved 2026-12-01 from https://developers.openai.com/api/docs/models/gpt-realtime-2 [38] Yizhou Qian, Susanne Hambrusch, Aman Yadav, Sarah Gretter, and Yue Li. 2020. Teachers’ Perceptions of Student Misconceptions in Introductory Programming. 
+
+Journal of Educational Computing Research 58, 2 (April 2020), 364–397. doi:10. 1177/0735633119845413 Enacted Diagnostic-Interventive Activities of Pre-Service Computer Science Teachers in a Debugging Simulation WiPSCE ’27, February 03 – 05, 2027, Ljubljana, Slovenia 
+
+[39] Viviane Rehor, Heike Wachter, Annabel Wolf, Christian Hartmann, Maria Ban-nert, and Tilman Michaeli. 2026. Diagnosing Debugging: The ECDM Framework for Designing Diagnostic Cases in Simulation-Based Teacher Training. In Proceed-ings of the 31st ACM Conference on Innovation and Technology in Computer Science Education V. 1 . ACM, Madrid Spain, 303–309. doi:10.1145/3803400.3809348 [40] Kaitlin Riegel, Yan Cathy Hua, Paul Denny, Victor-Alexandru Pădurean, Juho Leinonen, James Prather, and Adish Singla. 2026. Say What? Examining Text and Voice Input Modalities for Prompt-Based Programming in Computing Education. In Proceedings of the 31st ACM Conference on Innovation and Technology in Com-puter Science Education V. 1 (ITiCSE 2026) . Association for Computing Machinery, New York, NY, USA, 252–258. doi:10.1145/3803400.3809397 [41] Martin Rothland. 2023. „Theorie“ und „Praxis“ in der Lehrer:innenbildung: Auf der Suche nach fachspezifischen Verhältnisbestimmungen in den Fachdidaktiken. 
+
+Zeitschrift für Bildungsforschung 13, 1 (April 2023), 163–181. doi:10.1007/s35834-022-00373-3 [42] Gordon Rugg and Peter McGeorge. 2005. The sorting techniques: a tutorial paper on card sorts, picture sorts and item sorts. Expert Systems 22, 3 (2005), 94–107. doi:10.1111/j.1468-0394.2005.00300.x [43] Mara Saeli, Jacob Perrenet, Wim M. G. Jochems, and Bert Zwaneveld. 2011. Teaching Programming in Secondary School: A Pedagogical Content Knowledge Perspective. Informatics in Education 10, 1 (2011), 73–88. doi:10.15388/infedu. 2011.06 [44] Lee Shulman. 1987. Knowledge and Teaching:Foundations of the New Re-form. Harvard Educational Review 57, 1 (1987), 1–23. doi:10.17763/haer.57.1. j463w79r56455411 [45] Daniel Sommerhoff, Elias Codreanu, Michael Nickl, Stefan Ufer, and Tina Sei-del. 2023. Pre-service teachers’ learning of diagnostic skills in a video-based simulation: Effects of conceptual vs. interconnecting prompts on judgment ac-curacy and the diagnostic process. Learning and Instruction 83 (2023), 101689. doi:10.1016/j.learninstruc.2022.101689 [46] The Pyodide development team. 2021. pyodide/pyodide . doi:10.5281/zenodo. 5135072 [47] Tamara van Gog, Fred Paas, Jeroen J. G. van Merriënboer, and Puk Witte. 2005. Uncovering the Problem-Solving Process: Cued Retrospective Reporting Versus Concurrent and Retrospective Reporting. Journal of Experimental Psychology: Applied 11, 4 (2005), 237–244. doi:10.1037/1076-898X.11.4.237 [48] Heike Wachter and Tilman Michaeli. 2025. Analyzing Teachers’ Diagnostic and Intervention Processes in Debugging Using Video Vignettes. In Informatics in Schools. Innovative Approaches to Computer Science Teaching and Learning ,Zsuzsa Pluhár and Bence Gaál (Eds.). Springer Nature Switzerland, Cham, 167– 179. doi:10.1007/978-3-031-73474-8_13 [49] Heike Wachter and Tilman Michaeli. 2025. Diagnosequalität von Lehramtsstudierenden – Können sie Probleme von Schüler:innen beim Debugging erfassen? In 21. GI-Fachtagung Informatik und Schule (INFOS) 2025 .Gesellschaft für Informatik e.V. (GI). doi:10.18420/infos2025_wi_15 [50] Felix Weißenrieder, Stefanie Lenzer, and Andreas Mühling. 2025. Assessing computer science pedagogical content knowledge: a systematic literature review. 
+
+Computer Science Education 0, 0 (2025), 1–42. doi:10.1080/08993408.2025.2586872 [51] Jacqueline Whalley, Amber Settle, and Andrew Luxton-Reilly. 2023. A Think-Aloud Study of Novice Debugging. ACM Trans. Comput. Educ. 23, 2, Article 28 (June 2023), 38 pages. doi:10.1145/3589004 [52] Axel Wiepke, Eric Richter, Raphael Zender, and Dirk Richter. 2019. Einsatz von Virtual Reality zum Aufbau von Klassenmanagement-Kompetenzen im Lehramtsstudium. DELFI 2019, 133–144 pages. doi:10.18420/delfi2019_319 [53] Aman Yadav and Marc Berges. 2019. Computer Science Pedagogical Content Knowledge: Characterizing Teacher Performance. ACM Transactions on Comput-ing Education 19, 3 (2019), 1–24. doi:10.1145/3303770 [54] Xuesong Zhai, Xiaoyan Chu, Minjuan Wang, Chin-Chung Tsai, Jyh-Chong Liang, and Jonathan Michael Spector. 2024. A systematic review of Stimulated Recall (SR) in educational research from 2012 to 2022. Humanities and Social Sciences Communications 11, 1 (April 2024), 489. doi:10.1057/s41599-024-02987-6
