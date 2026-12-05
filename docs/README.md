@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-03</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-05</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 10 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 6 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
     <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>6</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>4</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>4</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>2</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-03 20:11:57 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-05 01:19:43 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,7 +69,7 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今日精选 10 篇 AI 教育论文，其中精读 6 篇、速读 4 篇，重点关注教师侧 AI 技能落地与课程智能整合。最值得看的是《Specification-Driven AI Integration for the Educational Component Lifecycle》提出的“规范驱动开发映射到教师 AI-Agent 技能”框架（9.0 分），以及《AID-CIF》的智能体中介课程动态整合方案。普通读者可先从教师可操作的技能映射入手，再结合课程整合框架评估本校落地场景。</p>
+<p>今天完成 6 篇论文筛选、精读 4 篇，重点聚焦几何题生成系统与教育聊天机器人中的学生偏差检测。最值得关注的是，用符号推演引擎生成可控、可解几何题，以及通过聊天互动识别学生偏离。普通读者可优先看这两篇精读，留意 AI 如何参与课堂修复与教学基础设施的实证细节。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -78,12 +78,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">6 篇</strong>
+    <strong class="dpr-home-dashboard-count">4 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Specification-Driven AI Integration for the Educational Component Lifecycle: Mapping Spec-Driven Development to AI-Agent Skills for Teachers">Specification-Driven AI Integration for the Educational Component Lifecycle: Mapping Spec-Driven Development to AI-Agent Skills for Teachers</span></li><li><span class="dpr-home-dashboard-paper-title" title="AID-CIF: An AI-Enhanced Dynamic Curriculum Integration Framework for Agent-Mediated Education">AID-CIF: An AI-Enhanced Dynamic Curriculum Integration Framework for Agent-Mediated Education</span></li><li><span class="dpr-home-dashboard-paper-title" title="Hybridizing Large Language Models and Ontologies for the Automated Generation of XR Learning Scenarios">Hybridizing Large Language Models and Ontologies for the Automated Generation of XR Learning Scenarios</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="GeoProblem Factory: A Visual Interaction System for Solvable and Controllable Geometric Problem Generation by Leveraging Symbolic Deduction Engine">GeoProblem Factory: A Visual Interaction System for Solvable and Controllable Geometric Problem Generation by Leveraging Symbolic Deduction Engine</span></li><li><span class="dpr-home-dashboard-paper-title" title="Detecting Student Misalignment through the Analysis of Interactions with an Educational Chatbot">Detecting Student Misalignment through the Analysis of Interactions with an Educational Chatbot</span></li><li><span class="dpr-home-dashboard-paper-title" title="Mathematical AI-Feedback Map: Making Expert Diagnostic Reasoning Visible in Engineering Mathematics Assessment">Mathematical AI-Feedback Map: Making Expert Diagnostic Reasoning Visible in Engineering Mathematics Assessment</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>6</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>4</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -91,12 +91,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">4 篇</strong>
+    <strong class="dpr-home-dashboard-count">2 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="A Multimodal Dataset of Academic Writing Under Generative AI, Human-teacher and Rule-based Analytics Support">A Multimodal Dataset of Academic Writing Under Generative AI, Human-teacher and Rule-based Analytics Support</span></li><li><span class="dpr-home-dashboard-paper-title" title="From European AI Policy to Educational Practice: Challenges and Priorities for Generative AI in Greek Higher Education">From European AI Policy to Educational Practice: Challenges and Priorities for Generative AI in Greek Higher Education</span></li><li><span class="dpr-home-dashboard-paper-title" title="Tracing Collaborative Knowledge Construction under GenAI Facilitation">Tracing Collaborative Knowledge Construction under GenAI Facilitation</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Invisible Repair Work in Live Lectures: Where AI Can Augment the Lecturer-Student Loop">Invisible Repair Work in Live Lectures: Where AI Can Augment the Lecturer-Student Loop</span></li><li><span class="dpr-home-dashboard-paper-title" title="USC AIHub: Design and Empirical Characterization of Shared Generative AI Infrastructure for Higher Education">USC AIHub: Design and Empirical Characterization of Shared Generative AI Infrastructure for Higher Education</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>4</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>2</strong></span></div>
 </section>
 </div>
 
