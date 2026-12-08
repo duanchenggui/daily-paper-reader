@@ -1,0 +1,239 @@
+Misconceptions in CS Students’ Mental Models of AI Code
+Completion Tools
+Rahad Arman Nabid
+rahad.arman.nabid@temple.edu
+Temple University
+Philadelphia, Pennsylvania, USA
+Mounika Ravi Hospet
+mounika.hospet@temple.edu
+Temple University
+Philadelphia, Pennsylvania, USA
+Stephen MacNeil
+stephen.macneil@temple.edu
+Temple University
+Philadelphia, Pennsylvania, USA
+Abstract
+AI code completion tools, such as GitHub Copilot, are rapidly
+becoming an industry standard. Computing students are often
+exposed to these tools by default in modern IDEs. To use such
+tools effectively, students need an accurate understanding of how
+they work. We surveyed 145 CS students across two programming
+courses at an R1 university to investigate their mental models of
+AI code completion tools. The survey included four open-ended
+questions focusing on underlying mechanisms, scope of access,
+failure attribution, and information provenance. Two researchers
+independently open-coded responses inductively and collabora-
+tively refined a codebook, which was then deductively applied. Our
+analysis revealed a wide range of misconceptions among students
+in both courses, highlighting gaps in understanding of how AI code
+completion tools work.
+CCS Concepts
+• Social and professional topics →Computing education; •
+Human-centered computing →Empirical studies in HCI;
+Interactive systems and tools.
+Keywords
+AI Code Completion; Mental Models; Misconceptions
+ACM Reference Format:
+Rahad Arman Nabid, Mounika Ravi Hospet, and Stephen MacNeil. 2027.
+Misconceptions in CS Students’ Mental Models of AI Code Completion Tools.
+In Proceedings of the 58th ACM Technical Symposium on Computer Science
+Education V.2 (SIGCSE TS 2027), February 17–20, 2027, Sacramento, CA, USA.
+ACM, New York, NY, USA, 2 pages. https://doi.org/10.1145/3857223.3863054
+1
+Introduction and Background
+Modern IDEs, such as VS Code, Cursor, and JetBrains IDEs, incor-
+porate AI code completion as a standard feature. This feature uses
+code context to predict and suggest the most likely next line of
+code. Recent work has raised concerns that students may not use
+these tools effectively without appropriate training [8]. For exam-
+ple, Prather et al. showed through an eye-tracking study that less
+experienced students can be misled when using these tools, leading
+to poorer performance despite higher confidence [8]. In response,
+researchers have begun developing pedagogical IDEs that scaffold
+the responsible use of AI code completion tools [3, 4, 7], and CS1
+This work is licensed under a Creative Commons Attribution 4.0 International License.
+SIGCSE TS 2027, Sacramento, CA, USA
+© 2027 Copyright held by the owner/author(s).
+ACM ISBN 979-8-4007-3076-4/2027/02
+https://doi.org/10.1145/3857223.3863054
+courses have begun incorporating instruction on their use [6]. How-
+ever, it is still unclear what misconceptions students form about
+how these tools work. In this study, we investigate CS students’
+mental models of AI code completion and the misconceptions they
+hold across four aspects: underlying mechanism, scope of access,
+failure attribution, and information provenance.
+2
+Methodology
+Our approach to eliciting mental models was informed by the review
+by Hoffman et al. [2], in which they categorize several methods,
+including task reflection, self-explanation, etc. We adopted a self-
+explanation approach in which students first completed a short
+LeetCode programming task using an AI code completion tool and
+then answered four open-ended questions. The questions were
+informed by prior work on users’ mental models of AI systems,
+including how they perceive code completion tools’ underlying
+mechanisms (underlying mechanism) [1], what data these tools can
+access (scope of access) [5], how they attribute their failures (failure
+attribution) [9], and where they believe their knowledge comes from
+(information provenance) [1]. We defined misconceptions as beliefs
+that contradict the documented capabilities of the code completion
+tool used in our study. Two researchers independently open-coded
+the responses inductively, allowing multiple codes per response.
+Codes were discussed and refined to form a codebook. The code-
+book was deductively applied to categorize the misconceptions, and
+inter-rater agreement was weighted Cohen’s 𝜅= 0.65. We report
+weighted 𝜅because the categories are ordinal (correct, partially
+correct, incorrect), so adjacent disagreements are less severe than
+distant ones.
+2.1
+Participants
+We collected responses from 145 students across two courses: an
+introductory Python course (𝑛= 119) and an upper-level Software
+Design course (𝑛= 26). Across the full sample, 62 students (42.8%)
+were in their first year, 27 (18.6%) in their second year, 24 (16.6%) in
+their third year, and 31 (21.4%) in their fourth year, with 1 student
+(0.7%) reporting “other.” Students’ frequency of using AI code com-
+pletion tools varied widely: 51 students (35.2%) had never used one,
+67 (46.2%) used one occasionally (a few times a month or less), and
+only 27 (18.6%) used one regularly (a few times a week or more).
+The study was approved by our institutional review board (IRB).
+3
+Results
+Students frequently communicated misconceptions about AI code
+completion tools, as shown in Table 1. Over half of the students
+(56.6%) had at least one misconception about why the code comple-
+tion tool might generate incorrect or irrelevant code suggestions.
+arXiv:2612.07827v1  [cs.HC]  4 Dec 2026
+
+
+SIGCSE TS 2027, February 17–20, 2027, Sacramento, CA, USA
+Rahad Arman Nabid, Mounika Ravi Hospet, and Stephen MacNeil
+Table 1: Misconceptions by mental-model aspect (% students with ≥1), code counts, and quotes (full codebook ↗).
+Aspect
+Misconceptions (code counts)
+Representative Quotes
+Underlying
+Mechanism
+(16.6%)
+Pattern Recognition (9); Internet Browsing (6); Code Optimization (4); Searching or Sorting
+from Internal Database (4); Algorithm (AST, Bug Identification, Random Code Generation, or
+Similarity Check) (1)
+Internet Browsing: “I think GitHub Copilot generates their
+suggestions by looking through the internet for similar code and
+suggesting solutions.” (P5)
+Information
+Provenance
+(40.0%)
+Other Users’ Stored Code (29); Internet Sources (18); Current User’s Previous Logs (12);
+GitHub Repositories (7); Developer Contributions (2); YouTube Videos (1)
+Other Users’ Stored Code: “I think GitHub Copilot stores the
+data from both my code and others and improves on it.” (P5)
+Failure
+Attribution
+(56.6%)
+AI Capability (15); Problem Complexity (15); Incorrect Prompt (12); Incorrect User Code (11);
+Optimization or Algorithmic Calculation Issues (9); Incorrect Training Data (9); Inadequate
+Knowledge Base (8); Incorrect Code Pattern (6); Outdated Knowledgebase (5); Prompt
+Misinterpretation (5); Insufficient Training Data (2); Sycophantic Behavior (1); AI Outage (1);
+Generic Function Naming (1); Failure to Identify Bugs in User Code (1); Unavailable Solution
+(1); Unnecessary Rewriting (1)
+Incorrect Training Data: “what might cause GitHub Copilot’s
+code suggestions to be incorrect is storing wrong data from other
+users.” (P34)
+AI Capability: “There is a huge gap between human-level
+understanding and that of a machine.” (P68)
+Scope of Access
+(5.5%)
+User Prompt (6); First Line of Code (1); Access to All Projects (1)
+Access to All Projects: “I assume it takes all my projects and
+comments, and feeds them into AI.” (P87)
+The most common misconceptions were AI Capability (𝑛= 15),
+the belief that AI is inherently not smart enough, and Problem
+Complexity (𝑛= 15), assuming the problem was too hard. Others
+cited Incorrect Prompt (𝑛= 12), assuming their instructions were
+wrong or unclear, or Incorrect User Code (𝑛= 11), believing errors in
+their own code misled the tool. Some attributed failures to Incorrect
+Training data (𝑛= 9) or an Inadequate Knowledge Base (𝑛= 8). One
+student described Sycophantic Behavior, where the tool produces
+an answer even when uncertain.
+Misconceptions about information provenance were dominated
+by a single belief. Twenty-nine students believed that the code
+completion tool retrieves Other Users’ Stored Code (𝑛= 29) written
+on the platform. Some believed the tool looks up code from online
+sites such as Stack Overflow (Internet Sources, 𝑛= 18) or reuses
+their own earlier code (Current User’s Previous Logs, 𝑛= 12). A few
+students believed the tool extracts code from GitHub Repositories
+(𝑛= 7), Developer Contributions (𝑛= 2), and YouTube Videos (𝑛= 1).
+Students described several explanations of the tools’ underlying
+mechanisms. Some students described the tool as applying Pattern
+Recognition to code syntax (𝑛= 9) without explaining how that
+process works, while others believed the tool Browses the Internet
+(𝑛= 6). Others described it as running a Code Optimization (𝑛=
+4) algorithm to find the most efficient solution or Searching and
+Sorting from an Internal Database (𝑛= 4). One student described
+its mechanism in terms of a specific algorithm.
+Scope of access, the context the tool uses for suggestions, had
+the fewest misconceptions. The most common misconception (User
+Prompt, 𝑛= 6) was that the tool relies only on an explicitly written
+prompt, as conversational assistants such as ChatGPT do. One
+student believed the tool reads only the First Line of Code (𝑛= 1),
+while another believed it has Access to All User Projects (𝑛= 1).
+4
+Conclusion and Future Work
+Students in both courses had a wide variety of misconceptions
+about how AI code completion tools work. We identified 31 mis-
+conceptions, highlighting gaps in students’ understanding of how
+these tools generate suggestions, where their information comes
+from, what context they can access, and why their suggestions fail.
+Our study has some limitations. Firstly, many answers were partly
+right and partly wrong, potentially contributing to the moderate
+inter-rater agreement. Thus, our codes reflect what students ex-
+pressed rather than their complete understanding. Secondly, our
+survey covered only four aspects of students’ mental models; a
+fuller picture would require asking about other aspects, such as
+trust, perceived capabilities, and analogies. In future work, we plan
+to evaluate students’ mental models quantitatively across classes.
+References
+[1] Michelle Brachman, Siya Kunde, Sarah Miller, Ana Fucs, Samantha Dempsey,
+Jamie Jabbour, and Werner Geyer. 2025. Building Appropriate Mental Models:
+What Users Know and Want to Know about an Agentic AI Chatbot. In Proceedings
+of the 30th International Conference on Intelligent User Interfaces (Cagliari, Italy)
+(IUI ’25). Association for Computing Machinery, New York, NY, USA, 247–264.
+doi:10.1145/3708359.3712071
+[2] Robert R. Hoffman, Shane T. Mueller, Gary Klein, and Jordan Litman. 2023. Mea-
+sures for explainable AI: Explanation goodness, user satisfaction, mental models,
+curiosity, trust, and human-AI performance. Frontiers in Computer Science Volume
+5 - 2023 (2023). doi:10.3389/fcomp.2023.1096257
+[3] Jessica Hutchison, Ian Tyler Applebaum, Kenneth Angelikas, Kush Rakesh Patel,
+Phuoc Nguyen, Antonio Lazaro, Nicholas Rucinski, Rahad Arman Nabid, and
+Stephen MacNeil. 2026. To Tab or Not to Tab: Measuring Critical Engagement
+in AI Code Completion Tools Using Behavioral Signals and Attention Checks. In
+Proceedings of the 31st ACM Conference on Innovation and Technology in Computer
+Science Education V. 1 (ITiCSE 2026). ACM. doi:10.1145/3803400.3809394
+[4] Stephen MacNeil, James Prather, Rahad Arman Nabid, Sebastian Gutierrez, Silas
+Carvalho, Saimon Shrestha, Paul Denny, Brent N. Reeves, Juho Leinonen, and
+Rachel Louise Rossetti. 2025. Fostering Responsible AI Use Through Negative
+Expertise: A Contextualized Autocompletion Quiz. In Proceedings of the 30th ACM
+Conference on Innovation and Technology in Computer Science Education V. 1 (ITiCSE
+2025). ACM, 326–332. doi:10.1145/3724363.3729067
+[5] Gabrielle O’Brien, Antonio Pedro Santos Alves, Sebastian Baltes, Grischa Liebel,
+Mircea Lungu, and Marcos Kalinowski. 2026. User Misconceptions of LLM-based
+Conversational Programming Assistants. (2026). arXiv:2510.25662 [cs.HC]
+[6] L. Porter and D. Zingaro. 2024. Learn AI-Assisted Python Programming, Second
+Edition: With GitHub Copilot and ChatGPT. Manning. https://books.google.com/
+books?id=tSUmEQAAQBAJ
+[7] James Prather, Stephen MacNeil, Andrew Luxton-Reilly, Lauren Margulieux,
+Brent N. Reeves, Paul Denny, Juho Leinonen, John Homer, Rahad Arman Nabid, and
+Rachel Louise Rossetti. 2026. Scaffolding Autocomplete: Improving Guidance for
+Learners using Generative Code Suggestions. In Proceedings of the 2026 ACM Con-
+ference on International Computing Education Research Vol. 1, ICER 2026, Uppsala,
+Sweden, August 11-14, 2026, Calkin Suero Montero, Sebastian Dziallas, Neil C. C.
+Brown, and Kristin A. Searle (Eds.). ACM, 89–103. doi:10.1145/3765964.3811654
+[8] James Prather, Brent N Reeves, Juho Leinonen, Stephen MacNeil, Arisoa S Randri-
+anasolo, Brett A Becker, Bailey Kimmel, Jared Wright, and Ben Briggs. 2024. The
+Widening Gap: The Benefits and Harms of Generative AI for Novice Programmers.
+In Proceedings of the 2024 ACM Conference on International Computing Education
+Research-Volume 1. ACM. doi:10.1145/3632620.3671116
+[9] Jennifer Villareale and Jichen Zhu. 2021. Understanding Mental Models of AI
+through Player-AI Interaction. CoRR abs/2103.16168 (2021). arXiv:2103.16168
+doi:10.48550/ARXIV.2103.16168

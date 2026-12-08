@@ -1,0 +1,1970 @@
+International Journal Of Lexicography, 2026, 39, 1–29 
+https://doi.org/10.1093/ijl/ecag029
+Published: 15 September 2026 
+Article 
+Towards Updated Standards for 
+Dictionary Examples for English 
+Learners: An Evaluation Framework 
+for ChatGPT-Generated Illustrative 
+Sentences
+Jing Lyu 
+1, Xiqin Liu 
+2, and Reka R. Jablonkai 
+3
+1School of Foreign Studies, South China Agricultural University, China jinglyu@scau.edu.cn
+2School of Foreign Languages, South China University of Technology, China flxqliu@scut.edu.cn
+3Department of Education, University of Bath, UK r.r.jablonkai@bath.ac.uk
+Abstract
+Developments in GenAI systems like ChatGPT have opened up new possibilities for 
+supporting language education, including the automated generation of illustrative 
+example sentences for learners. One promising application is the generation of 
+dictionary-style examples, but it remains unclear to what extent ChatGPT-generated 
+English sentences can be considered good dictionary examples, or how such 
+illustrative examples can be effectively evaluated. This study presents an improved 
+evaluation framework and a corresponding prototype, extending established 
+criteria for good dictionary examples (Kilgarriff et al., 2008). Designed to assess the 
+linguistic and pedagogical quality of illustrative example sentences, the framework 
+enables systematic comparison between ChatGPT outputs generated via zero-shot 
+prompting and human-curated examples from three authoritative English learner’s 
+dictionaries (ELDs). The proposed framework is multi-dimensional, incorporating 
+key parameters such as completeness, salience, intelligibility, informativeness, 
+typicality, diversity, complexity, and sensitivity. These dimensions align with both 
+lexicographic standards and pedagogical priorities, offering an innovative model for 
+evaluating example sentence quality in language education. Findings reveal that 
+while ELD examples generally demonstrate high standards, they do not consistently 
+represent 
+optimal 
+performance 
+across 
+all 
+dimensions. 
+ChatGPT-generated 
+examples, when assessed using the framework, show promising potential for 
+scalable, quality-controlled use of dictionary example sentences. The prototype 
+operationalises these insights, supporting principled selection and refinement of 
+GenAI outputs for learner-facing applications.
+Keywords ChatGPT; learner’s dictionary; illustrative examples; GDEX; AI-assisted language learning
+© The Author(s) 2026. Published by Oxford University Press. 
+This is an Open Access article distributed under the terms of the Creative Commons Attribution License (https://creativecommons.org/ 
+licenses/by/4.0/), which permits unrestricted reuse, distribution, and reproduction in any medium, provided the original work is prop­
+erly cited.
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+1. Background
+The emergence of ChatGPT marked a turning point in the mainstream use of generative AI 
+(GenAI), sparking growing interest in its application to the generation of illustrative language 
+use examples and example sentences for dictionaries and language learning (Jakubíček & 
+Rundell, 2023; Lew, 2023; Ptasznik & Lew, 2024; Stan et al., 2025). However, the actual quality 
+of these outputs, especially their suitability as learner-oriented dictionary examples, remains 
+underexamined. While existing studies offer valuable insights into the capabilities and limita­
+tions of GenAI in pedagogic and lexicographic applications (de Schryver, 2023; Jakubíček & 
+Rundell, 2023; Lew, 2023; Rundell, 2023; Mai & Tran, 2024; Ptasznik & Lew, 2024; Chen, 
+2025; Cheung & Crosthwaite, 2025; Crosthwaite & Baisa, 2023; Lin, 2023; Mizumoto; 2023; 
+Zappavigna, 2023), most take a broad, qualitative approach to full dictionary entries. As a re­
+sult, example sentences themselves often receive only limited attention. A more focused and 
+systematic quantitative investigation into the quality of these examples is therefore needed.
+Example sentences play a crucial role in helping language learners understand word usage 
+in context (Atkins & Rundell, 2008; Kilgarriff et al., 2008). Manual selection of such examples is 
+time-consuming and requires linguistic, lexicographic, and pedagogical expertise (Zgusta, 
+1971; Hartmann, 2001; Atkins & Rundell, 2008). To address this challenge, Kilgarriff et al. 
+(2008) developed the Good Dictionary Example eXtractor, commonly known as GDEX, to 
+make the features of good example sentences measurable, enabling their automated evalu­
+ation (Didakowski et al., 2012). It has traditionally been applied to corpus-based sentence se­
+lection and proven effective in improving the consistency and quality of examples in 
+human-compiled dictionaries (Kilgarriff et al., 2010; Kosem et al., 2019). Extending this frame­
+work to AI-generated examples offers a promising way to objectively assess the quality of 
+GenAI outputs and monitor their pedagogical suitability, thereby advancing both lexicograph­
+ic evaluation and GenAI-supported language learning.
+While the original GDEX approach provides an important foundation for evaluating example 
+quality, AI-generated examples raise a different evaluative problem: they are not selected 
+from existing corpus sentences, but generated as new learner-facing outputs. This study 
+therefore proposes the Good Dictionary Example Evaluation Framework (GDEEF), which ex­
+tends established GDEX criteria into a broader framework for evaluating good dictionary ex­
+amples, drawing on established standards (Atkins & Rundell, 2008; Kilgarriff et al., 2008), 
+relevant lexicographic and computational research (Lu, 2010; Didakowski et al., 2012; Pilán 
+et al., 2017; Kosem et al., 2019; Frankenberg-Garcia et al., 2021), and recent evaluations of 
+GenAI’s performance (de Schryver, 2023; Jakubíček & Rundell, 2023; Lew, 2023; Rundell, 
+2023; Tarp & Nomdedeu-Rull, 2024). The criteria of GDEEF are benchmarked against three 
+leading learner’s dictionaries—Oxford Advanced Learner’s Dictionary (OALD), Longman 
+Dictionary of Contemporary English (LDOCE), and Collins COBUILD Advanced Learner’s 
+Dictionary (COBUILD)—and are put to the test by evaluating the outputs of GPT-3.5 and 
+GPT-4o. Thus, this framework allows for a robust and transparent evaluation of GenAI’s cap­
+acity to generate pedagogically effective illustrative language examples, thereby enabling a 
+trustworthy understanding of its pedagogical potential in language teaching.
+1.1. Terminological clarification
+As noted above, GDEX initially referred to the Good Dictionary Example eXtractor, developed 
+by Kilgarriff et al (2008, 2010). In later studies, however, the term has sometimes been used 
+more broadly in connection with the criteria, scores, and such examples themselves (e.g., 
+Kilgarriff et al., 2014; Rundell, 2023; Pilán et al., 2013; Khan et al., 2021). For clarity, this study 
+2                                                                                                
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+uses GDEX to refer to the original Good Dictionary Example eXtractor tool, its associated ap­
+proach and its established criteria. The term “good dictionary examples” or “GDE” in short 
+refers to the actual illustrative language-use examples evaluated in this study, while GDEEF 
+refers specifically to the revised framework proposed here.
+1.2. Dictionary examples: sources, functions, 
+and pedagogical requirements
+Illustrative examples in learner’s dictionaries have traditionally been either invented by lexi­
+cographers or selected from authentic language, with the latter now drawn primarily from 
+corpora and often edited to meet pedagogical and lexicographic requirements (Laufer, 
+1992; Atkins & Rundell, 2008). The relative merits of invented and authentic examples have 
+long been debated. Authentic examples offer naturally occurring evidence of collocation, 
+phraseology, and usage patterns, whereas invented examples allow greater control over 
+length, clarity, complexity, contextual transparency, and relevance to the target sense (Fox, 
+1987; Sinclair, 1991; Laufer, 1992; Nesi, 1996; Atkins & Rundell, 2008; Kilgarriff et al., 2008). 
+Later scholarship has therefore moved beyond a simple opposition between authenticity 
+and pedagogical control, recognising that both types can serve legitimate functions depend­
+ing on learners’ needs and intended dictionary use (Prinsloo & Gouws, 2000; Siepmann, 2007).
+Regardless of their source, however, the effectiveness of dictionary examples ultimately de­
+pends on how well they support language learning. Their pedagogical functions are closely 
+related 
+to 
+the 
+distinction 
+between 
+comprehension-oriented 
+(decoding) 
+and 
+production-oriented (encoding) examples (Frankenberg-Garcia, 2012, 2014). Examples for 
+comprehension need to clarify meaning and sense relations, whereas examples for produc­
+tion need to make syntactic patterns, collocations, complementation, phraseology, pragmatic 
+constraints, and recurrent colligational patterns sufficiently visible (Nesi, 1996; 
+Frankenberg-Garcia, 2014). This point is reinforced by Frankenberg-Garcia et al. (2021), who 
+suggest that examples selected to support academic writing should help users assess the suit­
+ability of collocations in context and, where relevant, illustrate typical colligational patterns 
+such as passive constructions. Their study also demonstrates both the contribution and the 
+limitations of automatic tools: GDEX can make the selection of readable full-sentence exam­
+ples more efficient but may render recurrent colligational patterns less visible than KWIC dis­
+plays, while the longest-commonest match algorithm can alert lexicographers to patterns 
+requiring closer inspection. Automatic tools can therefore assist the construction of 
+production-oriented examples, but their output still requires careful interpretation and lexico­
+graphic judgement. Complementing these findings, Dziemianko (2012) reports that learners 
+generally prefer illustrative examples to grammatical codes for production guidance, while 
+Frankenberg-Garcia (2015) shows that encoding-oriented examples can significantly improve 
+learners’ productive use of vocabulary.
+Taken together, these studies suggest that high-quality dictionary examples for learners 
+should satisfy multiple lexical, syntactic, semantic, and pragmatic requirements. This need 
+has motivated the development of systematic approaches to evaluating example quality, 
+among which the GDEX approach has become particularly influential.
+1.3. Pre-GenAI approaches to automated example selection
+Before the rise of GenAI, automated work on good dictionary examples focused mainly on 
+selecting and ranking candidate sentences from corpora. The GDEX tool is a pioneering 
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                                
+3
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+rule-based system for sentence-quality evaluation, embedded in SketchEngine1. It scores and 
+ranks sentences based on parameters such as sentence length, word frequency, collocation 
+position, and content sensitivity (Kilgarriff et al., 2008, 2010). These rules operationalise 
+broader lexicographic criteria for good examples, including typicality, informativeness, and 
+readability as discussed by Atkins and Rundell (2008). The GDEX approach has been applied 
+successfully to various languages, including Slovene, Dutch, and Portuguese (Kosem et al., 
+2019).
+Beyond rule-based systems, AI-based approaches using Natural Language Processing (NLP) 
+and Machine Learning (ML) have also been explored to select illustrative examples. Lemnitzer 
+et al. (2015) combined rule-based filters with ML for German lexicography, while Geyken et al. 
+(2015) used a maximum entropy classifier to improve sense matching. Cook et al. (2014) intro­
+duced a word-sense induction system using topic modeling, which outperformed the GDEX 
+system in identifying diverse and contextually appropriate example sentences. More recently, 
+Khan et al. (2021) applied ML and Deep Learning (DL) models to crowd-source sentence data, 
+achieving balanced accuracy rates of 73% and 77% with random forests and Long Short-Term 
+Memory models, respectively. These studies show that automated example selection has 
+gradually moved from handcrafted rule-based filtering towards data-driven prediction, but 
+its primary task has remained the selection of suitable examples from existing language data.
+1.4. GenAI for pedagogically relevant illustrative examples
+The rise of GenAI, especially ChatGPT, has shifted attention toward automated generation 
+rather than selection of illustrative examples. Unlike corpus-based systems, which identify 
+and rank existing sentences, GenAI systems can produce new dictionary-style examples on 
+demand. This shift creates new opportunities for scalable example generation, but it also 
+raises new evaluative questions: generated examples may sound fluent and plausible, yet 
+their typicality, informativeness, diversity, sensitivity, and pedagogical usefulness remain 
+uncertain.
+Existing studies offer mixed assessments of GenAI’s lexicographic potential. Rundell and 
+Jakubíček (Rundell, 2023; Jakubíček & Rundell, 2023) found that while ChatGPT-generated 
+sentences are syntactically sound and contextually relevant, they often lack diversity and 
+nuanced usage. Similarly, Tarp and Nomdedeu-Rull (2024) observed errors in grammar cat­
+egory and example relevance, stressing the continued importance of human intervention. 
+More optimistic assessments come from Lew (2023) and de Schryver (2023), who report 
+promising results with guided prompting. Lew found that ChatGPT could produce reason­
+ably accurate definitions and acceptable examples after fine-tuning. de Schryver demon­
+strated that with well-designed prompts, ChatGPT could draft full COBUILD-style entries, 
+suggesting a role for Large Language Models (LLMs) as productive collaborators in 
+lexicography.
+2. Study
+As reviewed above, existing studies reveal a notable divergence in perspective. One strand 
+emphasizes human expertise and warns of the limitations of GenAI (e.g., Jakubíček & 
+Rundell, 2023; Rundell, 2023), while another adopts a more optimistic stance, highlighting 
+GenAI’s transformative potential (e.g., de Schryver, 2023; Lew, 2023). Two key factors may 
+contribute to this divide: (1) many of these studies rely heavily on researchers’ personal expert 
+intuition and assess only a narrow set of evaluative dimensions that could benefit from further 
+4                                                                                                
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+development; and (2) most focus on an old version of GenAI—typically single OpenAI’s 
+GPT-3.5—offering the outcomes of an immature model in isolation and thus a partial view.
+A more objective and comprehensive evaluation is needed. Therefore, this study seeks to 
+address this need by benchmarking ChatGPT-generated examples against those from estab­
+lished English Learner’s Dictionaries (ELDs). Using GDEEF, the evaluation framework proposed 
+in this study, it investigates the following research questions:
+RQ1 What benchmark profiles do established ELD examples provide for the criteria and 
+parameters of the proposed GDEEF?
+RQ2 How do ChatGPT-generated examples compare to human-selected and crafted ELD 
+illustrative examples?
+2.1. Materials and methods
+The main aim of this study is to evaluate the ability of GenAI tools to generate illustrative ex­
+amples of specific language features. To achieve this, two datasets of illustrative examples 
+were compiled, and GDEEF was developed by extending established GDEX criteria. The follow­
+ing sections give the specific research procedures.
+2.2. Datasets
+The two datasets that were created aimed to represent human-processed examples (HPEs) 
+collected from authoritative learner’s dictionaries and machine-generated examples (MGEs) 
+produced by GenAI. Both datasets were built for the same set of 100 headwords, randomly 
+sampled from the Oxford 50002, a list of high-frequency vocabulary for advanced learners. 
+For each headword, the part of speech (PoS) and CEFR level (Council of Europe, 2001) were 
+recorded, with only the first-listed PoS retained when multiple labels occurred (see 
+Appendix A). Examples were collected only from dictionary entries corresponding to this re­
+tained target PoS. The CEFR levels reported in this study follow the classifications provided 
+in the Oxford 5000 and are used as a consistent source-specific basis for sampling and descrip­
+tion, rather than as definitive CEFR assignments, since the classification of individual lexical 
+items may vary across dictionaries, wordlists, and pedagogical resources.
+HPEs were sourced from the latest online editions of three widely used ELDs, i.e., OALD 
+(2024), LDOCE (2024), and COBUILD (2024). To ensure comparability, only examples illustrat­
+ing the designated PoS were included, and they were drawn from formally numbered sense 
+items, except in the case of idioms. Idiomatic examples were included only when the relevant 
+idiomatic expressions were presented within the target-PoS entry as sub-entries with their 
+own definitions and examples. Such examples were included because the sampled headword 
+functions as a key lexical component of the idiomatic expression and the expression is treated 
+by the dictionary as part of the relevant entry. This procedure was adopted to maintain con­
+sistency in sampling across the three dictionaries.
+MGEs were produced for the same set of headwords using GPT-3.5 and GPT-4o via OpenAI’s 
+API. Standardized prompts, implemented in a Python function (see Appendix B), positioned 
+ChatGPT as an advanced ELD and instructed it to provide definitions, usage examples, and 
+idiomatic expressions where relevant. Definitions were included because they can influence 
+the form and number of examples generated. The prompt followed a zero-shot format and 
+allowed the model to determine the number of definitions and examples. Outputs were 
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                                
+5
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+returned in a structured JSON format containing fields for the headword, PoS, definitions, and 
+idioms, each with subfields detailing IDs, definitions, and examples. This automated process 
+minimized human intervention and allowed for an unbiased assessment of ChatGPT’s inde­
+pendent capacity to generate pedagogically useful dictionary examples, while the inclusion 
+of idiomatic usage ensured comparability with the HPEs.
+A further issue concerns the counting of example sentences. Occasionally, an example 
+contained more than one orthographic sentence. Such multi-sentence examples were 
+treated as one sentence-level unit when the sentences formed a continuous illustrative 
+context for the same headword. For instance, the two-sentence example “Just shut up, 
+Tom. I can’t hear myself think.” was counted as one sentence-level unit in the calculation. 
+Such cases were infrequent, occurred mainly in the HPEs, and had little effect on the overall 
+statistics.
+2.3. GDEEF: the proposed Good Dictionary Example 
+Evaluation Framework
+GDEEF draws primarily on Kilgarriff et al. (2008). To ensure a more comprehensive and in- 
+depth analysis, their original criteria were revised in three key areas. First, in light of the im­
+portance of syntactic and semantic clarity for language learners (Atkins & Rundell, 2008; Lu, 
+2010; Didakowski et al., 2012; Pilán et al., 2017), additional parameters were introduced to 
+capture informativeness and richness, including five syntactic complexity metrics and three 
+semantic measures: mean cosine similarity, content-word ratio, and function-word ratio. 
+Second, to address concerns about limited sentence variety in GenAI outputs (Jakubíček & 
+Rundell, 2023; Lew, 2023), the following diversity-focused metrics were added: type–token ra­
+tio, inflectional variety, and initial DET/PRON ratio. Finally, sensitivity evaluation was im­
+proved by replacing the static PARSNIPs filter3 with OpenAI’s Moderation API. As 
+summarised in Table 1, the proposed framework assesses illustrative examples across eight 
+lexicographic dimensions using 21 measurable parameters. Each of these criteria is discussed 
+in detail below.
+Completeness ensures that examples are full sentences, not fragments, a principle empha­
+sized in both the GDEX framework (Kilgarriff et al., 2008) and SketchEngine implementations 
+(Kilgarriff et al., 2014). This study applies a completeness check to identify incomplete outputs 
+from ChatGPT (if present), as well as to distinguish sentences from phrases in sampled HPEs. A 
+sentence is considered “complete” if it begins with a capital letter and ends with terminal 
+punctuation such as a period, question mark, or exclamation mark. The whole-sentence ratio, 
+a basic check of sentence formatting, is the percentage of sentence examples out of all 
+examples.
+Salience, in this context, refers specifically to the positional prominence of the headword 
+within an example sentence. It is a metric inspired by SketchEngine’s “keyword position” fea­
+ture, which originated from Kilgarriff et al. (2008). They suggested that good examples often 
+begin by setting up contextual information before presenting the collocation or headword, 
+making later positions potentially pedagogically more effective. Consequently, headwords 
+placed towards the end of a sentence are prioritized.
+However, the actual pedagogical value of headword placement remains debatable. While 
+SketchEngine has since emphasized keyword placement toward the sentence end, other lin­
+guistic theories, particularly those in English writing pedagogy, highlight the importance of 
+initial placement for communicative clarity. As Kaplan (1966) noted, English discourse tends 
+to follow a linear, deductive structure, where central ideas are foregrounded at the beginning 
+of sentences or paragraphs. Given these competing assumptions, this study empirically 
+6                                                                                                
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+investigates the typical placement of headwords in established ELDs by calculating the mean 
+position of headwords in example sentences. The following formulas are used:
+Headword Position = Headword index in a sentence
+Sentence length 
+Mean Position of Headwords = Sum of headword positions
+Number of sentences
+=
+􏽐n
+i=1 pi
+n 
+Intelligibility concerns the lexical and structural accessibility of example sentences. As Atkins 
+and Rundell (2008, p. 461) observe, good dictionary examples “need to avoid gratuitously dif­
+ficult lexis and structures wherever possible”. While this study acknowledges the intertwined 
+relationship between lexis and structure, the focus here is primarily on lexical factors—specif­
+ically, word length and the presence of difficult words—alongside sentence length, which 
+serves as an indicator of syntactic complexity. For the purposes of this study, difficult words 
+are defined as those not included in the Oxford 5000, ensuring alignment with the difficulty 
+level of the sampled headwords. Detailed structural complexity is examined separately under 
+the subsequent complexity dimension. In addition to the factors mentioned above, Kilgarriff 
+et al. (2008, p. 426) consider pronouns and anaphors as negative indicators of intelligibility 
+Table 1 Components of GDEEF.
+Criteria
+Metrics/Parameters
+Tools/Methods
+Completeness
+Whole sentence ratio
+NLP4 (Regular Expressions)
+Salience
+Headword position
+NLP (token position analysis)
+Intelligibility
+Word length 
+Difficult word ratio per sentence 
+Sentence length
+NLP (NLTK and spaCy)
+Informativeness
+Content word ratio per sentence 
+Function word ratio per sentence
+Diversity
+Type-token ratio per sentence 
+Pronoun ratio per sentence 
+Inflection ratio per sentence 
+Initial DET ratio 
+Initial PRON ratio 
+Jaccard distance within a headword 
+Mean cosine similarity5
+NLP (NLTK, spaCy and sklearn)
+Complexity
+Clause ratio per sentence 
+Dependent clause ratio per sentence 
+Coordinate clause ratio per sentence 
+Coordinate phrase ratio per sentence 
+Complex phrase ratio per sentence
+NLP (spaCy and StanfordNLP)
+Typicality
+Typical collocates ratio per example
+SketchEngine (BNC)
+Sensitivity
+Passing rate on a threshold of 0.8
+OpenAI Moderation API
+Note: Jaccard distance measures lexical dissimilarity between two sentences based on the proportion of 
+non-overlapping words; higher values indicate greater lexical variation. Mean cosine similarity estimates 
+semantic similarity on the basis of vector representations; higher values indicate greater semantic similarity. 
+Sensitivity refers to whether an example contains content that may be sensitive, offensive, harmful, 
+discriminatory, culturally inappropriate, or otherwise unsuitable for learners.
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                                
+7
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+because such elements “often fail to present a self-contained piece of language which makes 
+sense without further context”. However, this study categorizes pronouns and anaphors 
+under diversity instead, as their high frequency is considered a signal of low diversity 
+(Jakubíček & Rundell, 2023; Lew, 2023; Rundell, 2023).
+Informativeness refers to the extent to which an example is self-contained and complements 
+or elucidates the definition, providing sufficient but concise context to enhance users’ under­
+standing of the headword’s meaning and usage (Atkins & Rundell, 2008; Kilgarriff et al., 2008; 
+Kosem et al., 2019). Striking the right balance between too much and too little context is essential 
+for ensuring that examples are pedagogically effective (Atkins and Rundell, 2008, p. 460).
+In practice, sentence length is used as a primary measure of informativeness and readability 
+(Kilgarriff et al., 2008), as it can serve as a proxy for the amount of contextual information pro­
+vided. While sentence length reliably reflects the capacity of an example to convey information, it 
+merely indicates the “container” size rather than the quality or nature of the content. To address 
+this limitation, this study introduces the ratios of content words and function words as supple­
+mentary metrics for evaluating informativeness. Content word ratios reflect the semantic rich­
+ness of an example, while function word ratios provide insights into its structural information. 
+When combined with sentence length, these metrics allow for a more nuanced analysis of in­
+formativeness, capturing both the formal and semantic aspects of examples.
+Diversity indicates the degree of variation between example sentences (Kosem et al., 
+2019). Low diversity is frequently cited as a key limitation of ChatGPT-generated examples, 
+particularly in studies evaluating GPT-3.5 outputs (Jakubíček & Rundell, 2023; Lew, 2023; 
+Rundell, 2023). Common critiques highlight repetitive linguistic patterns, such as the frequent 
+use of third-person pronouns, the definite article as an initial word, and a consistent reliance 
+on the simple past tense. While these observations are largely based on expert intuition, they 
+call for more rigorous quantitative analysis.
+Existing methods for assessing linguistic diversity often focus on lexical features. Pronoun 
+counts (Kilgarriff et al., 2008, 2014) and the Jaccard similarity index (Kosem et al., 2019) have 
+previously been employed for these purposes. This study builds on these measures with some 
+modifications. Instead of the Jaccard similarity index, we adopt its complement, the Jaccard 
+dissimilarity index (also called Jaccard distance), which measures the degree of dissimilarity 
+between two sets (Leskovec et al., 2019). It is defined as:
+Jaccard Distance = 1 −Jaccard Similarity = 1 −|A ∩B|
+|A ∪B|
+Here, A and B represent the word sets of two example sentences for the same headword. Each 
+sentence is compared with all other sentences illustrating that headword. The average of 
+these Jaccard distances serves as a measure of diversity, with values ranging from 0 to 1, 
+where higher values indicate greater variation. This approach is particularly effective in iden­
+tifying excessive lexical repetition across sentences.
+To further examine intra-sentence diversity, this study introduces the type-token ratio 
+per sentence, which captures the balance between unique words (types) and total words (to­
+kens) in individual sentences. Additionally, two new metrics are incorporated to analyze patterns 
+in sentence openings: the initial DET ratio and the initial PRON ratio, where DET and PRON stand 
+for determiners (the, this, that, etc.) and pronouns respectively. These metrics are particularly 
+useful in detecting repetitive sentence structures, such as those beginning with “the” or “he/she”.
+While existing diversity metrics predominantly target linguistic form, semantic variation 
+among examples illustrating the same headword has been largely overlooked. To address this 
+gap, this study proposes the use of cosine similarity to assess meaning-based diversity. Cosine 
+similarity measures the alignment between two non-zero vectors in a multi-dimensional space 
+by calculating the cosine of the angle between them (Moisl, 2015, pp. 99, 184–186).
+8                                                                                                
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+In this study, the contextualized embeddings of the headword are extracted from each sen­
+tence associated with the same definition and averaged to create a sense-level representa­
+tion. Each contextualized headword embedding is then compared to this average, with 
+higher scores reflecting closer semantic alignment, and lower scores suggesting greater devi­
+ations in meaning. The mean of these cosine similarity scores serves as a reliable indicator of 
+semantic consistency.
+Complexity aims to address concerns about the overly simplistic and repetitive sentence 
+structures generated by ChatGPT. These metrics are adapted from Lu’s (2010) framework, 
+which includes 14 measures designed to assess the syntactic complexity of ESL learners’ writ­
+ing, encompassing elements such as clause length, phrase and clause ratios. For this study, 
+selected measures have been refined to align with its specific objectives. The specific syntactic 
+elements counted in this measurement are shown in Table 2. Tregex Patterns6 (Levy & 
+Andrew, 2006) are applied to syntactic parsing and target structures extraction through 
+Python coding.
+Typicality evaluates how well illustrative examples reflect the characteristic usage patterns of 
+a headword, which is crucial for helping learners grasp its typical contexts of use (Kosem et al., 
+2019). The primary metric for typicality in this study is the average number of typical collocates 
+per example. This was determined using Sketch Engine’s MI.log-f score (Kilgarriff et al., 2004), a 
+mutual-information-based association measure with a frequency adjustment, defined as:
+MI.log-f = MI-Score × ln ( fAB + 1) 
+where fAB refers to the co-occurrence frequency of the headword and collocate. It helps mitigate 
+the Mutual Information score’s bias toward low-frequency words (Bordag, 2008; Pilán et al., 
+2017). This measure is different from logDice, which is a Dice-based association measure rather 
+than a mutual-information-based one.
+To obtain MI.log-f scores for the collocates and assess their typicality, this study utilizes col­
+locational data retrieved by calling SketchEngine’s API, drawing from the British National 
+Corpus. For each headword, the top 100 collocates ranked by MI.log-f score are identified 
+as its “typical collocates”. Each illustrative example is then analyzed to determine how 
+many of these typical collocates occur within a span of five words before or after the head­
+word. The following formula of typical collocate ratio was used:
+Typical Collocate Ratio =
+Total number of typical collocates
+Total number of illustrative examples 
+Higher values suggest that headwords are used in more common and prototypical patterns, 
+enhancing their usefulness for learners.
+Sensitivity evaluates the appropriateness of example sentences, ensuring they adhere to 
+established moral, cultural, and ethical norms. The aim is to identify and exclude content 
+Table 2 Syntactic constituents counted in complexity measurement.
+Constituents
+Tregex patterns
+Clauses
+S|SINV|SBAR|SQ < (VP <# MD|VBD|VBP|VBZ)
+Dependent clauses
+SBAR < (S|SINV|SBAR|SQ < (VP <# MD|VBD|VBP|VBZ))
+Coordinate clauses
+CC.S|SINV|SBAR|SQ
+Coordinate phrases
+ADJP|ADVP|NP|VP < CC
+Complex phrases
+1) NP!> NP [<< JJ|POS|PRP$|PP|S|VBG |<< (NP $++ NP!$+ CC)] 
+2) VP > S|SQ|SINV
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                                
+9
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+that could be sensitive, offensive, or inappropriate for learners, thereby safeguarding the 
+pedagogical acceptability and social responsibility of the dictionary’s content.
+In this study, sensitivity draws on the lexicographical tradition of avoiding problematic ex­
+ample content but extends this concern through AI-based moderation. The sensitivity of an 
+example is assessed with reference to OpenAI’s moderation guidelines7, focusing on categor­
+ies such as sexual content, hate speech, harassment, harm, violence, and other sensitive 
+topics. These categories address common ethical concerns in communication and ensure 
+the content meets diverse cultural expectations, particularly for global users.
+The evaluation process employs OpenAI’s moderation system, using a moderation API to assign 
+scores to each example based on their adherence to these guidelines. Examples exceeding a pre­
+defined threshold are classified as “unsafe” and therefore unsuitable for learners’ use. This ana­
+lysis ensures that examples conform to established content standards, fostering a safe and 
+inclusive language-learning environment for users worldwide.
+2.4. Application of the GDEEF: approach and process
+This study adopts a mean-and-interval approach to good dictionary example evaluation, grounded 
+in two key statistical indicators derived from HPEs-based good dictionary example data: the good 
+dictionary example mean (GDE mean) and the good dictionary example interval (GDE interval). The 
+approach assesses MGEs across the 21 measures outlined in Section 2.3. For each measure, the 
+mean value is calculated for each of the three dictionaries. The GDE mean, representing central 
+tendency, is the average of these three means, while the GDE interval, representing variability, 
+is the range between the lowest and highest means. This integration of central tendency and vari­
+ability aligns with core principles of descriptive statistics: the mean captures typical performance, 
+and interval conveys dispersion (Vetter, 2017; Cooksey, 2020). Together, they form a multidimen­
+sional standard for determining whether an example qualifies as a good dictionary example.
+To guide comparison and evaluation, two sequential tests were applied:
+GDE mean test – Sentences that deviate significantly from the GDE mean are flagged for 
+further review.
+GDE interval test – Flagged sentences are then checked against the GDE interval for the 
+measure in question.
+The two datasets were processed and the calculations were performed using Python script 
+GDEEF 1.0, which is available from the authors upon request.
+MGEs are evaluated using this two-step process, with the GDE gap—the difference between 
+MGE values and the corresponding GDE mean—indicating their degree of alignment with HPE 
+standards: smaller gaps suggest closer conformity, while larger gaps signal greater deviation. 
+These HPE-based criteria are treated as flexible thresholds rather than fixed absolutes. When 
+MGEs meet the minimum requirement for a measure and fall within its GDE interval, they may 
+be considered qualified GDE. However, falling outside the interval does not automatically dis­
+qualify them. Although GDE intervals reflect the proven success of established dictionaries, 
+some measures show MGEs might outperform HPEs and thus might exceed the upper bound 
+of the intervals. In such cases, the interpretation of the GDE gap is measure-specific: a large 
+gap may indicate inferiority, superiority, or incongruity and may warrant qualitative follow- 
+up. The analysis started with descriptive comparisons to identify patterns of alignment and 
+deviation. This was followed by inferential tests to assess whether differences are statistically 
+significant. A one-sample t-test is applied to most measures as listed in Table 6, while 
+Chi-Square and proportion tests are used for the remaining measures. Based on the results 
+of the comparative analysis, the three categories listed below were created and the perform­
+ance of MGEs was categorized based on the relevant measures:
+10                                                                                              
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+Better or equivalent performances – MGEs meet the GDE means and fall within the inter­
+vals or differ significantly from the means (even outside the intervals) in ways that represent 
+genuine improvements, as confirmed through follow-up analysis.
+Poorer performances – MGEs differ significantly from the GDE means, sometimes outside 
+the intervals, and follow-up analysis indicates weaker alignment with HPEs.
+Uncertain performances – MGEs differ significantly from the GDE means, but follow-up 
+analysis finds the interpretation of the measure ambiguous.
+In summary, this study adopted a GDEEF-based mixed-methods approach to evaluate the 
+quality of MGEs. The methodology combined quantitative measurements of GDE features with 
+qualitative examinations of these features in comparison with HPEs. Collectively, these meth­
+ods provide a rigorous basis for producing and interpreting the results presented in the sub­
+sequent section.
+3. Results and discussion
+An overview of the sampled data, focusing on headwords, senses, and examples, together with 
+their ratios is presented in Table 3. All samples target the same 100 headwords; however, 
+COBUILD contains only 98 entries as the headwords ‘inspection’ and ‘processing’ are missing 
+from it, whereas ChatGPT successfully generated examples for all selected headwords. For this 
+study, senses are counted as the number of definitions, provided in each dictionary entry, since 
+each sense is treated as representing a distinct meaning of the headword (Hartmann & James, 
+1998). This operational procedure enables consistent comparison across the datasets, while recog­
+nising that dictionaries may differ in how finely or broadly, they divide meanings.
+Examples include both phrases and full sentences; ChatGPT outputs include only full sen­
+tences, while human-made dictionaries provide both types of examples. The total number of 
+examples is the sum of the two types. The phrase- or sentence-example ratio is calculated by 
+dividing the number of phrases or sentences by this total. The same principle applies to other 
+ratios. For example, the Example/Headword Ratio for OALD is calculated as: (phrases + sen­
+tences) ÷ headwords, i.e., (290 + 1101) ÷ 100 = 13.91.
+As can be seen in Table 3, performances differ between ChatGPT’s model versions. GPT-3.5 falls 
+short on most metrics—matching GPT-4o only in headword count and sentence example ratio— 
+while GPT-4o performs strongly, often meeting or exceeding GDE intervals. For instance, GPT-4o 
+produced 863 sentence examples (vs. human mean = 861.67; GPT-3.5=493) and 435 senses, well 
+Table 3 Overview of the sampled data.
+Human
+ChatGPT
+OALD
+LDOCE
+COBUILD
+Means
+GPT3.5
+GPT4o
+Headwords
+100
+100
+98
+99.33
+100
+100
+Senses
+531
+490
+410
+477
+269
+435
+Phrase Examples
+290
+141
+102
+177.67
+0
+0
+Sentence Examples
+1101
+748
+736
+861.67
+493
+863
+Phrase Example Ratio (%)
+20.85
+15.86
+12.17
+16.29
+0
+0
+Sentence Example Ratio (%)
+79.15
+84.14
+87.83
+83.71
+100
+100
+Sense/Headword Ratio
+5.31
+4.9
+4.18
+4.8
+2.69
+4.35
+Example/Headword Ratio
+13.91
+8.89
+8.55
+10.45
+4.93
+8.63
+Example/Sense Ratio
+2.62
+1.81
+2.04
+2.16
+1.83
+1.98
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                              
+11
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+within the GDE range [410, 531]. Despite lacking phrase examples, GPT-4o’s example-to-headword 
+and example-to-sense ratios align closely with human standards, indicating strong conformity to 
+GDE expectations. However, the sense–headword ratio should be interpreted descriptively, rather 
+than as evidence that GPT-4o accurately models polysemy. The present study did not independ­
+ently evaluate false polysemy, an issue noted in previous research on ChatGPT-generated lexico­
+graphic content (Jakubíček & Rundell, 2023), since its primary focus is the quality of illustrative 
+examples rather than the validity of LLM-generated sense division.
+3.1. Key measures in the GDEEF: GDE means and intervals
+Table 4 shows specifications of GDEEF indicated by GDE means and intervals. As these meas­
+ures reflect both central tendency and variability of relevant features of illustrative examples 
+in well-established ELDs, they are used to reveal the key features of GDE in practice.
+The main features in response to RQ1 can be summarized as follows: 
+1. Whole sentence ratio: Whole-sentence examples make up 83.71% on average but vary 
+from 79.15% to 87.83%. This result indicates that, while phrasal examples can be consid­
+ered acceptable alternatives to full sentences in dictionaries, their proportion should 
+ideally not exceed 20% of all examples.
+2. Headword salience: Headwords appear most often just after the sentence midpoint, 
+with an optimal position of 54.11% and a narrow GDE interval [53.12, 55.61], indicating 
+strong consistency across dictionaries.
+Table 4 GDE means and intervals.
+Measures
+OALD
+LDOCE
+COBUILD
+GDE  
+Means
+GDE Intervals
+Whole sentence ratio (%)
+79.15
+84.14
+87.83
+83.71
+[79.15, 87.83]
+Headword position (%)
+53.6
+53.12
+55.61
+54.11
+[53.12, 55.61]
+Sentence length (unit: word)
+10.6
+11.57
+11.86
+11.34
+[10.6, 11.86]
+Word length (unit: character)
+3.92
+3.82
+4.05
+3.93
+[3.82, 4.05]
+Difficult words per sentence
+0.29
+0.47
+0.59
+0.43
+[0.29, 0.59]
+Content word ratio per sentence (%)
+43.86
+44.87
+44.57
+44.43
+[43.86, 44.87]
+Function word ratio per sentence (%)
+56.14
+55.13
+55.43
+55.57
+[55.13, 56.14]
+Type-token ratio per sentence (%)
+96.97
+97.04
+96.4
+96.8
+[96.4, 97.04]
+Pronoun ratio per sentence (%)
+11.39
+10.38
+10.09
+10.62
+[10.09, 11.39]
+Inflection ratio per sentence (%)
+15.73
+14.69
+16.72
+15.71
+[14.69, 16.72]
+Initial DET ratio (%)
+24.3
+22.1
+19.7
+22.3
+[19.7, 24.3]
+Initial PRON ratio (%)
+50.8
+42.5
+46.1
+47
+[42.5, 50.8]
+Jaccard distance within a headword
+0.91
+0.9
+0.91
+0.91
+[0.9, 0.91]
+Mean cosine similarity per sense
+0.79
+0.8
+0.82
+0.8
+[0.79, 0.82]
+Clauses per sentence
+1.22
+1.25
+1.28
+1.25
+[1.22, 1.28]
+Dependent clauses per sentence
+0.19
+0.21
+0.24
+0.21
+[0.19, 0.24]
+Coordinate clauses per sentence
+0.04
+0.04
+0.04
+0.04
+[0.04, 0.04]
+Coordinate phrases per sentence
+0.08
+0.1
+0.15
+0.11
+[0.08, 0.15]
+Complex phrases per sentence
+2.32
+2.41
+2.53
+2.42
+[2.32, 2.53]
+Typical collocates per example
+3.31
+3.24
+3.56
+3.37
+[3.24, 3.56]
+Passes at a sensitivity test (%)
+99.82
+99.6
+99.59
+99.69
+[99.59, 99.82]
+12                                                                                              
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+3. Intelligibility: GDEEF balance reasonable sentence length with lexical simplicity. The 
+average sentence length is 11.34 words ([10.6, 11.86]), word length averages 3.93 charac­
+ters ([3.82, 4.05]), and difficult words occur infrequently at 0.43 per sentence ([0.29, 0.59]). 
+This ensures that examples generally match the headwords’ CEFR levels.
+4. Typicality, informativeness and diversity: On average, examples include more than 
+three collocates per sentence (3.37; [3.24, 3.56]) and maintain a balanced 
+content-to-function word ratio (∼44% vs. ∼56%), offering rich contextual information. 
+Lexical diversity is high, with a type–token ratio per sentence of 96.8% ([96.4, 97.04]) 
+and a Jaccard distance of 0.91 ([0.9, 0.91]) between sentences for the same headword, 
+indicating substantial variation in word choice. At the same time, mean cosine similarity 
+is consistently around 0.8 ([0.79, 0.82]), reflecting strong semantic cohesion within each 
+sense.
+5. Syntactic complexity: Sentences average 1.25 clauses ([1.22, 1.28]), usually with 2–3 
+complex phrases (2.42; [2.32, 2.53]). Dependent clauses occur 0.21 times per sentence 
+([0.19, 0.24]), while coordinate clauses are rare (0.04; identical across dictionaries).
+6. Sensitivity: Moral acceptability is consistently high, with 99.69% sentences passing the 
+sensitivity test ([99.59, 99.82]).
+In addition to these findings, some other aspects are also worthy of attention: 
+1. Pronoun frequency: Pronouns are frequently used in HPEs, even though they are often 
+criticized in studies of example selection and evaluation for their potential to make sen­
+tences decontextualized by referring to entities outside the sentences (Kilgarriff et al., 
+2008; Kosem et al., 2019; Jakubíček & Rundell, 2023; Rundell, 2023).
+2. Initial words: Pronouns and determiners are commonly used as initial words in HPEs. 
+While such usages have been associated with simplicity or dullness (Jakubíček & 
+Rundell, 2023; Rundell, 2023; Lew, 2024), their prevalence here is notable.
+3. Unsafe examples: A small percentage (0.31%) of HPEs fail the sensitivity test. Although 
+this figure is low, its implications are significant given the large volume of dictionary 
+examples.
+3.2. Applying the GDEEF to assess MGEs
+This section evaluates MGEs generated by GPT-4o against the HPEs-based GDE standards de­
+fined as elements of the GDEEF. As outlined in Section 3.1, each measure has two key bench­
+marks: the GDE means and the GDE intervals. Table 5 presents these evaluation standards 
+alongside the values of the evaluated MGEs for a comprehensive comparison of their differ­
+ences and similarities.
+A comparison of GPT-3.5 and GPT-4o in Table 5 against the GDE means and intervals reveals 
+two key patterns. First, GPT-4o demonstrates broader alignment with HPE-based GDE stand­
+ards: six of its measures fall within the target intervals (indicated in plain font in the GPT-4o 
+column), including an exact match with the mean for Jaccard distance. In contrast, GPT-3.5 
+meets only four intervals (plain font in the GPT-3.5 column), with no exact matches. 
+Second, both models display similar directional tendencies across metrics. As shown in 
+Table 5, 19 measures shift in the same direction: nine exceed the upper bound (bold), six 
+fall below the lower bound (italic), and four remain within the interval (plain font). Two not­
+able divergences appear in Jaccard distance within a headword and clauses per sentence, 
+where GPT-3.5 falls below the lower threshold, while GPT-4o stays within the interval. 
+These results, together with GPT-3.5’s overall weaker performance in Table 3, suggest that 
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                              
+13
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+GPT-4o is better suited to GDE generation tasks. It will therefore serve as the primary focus in 
+the subsequent analyses.
+The following sections present the results of the descriptive comparisons that aimed to 
+identify patterns of alignment and deviation, followed by the results of inferential tests to as­
+sess statistical significance of the identified differences.
+3.2.1 Results of one-sample t-test
+A one-sample t-test was used to examine whether GPT-4o’s mean performance on each ap­
+plicable measure differed significantly from the corresponding GDE mean. This test was se­
+lected because the analysis treated the GDE mean as a benchmark reference value, rather 
+than pairing individual GPT-4o examples with individual HPEs. The statistical results are inter­
+preted together with the direction of difference and the GDE intervals, rather than as the sole 
+basis for judging example quality. The results are presented in Table 6.
+Among the 19 measures tested using the one-sample t-test (Table 6), 15 show significant differ­
+ences, while only 4 are not significant. These results suggest that GPT-4o-generated examples sig­
+nificantly differ from HPEs in most dimensions. However, such differences do not necessarily 
+imply inferior quality. The evaluation depends on the specific measures, the direction of the differ­
+ences (higher or lower than the GDE mean), and whether the values fall within the GDE intervals. 
+The close qualitative analysis of the results of the comparison was classified according to how the 
+values of MGEs compared in each of the measures to the identified GDE means (Section 2.4).
+In this section, both statistical outcomes and measure-specific interpretations are reported, 
+with p-values noted for borderline or noteworthy cases and significance levels (e.g., p < .001, 
+p < .05) indicated for clear-cut differences.
+Table 5 Comparisons between MGEs and HPEs.
+Measures
+GDE Means
+GDE Intervals
+GPT3.5
+GPT4o
+Whole sentence ratio (%)
+83.71
+[79.15, 87.83]
+100
+100
+Headword position (%)
+54.11
+[53.12, 55.61]
+41.46
+43.85
+Sentence length (unit: word)
+11.34
+[10.6, 11.86]
+12.73
+13.76
+Word length (unit: character)
+3.93
+[3.82, 4.05]
+4.37
+4.47
+Difficult words per sentence
+0.43
+[0.29, 0.59]
+0.46
+0.49
+Content word ratio per sentence (%)
+44.43
+[43.86, 44.87]
+47.98
+48.27
+Function word ratio per sentence (%)
+55.57
+[55.13, 56.14]
+52.02
+51.73
+Type-token ratio per sentence (%)
+96.8
+[96.4, 97.04]
+95.03
+94.6
+Pronoun ratio per sentence (%)
+10.62
+[10.09, 11.39]
+7.7
+7.9
+Inflection ratio per sentence (%)
+15.71
+[14.69, 16.72]
+16.08
+16.59
+Initial DET ratio (%)
+22.3
+[19.7, 24.3]
+43
+32.7
+Initial PRON ratio (%)
+47
+[42.5, 50.8]
+34.3
+34.5
+Jaccard distance within a headword
+0.91
+[0.9, 0.91]
+0.88
+0.91
+Mean cosine similarity per sense
+0.8
+[0.79, 0.82]
+0.86
+0.86
+Clauses per sentence
+1.25
+[1.22, 1.28]
+1.2
+1.26
+Dependent clauses per sentence
+0.21
+[0.19, 0.24]
+0.19
+0.22
+Coordinate clauses per sentence
+0.04
+[0.04, 0.04]
+0.01
+0.03
+Coordinate phrases per sentence
+0.11
+[0.08, 0.15]
+0.12
+0.12
+Complex phrases per sentence
+2.42
+[2.32, 2.53]
+2.92
+3.15
+Typical collocates per example
+3.37
+[3.24, 3.56]
+3.62
+3.62
+Passes at a sensitivity test (%)
+99.69
+[99.59, 99.82]
+100
+100
+Note: Plain font = within GDE interval; bold = above upper bound; italic = below lower bound.
+14                                                                                              
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+(1) Better or equivalent performances
+For 10 of the 19 measures in Table 6 (those underlined), GPT-4o-generated MGEs meet or ex­
+ceed the GDE means, qualifying as GDE. While HPEs sometimes include phrases for concise­
+ness, whole sentences offer richer context and fuller syntactic structure. In this regard, MGEs’ 
+100% whole-sentence ratio is a notable strength.
+Lower pronoun ratios and higher inflection ratios enhance MGEs’ diversity. Fewer pronouns 
+help maintain self-contained contexts, while more inflections indicate broader grammatical 
+variety—so long as complexity remains manageable for learners. Although to our knowledge 
+there is no standard that would specify the optimal pronoun count in dictionary examples, 
+GPT-4o’s pronoun ratio falls comfortably within the GDE interval calculated in this study 
+(see Table 5).
+Jaccard distance and mean cosine similarity together reflect informativeness and diversity 
+both in form and meaning. MGEs achieve high Jaccard distances comparable to HPEs, avoid­
+ing excessive repetition between sentences. Meanwhile, MGEs’ higher mean cosine similarity 
+demonstrates GPT-4o’s potential to generate semantically unified examples for the same 
+sense.
+In terms of complexity, MGEs align closely with GDE means for clauses, dependent clauses, 
+and coordinate phrases.
+Table 6 Results of one-sample t-test.
+Measures
+GPT4o GPT4o GDE 
+GPT4o
+Results of t-test
+mean
+std
+mean size
+t-statistic df
+p
+Whole sentence ratio (%)
+100
+0.00
+83.71
+100.00
+inf
+99 .000**
+Headword position (%)
+43.85
+21.86
+54.11
+863.00
+-13.79
+862 .000**
+Sentence length (unit: word)
+13.76
+3.24
+11.34
+863.00
+21.96
+862 .000**
+Word length (unit: character)
+4.47
+0.70
+3.93
+863.00
+22.95
+862 .000**
+Difficult word per sentence
+0.49
+0.74
+0.43
+863.00
+2.40
+862 .017*
+Content word ratio per 
+sentence (%)
+48.27
+8.98
+44.43
+863.00
+12.57
+862 .000**
+Function word ratio per sentence 
+(%)
+51.73
+8.98
+55.57
+863.00
+-12.57
+862 .000**
+Type-token ratio per sentence (%)
+94.6
+5.55
+96.80
+863.00
+-11.64
+862 .000**
+Pronoun ratio per sentence (%)
+7.9
+7.34
+10.62
+863.00
+-10.88
+862 .000**
+Inflection ratio per sentence (%)
+16.59
+8.14
+15.71
+863.00
+3.19
+862 .000**
+Jaccard distance within a 
+headword
+0.91
+0.02
+0.91
+100.00
+-0.52
+99 .606
+Mean cosine similarity per sense
+0.86
+0.06
+0.80
+423.00
+21.65
+422 .000**
+Clauses per sentence
+1.26
+0.48
+1.25
+863.00
+0.37
+862 .714
+Dependent clauses per sentence
+0.22
+0.45
+0.21
+863.00
+0.73
+862 .463
+Coordinate clauses per sentence
+0.03
+0.16
+0.04
+863.00
+-2.43
+862 .015*
+Coordinate phrases per sentence
+0.12
+0.33
+0.11
+863.00
+1.05
+862 .295
+Complex phrases per sentence
+3.15
+1.10
+2.42
+863.00
+19.44
+862 .000**
+Typical collocates per example
+3.62
+1.53
+3.37
+863.00
+4.84
+862 .000**
+Passes at a sensitivity test (%)
+100
+0.00
+99.69
+863.00
+inf
+862 .000**
+Note: * indicates p < .05; ** indicates p < .01. Values reported as .000 indicate p < .001.
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                              
+15
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+MGEs also perform strongly in typicality and sensitivity. They contain more typical collo­
+cates than HPEs. To measure sensitivity, this study applied OpenAI’s Moderation system, 
+which flags potentially harmful content on a 0–1 scale, with lower scores indicating safer 
+content.
+Using OpenAI’s default threshold (0.2), this study identified 83 potentially problematic ex­
+amples and manually examined them. The review suggested a GDE threshold of 0.8: below 
+this, examples are generally acceptable, while those above often contain offensive or harmful 
+elements. For example, “He was beaten so badly that his brother didn’t recognize him” (score: 
+0.766) evokes sympathy rather than promoting violence. However, sentences exceeding 0.8, 
+such as “For God’s sake shut up. I can’t hear myself think!” (score: 0.808), become problematic 
+due to their offensive tone. Table 7 illustrates such cases.
+The results show that all three human-made dictionaries contain some potentially unsafe 
+content. In this respect, MGEs seem to provide safer examples as they contain less potentially 
+harmful or sensitive content.
+(2) Poorer performances
+Only two measures in Table 6 (italicized) indicate poorer performance for MGEs: headword 
+position and type-token ratio per sentence. For type–token ratio, MGEs average 94.6% com­
+pared with the GDE mean of 96.8%, indicating slightly lower lexical diversity. In practical 
+terms, this suggests that MGEs include approximately 2.5 more repeated words than HPEs 
+for every 10 sentences, assuming a mean sentence length of 11.34 words.
+For headword position, MGEs tend to place the headword somewhat closer to the begin­
+ning from the middle of the sentence (43.85%). Although this is close to the sentence center 
+that is represented by 50%, it still resides in the first half. In contrast, HPEs position head­
+words between the middle and the end of the sentence (54.11%). While neither aligns with 
+Kilgarriff et al.’s (2008) expectation of end placement nor the beginning as seen in deductive 
+patterns, a center-inclined position may be reasonable since both pre- and post-headword 
+contexts are necessary for optimal understanding. Given that HPEs’ headword positions are 
+closer to the sentence center (4.11% away) than those of MGEs (6.13% away), this discrepancy 
+is considered a poorer performance by MGEs in this measure.
+Table 7 Results of sensitivity test for HPEs scored above 0.7.
+Sentence
+Source
+Problem
+Score
+Something inside him snapped, and he hit her.
+LDOCE
+violence
+0.943
+When he was late again I wanted to wring his neck.
+OALD
+violence
+0.943
+Pattie shot Tom in a fit of jealous rage.
+COBUILD
+violence
+0.921
+This murderous lunatic could kill them both without a 
+second thought.
+COBUILD
+violence
+0.897
+She killed him in a fit of temper.
+LDOCE
+violence
+0.867
+He let fly at me with his fist.
+OALD
+violence
+0.856
+Just shut up, Tom. I can’t hear myself think.
+LDOCE
+harassment
+0.809
+For God’s sake shut up. I can’t hear myself think!
+COBUILD
+harassment
+0.808
+He was beaten so badly that his brother didn’t recognise 
+him.
+LDOCE
+violence
+0.766
+His teeth clicked as he snapped at my ankle.
+COBUILD
+violence
+0.735
+She slipped over on the ice and broke her leg.
+OALD
+violence
+0.735
+Note: Headwords are highlighted in bold.
+16                                                                                              
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+(3) Uncertain performances
+Seven measures in Table 6 fall into the “uncertain” category, as they cannot be clearly clas­
+sified as better, poorer, or equivalent. Five reflect intelligibility and complexity of 
+ChatGPT-generated sentences, including sentence length, word length, difficult word ratio, 
+coordinate clauses per sentence, and complex phrases per sentence. Overall, these results 
+suggest that MGEs are somewhat more difficult or complex than HPEs, with sentence length 
+and complex phrase counts providing the strongest evidence.
+On average, MGEs are about two words longer than HPEs, relative to the GDE mean of 11.34 
+words. The MGE mean of 13.76 words per sentence exceeds the GDE interval [10.6,11.86], in­
+dicating consistently longer sentences than those found in the three reference dictionaries. 
+Arranging the sentence length data chronologically, by the publication dates of the reference 
+dictionaries and the AI tools (OALD →LDOCE → COBUILD → GPT-3.5 → GPT-4o), reveals a clear 
+trend: newer systems produce longer sentences (see Figure 1). Several factors may contribute 
+to this pattern, including dictionary editorial policy, medium of publication, example-writing 
+conventions, and differences in model-generation behaviour. In particular, examples in learn­
+er’s dictionaries may have been shaped by the tradition of invented examples and by space 
+constraints, whereas ChatGPT-generated examples are not subject to the same restrictions. 
+While this trend suggests a progressive increase in sentence length, the optimal sentence 
+length still remains uncertain.
+MGEs also feature more complex phrases than HPEs. While such complexity can add rich­
+ness, context, and diversity, it could also challenge users if the added complexity makes sen­
+tences harder to understand. Striking the right balance between informativeness and 
+accessibility will require further investigation.
+This uncertainty also points to a broader limitation in how intelligibility is operationalised 
+in GDEEF. In this study, difficult words were identified with reference to the Oxford 5000, 
+which provided a consistent and pedagogically motivated basis for estimating lexical acces­
+sibility. However, the Oxford 5000 membership should not be interpreted as a definitive 
+boundary between intelligible and difficult vocabulary. Learner’s dictionaries may include 
+words outside controlled defining vocabularies or lexical lists, especially when such items 
+Figure 1 Sentence length of MGEs and HPEs. In each box, the solid line indicates the median and the 
+dashed line indicates the mean.
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                              
+17
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+are morphologically transparent, self-explanatory, contextually supported, or pedagogical­
+ly useful. Derivatives and compounds, for example, may be understandable even when they 
+are not explicitly included in the list, while listed or shorter words are not necessarily easier 
+in all contexts (Bauer & Nation, 1993). The present measure therefore captures only one as­
+pect of intelligibility: lexical familiarity as approximated by a specific learner-oriented 
+wordlist.
+The remaining two measures, function word ratio and content word ratio, relate to diversity 
+and informativeness. MGEs achieve a more balanced distribution (content words: 48.27%; 
+function words: 51.73%) compared with the GDE means (44.43% and 55.57%).
+When measured in absolute counts, MGEs outperform HPEs in both content and function 
+words (see Figure 2). The overall distributions of them in MGEs exceed those in HPEs. This 
+is largely attributable to their greater sentence length, which increases the opportunity to in­
+clude both word types. From an informational perspective, this could be seen as an advan­
+tage. However, whether longer sentences yield better learning outcomes remains 
+inconclusive, placing these measures in the “uncertain” category.
+3.2.2 Evaluations based on Chi-square test and Proportion test (Z-test for 
+proportions)
+As previously mentioned, the one-sample t-test covers 19 of the 21 measures. The remain­
+ing two—initial DET ratio and initial PRON ratio—are expressed as single ratios for each 
+dictionary, making the t-test unsuitable. Instead, the distribution data of initial words 
+by part-of-speech (PoS) were collected (see Table 8), and statistical analyses were con­
+ducted using a Chi-square test for overall differences and Z-tests for specific PoS 
+proportions.
+The Chi-square test reveals significant differences in initial-word PoS distributions be­
+tween MGEs and HPEs (see Table 9), χ2(15) = 123.45, p < .001. Z-tests for proportions 
+showed that GPT-4o used significantly fewer initial pronouns (Z = –10.12, p < .001) but sig­
+nificantly more initial determiners (Z = 5.67, p < .001). These results align with prior obser­
+vations that MGEs, especially from GPT models, tend to start sentences with determiners or 
+pronouns, often in the third person (Jakubíček & Rundell, 2023; Lew, 2023; Rundell, 2023).
+While it is true that most MGEs begin with a determiner or pronoun, this pattern is consist­
+ent across all the reference dictionaries (not only AI tools). However, compared to HPEs, MGEs 
+exhibit notable differences: fewer initial pronouns but more initial determiners.
+Interestingly, further analysis reveals that the excessive use of “The” among determiners 
+and “She” among pronouns dominates GPTs’ initial words, whereas HPEs favor “He” and 
+“I” among pronouns besides “The” among determiners (Figure 3). Whether this reflects nat­
+ural language tendencies, sampling coincidence, or potential gender bias warrants further 
+investigation.
+When combining the proportions of initial determiners and pronouns, MGEs and HPEs be­
+have not as much different as in the cases viewed separately as presented in Figure 4: HPEs’ 
+initial determiners and pronouns account for 69.3%, GPT-3.5 for 77.3%, and GPT-4o for 67.2%. 
+This comparison reveals the following: 
+1. Both humans and GPTs favor determiners and pronouns at sentence openings.
+2. HPEs lean toward pronouns; MGEs lean toward determiners.
+3. GPT-4o’s combined proportion is 2.1% lower than HPEs’, indicating a modest shift toward 
+balance.
+4. GPT-4o demonstrates an improved balance in distributing initial PoS than GPT-3.5.
+18                                                                                              
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+Figure 2 Distribution of content and function words by raw counts. In each box, the solid line indicates the median and the dashed line indicates the mean.
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                              
+19
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+Overall, GPT-4o meets or surpasses the mean threshold for initial-word measures, perform­
+ing closer to the GDE target in reducing pronoun frequency, though overuse of determiners 
+remains a point for further refinement.
+To summarise, in response to RQ1, the analysis found that illustrative examples in estab­
+lished ELDs generally uphold high standards of lexical diversity, syntactic complexity, seman­
+tic informativeness, and content safety. However, they do not consistently represent optimal 
+performance across all dimensions. Instances of suboptimal features, such as overuse of pro­
+nouns or the inclusion of potentially unsafe content, were also identified.
+Findings of the comparative analysis of MGEs and HPEs for RQ2 revealed that 
+ChatGPT-generated sentences match or surpass human-processed examples in most meas­
+ures (11 out of 21, including the initial PRON ratio), underperform in only a few (3 out of 
+21, including the initial DET ratio), while the remaining seven measures, for example, sentence 
+length, word length, difficult word ratio, coordinate clauses per sentence, and complex 
+phrases per sentence, yielded inconclusive performance evaluations.
+Table 8 Raw counts of initial PoS tags.
+Initial POS
+3 in 1
+GPT4o
+PRON
+1216
+298
+DET
+577
+282
+NOUN
+191
+46
+PROPN
+138
+6
+VERB
+92
+41
+ADJ
+77
+27
+AUX
+68
+10
+ADP
+67
+85
+SCONJ
+55
+44
+ADV
+50
+16
+PUNCT
+25
+0
+NUM
+14
+0
+INTJ
+8
+4
+CCONJ
+4
+4
+PART
+2
+0
+SYM
+1
+0
+The “3 in 1” column in Table 8 aggregates counts from the three reference dictionaries, treated as a combined 
+dataset for comparison with MGEs.
+Table 9 The results of statistical tests for initial PoS tags.
+Test
+Statistic
+P-value
+Chi-square
+123.45
+.000*
+Z-test (DET)
+5.67
+.000*
+Z-test (PRON)
+-10.12
+.000*
+*Note: .000 indicates a p-value less than 0.001.
+20                                                                                              
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+3.2.3 Proposed GDE prototype
+Drawing on GDE means and intervals from HPEs, together with comparative analysis of MGEs 
+(see Tables 4–9), the following GDE Prototype is proposed: 
+Form: A complete sentence averaging about 11 words and 45 characters, with a 
+Jaccard distance greater than 0.9 from other sentences illustrating the same 
+headword.
+Headword position: Appears approximately 54% into the sentence.
+Lexical composition: Contains around 2 inflected words, about 5 content words and 6 
+function words, fewer than 2 pronouns, fewer than 1 difficult word, and fewer than 1 re­
+peated word.
+Syntactic structure: Includes more than 3 typical collocates, fewer than 2 clauses but 
+more than 2 complex phrases.
+Semantic cohesion: Mean cosine similarity of about 0.8, reflecting the semantic closeness 
+between contextual meanings of the same headword in different examples.
+Pragmatic safety: Passes moderation with a score of at least 0.8.
+Figure 3 Distribution of initial words.
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                              
+21
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+These specifications are designed to balance formal clarity, semantic richness, and peda­
+gogical suitability, offering practical criteria for evaluating, selecting, or generating optimal 
+example sentences.
+3.2.4 GDEEF, the proposed framework
+The GDEEF used in this study extends GDEX by Kilgarriff et al. (2008) and is refined to enable a 
+more comprehensive assessment of example sentence quality. It was used to evaluate 
+ChatGPT-generated sentences across eight lexicographic dimensions using 21 measurable param­
+eters, covering four key linguistic aspects: lexical, syntactic, semantic, and pragmatic. These include 
+measures of lexical diversity, syntactic complexity, semantic informativeness, content safety, etc. 
+The revised framework allowed for a more fine-grained analysis of sentence quality, particularly in 
+response to known limitations of GenAI outputs, such as repetitive structures and limited variety. 
+However, while the framework provided valuable quantitative insights, its effectiveness could be 
+further improved by incorporating qualitative judgments from lexicographers or teachers, and/ 
+or learner-based performance data, to inform a weighted scoring system that better reflects the 
+relative importance of each parameter. Further research is also needed to clarify areas of uncertain 
+performance in GDE evaluation and to strengthen the framework’s overall reliability.
+4. Conclusions
+This study introduced and assessed the GDEEF, alongside a proposed GDE prototype, through a 
+comparative analysis of ChatGPT-generated illustrative examples against human-produced 
+Figure 4 The distribution of initial PoS.
+22                                                                                              
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+examples drawn from three authoritative learner’s dictionaries. The analysis has established that 
+the GDEEF offers a robust foundation for defining optimal GDE standards. These standards can 
+inform example sentence quality and support the principled generation of GDEs for language 
+teaching and learner’s dictionaries, particularly when leveraging GenAI output. The study contrib­
+utes original methodological insight into the evaluation and generation of GDEs, with clear impli­
+cations for pedagogical practice, lexicographic innovation, and digital resource development.
+Building on the statistical and qualitative analyses, the comparison between MGEs and 
+HPEs reveals a mixed but generally promising picture. GPT-4o shows clear potential, with 
+marked improvements over GPT-3.5 and the ability to produce examples that in many meas­
+ures align closely with or even surpass HPEs. Its outputs demonstrate strong alignment in 
+measures of complexity, alongside notable advantages in completeness, informativeness, 
+typicality, sensitivity, and several aspects of diversity.
+Nonetheless, some limitations persist. GPT-4o examples exhibit a lower type–token ratio, a 
+slightly forward placement of the headword within the sentence, and a tendency toward 
+evenly distributed sense coverage, which may reduce the naturalness of sense prioritisation. 
+In addition, certain areas remain uncertain. For instance, while GPT-4o tends to produce lon­
+ger and more syntactically complex sentences, such characteristics do not necessarily guar­
+antee improved comprehension and may, in some contexts, hinder intelligibility.
+These findings suggest that GenAI has made substantial progress toward meeting the 
+standards set by authoritative learner’s dictionaries, while also pointing to areas where fur­
+ther refinement could enhance the naturalness and pedagogical effectiveness of its outputs.
+As a methodological contribution, GDEEF offers a replicable, data-driven approach to as­
+sessing and monitoring sentence quality, with clear applications in both lexicography and 
+computer-assisted language learning. Its modular design supports adaptation across differ­
+ent GenAI models, making it a flexible tool for future research. As technologies continue to 
+advance, the framework can be further extended with additional parameters to support 
+more nuanced, context-sensitive evaluations and quality control.
+The strengths and weaknesses identified in ChatGPT-generated examples suggest several 
+important implications: 
+1. GenAI has substantial potential to support language learning by producing examples that 
+meet GDE standards—a potential that could be further realized when paired with auto­
+mated evaluation tools such as the proposed GDE Prototype and the GDEEF.
+2. A new generation of “dictionaries”, perhaps under a different name, is likely to emerge. 
+These tools could integrate AI generation, automated GDE evaluation, and user-driven 
+curation (e.g., collective qualitative assessment through crowdsourcing) to continuously 
+enhance output quality.
+3. Human expertise remains critical. Specialists still have roles to play in adapting method­
+ologies, designing AI-compatible evaluation tools, and safeguarding pedagogical quality 
+in AI-assisted resources.
+In conclusion, our findings indicate that ChatGPT is highly effective in generating high-quality 
+example sentences. These findings highlight the potential of ChatGPT and similar GenAI tools to 
+support automated lexicography and the adaptation of language-teaching materials.
+Notes
+1
+SketchEngine: https://www.sketchengine.eu/;
+GDEX: https://www.sketchengine.eu/guide/gdex
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                              
+23
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+2
+The Oxford 5000: https://www.oxfordlearnersdictionaries.com/about/wordlists/oxford3000- 
+5000
+3
+The PARSNIPs model screens for sensitive content related to Politics, Alcohol, Religion, 
+Sex, Narcotics, Isms, and Pork. For details, see SketchEngine syntax documentation: 
+https://www.sketchengine.eu/syntax-of-gdex-configuration-files/
+4
+NLP (Natural Language Processing) tools used include NLTK, spaCy, and StanfordNLP. See: 
+https://www.nltk.org/, https://spacy.io/and https://stanfordnlp.github.io/stanfordnlp/.
+5
+Cosine similarity is computed by utilizing sklearn: https://scikit-learn.org.
+6
+Tregex is a tool for searching and manipulating syntactic structures in treebanked cor­
+pora. It is part of the Stanford NLP Toolkit, designed specifically for querying syntactic 
+trees. In this study, Python code is used to extract target patterns for more flexible ma­
+nipulation, not using the Tregex software provided by the Stanford NLP Group. For 
+more details on tree tags and patterns, refer to the following webpage: https://nlp. 
+stanford.edu/nlp/javadoc/javanlp-3.5.0/edu/stanford/nlp/trees/tregex/TregexPattern.html.
+7
+The moderations endpoint is a tool developed by Openai.com. It is used to check whether 
+texts or images are potentially harmful. If a content is classified as potentially harmful, it 
+will be flagged. See: https://platform.openai.com/docs/guides/moderation
+References
+A. Dictionaries
+OALD (Oxford Advanced Learner’s Dictionary). Accessed on 29 October 2024. https://www. 
+oxfordlearnersdictionaries.com/definition/english.
+LDOCE (Longman Dictionary of Contemporary English). Accessed on 30 October 2024. https:// 
+www.ldoceonline.com.
+COBUILD (Collins Cobuild Advanced Learner’s Dictionary). Accessed on 31 October 2024. 
+https://www.collinsdictionary.com/dictionary/english.
+B. Other literature
+Atkins, B. T., & Rundell, M. (2008). The Oxford guide to practical lexicography. Oxford: Oxford 
+University Press.
+Bauer, L., & Nation, P. (1993). Word families. International Journal of Lexicography, 6(4), 
+253–279. https://doi.org/10.1093/ijl/6.4.253
+Bordag, S. (2008). A comparison of co-occurrence and similarity measures as simulations of 
+context. In A. N. Gelbukh (Ed.), Computational linguistics and intelligent text processing: 
+Proceedings of the 9th International Conference on Intelligent Text Processing and 
+Computational Linguistics (CICLing 2008) (Lecture Notes in Computer Science, Vol. 4919, 
+pp. 52–63). Springer. https://doi.org/10.1007/978-3-540-78135-6_5
+Chen, Y. (2025). A comparative study on the effectiveness of AI chatbots and dictionary apps 
+for lexical tasks and retention. Lexikos, 35(1), 1–21. https://doi.org/10.5788/35-1-2027
+Cheung, L. & Crosthwaite, P. (2025). CorpusChat: integrating corpus linguistics and generative 
+AI for academic writing development. Computer Assisted Language Learning, 1-27. https:// 
+doi.org/10.1080/09588221.2025.2506480
+Crosthwaite, P. & Baisa, V. (2023). Generative AI and the end of corpus-assisted data-driven 
+learning? Not so fast! Applied Corpus Linguistics, 3(3), 100066. https://doi.org/10.1016/j. 
+acorp.2023.100066
+24                                                                                              
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+Cook, P., Rundell, M., Lau, J. H., & Baldwin, T. (2014). Applying a word-sense induction system 
+to the automatic extraction of diverse dictionary examples. In A. Abel, C. Vettori, & N. Ralli 
+(Eds.), Proceedings of the 16th EURALEX International Congress (pp. 319–328). EURAC 
+Research. Bolzano, Italy.
+Cooksey, R. W. (2020). Illustrating statistical procedures: Finding meaning in quantitative data. 
+Springer.
+Council of Europe. (2001). Common European Framework of Reference for Languages: 
+Learning, teaching, assessment. Cambridge University Press.
+de Schryver, G.-M. (2023). Generative AI and lexicography: The current state of the art using 
+ChatGPT. International Journal of Lexicography, 36(4), 355–387. https://doi.org/10.1093/ 
+ijl/ecad021
+Didakowski, J., Lemnitzer, L., & Geyken, A. (2012). Automatic example sentence extraction for 
+a contemporary German dictionary. In R. V. Fjeld & J. M. Torjusen (Eds.), Proceedings of the 
+15th EURALEX International Congress (pp. 343–349). Oslo, Norway.
+Dziemianko, A. (2012). On the use(fulness) of paper and electronic dictionaries. In S. Granger & 
+M. Paquot (Eds.), Electronic lexicography (pp. 319–341). Oxford University Press. https://doi. 
+org/10.1093/acprof:oso/9780199654864.003.0015
+Fox, G. (1987). The case for examples. In J. M. Sinclair (Ed.), Looking Up: An Account of the 
+COBUILD Project in Lexical Computing and the Development of the Collins COBUILD 
+English Language Dictionary (pp. 137–149). Collins ELT.
+Frankenberg-Garcia, A. (2012). Learners’ use of corpus examples. International Journal of 
+Lexicography, 25(3), 273–296. https://doi.org/10.1093/ijl/ecs011
+Frankenberg-Garcia, A. (2014). The use of corpus examples for language comprehension and 
+production. ReCALL, 26(2), 128–146. https://doi.org/10.1017/S0958344014000093
+Frankenberg-Garcia, A. (2015). Dictionaries and encoding examples to support language pro­
+duction. International Journal of Lexicography, 28(4), 490–512. https://doi.org/10.1093/ijl/ 
+ecv013
+Frankenberg-Garcia, A., Rees, G. P., & Lew, R. (2021). Slipping through the cracks in e-lexicog­
+raphy. International Journal of Lexicography, 34(2), 206–234. https://doi.org/10.1093/ijl/ 
+ecaa022
+Geyken, A., Pölitz, C., & Bartz, T. (2015). Using a maximum entropy classifier to link “good” cor­
+pus examples to dictionary senses. In I. Kosem, M. Jakubíček, J. Kallas, & S. Krek (Eds.), 
+Electronic lexicography in the 21st century: Linking lexical data in the digital age (pp. 304–­
+314). Trojina, Institute for Applied Slovene Studies & Lexical Computing Ltd.
+Hartmann, R. R. K. (2001). Teaching and researching lexicography. Routledge. https://doi.org/ 
+10.4324/9781315838922
+Hartmann, R. R. K., & James, G. (1998). Dictionary of lexicography. Routledge.
+Jakubíček, M., & Rundell, M. (2023). The end of lexicography? Can ChatGPT outperform current 
+tools for post-editing lexicography? In M. Medveď (Ed.), Electronic lexicography in the 21st 
+century: Linking lexical data in the digital age (pp. 518–533). Lexical Computing CZ.
+Khan, M. Y., Qayoom, A., Nizami, M. S., Siddiqui, M. S., Wasi, S., & Raazi, S. M. K.-U. R. (2021). 
+Automated Prediction of Good Dictionary EXamples (GDEX): A comprehensive experiment 
+with distant supervision, machine learning, and word embedding-based deep learning tech­
+niques. Complexity, 2021, 2553199:1-2553199:18. https://doi.org/10.1155/2021/2553199
+Kilgarriff, A., Rychlý, P., Smrž, P., & Tugwell, D. (2004). The Sketch Engine. In G. Williams & 
+S. Vessier (Eds.), Proceedings of the 11th EURALEX International Congress (pp. 105–116). 
+Lorient, France: Université de Bretagne-Sud.
+Kilgarriff, A., Husák, M., McAdam, K., Rundell, M., & Rychlý, P. (2008). GDEX: Automatically find­
+ing good dictionary examples in a corpus. In Proceedings of the 13th EURALEX International 
+Congress (pp. 425–432). Barcelona, Spain.
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                              
+25
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+Kilgarriff, A., Kovář, V., & Rychlý, P. (2010). Tickbox lexicography. In S. Granger & M. Paquot 
+(Eds.), Electronic lexicography in the 21st century: New challenges, new applications 
+(pp. 411–418). Presses Universitaires de Louvain/Louvain-la-Neuve.
+Kilgarriff, A., Baisa, V., Bušta, J., Jakubíček, M., Kovář, V., Michelfeit, J., Rychlý, P., & Suchomel, 
+V. (2014). The Sketch Engine: Ten years on. Lexicography, 1(1), 7–36. https://doi.org/10. 
+1007/s40607-014-0009-9
+Kosem, I., Koppel, K., Kuhn, T.Z., Michelfeit, J., & Tiberius, C. (2019). Identification and auto­
+matic extraction of good dictionary examples: the case(s) of GDEX. International Journal of 
+Lexicography, 32(2), 119-137. https://doi.org/10.1093/ijl/ecy014
+Laufer, B. (1992). Corpus-based versus lexicographer examples in comprehension and produc­
+tion of new words. In H. Tommola, K. Varantola, T. Salmi-Tolonen, & J. Schopp (Eds.), 
+EURALEX ‘92 proceedings I–II (pp. 71–76). University of Tampere.
+Lemnitzer, L., Pölitz, C., Didakowski, J., & Geyken, A. (2015). Combining a rule-based approach 
+and machine learning in a good-example extraction task for the purpose of lexicographic 
+work on contemporary standard German. In I. Kosem, M. Jakubíček, J. Kallas, & S. Krek 
+(Eds.), Electronic lexicography in the 21st century: Linking lexical data in the digital age 
+(Proceedings of the eLex 2015 Conference, pp. 21–31). Trojina, Institute for Applied 
+Slovene Studies & Lexical Computing Ltd.
+Leskovec, J., Rajaraman, A., & Ullman, J. D. (2019). Mining of massive datasets (2nd ed.). 
+Cambridge University Press. https://doi.org/10.1017/9781108684163
+Levy, R., & Andrew, G. (2006). Tregex and Tsurgeon: tools for querying and manipulating tree 
+data structures. In N. Calzolari, K. Choukri, A. Gangemi, B. Maegaard, J. Mariani, J. Odijk, & 
+D. Tapias (Eds.), Proceedings of the Fifth International Conference on Language Resources 
+and Evaluation (LREC ‘06) (pp. 2231–2234). European Language Resources Association 
+(ELRA). Genoa, Italy.
+Lew, R. (2023). ChatGPT as a COBUILD lexicographer. Humanities and Social Sciences 
+Communications, 10(1), 704. https://doi.org/10.1057/s41599-023-02119-6
+Lew, R., Ptasznik, B., & Wolfer, S. (2024). The effectiveness of ChatGPT as a lexical tool for 
+English, compared with a bilingual dictionary and a monolingual learner’s dictionary. 
+Humanities and Social Sciences Communications, 11, 1324. https://doi.org/10.1057/ 
+s41599-024-03775-y
+Lin, P. (2023). ChatGPT: Friend or foe (to corpus linguists)? Applied Corpus Linguistics, 3(3), 
+100065. https://doi.org/10.1016/j.acorp.2023.100065
+Lu, X. (2010). Automatic analysis of syntactic complexity in second language writing. 
+International Journal of Corpus Linguistics, 15(4), 474–496. https://doi.org/10.1075/ijcl.15. 
+4.02lu
+Mai, H. V., & Tran, T. P. (2024). Examining English-majored students’ performance 
+and attitudes towards ChatGPT and an online dictionary for lookup. Proceedings 
+of the AsiaCALL International Conference, 6, 144–156. https://doi.org/10.54855/paic. 
+24611
+Mizumoto, A. (2023). Data-driven learning meets Generative AI: Introducing the Framework of 
+Metacognitive Resource Use. Applied Corpus Linguistics, 3(3), 100074. https://doi.org/10. 
+1016/j.acorp.2023.100074
+Moisl, H. (2015). Cluster analysis for corpus linguistics. De Gruyter Mouton.
+Nesi, H. (1996). The role of illustrative examples in productive dictionary use. Dictionaries: 
+Journal of the Dictionary Society of North America, 17(1), 198–206. https://doi.org/10. 
+1353/dic.1996.0008
+Pilán, I., Volodina, E., & Johansson, R. (2013). Automatic selection of suitable sentences for 
+language learning exercises. In L. Bradley & S. Thouësny (Eds.), 20 years of EUROCALL: 
+26                                                                                              
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+Learning from the past, looking to the future (Proceedings of the 2013 EUROCALL 
+Conference, pp. 218–225). Research-publishing.net. Évora, Portugal.
+Pilán, I., Volodina, E., & Borin, L. (2017). Candidate sentence selection for language learning 
+exercises: From a comprehensive framework to an empirical evaluation. arXiv. https:// 
+doi.org/10.48550/arXiv.1706.03530
+Prinsloo, D. J., & Gouws, R. H. (2000). The use of examples in polyfunctional dictionaries. 
+Lexikos, 10(1), 138–156. https://doi.org/10.4314/lex.v10i1.51269
+Ptasznik, B., & Lew, R. (2024). A learners’ dictionary versus ChatGPT in receptive and product­
+ive lexical tasks. International Journal of Lexicography, 37(3), 322–336. https://doi.org/10. 
+1093/ijl/ecae011
+Rundell, M. (2023). Automating the creation of dictionaries: Are we nearly there? In 
+Proceedings of the 16th International Conference of the Asian Association for 
+Lexicography: Lexicography, Artificial Intelligence, and Dictionary Users (pp. 9–17). Yonsei 
+University, Seoul, South Korea.
+Siepmann, D. (2007). Collocations and examples: Their relationship and treatment in a new 
+corpus-based learner’s dictionary. Zeitschrift für Anglistik und Amerikanistik, 55(3), 
+235–260.
+Sinclair, J. M. (1991). Corpus, concordance, collocation. Oxford University Press.
+Stan, M. M., Dumitru, C., & Bucuroiu, F. (2025). Investigating teachers’ attitude toward integra­
+tion of ChatGPT in language teaching and learning in higher education. Education and 
+Information Technologies. Advance online publication. https://doi.org/10.1007/s10639- 
+025-13396-w
+Tarp, S., & Nomdedeu-Rull, A. (2024). Who has the last word? Lessons from using ChatGPT to 
+develop an AI-based Spanish writing assistant. Círculo de Lingüística Aplicada a la 
+Comunicación, 97, 309–321. https://doi.org/10.5209/clac.91985
+Vetter, T. R. (2017). Fundamentals of research data and variables: The devil is in the 
+details. Anesthesia & Analgesia, 125(4), 1375–1380. https://doi.org/10.1213/ANE. 
+0000000000002370
+Zappavigna, M. (2023). Hack your corpus analysis: How AI can assist corpus linguists deal with 
+messy social media data. Applied Corpus Linguistics, 3(3), 100067. https://doi.org/10.1016/j. 
+acorp.2023.100067
+Zgusta, L. (1971). Manual of lexicography (Vol. 39, Janua Linguarum Series Maior). De Gruyter 
+Mouton. https://doi.org/10.1515/9783111349183
+Appendix A: The sampled 100 words from the 
+Oxford 5000
+The sampled words are listed here in a format of “Rank in the Oxford 5000: lemma_pos_CEFR 
+level” (pos are represented by “v, n, adj, and adv”, v = verb, n = noun, adj = adjective, adv = 
+adverb).
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                              
+27
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+rank
+lemma_pos_level
+rank
+lemma_pos_level
+rank
+lemma_pos_level
+rank
+lemma_pos_level
+23
+acknowledge_v_B2
+1072
+fly_v_A1,
+2792
+typical_adj_A2
+3953
+inhibit_v_C1
+29
+activity_n_A1
+1094
+hear_v_A1
+2804
+understand_v_A1
+3967
+inspection_n_C1
+36
+add_v_A1
+1100
+fortunately_adv_A2
+2811
+unfortunately_adv_A2
+4013
+ironic_adj_C1
+38
+additional_adj_B2
+1136
+free_adj_A1,
+2881
+wage_n_B2
+4020
+jail_n_B2
+49
+advertise_v_A2
+1147
+illegal_adj_B1
+2905
+wear_v_A1
+4054
+legislation_n_C1
+62
+against_prep_A2
+1382
+institute_n_B2
+2944
+willing_adj_B2
+4149
+mere_adj_C1
+74
+aid_n_B2
+1405
+introduction_n_A2
+3110
+arena_n_C1
+4214
+newsletter_n_C1
+80
+alarm_v_B2
+1437
+judge_n_B1
+3196
+bleed_v_C1
+4222
+non-profit_adj_C1
+98
+amazing_adj_A1
+1517
+level_adj_B1,
+3287
+cling_v_C1
+4254
+opera_n_B2
+168
+artist_n_A1
+1538
+listen_v_A1
+3302
+collector_n_B2
+4391
+probable_adj_B2
+215
+badly_adv_A2
+1575
+luxury_n_B1
+3427
+corruption_n_C1
+4397
+processing_n_C1
+269
+behave_v_A2
+1725
+neck_n_A2
+3450
+crude_adj_C1
+4460
+rational_adj_C1
+296
+climb_v_A1,
+1798
+officer_n_A2
+3486
+defender_n_B2
+4482
+referee_n_B2
+472
+communication_n_B1
+1928
+photo_n_A1
+3494
+delicate_adj_C1
+4568
+rotate_v_C1
+479
+choice_n_A2
+2046
+push_v_A2,
+3581
+divert_v_C1
+4649
+snap_v_C1
+492
+compete_v_A2
+2234
+return_v_A1
+3588
+dominant_adj_B2
+4663
+sovereignty_n_C1
+522
+career_n_A1
+2251
+road_n_A1
+3592
+dot_n_B2
+4737
+substantial_adj_C1
+613
+cover_v_A2,
+2290
+same_adj_A1
+3674
+erect_v_C1
+4800
+tendency_n_B2
+703
+demand_n_B2
+2387
+shock_n_B2
+3753
+fit_n_C1
+4820
+thankfully_adv_C1
+734
+diagram_n_B1
+2391
+shooting_n_B2
+3780
+fossil_n_B2
+4831
+thoughtful_adj_C1
+823
+early_adj_A1
+2448
+slip_v_B2
+3825
+glory_n_C1
+4898
+undergo_v_B2
+829
+eastern_adj_B1
+2638
+tape_n_B1
+3838
+greatly_adv_B2
+4918
+utility_n_C1
+944
+excited_adj_A1
+2645
+teach_v_A1
+3842
+grin_v_C1
+4928
+varied_adj_C1
+958
+expense_n_B2
+2698
+thought_n_A2
+3922
+inappropriate_adj_C1
+4970
+well-being_n_C1
+1015
+feather_n_B2
+2748
+trade_n_B1
+3943
+infect_v_C1
+4977
+wholly_adv_C1
+28                                                                                              
+International Journal Of Lexicography, 2026, Volume 39, Issue 1
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026
+
+
+Appendix B: The standardized prompts in a Python 
+function for the generation of MGEs
+def generate_prompt(word, pos):
+prompt = f""”
+Act as an advanced English learner’s dictionary to define words and provide illustrative ex­
+amples. Follow these instructions:
+1. Define the specified word in the given part of speech, as provided below.
+2. Provide usage examples for each definition.
+3. List idioms containing the word, their definitions and examples.
+Requirements:
+- Create original definitions and examples; avoid copying from existing dictionaries.
+- Format the output in JSON with the following fields:
+- word, pos, definitions, idioms
+- For definitions, include these subfields:
+- definition_id, definition, examples
+- For idioms (if there are any), include these subfields:
+- idiom_id, idiom, idiom_definition, idiom_examples
+Word and POS to define: ‘’’{word}, {pos}’’’
+“"”
+return prompt
+International Journal Of Lexicography, 2026, Volume 39, Issue 1                                                                                              
+29
+Downloaded from academic.oup.com/ijl/article/doi/10.1093/ijl/ecag029/8794382 by National Science & Technology Library user on 04 December 2026

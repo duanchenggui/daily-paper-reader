@@ -1,0 +1,963 @@
+The PEER HELPER Training Chatbot for Scalable
+Peer Advisor Training in Engineering Programs
+Yilin Zhang1, Bruce F. Carroll1, Jinnie Shin2, Kent J. Crippen2
+1Department of Mechanical and Aerospace Engineering, University of Florida, Gainesville, USA
+2College of Education, University of Florida, Gainesville, USA
+Abstract—This research-to-practice full paper presents the
+PEER HELPER Training Chatbot, a web application powered
+by a large language model to support scalable peer advisor
+training in engineering education. Peer advising provides
+timely and relatable guidance, yet programs often face high
+turnover, uneven training quality, and limited opportunities for
+repeated, low-pressure standardized rehearsal. PEER HELPER
+addresses these challenges through scenario-based role play with
+simulated student personas, retrieval-augmented generation using
+institution-relevant advising resources, real-time talk-move intent
+labels, and structured debrief prompts grounded in self-regulated
+learning. The system operationalizes five advising talk-move
+categories: Goal Setting and Planning, Problem Solving and
+Critical Thinking, Understanding and Clarification, Feedback and
+Support, and Exploration and Reflection. We report formative
+feedback from 11 participants, including students, staff, faculty,
+and peer advisors, on usability, scenario realism, perceived
+practice value, feedback and reflection features, training flow
+clarity, and willingness to recommend the tool. Results suggest
+positive perceived usability and training value, while also
+identifying opportunities to improve feedback interpretability,
+coaching actionability, and longitudinal session review. The paper
+contributes a scalable, structured, and institutionally grounded
+training approach that can supplement human-led peer advisor
+preparation and motivate future cohort-scale evaluation using
+behavioral and interaction-log outcomes.
+Index Terms—Peer mentoring; Educational technology [syn:
+E-learning]; Web discussions [syn: Chat]; Educational software;
+Self-regulated learning
+I. INTRODUCTION
+Peer advisors serve a critical function in engineering
+education by providing timely, relatable guidance to students
+navigating rigorous coursework, professional development
+pathways, and the non-academic dimensions of engineering
+study [1]. Students are often more likely to seek help from peers
+than from faculty [2], and peer advisors can offer authentic
+perspectives on struggle, resource navigation, and belonging
+that faculty advisors may not be positioned to provide [3].
+Beyond supporting advisees, peer advising roles can also benefit
+advisors themselves through professional growth and deeper
+disciplinary understanding [4].
+Despite these benefits, peer advising programs face a
+persistent structural challenge: because peer advisors are
+typically undergraduate students who serve for one or two
+academic terms before graduating or transitioning out of the
+Supported by NSF Grant No. 2314772. Opinions are those of the authors
+and do not necessarily reflect views of NSF.
+role, programs experience continuous turnover that creates
+recurring training demand. Traditional preparation methods
+such as informal shadowing, role play led by facilitators, or
+minimal structured training are difficult to standardize and
+scale [5]. These approaches often struggle to ensure consistent
+preparation across cohorts, to maintain training quality without
+proportional increases in staff time, and to provide safe practice
+for the diverse student needs that advisors will encounter. This
+challenge is particularly salient for students who experience
+low self-efficacy, uncertainty about help-seeking, or concerns
+about belonging in engineering.
+In many peer-advising programs, preparation relies on
+orientation sessions, informal shadowing, and facilitator-led
+role play. These approaches are valuable but difficult to
+repeat frequently or standardize at scale. PEER HELPER is
+designed as a supplemental practice environment, providing
+repeated scenario exposure and reviewable session artifacts
+that integrate with existing workflows rather than replacing
+human-led training.
+The complexity of effective advising further amplifies the
+training need. Research on help-seeking, defined here as an
+advisee’s intentional effort to obtain guidance or clarification
+in order to navigate the multidimensional demands of a
+degree program, shows that students frequently avoid seeking
+assistance even when struggling, due to barriers such as low
+self-efficacy, fear of judgment, and concerns about belonging
+[2], [6]. Effective peer advisors must recognize these barriers
+and respond with both relational support and structured
+guidance, yet many enter their roles with limited preparation in
+these competencies. Prior work notes that peer-mentor training
+varies widely in structure and dosage, and interactive rehearsal
+with feedback is difficult to provide consistently at scale [1].
+Recent advances in generative AI, particularly large language
+models, offer a promising pathway for scalable rehearsal
+training through realistic dialogue simulation [7]. However,
+applying large language models to mentor training must remain
+intentional and human-centered. The goal is not to replace
+human-led preparation, but to complement it by enabling
+repeatable, low-pressure practice with structured feedback
+and reflection. Responsible deployment also requires design
+choices that support factual alignment with institution-relevant
+resources and reliable performance under variable service
+conditions [8].
+This paper presents PEER HELPER, a training chatbot
+arXiv:2612.06646v1  [cs.CY]  3 Dec 2026
+
+
+designed to address these challenges by translating research
+into a practical training intervention. The system is grounded in
+three complementary foundations. First, self-regulated learning
+(SRL) theory [9] motivates a training flow that supports goal
+setting, strategy selection during practice, and reflection after
+practice. Second, mentoring and advising research informs
+the design of diverse scenarios and student personas that
+expose trainees to different advising demands [3], [4]. Third,
+help-seeking literature motivates conversation strategies that
+foster psychological safety and normalize help-seeking as a
+strength [2], [6].
+PEER HELPER provides role-play training conversations
+with simulated student personas and structured debrief prompts
+to help trainees reflect on their decisions. The design
+operationalizes an advising discourse framework with five
+SRL-inspired talk move categories: Goal Setting and Planning,
+Problem Solving and Critical Thinking, Understanding and
+Clarification, Feedback and Support, and Exploration and
+Reflection, to guide practice and reflection. Technically, the
+system includes automated classification of advisor responses
+into dialogue categories, retrieval-augmented generation using
+institution-relevant advising resources to improve grounding,
+and a fallback layer that supports continuity when model
+availability varies. The tool is intended for onboarding,
+rehearsal before advising shifts, and supplemental practice
+alongside facilitators.
+The contribution of this paper is threefold. First, it presents
+a peer-advisor training system specifically designed for
+engineering education rather than a general advising or tutoring
+chatbot. Second, it integrates persona-based student simulation,
+institutionally grounded retrieval-augmented generation, and
+real-time talk-move classification into one unified training
+workflow. Third, it reports formative evidence from 11
+participants across multiple stakeholder groups, including peer
+advisors, students, staff, and faculty, to identify design strengths
+and refinement priorities before cohort-scale deployment.
+The
+intended
+outcomes
+of
+this
+research-to-practice
+implementation are to examine whether PEER HELPER
+can provide consistent, repeatable practice, support perceived
+preparedness, and reduce variability in training quality across
+cohorts. The remainder of the paper describes related work,
+system design and implementation, assessment methods,
+formative findings, and implications for transferability to similar
+engineering programs.
+II. RELATED WORK
+This work draws on and contributes to four related areas: peer
+mentoring and peer advising training, help-seeking and affective
+barriers that shape advising interactions, self-regulated learning
+as a framework for structuring practice and reflection, and large
+language model-based conversational agents for educational
+support.
+A. Peer mentoring and peer advising training
+Preparation for peer advising roles typically takes one of
+three forms: shadowing an experienced advisor, participating
+in facilitator-led role play, or completing brief orientation
+workshops [1], [3]. Shadowing exposes newcomers to authentic
+interactions but provides limited opportunity for the trainee to
+practice responses or receive targeted feedback. Facilitator-led
+role play allows active rehearsal, yet scheduling constraints
+and facilitator availability make it difficult to offer repeated
+sessions at scale. Orientation workshops can standardize
+foundational knowledge but rarely include the kind of
+interactive, scenario-specific practice that builds relational and
+strategic competencies [4].
+A common consequence is that training quality varies across
+cohorts and sites, particularly in programs with annual turnover
+of the advising workforce. More broadly, data-driven tools
+such as explainable recommender systems have been explored
+to support engineering students’ professional development
+pathways [10], suggesting growing interest in scalable,
+technology-enhanced support within engineering programs.
+Our system extends this direction by targeting the training
+process itself: providing repeatable, scenario-based rehearsal
+with structured feedback that does not require a facilitator to
+be present for every session.
+B. Help-seeking, belonging, and relational barriers
+Help-seeking barriers shape how peer advisors should
+be trained. When advisees experience low self-efficacy or
+belonging uncertainty, they may present as disengaged, vague
+about their concerns, or reluctant to accept guidance [2].
+Advisors who interpret such behavior as a lack of motivation
+rather than affective distress (emotional responses such as
+anxiety, frustration, or diminished confidence that interfere
+with help-seeking) risk responding with purely informational
+strategies that leave underlying barriers unaddressed [6].
+Training tools therefore need to expose advisors to
+these
+dynamics
+in
+a
+controlled
+setting.
+This
+means
+providing simulated interactions where student personas exhibit
+recognizable affective cues (e.g. hesitation, deflection, or
+withdrawal) so that trainees can practice relational moves
+(e.g. normalizing struggle, reducing perceived threat) alongside
+strategic guidance (e.g. clarifying goals, planning next steps).
+In our design, scenario prompts and personas are constructed
+to foreground the relational and strategic challenges that arise
+when advisees are uncertain, anxious, or disengaged.
+C. Self-regulated learning and structured reflection
+SRL provides a well-established framework for organizing
+training around cycles of forethought, performance monitoring,
+and
+reflection
+[9].
+In
+professional
+training
+contexts,
+SRL-informed designs have been shown to help learners
+connect
+in-the-moment
+decisions
+to
+longer-term
+skill
+development by making the learning process itself an object
+of attention [11].
+Several technology-enhanced training environments have
+drawn on SRL principles. For example, intelligent tutoring
+systems that prompt learners to set goals before problem solving
+and review performance afterward. However, SRL-structured
+designs are less common in peer-advising training contexts,
+
+
+where the “performance” phase involves dynamic, multi-turn
+dialogue rather than well-defined problem sets. PEER HELPER
+adapts the SRL cycle to this context: trainees clarify
+goals during persona selection (forethought), monitor their
+communication strategies via real-time talk-move labels during
+practice (performance), and review session-level analytics
+during debrief (reflection). This design is intended to make the
+SRL cycle concrete and observable within the specific demands
+of advising practice.
+D. Large
+language
+model-based
+conversational
+agents,
+grounding, and reliability
+Large language models have enabled conversational systems
+that can simulate dialogue and support interactive practice,
+but their use in education requires attention to accuracy, bias,
+and appropriate human oversight [8]. Recent work has also
+investigated prompting strategies for structured educational
+content generation, highlighting the importance of deliberate
+prompt design when adapting language models to pedagogical
+tasks [12]. Dialogue simulations for training also benefit from
+designs that make interactions both plausible and instructionally
+useful.
+While educational chatbots have been widely explored for
+tutoring, question answering, and general academic support
+[13], fewer systems are designed specifically to train advisors
+through repeated simulated interactions. Recent work in
+counseling education has explored LLM-based virtual clients
+for role-play practice, finding that AI-simulated sessions
+can provide low-pressure, flexible rehearsal environments
+that complement traditional facilitator-led training [14].
+However, these systems are primarily situated in clinical or
+counseling contexts and do not integrate institution-specific
+knowledge with real-time discourse classification. PEER
+HELPER extends this line of work to engineering peer-advisor
+training by combining persona-based simulation, institutionally
+grounded retrieval-augmented generation, real-time talk-move
+classification, and structured debrief analytics.
+Technically, one strategy for improving factual alignment
+is retrieval-augmented generation, which couples a generative
+model with retrieval from an external knowledge base [15]. For
+role play agents, research on agent architectures highlights the
+value of explicit memory, reflection, and planning mechanisms
+for sustaining coherent behavior over time [16]. Motivated
+by these themes, our system integrates retrieval-augmented
+generation using institution-relevant resources to improve
+grounding and employs layered fallback strategies to maintain
+service continuity when model availability varies.
+III. SYSTEM DESIGN AND TRAINING WORKFLOW
+PEER HELPER is a web application for scalable peer-advisor
+training through scenario-based role play with AI-simulated
+student personas (Figure 1). The design is training-first: the
+learner workflow defines the experience, and the technical
+architecture is organized to support each workflow phase.
+PEER HELPER builds on a prior automated discourse
+analysis framework for peer-advising interactions, including
+the talk-move taxonomy and session-level analytics used for
+feedback and reflection [17].
+A. Training Workflow: SRL-Inspired Cycle
+The training experience follows a three-phase, SRL-inspired
+cycle (Figure 2): Setup, Practice, and Debrief. Rather than
+relying on open-ended chat alone, this structure is intended to
+support planning through persona context, strategy monitoring
+during interaction via lightweight feedback, and post-session
+reflection through analytics.
+1) Setup Phase: Trainees begin by selecting one of four
+student personas: Alpha, Beta, Delta, or Echo. These personas
+are used as training prototypes rather than fixed labels for real
+students; any individual may exhibit characteristics of multiple
+personas across contexts, and advisors are trained to attend to
+behavioral signals rather than assign permanent categories.
+The personas were empirically derived from prior analysis
+of
+the
+Engineering
+Student
+Profile
+Survey
+(ESPS),
+a
+26-item instrument developed for proactive advising research
+[18] and administered to 306 undergraduate engineering
+students across three semesters. The ESPS measured two
+dimensions: non-cognitive attributes (self-efficacy, engineering
+identity, belonging, future perspective, and instrumentality) and
+help-seeking behaviors (instrumental, executive, threat, and
+avoidance). Latent class analysis, supported by exploratory
+factor analysis and hierarchical cluster analysis, identified a
+four-class solution with 84% correct classification probability.
+The four personas differ systematically across these
+dimensions. Alpha (“Conflicted Developers,” 17–37%) presents
+fragile
+engineering
+identity
+with
+elevated
+help-seeking
+anxiety. Beta (“At-Risk Strugglers,” 18–26%) shows low
+self-efficacy, identity, and belonging despite comparatively
+healthy help-seeking. Delta (“Growth-Oriented Learners,”
+23–32%) has moderate-to-high identity and belonging but treats
+help-seeking as autonomy-threatening. Echo (“Engineering
+Stars,” 30–42%) demonstrates high non-cognitive scores and
+proactive help-seeking.
+Table I summarizes how each persona is operationalized in
+PEER HELPER. During setup, the selected persona initializes
+the simulated student’s behavioral profile, including affective
+cues, help-seeking tendency, and likely underlying barrier.
+This enables trainees to plan an initial advising stance before
+entering the conversation, and allows trainees to start new
+sessions quickly and repeat practice with minimal overhead.
+2) Practice Phase: Trainees engage in multi-turn dialogue
+with an AI-simulated student. For each turn, two processes
+execute to support practice:
+a) Intent (talk-move) classification: A RoBERTa-based
+classifier, fine-tuned on peer-mentoring dialogue [17], assigns a
+talk-move label to each turn, including both advisor messages
+and AI-simulated student replies. Labels map to five categories
+(Goal Setting and Planning, Problem Solving and Critical
+Thinking, Understanding and Clarification, Feedback and
+Support, and Exploration and Reflection) and are displayed
+with a confidence score as an intent badge (e.g., “Understanding
+& Clarification – 0.92”).
+
+
+TABLE I
+STUDENT PERSONAS OPERATIONALIZED IN PEER HELPER, DERIVED
+FROM LATENT CLASS ANALYSIS OF n = 306 ENGINEERING STUDENTS.
+Persona
+Simulated student behavior in PEER HELPER
+Alpha
+Conflicted Developers. May engage readily but doubt
+competence or fit; responses foreground identity uncertainty
+and confidence calibration.
+Beta
+At-Risk Strugglers. Foregrounds anxiety and low confidence;
+safety and belonging come before planning.
+Delta
+Growth-Oriented Learners. Resists directive input; engages
+more readily when support is framed as optional and
+autonomy-respecting.
+Echo
+Engineering Stars. Seeks challenge and long-term goals;
+routine affirmation is insufficient for this group.
+b) Persona-consistent response generation: The system
+generates a simulated student response conditioned on the
+selected persona profile, conversation history, and, when
+enabled, institution-relevant retrieved resources. The persona
+profile specifies the student’s affective cues, help-seeking
+tendency, and likely underlying barrier, drawing on the
+empirically derived persona descriptions. The simulated student
+may therefore display persona-consistent hesitation, deflection,
+overconfidence, or expressed uncertainty rather than simply
+answering the advisor’s questions. For example, a Beta persona
+may respond with vague or self-doubting language until the
+advisor establishes psychological safety, whereas a Delta
+persona may resist directive suggestions while engaging more
+readily when support is framed as optional optimization.
+Real-time labeling provides immediate, formative feedback
+on observable communication patterns (Figure 3) and helps
+trainees build shared vocabulary for reflection [19]. Throughout
+practice, the system records turn-level artifacts (advisor and
+student turns, predicted labels, confidence scores, retrieval
+usage, and generation routes) to enable post-session analytics
+and evaluation.
+3) Debrief Phase: Upon session completion, the debrief
+panel summarizes conversation-level analytics to support
+reflection (Figure 4). Two statistical views are provided: (1)
+Talk-Move Distribution, the frequency of each talk-move
+category across the session; and (2) Transition Pattern Analysis,
+how the advisor moves between talk-move categories over
+time. In addition, the system generates a brief AI-generated
+session summary that synthesizes the student’s main concerns,
+the advisor’s strategy patterns, and specific suggestions for
+improvement into a short narrative, labeled as a reflection
+prompt for trainees to evaluate with their own judgment.
+Together, these views provide an evidence basis for trainees and
+program staff to review strategy balance and identify specific
+targets for improvement [11].
+B. Technical Architecture Supporting Training Workflow
+The technical architecture (Figure 5) is designed to
+reliably support each workflow phase. Setup requires session
+initialization and persona configuration. Practice requires
+low-latency classification and contextually appropriate response
+Fig. 1. PEER HELPER welcome page introducing the training chatbot and
+its basic use.
+generation. Debrief requires session data aggregation and
+analytics computation. The architecture thus enables rather
+than drives the pedagogical cycle.
+1) Turn Processing: Intent Classification and Persona
+Management: Each turn triggers two parallel functions: intent
+labeling and persona-state tracking.
+a) Intent classification and deployment modes: The
+talk-move classifier is implemented as a RoBERTa-based
+transformer fine-tuned on peer-mentoring dialogue. To support
+deployment flexibility, the system provides two inference
+modes: (i) local model loading where the RoBERTa checkpoint
+is loaded into the application runtime for low-latency inference
+when memory permits, and (ii) the HuggingFace Inference API
+when local loading is unavailable due to resource constraints.
+If transformer-based inference fails, the system falls back
+to a keyword-based classifier to preserve real-time labeling.
+When evidence is weak or ambiguous, the system incorporates
+recent-turn intent distribution (history-weighted handling) to
+stabilize predictions and reduce oscillations.
+b) Persona state manager: The persona state manager
+maintains consistent simulated-student behavior across turns
+by tracking conversation context, emotional tone cues, and
+help-seeking tendencies associated with the selected persona.
+This state is used to constrain and shape student responses
+so that multi-turn dialogue remains aligned with the persona
+profile rather than drifting toward generic chatbot interaction.
+2) Retrieval-Augmented Generation and Grounding: When
+enabled, retrieval-augmented generation (RAG) combines two
+complementary retrieval strategies: a local knowledge base for
+static advising resources and real-time web retrieval for current
+institutional information.
+a) Local knowledge base: Semantic similarity search
+(SentenceTransformers) over structured knowledge sources
+curated from hand-authored advising guidance documents
+(covering
+communication
+strategies,
+academic
+planning,
+and career support), program-specific FAQs, scenario-based
+advising content, and content retrieved from the institutional
+department website including degree requirements, course
+offerings, academic policies, and student resources. These
+
+
+Fig. 2. Training workflow: three-phase SRL-inspired cycle of Setup, Practice, and Debrief.
+Fig. 3. Practice interface with talk-move badges and confidence scores.
+Fig. 4.
+Debrief panel showing AI-generated session summary, talk-move
+distributions, and question-answer pair analysis.
+sources are loaded as structured JSON and retrieved via
+keyword-based search to provide contextually relevant advising
+information and example dialogue patterns used to maintain
+pedagogical realism.
+b) Real-time web retrieval: Keyword-triggered retrieval
+from an institutional department website for policy- and
+resource-related questions where information currency is
+important.
+Retrieved passages are ranked, merged, and deduplicated to
+form compact context blocks injected into generation prompts.
+This grounding is intended to reduce hallucination and improve
+institutional relevance.
+3) Response Generation with Model Routing and Fallback:
+Student responses are generated via an institution-hosted LLM
+gateway accessed through an OpenAI-compatible client. To
+improve reliability when model availability varies, the system
+uses a ranked routing strategy.
+a) Primary routing: Attempt generation using preferred
+models (e.g., Llama-family, Gemma-family, Mistral-family)
+ranked by latency and reliability.
+b) Automatic retry: If a model fails due to retriable errors,
+route to the next model in the ranked list.
+c) Template fallback: If all LLM routes fail, activate
+a heuristic recovery module that selects a persona-matched
+template reply based on the semantic content of the
+advisor message (e.g., encouragement, clarification, planning,
+exploration).
+This layered design maintains workflow continuity even
+under transient infrastructure failures, preserving the practice
+flow state critical to effective learning.
+4) Prompt Construction and Context Management: Each
+generation prompt combines: (1) the current advisor message,
+(2) persona constraints (tone, behavioral cues, and scenario
+boundaries), (3) retrieved context snippets (when enabled), and
+(4) selected conversation history via smart history selection.
+Rather than including a fixed number of past turns, this strategy
+prioritizes the most relevant recent messages up to a configured
+limit, reducing prompt length while preserving coherence in
+
+
+longer sessions.
+5) Session Logging and Analytics: All conversation data
+(advisor and student turns, classifications, confidence scores)
+flows to a centralized session log. Post-session, the analysis
+module computes talk-move distributions and transition patterns
+for visualization in the debrief panel.
+C. System Deployment and Usability
+PEER HELPER is deployed as a cloud-based web application
+requiring no authentication, minimizing adoption barriers for
+pilot testing and evaluation. The onboarding interface (Figure 1)
+provides a transparent entry point for persona selection and
+session start, and displays readiness indicators for key services
+(e.g., generation client initialized, classifier ready).
+The interface supports the full training loop with minimal
+cognitive overhead: Setup displays persona descriptions;
+Practice shows multi-turn dialogue with real-time talk-move
+badges; Debrief presents conversation-level analytics for
+reflection. Visible status indicators help users understand
+whether the system is ready to run the session, supporting
+adoption in peer-advising programs where trainees have limited
+time for tool familiarization.
+IV. METHOD OF ASSESSMENT
+This section reports a formative evaluation of PEER
+HELPER based on user feedback. The goal was to examine
+feasibility, usability, and perceived pedagogical value, and to
+collect actionable feedback to guide iterative refinement.
+A. Participants and Context
+We collected feedback from eleven respondents (n = 11)
+representing diverse stakeholder perspectives: peer advisors
+(n = 6), students (n = 3), staff (n = 1), and faculty (n = 1).
+Respondents self-identified their role via the feedback form.
+This formative assessment was conducted in a real-world
+exploratory setting (demonstration sessions and independent
+trial use) rather than a controlled laboratory study. To reduce
+speculative or outdated ratings, the feedback form included a
+recency check: respondents who had not used the tool within
+the last seven days were instructed to discontinue the survey.
+Peer advisors were recruited from the MAE Peer Advisor
+Meeting and completed the survey following a structured
+demonstration session. The sample includes both the intended
+end-user group (peer advisors) and broader stakeholders,
+enabling feedback on both advising-specific utility and general
+usability.
+B. Assessment Instrument: Post-Use Feedback Form
+We administered a brief post-use survey titled “PEER
+HELPER Training Chatbot – Short Feedback Form” to capture
+perceived usability, scenario realism, training value, feedback
+quality, and improvement priorities. The instrument contains
+four parts:
+a) Section A: Background: Respondents reported their
+role (peer advisor/mentor, student, faculty/staff, or other),
+approximate time spent using the tool (<5 min, 5–10 min,
+10–20 min, 20–30 min, >30 min), and whether they had used
+the tool within the last seven days.
+b) Section B: Likert-scale ratings (1–5): Using a 5-point
+agreement scale (1 = strongly disagree, 5 = strongly agree),
+respondents rated six statements assessing: ease of use,
+scenario realism, perceived practice value, usefulness of
+feedback/reflection features, clarity of the training flow
+(scenario →conversation →reflection), and willingness to
+recommend the tool for peer-advisor training.
+c) Section C: Open-ended feedback:
+Two prompts
+collected qualitative input: (C1) the most helpful part of the
+tool and (C2) one improvement to prioritize first.
+d) Section D: Peer-advisor block:
+For respondents
+identifying as peer advisors/mentors, the form includes
+perceived
+preparedness
+(1–5),
+willingness
+to
+reuse
+(Yes/Maybe/No), and an explanation for Maybe/No.
+C. Procedure
+Participants used PEER HELPER in a brief exploratory
+session. They selected a student persona, started a practice
+session, conducted a short multi-turn role play by typing
+advisor responses, and then ended the session to view the
+debrief panel. During practice, the interface displayed real-time
+talk-move labels with confidence scores as intent badges
+alongside the dialogue transcript (Figure 3). Upon session
+completion, the debrief panel presented an AI-generated session
+summary, talk-move distributions, and question-answer pair
+analysis (Figure 4). Sessions typically lasted 10–20 minutes.
+Immediately after use, respondents completed the feedback
+form online (approximately 5–10 minutes).
+D. Data Analysis
+Given the formative sample size (n = 11), analysis focused
+on descriptive summaries and actionable themes rather than
+inferential testing.
+a) Likert items: For each rating item (B1–B6), we report
+summary statistics (median and mean). We highlight items with
+consistently high agreement versus items with more variability.
+b) Open-ended items: Responses to C1 and C2 were
+reviewed using lightweight thematic coding. The analyst
+iteratively read and grouped responses to identify recurring
+themes related to perceived value and prioritized improvement
+needs. The goal was to extract actionable refinement targets
+rather than to estimate population parameters.
+E. Validity and Limitations
+This study is formative rather than summative and is intended
+to guide tool refinement, not to establish causal training impact.
+The sample (n = 11) limits generalizability, and respondents
+who volunteered for early testing may hold more favorable
+attitudes than typical trainees. Additionally, the feedback form
+captures subjective perceptions (e.g., ease of use and perceived
+value) rather than objective measures of learning or skill
+transfer.
+
+
+Fig. 5. Technical architecture of PEER HELPER showing the runtime pipeline from turn processing to session-level analytics.
+TABLE II
+POST-USE LIKERT RATINGS (1–5). MEDIAN AND MEAN FOR EACH ITEM.
+Item
+n
+Median
+Mean
+Ease of use
+10
+5.0
+4.70
+Scenario realism
+11
+4.0
+4.00
+Perceived practice value
+11
+5.0
+4.64
+Usefulness of feedback/reflection features
+11
+4.0
+4.36
+Clarity of the training flow (scenario →
+conversation →reflection)
+11
+5.0
+4.73
+Likelihood of recommending the tool
+11
+5.0
+4.45
+F. Ethics and Data Governance
+Feedback was collected using minimal-risk procedures
+without requesting identifying information. Future cohort-scale
+studies will include formal consent and institutional ethics
+determination, including governance for any stored interaction
+logs.
+V. RESULTS
+We report formative findings from eleven respondents
+(n = 11), including six peer advisors, to characterize perceived
+usability, training value, and improvement priorities for PEER
+HELPER. Given the sample size, results are descriptive and
+intended to guide iterative design rather than establish statistical
+generalizations.
+A. Post-use ratings
+Across the six Likert items (1–5, strongly disagree to
+strongly agree), respondents reported positive perceptions of
+usability and training value. Table II summarizes item-level
+means and medians. Four items achieved median ratings of
+5.0, with ease of use (M = 4.70) and training flow clarity
+(M = 4.73) receiving the strongest endorsement. Scenario
+realism received the lowest mean (M = 4.00, median = 4.0),
+with the widest variability (range 2–5), suggesting that while
+most respondents found the simulated interactions plausible,
+peer advisors with direct advising experience identified gaps
+in conversational naturalness. Feedback/reflection usefulness
+(M = 4.36, median = 4.0) also indicated an opportunity to
+enhance label interpretability. Figure 4 shows the debrief
+analytics view displayed after each practice session.
+Among the six peer advisors who completed Section D,
+perceived preparedness received a mean of 3.67 (median = 3.5,
+range 3–5), and five of six indicated willingness to reuse
+the tool. The moderate preparedness scores may reflect that
+several respondents already had multiple semesters of advising
+experience, reducing the perceived incremental impact of
+additional practice. These ratings also reflect the absence of a
+pre-training baseline, which would be needed to quantify skill
+gains attributable to PEER HELPER specifically.
+B. Qualitative themes: valued features
+Ten of eleven respondents provided open-ended feedback.
+Responses to “What was the most helpful part of the tool?”
+revealed four recurring themes.
+a) Theme 1: Real-time talk-move labels make strategies
+visible (3 of 10): Three respondents emphasized that real-time
+talk-move badges were central to the system’s value because
+they transform implicit communication patterns into observable,
+immediate feedback. One described the badges as “the soul
+of the system” because they made communication strategies
+visible during the conversation. Another noted that real-time
+labels combined with debrief-level statistics made practice
+sessions feel structured rather than informal, producing
+reviewable evidence of communication behavior. A third valued
+the real-time feedback for making communication patterns
+immediately visible during practice. This convergence suggests
+that in-the-moment labeling supports metacognitive monitoring
+during active practice.
+b) Theme 2: Low-stakes practice environment (3 of 10):
+Three respondents, primarily peer advisors, valued the ability to
+
+
+simulate advising conversations without real consequences. One
+wrote that it provided “good practice to simulate talking to
+a student in a low stakes environment,” and another noted
+the scenarios felt “very realistic and similar to real life
+conversations I have already had with students during my
+peer advising hours.”
+c) Theme 3: AI-generated feedback and conversation
+analysis (2 of 10):
+Two respondents explicitly praised
+the end-of-session AI-generated summary and per-response
+feedback. One appreciated specific coaching feedback such as
+“gave good ideas and reassurance but a solid action plan would
+have been perfect,” while another found the response quality
+scoring insightful for self-evaluation.
+d) Theme 4: Persona variety supports diverse practice
+(2 of 10): Two respondents highlighted the value of having
+different student persona types (Alpha, Beta, Delta, Echo) to
+practice with, reflecting the real diversity of students they
+encounter in advising.
+C. Refinement priorities
+Ten of eleven respondents provided concrete suggestions for
+iterative improvement. Four priorities emerged:
+a) Priority 1: Conversation looping and repetitive
+responses (4 of 10): Four respondents reported that the
+student persona would repeat nearly the same response with
+slightly different wording across consecutive turns, regardless
+of the advisor’s input. One respondent specifically noted this
+pattern with the Alpha and Beta personas. This was the most
+consistently reported technical issue and points to a limitation
+in the response generation pipeline’s ability to advance the
+conversation when the advisor’s message resolves the student’s
+stated concern.
+b) Priority 2: Feedback interpretability and actionability
+(2 of 10): Two respondents independently identified the need
+for more interpretable and actionable feedback. One suggested
+improving explainability by attaching brief definitions or hover
+tooltips to talk-move badges and debrief elements, noting that
+this would “significantly reduce cognitive load for new users
+and make labels function more as training guidance rather than
+just classification results.” Another suggested providing specific
+improvement suggestions after each advisor’s turn, shifting
+feedback from classification toward actionable coaching.
+c) Priority 3: Student persona naturalness (2 of 10): Two
+respondents noted that the simulated student communicates
+in too structured and articulate a manner, while real students
+are often vague, confused, or indirect. One noted the tone
+felt “a little formal,” and another suggested simulating more
+realistic resistance rather than immediate agreement. This
+priority aligns with the lower scenario realism ratings observed
+in the quantitative data.
+d) Priority 4: Additional feature requests: Individual
+respondents suggested strategy-aware alerts that provide
+real-time coaching when advisor strategies appear mismatched
+to the student’s affective state (1 of 10), session history and
+export for longitudinal progress tracking (1 of 10), and voice
+input to better reflect verbal advising interactions (1 of 10).
+VI. DISCUSSION AND IMPLICATIONS
+This section interprets the formative findings and considers
+implications for peer-advisor training design, implementation,
+and evaluation.
+A. Why Real-Time Talk-Move Feedback Matters
+Three of ten respondents who provided open-ended feedback
+emphasized the value of making advising strategies observable
+during the conversation. This aligns with learning science
+on feedback effectiveness: powerful feedback is specific,
+timely, and actionable [19]. PEER HELPER’s real-time
+talk-move badges provide behavior-level signals during practice,
+supporting metacognitive monitoring, a core mechanism in
+self-regulated learning [9]. In peer-advisor training contexts
+where facilitator time is limited, lightweight in-the-moment
+cues can provide scalable support for deliberate practice rather
+than open-ended chat.
+B. Clarity of the SRL-Inspired Workflow as an Adoption
+Enabler
+Training
+flow
+clarity
+received
+one
+of
+the
+highest
+ratings (M = 4.73, median = 5.0), suggesting that the
+Setup–Practice–Debrief loop is intuitive for both peer advisors
+and broader stakeholders. A repeatable loop lowers onboarding
+overhead and supports repeated rehearsal without extensive
+facilitator staging. This structure also mirrors an SRL cycle
+(intention setting, performance with feedback, and reflection),
+which supports durable learning and skill internalization [11].
+C. Scenario Realism as the Primary Improvement Target
+Scenario realism received the lowest mean rating (M = 4.00)
+and widest variability, driven by two related issues identified
+in the qualitative data: conversation looping and overly
+formal student responses. Peer advisors with direct experience
+were particularly attuned to these gaps. Addressing response
+repetition likely requires improvements to the response
+generation pipeline (e.g., conversation-state tracking to advance
+dialogue when the advisor resolves the student’s concern), while
+improving naturalness involves adjusting persona framing to
+produce more hesitant, indirect, and contextually varied student
+language. These findings suggest that realism is not primarily
+a content issue but a conversational dynamics issue.
+D. Interpretability and Actionability as the Next Bottleneck
+Feedback utility received a median rating of 4.0 (M = 4.36),
+suggesting that classification alone is insufficient for training.
+Users need support in interpreting what labels imply and how
+to adjust strategy. Suggestions such as brief badge tooltips and
+optional strategy-aware nudges indicate a shift from monitoring
+to coaching. Making the conceptual model explicit through
+short definitions and examples can help novices interpret
+labels and select appropriate strategies, promoting deeper
+processing from feedback [20]. Importantly, such enhancements
+should remain lightweight and dismissible to preserve trainee
+autonomy and avoid interrupting practice flow.
+
+
+E. Design Considerations for Human-Centered Implementation
+PEER HELPER is not intended to replace facilitator-led
+coaching. Rather, it can supplement training by increasing
+practice
+frequency,
+standardizing
+exposure
+to
+common
+scenarios,
+and
+producing
+artifacts
+(logs
+and
+analytics)
+that support facilitator-guided debriefs. At the same time,
+LLM-enabled role play introduces risks (e.g., overconfidence
+in automated feedback, persona stereotyping, and errors in
+institution-specific information). Human-centered deployment,
+therefore, benefits from clear framing (practice tool, not policy
+authority), transparent grounding strategies, and thoughtful
+governance of conversation logs (privacy, retention, and access).
+F. Implications for Evaluation and Deployment
+These formative results motivate continued evaluation that
+moves beyond perceived usefulness to measurable behavioral
+outcomes. The inclusion of peer advisors in this assessment
+provides initial evidence of feasibility with the target user group,
+and the moderate preparedness scores (M = 3.67) suggest
+the tool may be most impactful for newer advisors entering
+training. Interaction logs enable quantification of (i) talk-move
+distributions and diversity over repeated sessions, (ii) transition
+patterns and responsiveness to simulated student needs, and (iii)
+alignment between trainee strategies and practice goals over
+time. Surveys can complement logs with perceived preparedness
+and self-efficacy measures, supporting future studies connecting
+chatbot rehearsal to observable advising behavior.
+VII. LIMITATIONS AND FUTURE WORK
+This assessment has several limitations. First, the sample
+(n
+=
+11) limits generalizability, and respondents who
+volunteered for early testing may hold more favorable
+attitudes than typical trainees. Second, the instrument captures
+self-reported perceptions rather than objective measures of
+advising skill or transfer to authentic contexts. Third, the tool’s
+perceived impact may vary with prior advising experience;
+future evaluations should examine differences between novice
+and experienced advisors. Fourth, the RAG component relies
+on institution-specific knowledge sources requiring ongoing
+curation; generalizability to other programs would require
+adaptation to local advising contexts and institutional policies.
+VIII. CONCLUSION
+This paper presented PEER HELPER, an AI-enabled
+role-play system designed to provide scalable peer-advisor
+training through structured rehearsal, real-time talk-move
+feedback, and post-session reflection. Formative results from
+eleven respondents, including six peer advisors, indicate
+positive perceived usability and training value. Ease of use
+and training flow clarity received the strongest endorsement,
+while scenario realism emerged as the primary improvement
+target, driven by conversation looping and overly formal student
+responses. Stakeholder-identified priorities (reducing response
+repetition, improving feedback interpretability, enhancing
+persona naturalness, and supporting session history) provide a
+concrete, evidence-based roadmap for iterative refinement.
+REFERENCES
+[1] S. Gershenfeld, “A review of undergraduate mentoring programs,” Review
+of Educational Research, vol. 84, no. 3, pp. 365–391, 2014.
+[2] R. S. Newman, “What do i need to do to succeed...when i don’t
+understand what i am doing? Developmental influences on students’
+adaptive help-seeking,” Theory Into Practice, vol. 41, no. 2, pp. 109–116,
+2002.
+[3] G. Crisp and I. Cruz, “Mentoring college students: A critical review of
+the literature between 1990 and 2007,” Research in Higher Education,
+vol. 50, no. 6, pp. 525–545, 2009.
+[4] J. W. Colvin and M. Ashman, “Roles, risks, and benefits of peer mentoring
+relationships in higher education,” Mentoring & Tutoring: Partnership
+in Learning, vol. 18, no. 2, pp. 121–134, 2010.
+[5] S. U. Abeywardana, S. Velasco, N. Hall, J. Dillon, and C.-A. Chun,
+“Near-peer mentoring in an undergraduate research training program at a
+large master’s comprehensive institution: The case of csulb build,” UI
+journal, vol. 11, no. 1, p. 12477, 2020.
+[6] S. A. Karabenick and M. H. Dembo, “Understanding and facilitating
+self-regulated help seeking,” New Directions for Teaching and Learning,
+no. 126, pp. 33–43, 2011.
+[7] E. Mollick and L. Mollick, “Assigning ai: Seven approaches for students,
+with prompts,” arXiv preprint arXiv:2306.10052, 2023.
+[8] E. Kasneci, M. S”ollner et al., “ChatGPT for good? on opportunities
+and challenges of large language models for education,” Learning and
+Individual Differences, vol. 103, p. 102274, 2023.
+[9] B. J. Zimmerman, “Becoming a self-regulated learner: An overview,”
+Theory Into Practice, vol. 41, no. 2, pp. 64–70, 2002.
+[10] W. Hwang, H. Li, A. P. Aguinalde, Y. Zhang, J. Shin, K. Crippen, and
+B. Carroll, “Building explainable recommender system for engineering
+students work-integrated learning (wil),” in Proceedings of the 18th
+International Conference on Educational Data Mining, 2025, pp.
+549–553.
+[11] J. D. Bransford, A. L. Brown, and R. R. Cocking, Eds., How People
+Learn: Brain, Mind, Experience, and School.
+Washington, DC: National
+Academy Press, 2000.
+[12] M. Amini, B. Ahmadi, X. Xiong, Y. Zhang, and C. Qiao, “Prompting
+strategies for language model-based item generation in k-12 education:
+Bridging the gap between small and large language models,” arXiv
+preprint arXiv:2508.20217, 2025.
+[13] M. A. Kuhail, N. Alturki, S. Alramlawi, and K. Alhejori, “Interacting with
+educational chatbots: A systematic review,” Education and Information
+Technologies, vol. 28, no. 1, pp. 973–1018, 2023.
+[14] M. Akkurt, R. Maurya, and T. Brown, “Learning through simulation:
+Counselor trainees’ interactions with chatgpt as a client,” Behavioral
+Sciences, vol. 15, no. 12, p. 1660, 2025.
+[15] P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal,
+H. K”uttler, M. Lewis, W. Yih, T. Rockt”aschel, S. Riedel, and D. Kiela,
+“Retrieval-augmented generation for knowledge-intensive NLP tasks,” in
+Advances in Neural Information Processing Systems, 2020.
+[16] J. S. Park, J. C. O’Brien, C. J. Cai, M. R. Morris, P. Liang, and M. S.
+Bernstein, “Generative agents: Interactive simulacra of human behavior,”
+in Proceedings of the 36th Annual ACM Symposium on User Interface
+Software and Technology (UIST), 2023.
+[17] Y. Zhang, B. F. Carroll, J. Shin, and K. J. Crippen, “Peer helper
+(peer engagement for effective reflection, holistic engineering learning,
+planning, and encouraging reflection) automated discourse analysis
+framework,” in 2025 ASEE Annual Conference & Exposition.
+Montreal,
+Quebec, Canada: ASEE Conferences, Jun. 2025, paper 57031.
+[18] K. West, B. F. Carroll, J. Shin, and K. J. Crippen, “Towards a survey
+instrument for use in proactive advising,” in 2024 ASEE Annual
+Conference & Exposition, 2024.
+[19] J. Hattie and H. Timperley, “The power of feedback,” Review of
+Educational Research, vol. 77, no. 1, pp. 81–112, 2007.
+[20] M. T. H. Chi, “Active-constructive-interactive: A conceptual framework
+for differentiating learning activities,” Topics in Cognitive Science, vol. 1,
+no. 1, pp. 73–105, 2009.
