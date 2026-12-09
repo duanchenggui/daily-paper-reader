@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-08</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-09</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 4 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 11 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
     <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
     <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>3</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>1</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>8</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-08 07:04:13 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-09 04:35:17 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,9 +69,9 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今日完成4篇文献筛选，精读3篇、速读1篇，重点关注AI生成内容的质量评估与教育场景应用。</p>
-<p>最值得看的是两篇：ChatGPT生成词典例句的评估框架（9.0分）和可扩展的同伴导师培训聊天机器人PEER HELPER（8.0分）；前者提供质量标尺，后者给出工程教育中的落地样例。</p>
-<p>普通读者可先读9.0分的例句评估框架，掌握“先定标准、再评生成内容”的思路，再对照PEER HELPER看聊天机器人如何用于培训。</p>
+<p>今日筛完11篇AI教育论文：精读3篇、速读8篇，焦点落在RAG找资源与个性化学习路径。</p>
+<p>最值得看的是9.0分的EduRAG（用检索增强聊天机器人发现开放教育资源）和8.0分的“自校正离散扩散+教学法引导”学习路径推荐；速读里可顺带关注7.0分的相关性饱和场景个性化重排。</p>
+<p>普通读者可先读EduRAG了解怎么找开放课程资源，再按“学习目标→路径推荐→结果重排”的顺序看后两篇。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -83,7 +83,7 @@
     <strong class="dpr-home-dashboard-count">3 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Towards Updated Standards for Dictionary Examples for English Learners: An Evaluation Framework for ChatGPT-Generated Illustrative Sentences">Towards Updated Standards for Dictionary Examples for English Learners: An Evaluation Framework for ChatGPT-Generated Illustrative Sentences</span></li><li><span class="dpr-home-dashboard-paper-title" title="The PEER HELPER Training Chatbot for Scalable Peer Advisor Training in Engineering Programs">The PEER HELPER Training Chatbot for Scalable Peer Advisor Training in Engineering Programs</span></li><li><span class="dpr-home-dashboard-paper-title" title="Interpretable Exercise Recommendation through Stochastic Control">Interpretable Exercise Recommendation through Stochastic Control</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="EduRAG: A Retrieval-Augmented Chatbot for Open Educational Resource Discovery">EduRAG: A Retrieval-Augmented Chatbot for Open Educational Resource Discovery</span></li><li><span class="dpr-home-dashboard-paper-title" title="Learning Path Recommendation via Self-Corrective Discrete Diffusion with Pedagogically Aware Guidance">Learning Path Recommendation via Self-Corrective Discrete Diffusion with Pedagogically Aware Guidance</span></li><li><span class="dpr-home-dashboard-paper-title" title="Assessment of Pre-Service Teachers in Higher Education: Process-Product Evidence Under Generative AI">Assessment of Pre-Service Teachers in Higher Education: Process-Product Evidence Under Generative AI</span></li></ul>
   </div>
   <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>3</strong></span></div>
 </section>
@@ -93,12 +93,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">1 篇</strong>
+    <strong class="dpr-home-dashboard-count">8 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Misconceptions in CS Students&#x27; Mental Models of AI Code Completion Tools">Misconceptions in CS Students&#x27; Mental Models of AI Code Completion Tools</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Breaking the Tie: Personalized Reranking for Relevance-Saturated Educational User-Generated Content Search">Breaking the Tie: Personalized Reranking for Relevance-Saturated Educational User-Generated Content Search</span></li><li><span class="dpr-home-dashboard-paper-title" title="UDGames v1: Verifying the Grammar of User and LLM-Generated Text with Universal Dependencies for Low-Resource Language-Learning Games">UDGames v1: Verifying the Grammar of User and LLM-Generated Text with Universal Dependencies for Low-Resource Language-Learning Games</span></li><li><span class="dpr-home-dashboard-paper-title" title="Tool Competence and Judgement -- Critical Thinking as an Educational Goal in the Age of AI">Tool Competence and Judgement -- Critical Thinking as an Educational Goal in the Age of AI</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>8</strong></span></div>
 </section>
 </div>
 

@@ -1,0 +1,558 @@
+Title: The Decodability Assessment Benchmark: Can Language Models Identify the Words a Learner Cannot Yet Read?
+
+URL Source: https://arxiv.org/pdf/2612.11601v1
+
+Published Time: Tue, 08 Dec 2026 07:04:43 GMT
+
+Number of Pages: 22
+
+Markdown Content:
+# The Decodability Assessment Benchmark: Can Language Models Identify the Words a Learner Cannot Yet Read? 
+
+Moritz Boos ∗
+
+Fab AI 
+
+moritz.boos@fab-ai.org 
+
+Elena Mwangi ∗
+
+IDinsight 
+
+elena.mwangi@idinsight.org 
+
+Suzin You ∗
+
+IDinsight 
+
+suzin.you@idinsight.org 
+
+Maxime Lelièvre 
+
+Fab AI 
+
+maxime.lelievre@fab-ai.org 
+
+Justin Vasselli 
+
+Fab AI 
+
+justin.vasselli@fab-ai.org 
+
+Tobias Murray 
+
+Fab AI 
+
+tobias.murray@fab-ai.org 
+
+Eric Dodge 
+
+IDinsight 
+
+eric.dodge@idinsight.org 
+
+Oliver G. B. Garrod 
+
+Fab AI 
+
+oliver.garrod@fab-ai.org 
+
+Abstract 
+
+Early literacy depends on children reading text they can sound out using what they have been taught. Text like this is called decodable. It is abundant in English but scarce in Kiswahili and many other languages used in low- and middle-income countries. Generating decodable text with AI requires a model to judge, for a given learner, which words that learner can and cannot yet decode. The Decodability Assessment benchmark measures this capability. Each benchmark item pairs a text with a learner’s knowledge profile, and the model must list every word in the text that the learner cannot yet decode. The correct answers come from a deterministic decodability tool that encodes rules developed with foundational literacy experts, created to align with existing scope and sequence resources for each language. We evaluated models on 991 English and 1,000 Kiswahili items and report the 45 English and 49 Kiswahili models. We score models by adjusted balanced accuracy (0 = chance, 100 = perfect). The ten best cloud models score between 94.5 and 98.8 in English and between 94.2 and 96.3 in Kiswahili. Models small enough to run on a phone or tablet score at most 35.3 in English and 43.4 in Kiswahili, and most score below 15. The best cloud models are well calibrated to how many words in a text are non-decodable. Mobile and tablet models fail broadly: across difficulty levels, word lengths, and word types, they cannot reliably separate non-decodable from decodable words. 
+
+1 Introduction 
+
+Early literacy depends on children reading text they can actually sound out: text matched to what they have been taught, neither too easy nor too hard [2,3]. Text like this is called decodable : every 
+
+> ∗Equal contribution. arXiv:2612.11601v1 [cs.CL] 7 Dec 2026
+
+word in it uses only letter-sound correspondences the child has already been taught. Decodable text is abundant in English and well aligned to curricula. It is scarce in many other languages, particularly in low- and middle-income countries [1]. EdTech developers report this scarcity as a concrete bottleneck: it confines read-along tools to the contexts where decodable material already exists, which are largely not the contexts where the need is greatest. AI-generated material is a plausible route out of this. It works in the lowest-resource settings too, because generated text can be printed on paper where no device is available. However, current LLMs struggle with the task, and the market will not fix this on its own. While there is a commercial incentive to improve material generation in English and for Western markets, but much less for the low-resource languages in which the most disadvantaged children first learn to read [4]. Benchmarks are the mechanism for creating that incentive. They have shaped AI development trajectories before, most visibly in programming, by giving developers a tractable target to optimise against. The same lever is missing for under-resourced literacy contexts. Benchmarks would also give local model developers a target for fine-tuning in their own languages if frontier labs do not step up and provide product teams with a basis for choosing which model to build on, which in turn creates market pressure on model developers. 
+
+1.1 The benchmark ladder 
+
+Generating a good decodable story requires several distinct capabilities. We separate them into four benchmarks that build on each other. The technical term for letter-sound correspondences is 
+
+grapheme-phoneme correspondences (GPCs): the link between a written letter or letter combination, such as sh or ch , and the sound it represents. 1. Linguistic Knowledge : does the model know the language? Its letters and letter combina-tions, its structures, and how to form valid sentences. This is the most tractable rung: it is informational knowledge that can be instilled relatively directly. 2. Decodability Assessment : given a text and a student profile made up of the GPCs and whole words a child has been taught, can the model identify which words that child can sound out and which they cannot? This tests whether the model has an operational concept of decodability, not just knowledge of the language. It is also directly useful on its own: teachers and tools that curate rather than generate text need exactly this capability to judge whether an existing text suits a given child. 3. Curriculum-Aligned Word List Generation : given a student profile and a target GPC, letter, or rule, can the model produce a list of words that can be used for reading practice? 4. Decodable Text Generation : can the model produce the text itself? This requires all of the capabilities above, plus the ability to use this constrained vocabulary to generate a cohesive, fluent, and engaging text. The separation matters primarily because it makes the capability optimisable, not just measurable. Part of why models have improved so quickly in other domains is that developers have had fine-grained, tractable signals to train against. A single end-to-end benchmark on story generation gives a model developer a score but little purchase on how to improve it: the signal is too coarse and too entangled with different quality judgements. The lower two rungs are narrower and more tractable, which makes them usable as training signals rather than only as evaluations. A developer who finds their model weak in a language can use the Linguistic Knowledge benchmark to instill formal knowledge of the language. They can then use the Decodability Assessment benchmark to fine tune the model on the operational concept and arrive at generation with the prerequisites in place. The set is designed to help developers pull themselves up the ladder, not just to tell them where they stand on it. The separation also provides a diagnostic. If a model fails at generation, the lower rungs show whether the problem is linguistic knowledge, the concept of decodability, or the generation task itself. 
+
+1.2 Scope of this report 
+
+This report documents the second rung, Decodability Assessment, for English and Kiswahili. Sec-tion 2 describes how decodability is defined, how benchmark items were built, how models were 2evaluated and scored, and how the error analyses were computed. Section 3 presents the results, and Section 4 discusses them. The appendices list the full leaderboards and the prompts. 
+
+2 Methods 
+
+2.1 Task 
+
+A benchmark item pairs a text with a learner’s knowledge profile. The model receives the text and the profile and must list every unique word in the text that the learner cannot yet decode. We call these words non-decodable . Responses are scored word by word against the correct answers, which come from a deterministic decodability tool (Section 2.2). Every unique word in the text is either non-decodable (a positive) or decodable (a negative), so the task is a binary classification of each word in the text. 
+
+2.2 Defining decodability 
+
+Foundational literacy experts in each language developed the decodability rules in three steps with the last step taking multiple iterations: 1. identify a curriculum for the language; 2. define decodability based on the curriculum; 3. review whether the decodability rules flag the correct words as non-decodable and refine the rules based on their findings. The decodability rules also define the student knowledge model, that is, what a learner’s knowledge profile records. Since they are useful beyond this benchmark, the rules are encoded in a determinis-tic tool, published at https://github.com/Fab-Inc/qa-benchmarks-monorepo/tree/main/ packages/decodability , with a demo at https://decodability-checker.idinsight.io/ .The tool works the same way in both languages. It extracts the words of a text, lowercases them, and removes duplicates. It then labels each unique word as decodable or non-decodable for the given profile. Each word is labelled on its own, without sentence context or part of speech. The correct answer for an item is the set of its unique words that the tool scores as non-decodable. 
+
+2.2.1 English Curriculum and knowledge model. We selected UFLI Foundations [6] as the anchor curriculum for the decoding rules and the curriculum progression, and created our materials to align with its scope and sequence. American English was chosen as the target accent. The tool encodes the UFLI sequence as an inventory of 175 grapheme-phoneme correspondences, each linked to the lesson that introduces it. Besides single letters and digraphs, the inventory includes split digraphs ( a_e as in cake ), units read as more than one phoneme ( x as /ks/ , qu as /kw/ ), and word-final or affix units such as -s ,
+
+-es , -ed , -ing and -le . An English profile lists the GPCs the learner knows, as grapheme-phoneme pairs, and the sight words they know. Lesson numbers are not used in labelling. The curriculum progression enters only through which pairs a profile lists. 
+
+Pronunciations. Because English orthography is opaque, the same spelling can map to different sounds. We use the CMU Pronouncing Dictionary [7] as the phonetic pronunciation dictionary. A small override list adds 37 words, mostly character names and compounds from the decodable texts that the dictionary lacks. Pronunciations are normalised for American English. In particular, the vowels of cot and caught are treated as the same sound (except before /r/ ), so that, for example, 
+
+dog can be read with either vowel. A word can have several pronunciation variants. It is decodable as long as the learner can sound out any of them. A word that is not in the dictionary, even after removing a plural -s , is non-decodable unless it is a known sight word. 
+
+Decodability rules. A word is decodable for a learner if either of the following holds: 1. Sight word. The word is a known sight word. This also covers a known sight word with a clitic ( ’s , ’ll , . . . ), with up to two common affixes the learner can read ( friends from friend ), or as one of two parts of a compound. 32. Known GPCs. Some pronunciation variant can be segmented entirely into GPCs the learner knows. The segmentation aligns letters to phonemes exhaustively, so every possible split of the word is tried. 
+
+Additional rules. Experts reviewed the curriculum-based rules and added the following: • Unstressed vowels. In a word of more than one syllable, a vowel letter pronounced as an unstressed vowel counts as known if the learner knows any GPC for that letter. Vowel reduction is a normal feature of spoken English rather than a correspondence the learner must be taught. One-syllable words do not get this allowance. • Silent final e. A silent final e counts as known once the learner knows the whole silent-e
+
+family ( a_e , i_e , o_e , e_e , u_e , ce , ge , ve ). 
+
+Words. An English word is a run of ASCII letters, optionally joined by internal apostrophes ( don’t ,
+
+dog’s ). Hyphens, digits, and other characters separate words. 
+
+2.2.2 Kiswahili Curriculum and knowledge model. We selected Kenya’s Tusome programme [5] as the anchor curriculum for the decoding rules and the learning progression. We focus on Grades 1 and 2, when the curriculum teaches all letters and sounds of Kiswahili. A Kiswahili profile records four kinds of knowledge: • whole words the learner knows by sight; • graphemes the learner knows; • consonant clusters the learner knows; • cluster patterns the learner knows, such as “consonant + w”, each of which covers every cluster of that shape. 
+
+Grapheme inventory. The Kiswahili inventory has five vowels and 26 consonant graphemes. Eight of the consonants are multigraphs: ch , dh , gh , ng , ng’ , ny , sh , and th . A multigraph is a single grapheme written with two or more characters, and its sound is not a blend of its letters. Knowing n
+
+and y therefore does not imply knowing ny . The letters c (outside ch ), q, and x are not in the inventory, so a word containing them is not decodable for any learner unless it is a known whole word. Words are segmented into graphemes by greedy longest match. 
+
+Decodability rules. A word is labelled by the first of these rules that applies: 1. a known whole word is decodable; 2. otherwise, a word with any grapheme the learner does not know is non-decodable; 3. otherwise, a word with any consonant cluster the learner does not know is non-decodable; 4. otherwise, the word is decodable. 
+
+Consonant clusters. A consonant cluster is a maximal run of two or more consecutive consonant graphemes, where a multigraph counts as one grapheme. A run of consonants cannot be decoded just by knowing its parts. The learner must have been taught the whole run as a unit, either directly or through a cluster pattern that covers it. Knowing nd and w does not make ndw decodable. Closed syllables are handled only through consonant runs: trekta requires both tr and kt .
+
+Syllabic nasals. A run that starts with m or n needs special treatment. If the nasal is syllabic, that is, a syllable of its own as in m-to-to , the learner can sound it out with just the letter. In that case the nasal is dropped from the consonant run, and the rest of the run is a cluster only if it still has at least two consonants. For example, mtoto needs no cluster, and mbwa needs only bw . If the nasal is not syllabic (prenasalised, as in ndege , or closing a syllable, as in chumvi ), the whole run, nasal included, must be known as a unit. Whether a nasal is syllabic depends on Kiswahili grammar: for example, on the noun class of the word, its plural form, or whether the m is an object marker in a verb. It sometimes also depends on 4the word’s intended meaning. Because the tool labels words without context, it approximates this with ordered rules, and the first rule that applies decides: 1. in exception words and in words on an expert-reviewed list, the nasal at the listed position is syllabic (for example, mvua , mbunge , mvulana , mwako ); 2. the n in nw anywhere in a word, and the m in mw or my inside a word, are not syllabic; 3. a word-initial nasal followed by a root with a single vowel is syllabic ( mbwa , mtu , nchi ); 4. any other n followed by a consonant is not syllabic; 5. m followed by b or v anywhere, and word-initial m followed by w or y, are ambiguous; 6. any other m followed by a consonant is syllabic. Ambiguous cases are those that would need the sentence context, knowledge of the grammar, or morphological analysis to resolve. The tool currently treats them as not syllabic, so tembo , simba 
+
+and mbuzi all require the cluster mb , so that the tool errs on the side of over-flagging to the users (e.g. educators). To resolve the ambiguous cases for the benchmark labels, a Kiswahili foundational literacy expert reviewed every word in the dataset with a nasal consonant run and identified those with a syllabic nasal. These words make up the expert-reviewed list in rule 1, so they never reach rule 5. 
+
+Words. A Kiswahili word is a run of ASCII letters. An apostrophe is kept only as part of ng’ .Hyphens, digits, and other characters separate words: mbwa-mwitu gives mbwa and mwitu .Appendix C lists the factors that affect how hard a Kiswahili word is to decode but that we deliberately kept out of the definition. 
+
+2.3 Data 2.3.1 Student knowledge profiles 
+
+Once the student knowledge model was set, education experts developed student knowledge profiles to cover a wide range of possibilities: • curriculum-aligned profiles represent the target knowledge at each stage of the curriculum progression; • jagged profiles represent learners who are slightly behind or ahead of a stage, who missed a significant part of the lessons (severely behind), or who learned out of order, for example because they followed a different curriculum or acquired knowledge outside the classroom. For English, experts defined 23 curriculum-aligned (created to align with UFLI’s scope and sequence) and 100 jagged profiles. For Kiswahili, they defined 22 curriculum-aligned and 134 jagged profiles, including learners who are severely behind. 
+
+2.3.2 Texts 
+
+For English, experts sourced 45 synthetically generated passages and validated each of them as suitable for early-grade learners. For Kiswahili, experts sourced 49 texts from Tusome: 38 pupil stories and 11 passages from the Tusome story bank. They added 10 synthetically generated passages and validated each as suitable for early-grade learners, for a total of 59 texts. 
+
+2.3.3 Benchmark items Candidates. We paired every student profile with every text, which gives 5,535 candidate items in English ( 123 × 45 ) and 9,204 in Kiswahili ( 156 × 59 ). For each candidate, the decodability tool lists the non-decodable words. The non-decodable ratio of an item is its number of non-decodable unique words divided by its number of unique words. 5Table 1: Summary of the final benchmark items. An item-word is a unique word of one item.                  
+
+> English Kiswahili Curriculum UFLI Foundations Tusome (Grades 1–2) Items 991 1,000 Texts 45 (synthetic) 59 (49 Tusome, 10 synthetic) Profiles used (curriculum-aligned) 123 (23) 150 (21) Item-words 39,261 34,634 Non-decodable item-words 7,083 (18.0%) 7,210 (20.8%) Unique words per item, mean (range) 39.6 (11–68) 34.6 (6–59) Fully decodable items 161 100
+
+Table 2: Number of final items per non-decodable ratio bin.                                     
+
+> Ratio 0≤.1 ≤.2 ≤.3 ≤.4 ≤.5 ≤.6 ≤.7 ≤.8 ≤.9 ≤1Total English 161 372 189 93 49 32 21 23 20 20 11 991 Kiswahili 100 402 219 85 57 29 26 18 22 20 22 1,000
+
+Selection. Most texts a teacher or curriculum developer actually checks are mostly decodable, with a handful of words the learner cannot yet read. We therefore sampled items so that the benchmark is concentrated at low non-decodable ratios but still represents the full range. Items fall into 11 bins: fully decodable items (ratio 0) form their own bin, and the rest fall into ten bins of width 0.1, 
+
+(0 , 0.1] , . . . , (0 .9, 1] . The 1,000 items per language are allocated as a mixture of three parts: • 10% from the fully decodable bin; • 20% spread evenly across the ten other bins, about 20 items each, so that the sparsely populated high-ratio bins are still represented; • 70% following a Beta(1, 8) distribution over the ratio, which concentrates items at low ratios. English has only 11 candidates with a ratio above 0.9, against a quota of 20. That bin therefore holds 11 items, and the English set has 991 items rather than 1,000. We did not fill the shortfall from other bins. 
+
+Final sets. Table 1 summarises the final items, and Table 2 shows their distribution over the ratio bins. The English set uses all 45 texts and all 123 profiles. The Kiswahili set uses all 59 texts and 150 of the 156 profiles, 21 of them curriculum-aligned. The other six profiles were not picked during sampling. Tusome texts account for 852 of the 1,000 Kiswahili items, and the synthetic passages for the remaining 148. 
+
+2.4 Model evaluation Prompt. Each item is sent as a single user message with no system prompt. The prompt template differs slightly between the languages (Appendix B). Both templates: • define a non-decodable word as one the learner can neither recognise as a known whole word nor sound out from letter-sounds they already know; • give the language, the learner’s knowledge and the text; • ask for every unique non-decodable word as a JSON-style list, or [] if all words are decodable, with no other text. The two templates differ in what they add: • The English template adds the unstressed-vowel rule: in a word of more than one syllable, an unstressed vowel that reduces to a schwa does not make the word non-decodable. • The Kiswahili template mentions consonant clusters as units the learner may know. The learner’s knowledge is rendered as quoted lists: 6• English: known GPCs as grapheme → phoneme (IPA) pairs, and known sight words. • Kiswahili: known graphemes, clusters, cluster patterns, and whole words. The prompts deliberately do not state language-specific rules such as the English doubled-consonant and silent-e rules or the Kiswahili syllabic-nasal rules. The benchmark tests whether a model has an operational concept of decodability, so these rules are not hard-coded into the prompt. 
+
+Models and settings. We ran 47 models on the English items and 53 on the Kiswahili items. They were accessed through their providers’ APIs (Anthropic, Google, OpenAI, xAI, Moonshot), through OpenRouter with a fixed provider, through Fireworks, or through Hugging Face Inference Endpoints for small open-weights models. All models are run under a single fixed configuration, and each model answered each item once. Sampling settings such as temperature were left at the provider defaults. Models whose name carries “(Medium)” were run with medium reasoning effort set explicitly. All other models use their provider’s default reasoning behaviour, and we did not vary reasoning effort or thinking budgets. This was done to ensure comparability to Fab AI’s other leaderboards. The maximum output length was 30,000 tokens, capped by the provider’s limit where that is lower (16,000 tokens for four models). 
+
+Response parsing. The parser takes the last bracketed list in the response and extracts the words in it. A word is a run of letters with optional internal apostrophes or hyphens. If the response contains no bracketed list, it counts as a parse failure. Predicted and true non-decodable words are compared in lowercase. API calls that failed and responses that could not be parsed are excluded from scoring rather than counted as wrong. They reduce the model’s coverage instead (Section 2.5). 
+
+2.5 Scoring Word-level confusion counts. For an item with unique words V , ground truth non-decodable words G ⊆ V and predicted words P , we count, within the text’s words: • true positives, |P ∩ G|;• false negatives (misses), |G \ P |;• false positives (false alarms), |(P ∩ V ) \ G|;• true negatives, |V \ (P ∪ G)|.Predicted words that do not occur in the text (i.e. hallucinated predictions) do not enter the headline metric. 
+
+Adjusted balanced accuracy. For each model, the four counts are summed over all of its scorable items. From the pooled counts we compute recall (the share of non-decodable words flagged) and specificity (the share of decodable words not flagged), and their mean, the balanced accuracy (BA). We report the adjusted balanced accuracy adj. BA = 100 · (2 · BA − 1) = 100 · (recall + specificity − 1) , (1) which is Youden’s J in points. A score of 0 corresponds to chance. This is also the score of flagging every word or no word. A score of 100 means every word is classified correctly, and negative values indicate below-chance performance. Because counts are pooled, items with more unique words carry more weight. Balanced accuracy weights the two classes equally, so the score is not dominated by the majority of decodable words. 
+
+Coverage gate. A model’s coverage is its number of scorable items divided by the number of benchmark items. Missing responses, failed calls, and parse failures all count as unscorable. We report a model only if its coverage is strictly above 90%, that is, at least 892 of 991 English items or 901 of 1,000 Kiswahili items. This excludes 2 of the 47 English models and 4 of the 53 Kiswahili models, leaving the 45 and 49 models reported in Section 3. The reason for missing responses and failed calls are mostly model provider errors. Each reported model is scored on the items it answered. 7Table 3: Device tiers. Maximum size = RAM × usable share / (bytes per parameter × 1.25).                 
+
+> Tier RAM Usable share Precision Max. total parameters Mobile 4 GB 50% INT4 3.2B Tablet 12 GB 50% INT4 9.6B Workstation (not compared) 32 GB 85% INT8 21.8B
+
+Confidence intervals. We compute 95% confidence intervals with an item-level bootstrap with 1,000 replicates (seed 0): 1. In each replicate, item IDs are drawn with replacement from all benchmark items. The same draws are used for every model. 2. Each model’s confusion counts are re-pooled over the drawn items it answered, and its score is recomputed. 3. The interval is given by the 2.5th and 97.5th percentiles of the replicate scores. 
+
+2.6 Hardware tiers 
+
+To compare the best models available with those that can run on a device in the classroom, we assign each model to a hardware tier. The tier depends on access and on the model’s total parameter count; for mixture-of-experts models, this counts all parameters, not only the active ones. • Cloud. Closed-weights models, which are API-only, and open-weights models too large for any device tier. • Mobile + Tablet. Open-weights models that fit on a phone or tablet with up to 12 GB of RAM at 4-bit precision. The maximum model size of a device tier is the device RAM, times the share of RAM available to the model, divided by the bytes per parameter times an overhead factor of 1.25 (Table 3). Open-weights models between the tablet and workstation limits fall in a Workstation tier. The only such model here is Gemma-4 12B, and the tier comparison leaves it out. The comparison uses the ten best Cloud models by adjusted balanced accuracy and every Mobile + Tablet model that passes the coverage gate (7 in English, 6 in Kiswahili). The tiers describe where a model could run if quantized. All scores come from the models as served by their providers, so they do not establish how well a model performs after quantization. 
+
+2.7 Error analyses 
+
+All error analyses compare the ten best Cloud models with the qualifying Mobile + Tablet models. They work at the level of item-words, the unique words of an item. 
+
+Calibration. For each model and item, we compute the true and predicted non-decodable shares: the number of true non-decodable words and the number of predicted words, each divided by the number of distinct words in the text and the prediction combined. Predicted words not in the text are rare for Cloud models, so for them this is close to dividing by the item’s unique words. Items are binned by their true share in bins of width 0.1. Within each tier and bin, we average both shares over all (model, item) pairs. 
+
+Error rate by word length. Word length is the number of letters in the word. The false negative rate is the share of true non-decodable item-words that a model did not flag. The false positive rate is the share of decodable item-words that a model flagged; predicted words that do not occur in the text count as false positives here. Rates pool the word-level counts over all models in a tier, in length bins of 1–3, 4, 5, 6, 7, and 8 or more letters. 
+
+Bootstrap for the error analyses. Both the calibration and the word-length analyses use an item-level bootstrap with 1,000 replicates (seed 0) and percentile intervals. Items are resampled once per replicate, and the same draw is shared across tiers and bins. 8Kiswahili failure modes. For the error analysis, each Kiswahili item-word is assigned to exactly one category. Each non-decodable item-word is assigned to a category by the reason the learner cannot decode it: 1. an untaught single-letter grapheme; 2. an untaught multigraph; 3. an untaught compound cluster: a cluster of three or more consonants in which the learner knows a shorter cluster but not the whole one, which must be known as a unit (for example, 
+
+magonjwa for a learner who knows nj and jw but not njw ); 4. any other untaught cluster; 5. a grapheme outside the Kiswahili inventory; 6. more than one of the above. Each decodable item-word is assigned to one of the following categories: 1. a known whole word; 2. a simple word, which has no consonant run and in which the learner knows every grapheme, split into (a) short words, with up to 5 graphemes, and (b) long words, with 6 or more graphemes; 3. a word with a consonant cluster, in which the learner knows every grapheme and cluster, including the nasal and the following consonants as a unit if the word has a syllabic nasal; 4. a word with a syllabic nasal, in which the learner knows every grapheme and cluster but not the nasal and the following consonants as a unit (for example, mtoto for a learner who knows m, t, and o but not mt ). A model that wrongly reads the nasal as part of a cluster will find that cluster untaught and flag the word. For each model and category, the error rate is the share of item-words the model gets wrong: a false alarm for decodable words and a miss for non-decodable words. The value for a hardware tier is the unweighted mean of its models’ rates. We do not compute confidence intervals for this analysis. Categories with fewer than 20 item-words are not reported, which leaves out the non-Kiswahili grapheme category. 
+
+3 Results 
+
+3.1 Performance across all models 
+
+Figures 1 and 2 show adjusted balanced accuracy for every model that passes the coverage gate. Tables 7 and 8 in Appendix A list the same results. 
+
+English. Across the 45 models, adjusted balanced accuracy ranges from 1.3 (Qwen-3 0.6B) to 99.1 (GPT-6 Astra, Medium). Frontier models lead: GPT-6 Astra (Medium) at 99.1 is followed by three models at 96.9 (Muse Wonder (Medium), GPT-6.1 Sol (Medium), and Gemini-3.5 Flash). The best open-weights model is DeepSeek V4 Pro at 94.1, followed by Inkling (84.9) and MiMo-V2.5 (80.7). Small models that fit on a mobile phone or tablet cluster at the bottom: Qwen-3 1.7B, Ministral 3 3B, Llama-3.2 3B and Qwen-3 0.6B all score below 10. 
+
+Kiswahili. Across the 49 models, scores range from 1.2 (GPT-5.4 Nano) to 96.3 (Claude Opus 5.5, Medium). The top ten models score between 94.2 and 96.3, and the 95% confidence interval of the top model overlaps with those of the models up to rank 7. The best open-weights model is Qwen3.5 397B A17B at 76.8, followed by Inkling (62.1) and DeepSeek V4 Pro (60.4). The best open-weights model therefore trails the top model by 19.5 points in Kiswahili, against 4.6 points in English. 90 20 40 60 80 100 
+
+Adjusted balanced accuracy (0 = chance; 100 = perfect) 
+
+GPT-6 Astra (Medium) Muse Wonder (Medium) GPT-6.1 Sol (Medium) Gemini-3.5 Flash GPT-5.5 Claude Opus 5.5 (Medium) GPT-6.1 Terra (Medium) Gemini-3 Flash GPT-5.4 (Medium) Claude Opus 5 GPT-5.6 Sol Gemini-3.6 Flash Claude Fable 5.1 Deepseek V4 Pro Gemini-3.1 Pro Claude Fable 5 Grok-4.5 GPT-5.6 Terra o3 Claude Sonnet 5.5 (Medium) Claude Sonnet 5 GPT-5.6 Luna Inkling MiMo-V2.5 o4-Mini Claude Haiku 5.5 (Medium) GPT-5 Nano (Medium) gpt-oss 120B Gemma-4 31B GLM-4.6V Gemini-3.5 Flash-Lite Gemma-4 26B A4B GPT-4.1 Mini Gemma-4 12B Claude Haiku 4.5 Gemma-4 E2B Gemma-3 27B GPT-4.1 Nano Ministral 3 8B Llama-4 Scout Qwen-3 4B Qwen-3 1.7B Ministral 3 3B Llama-3.2 3B Qwen-3 0.6B 99.1 991 
+
+96.9 991 
+
+96.9 991 
+
+96.9 991 
+
+96.8 991 
+
+96.5 991 
+
+95.3 991 
+
+95.3 990 
+
+94.7 991 
+
+94.7 991 
+
+94.7 991 
+
+94.4 991 
+
+94.3 991 
+
+94.1 991 
+
+94.1 989 
+
+93.1 991 
+
+92.8 990 
+
+92.1 991 
+
+91.4 991 
+
+89.5 991 
+
+87.8 991 
+
+86.8 991 
+
+84.9 988 
+
+80.7 969 
+
+77.4 991 
+
+71.6 991 
+
+64.7 991 
+
+57.2 991 
+
+55.0 991 
+
+45.2 991 
+
+42.1 991 
+
+42.0 991 
+
+40.7 991 
+
+35.7 900 
+
+35.3 991 
+
+34.8 979 
+
+22.7 991 
+
+17.4 991 
+
+17.3 991 
+
+16.7 991 
+
+13.8 969 
+
+8.5 984 
+
+4.9 981 
+
+3.5 929 
+
+1.3 991 
+
+Adj. BA Items 
+
+991 target items · 95% item-bootstrap CIs (1,000 resamples) 
+
+Items = scorable responses per model; coverage varies. Dashed line = chance / fl ag-all / fl ag-none (0). English gold: 991 corrected items. 
+
+English decodability · Adjusted balanced accuracy Leaderboard · >90% coverage · ≥892 evaluated items 
+
+Provider 
+
+OpenAI Meta Google Anthropic DeepSeek-AI xAI Thinking Machines Xiaomi Alibaba Z.ai Mistral Figure 1: English: adjusted balanced accuracy for the 45 models with more than 90% coverage of the 991 items. Error bars are 95% item-bootstrap confidence intervals (1,000 resamples). “Items” is the number of scorable items per model. The dashed line marks chance, which is also the score of flagging every word or no word. 10 0 20 40 60 80 100 
+
+Adjusted balanced accuracy (0 = chance; 100 = perfect) 
+
+Claude Opus 5.5 (Medium) GPT-6 Astra (Medium) GPT-5.5 Claude Fable 5 GPT-6.1 Sol (Medium) Gemini-3.6 Flash Claude Fable 5.1 GPT-5.4 (Medium) GPT-6.1 Terra (Medium) Gemini-3.5 Flash Muse Wonder (Medium) Claude Opus 5 GPT-5.6 Sol Gemini-3 Flash GPT-5.6 Terra Grok-4.5 Gemini-3.1 Pro GPT-5.6 Luna Claude Sonnet 5 Qwen3.5 397B A17B Claude Sonnet 4.6 o3 Claude Sonnet 5.5 (Medium) Inkling Deepseek V4 Pro MiMo-V2.5 Pro Claude Haiku 5.5 (Medium) gpt-oss 120B o4-Mini GPT-5 Nano (Medium) Gemma-4 E2B GLM-4.6V Gemma-4 31B Gemma-4 12B Gemma-3 27B Ministral 3 8B Mistral Small 4 GPT-4.1 Claude Haiku 4.5 Ministral 3 3B Gemini-3.5 Flash-Lite Gemini-3.1 Flash-Lite Qwen-3 1.7B GPT-4.1 Mini Qwen-3 4B GPT-4.1 Nano Gemma-4 26B A4B Qwen-3 0.6B GPT-5.4 Nano 96.3 1,000 
+
+96.2 1,000 
+
+96.1 1,000 
+
+96.1 1,000 
+
+96.0 1,000 
+
+95.9 999 
+
+95.4 1,000 
+
+95.2 1,000 
+
+94.2 1,000 
+
+94.2 1,000 
+
+94.0 1,000 
+
+92.9 1,000 
+
+92.5 1,000 
+
+90.7 1,000 
+
+89.9 1,000 
+
+88.2 1,000 
+
+88.2 1,000 
+
+84.1 1,000 
+
+78.1 992 
+
+76.8 981 
+
+68.1 1,000 
+
+66.0 1,000 
+
+64.4 1,000 
+
+62.1 930 
+
+60.4 1,000 
+
+55.1 948 
+
+54.9 1,000 
+
+53.1 1,000 
+
+52.6 1,000 
+
+50.5 1,000 
+
+43.4 989 
+
+42.7 999 
+
+33.1 1,000 
+
+17.5 1,000 
+
+15.3 1,000 
+
+14.2 999 
+
+12.3 937 
+
+12.2 1,000 
+
+12.1 1,000 
+
+10.2 997 
+
+9.3 994 
+
+9.1 1,000 
+
+9.1 998 
+
+7.5 1,000 
+
+7.5 999 
+
+6.3 998 
+
+5.9 999 
+
+1.3 986 
+
+1.2 993 
+
+Adj. BA Items 
+
+1,000 target items · 95% item-bootstrap CIs (1,000 resamples) 
+
+Items = scorable responses per model; coverage varies. Dashed line = chance / fl ag-all / fl ag-none (0). Kiswahili gold: 1,000 corrected items. 
+
+Kiswahili decodability · Adjusted balanced accuracy Leaderboard · >90% coverage · ≥901 evaluated items 
+
+Provider 
+
+Anthropic OpenAI Google Meta xAI Alibaba Thinking Machines DeepSeek-AI Xiaomi Z.ai Mistral Figure 2: Kiswahili: adjusted balanced accuracy for the 49 models with more than 90% coverage of the 1,000 items. Error bars, item counts and the dashed line as in Figure 1. 11 Table 4: English: the ten best Cloud models and all seven qualifying Mobile + Tablet models, by adjusted balanced accuracy with 95% item-bootstrap confidence intervals.                                                                  
+
+> Cloud
+> Rank Model Provider Adj. BA (95% CI) 1GPT-6 Astra (Medium) OpenAI 99.1 (98.8–99.4) 2Muse Wonder (Medium) Meta 96.9 (96.0–97.6) 3GPT-6.1 Sol (Medium) OpenAI 96.9 (96.2–97.6) 4Gemini-3.5 Flash Google 96.9 (96.0–97.6) 5GPT-5.5 OpenAI 96.8 (96.0–97.5) 6Claude Opus 5.5 (Medium) Anthropic 96.5 (95.8–97.2) 7GPT-6.1 Terra (Medium) OpenAI 95.3 (94.4–96.2) 8Gemini-3 Flash Google 95.3 (94.3–96.2) 9GPT-5.4 (Medium) OpenAI 94.7 (93.8–95.6) 10 Claude Opus 5 Anthropic 94.7 (93.8–95.5)
+> Mobile + Tablet
+> Rank Model Provider Parameters Adj. BA (95% CI) 1Gemma-4 E2B Google 5.1B 34.8 (30.6–38.8) 2Ministral 3 8B Mistral 8B 17.3 (15.4–19.1) 3Qwen-3 4B Alibaba 4B 13.8 (11.0–16.5) 4Qwen-3 1.7B Alibaba 1.7B 8.5 (6.2–10.7) 5Ministral 3 3B Mistral 3B 4.9 (3.5–6.3) 6Llama-3.2 3B Meta 3B 3.5 (2.0–5.1) 7Qwen-3 0.6B Alibaba 0.6B 1.3 (0.8–1.9)
+
+3.2 Performance across hardware tiers 
+
+Tables 4 and 5 list the ten best Cloud models and every qualifying Mobile + Tablet model in each language (tier definitions in Section 2.6). In English, the ten best Cloud models score between 94.7 and 99.1 and average 96.3. Only 7 Mobile + Tablet models pass the coverage gate. The best of them, Gemma-4 E2B, scores 34.8, although its lead may partly reflect how it was served (Section 4.1). The other six score between 1.3 and 17.3, an average of 12.0 for the tier. In Kiswahili, the ten best Cloud models score between 94.2 and 96.3 and average 95.6; all ten have closed weights. Only 6 Mobile + Tablet models pass the coverage gate, all with open weights. Gemma-4 E2B again leads with 43.4; the other five score between 1.3 and 14.2, an average of 14.3 for the tier. 
+
+3.3 Error analysis 
+
+The error analyses compare the ten best Cloud models with the qualifying Mobile + Tablet models (7 in English, 6 in Kiswahili). The calibration and word-length analyses pool word-level counts across the models in a tier, with 95% confidence intervals from an item-level bootstrap with 1,000 replicates. The failure-mode analysis averages per-model error rates (Section 2.7). 
+
+3.3.1 Calibration of the predicted non-decodable share 
+
+Figure 3 compares, for items grouped by their true share of non-decodable words, the true share with the share the models predicted. 
+
+English. Cloud models are well calibrated: predicted and true non-decodable shares stay within about two points of each other across the whole range, from 3.2% true vs. 3.2% predicted at the easy end to 94.0% true vs. 93.4% predicted at the hard end. Mobile + Tablet models are not. They over-predict on easy texts (3.2% true vs. 17.0% predicted) and under-predict badly as texts get harder (93.7% true vs. 34.0% predicted). 12 Table 5: Kiswahili: the ten best Cloud models and all six qualifying Mobile + Tablet models, by adjusted balanced accuracy with 95% item-bootstrap confidence intervals. 
+
+Cloud 
+
+Rank Model Provider Adj. BA (95% CI) 1 Claude Opus 5.5 (Medium) Anthropic 96.3 (95.8–96.7) 2 GPT-6 Astra (Medium) OpenAI 96.2 (95.8–96.7) 3 GPT-5.5 OpenAI 96.1 (95.6–96.5) 4 Claude Fable 5 Anthropic 96.1 (95.5–96.6) 5 GPT-6.1 Sol (Medium) OpenAI 96.0 (95.5–96.5) 6 Gemini-3.6 Flash Google 95.9 (95.2–96.4) 7 Claude Fable 5.1 Anthropic 95.4 (94.8–96.0) 8 GPT-5.4 (Medium) OpenAI 95.2 (94.5–95.8) 9 GPT-6.1 Terra (Medium) OpenAI 94.2 (93.5–94.9) 10 Gemini-3.5 Flash Google 94.2 (93.3–95.2) 
+
+Mobile + Tablet 
+
+Rank Model Provider Parameters Adj. BA (95% CI) 1 Gemma-4 E2B Google 5.1B 43.4 (39.8–47.1) 2 Ministral 3 8B Mistral 8B 14.2 (12.7–15.8) 3 Ministral 3 3B Mistral 3B 10.2 (8.2–12.3) 4 Qwen-3 1.7B Alibaba 1.7B 9.1 (6.4–11.9) 5 Qwen-3 4B Alibaba 4B 7.5 (5.9–9.0) 6 Qwen-3 0.6B Alibaba 0.6B 1.3 ( −0.2–2.9) 0 20 40 60 80 100 Actual % non-decodable words 020 40 60 80 100 Predicted % non-decodable words      
+
+> over-fl agging (predicted > actual) under-fl agging (predicted < actual)
+> Calibration (English): predicted vs actual non-decodable ratio (top 10 Cloud, top 7 Mobile+Tablet)
+> Mobile + Tablet Cloud
+> Restricted to the English models with the highest adjusted balanced accuracy per hardware tier. Shaded band: 95% CI from 1,000 item-level bootstrap resamples. 020 40 60 80 100 Actual % non-decodable words 020 40 60 80 100 Predicted % non-decodable words
+> over-fl agging (predicted > actual) under-fl agging (predicted < actual)
+> Calibration (Kiswahili): predicted vs actual non-decodable ratio (top 10 Cloud, top 6 Mobile+Tablet)
+> Mobile + Tablet Cloud
+> Restricted to the Kiswahili models with the highest adjusted balanced accuracy per hardware tier. Shaded band: 95% CI from 1,000 item-level bootstrap resamples.
+
+Figure 3: Calibration of the predicted non-decodable share in English (left) and Kiswahili (right). Items are binned by their true share of non-decodable words (bins of width 0.1). Each point compares the mean true share with the mean share the models predicted, pooled over the models in a tier, with 95% item-bootstrap confidence intervals. 
+
+Kiswahili. As in English, Cloud models’ predictions are mostly aligned with the true share of non-decodable words per item. Mobile + Tablet models over-predict badly on mostly decodable text and under-predict on mostly non-decodable text. Their predicted share only runs from 49% to 71%, while the true share runs from 4% to 94%. 
+
+3.3.2 Error rates by word length 
+
+Figure 4 shows the false negative (miss) rate on non-decodable words, and Figure 5 the false positive (false alarm) rate on decodable words, by word length. 13 1-3 4 5 6 7 8+ word length (letters) 0% 25% 50% 75% 100% false negative rate (%)      
+
+> 47.8% 1.8%
+> Pooled false negative rate by word length (English) (top 10 Cloud, top 7 Mobile+Tablet)
+> Mobile + Tablet Cloud
+> FN rate pooled across English models with the highest adjusted balanced accuracy in each hardware tier Shaded band: 95% CI from 1,000 item-level bootstrap resamples. 1-3 45678+ word length (letters) 0% 25% 50% 75% 100% false negative rate (%)
+> 36.0% 1.8%
+> Pooled false negative rate by word length (Kiswahili) (top 10 Cloud, top 6 Mobile+Tablet)
+> Mobile + Tablet Cloud
+> FN rate pooled across Kiswahili models with the highest adjusted balanced accuracy in each hardware tier Shaded band: 95% CI from 1,000 item-level bootstrap resamples.
+
+Figure 4: False negative (miss) rate on non-decodable words by word length, English (left) and Kiswahili (right), pooled over the models in each tier, with 95% item-bootstrap confidence intervals. 1-3 4 5 6 7 8+ word length (letters) 0% 25% 50% 75% 100% false positive rate (%)      
+
+> 42.0% 2.5%
+> Pooled false positive rate by word length (English) (top 10 Cloud, top 7 Mobile+Tablet)
+> Mobile + Tablet Cloud
+> FP rate pooled across English models with the highest adjusted balanced accuracy in each hardware tier Shaded band: 95% CI from 1,000 item-level bootstrap resamples. 1-3 45678+ word length (letters) 0% 25% 50% 75% 100% false positive rate (%)
+> 54.9% 3.1%
+> Pooled false positive rate by word length (Kiswahili) (top 10 Cloud, top 6 Mobile+Tablet)
+> Mobile + Tablet Cloud
+> FP rate pooled across Kiswahili models with the highest adjusted balanced accuracy in each hardware tier Shaded band: 95% CI from 1,000 item-level bootstrap resamples.
+
+Figure 5: False positive (false alarm) rate on decodable words by word length, English (left) and Kiswahili (right), pooled over the models in each tier, with 95% item-bootstrap confidence intervals. 
+
+English. Mobile + Tablet models miss the large majority of non-decodable words at almost every length. Their false negative rates run between 67% and 79% for words of up to 7 letters and drop only for the longest words (47.8% at 8 or more letters). Cloud models stay below 7% at every length. Conversely, Mobile + Tablet models increasingly flag longer decodable words. Their false positive rate climbs steadily from 10.1% for the shortest words to 42.0% at 8 or more letters, while Cloud models stay below 3.0% throughout. Taken together, Mobile + Tablet models default to calling most short-to-medium words decodable, which misses most of the truly non-decodable ones, and only start flagging words heavily once they get long. 
+
+Kiswahili. Cloud models miss about 2% of non-decodable words at every length (1.5% to 2.4%). Mobile + Tablet models miss 64% of non-decodable words of 1–3 letters and about 36% of those with 4 or more letters. Cloud models rarely flag decodable words: their false positive rate stays between 1.0% and 3.1% for most word lengths. The exception is 5-letter words, where it rises to 8.0% (95% CI 6.8%–9.1%). Mobile + Tablet models over-flag at every length, and the problem grows with word length up to 5 letters: their false positive rate is 27% for words of 1–3 letters, 45% at 4 letters, and 54%–57% at 5 or more letters. 
+
+3.3.3 Failure modes by word type (Kiswahili) 
+
+To see which kinds of words trip models up, we assigned every word in every Kiswahili item to the reason it is decodable or non-decodable for that item’s learner, and compared error rates per category between the tiers. Table 6 gives an example of each category, and Figure 6 shows the error rates. The ten best Cloud models almost never err, except on two categories. The first is decodable words in which a syllabic nasal precedes a consonant sequence the learner has not been taught as a unit, such as mtoto for a learner who knows m, t, and o but not the cluster mt . They flag 91% of these words as non-decodable. The second is non-decodable words with an untaught compound cluster whose parts are taught, such as magonjwa for a learner who knows nj and jw but not njw . They miss 24% of 14 Table 6: Kiswahili failure-mode categories with an example each, and the mean error rate per tier (top 10 Cloud models, 6 Mobile + Tablet models). For decodable words the error is a false alarm, for non-decodable words a miss. “Profile” lists the parts of the learner’s knowledge relevant to the example. 
+
+Category Word Profile Why Cloud Mob./Tab. 
+
+Decodable words (false alarm rate) 
+
+Known whole word paka paka ; a, k Decodable by sight, so p not needed. 0% 11% Short simple word sana s, a, n All graphemes known. 0% 43% Long simple word watoto w, a, t, o All graphemes known. 0% 54% Word with conso-nant cluster kwa k, w, a, kw All graphemes and clusters known. 0% 49% Word with a syllabic nasal mtoto m, t, o m, t, and o suffice, because m is syllabic; mt is not needed. 91% 59% 
+
+Non-decodable words (miss rate) 
+
+Untaught single-letter grapheme maji m, a, i Learner does not know j. 2% 33% Untaught multigraph lenye l, e, n, y ny as a single grapheme not known. 2% 39% Untaught cluster njia n, j, i, a The prenasalised nj cluster not known. 3% 48% Untaught compound cluster magonjwa m, a, g, o, n, j,
+
+w, nj , jw 
+
+Knowing nj and jw is not enough; the run njw must be known as a unit. 24% 39% More than one of the above nyumbani u, m, b, a, n, i Neither the multigraph ny nor the cluster mb is taught. 0% 31% 
+
+> Not shown: misses (false negatives) on words non-Kiswahili grapheme, with fewer than 20 item-words.
+
+these, though only 25 item-words fall in this category. On every other category, Cloud models raise no false alarms and miss at most 3% of non-decodable words. Mobile + Tablet models get 31%–59% of words wrong in every category except known whole words (11%). They miss a third of the words whose only obstacle is a single untaught letter (33%). 15 Figure 6: Kiswahili: error rate per failure-mode category, as the mean of per-model rates over the top 10 Cloud and the 6 Mobile + Tablet models. Top: false alarm rate on decodable words. Bottom: miss rate on non-decodable words. The right-hand column gives the number of item-words per category. 
+
+4 Discussion 
+
+Frontier cloud models do well; mobile-class models cannot do the task. In English, frontier cloud models do well and are nearly saturated at this task. In Kiswahili, the top-performing models also do well, but not perfectly. In both languages, small mobile-class models cannot reliably tell decodable and non-decodable words apart for a given learner. 
+
+Top-performing Kiswahili models do well, but not perfectly. The best-performing models seem to understand that certain consonant clusters must be taught explicitly to be decodable. The ten best Cloud models almost never err, except on decodable words in which a syllabic nasal precedes a consonant sequence the learner has not been taught as a unit: they flag 91% of these words as non-decodable (Figure 6). Knowing when a nasal is syllabic requires understanding Kiswahili grammar, such as the noun class of the word, its plural form, or whether the m is an object marker in a verb. This makes it the most difficult rule. They also miss 24% of words whose only obstacle is an untaught compound cluster, such as njw in magonjwa for a learner who knows nj and jw . This suggests they sometimes assume that knowing the parts of a consonant run is enough to read the whole run. This category is small (25 item-words), so the estimate is imprecise. 
+
+Cloud and mobile-class models fail differently. In English, Cloud tier models scale their flag rate almost exactly to the text’s true non-decodable ratio at every difficulty level. In Kiswahili, their predictions are mostly aligned with it. Mobile and tablet models, by contrast, heavily over-flag easy text and under-flag hard text in both languages. In Kiswahili, the poorest-performing models perform poorly regardless of whether a word contains multigraphs (several letters for one sound, such as ng’ 
+
+16 or ny ) or consonant clusters (consonants in succession, such as mbw , nd or st ). This indicates a lack of knowledge of basic Kiswahili orthography. 
+
+4.1 Limitations 
+
+• Labels are context-free. Each word is labelled on its own. In English, a word with several pronunciations is decodable if any of them is. In Kiswahili, whether a nasal is syllabic often depends on the grammar and intended meaning of the word, which requires sentence context to determine. The tool currently leaves these cases ambiguous, except for the full list of words with syllabic nasals in the benchmark dataset, as reviewed by experts. • English words missing from the pronunciation dictionary are non-decodable unless they are known sight words. We made sure that no such word is in our dataset, however this limitation affects usage of the decodability tool itself. • Out-of-scope factors. Word length, morphemes, the learner’s oral vocabulary, upper- versus lower-case letters and syllable patterns all affect real decoding difficulty but are not part of the definition (Appendix C). • Inference conditions. All models are run under a single fixed configuration, with one response per item. We did not explore the sampling and reasoning parameters that could plausibly change the ranking. Sampling settings were left at their defaults, which is likely to matter most for the smaller models, where answers are more sensitive to configuration. We did not vary reasoning effort or thinking budgets for the larger models that support them, so their reported scores reflect one operating point rather than the best they can achieve. Models were also served through different routes, which can differ in the model files, the serving software and its settings. For some of the smallest models, a Hugging Face Inference Endpoint was the only route available. Such differences can change a model’s score, and small models are likely to be the most affected. Gemma-4 E2B is an example. It was served from a GGUF build (a repackaged format for running models with llama.cpp) on a Hugging Face Inference Endpoint, whereas the other Gemma-4 models were served through OpenRouter or from Google’s original weights. It spent far more tokens on each answer than they did, although its answers contain only the word list, and in Kiswahili it outscores all the larger Gemma-4 models. We have not determined whether this comes from the build, the serving software and its settings, or the model itself. The reported scores should therefore be read as performance under one specific configuration, not as an upper bound on model capability. • Failed and unparseable responses are excluded rather than counted as wrong. The coverage gate limits how many of these a reported model can have. • Hardware tiers are based on total parameter counts and assumed quantization. They indicate where a model could run, not how well it performs after quantization. 
+
+5 Conclusion 
+
+The Decodability Assessment benchmark tests whether a model has an operational concept of decodability: whether, given what a specific learner has been taught, it can tell which words in a text the learner can and cannot yet decode. In English, frontier cloud models are nearly saturating the benchmark. In Kiswahili they do well but not perfectly. Their remaining errors concentrate on the syllabic nasal rule, with a smaller share on consonant runs whose parts, but not the whole, have been taught. Models small enough to run on phones and tablets cannot do the task reliably in either language. Because the correct answers come from deterministic, expert-designed rules, the benchmark gives developers a fine-grained signal to train against. It also shows where the gap lies between the models that can do the task and the models that can be deployed where decodable text is most needed. 
+
+6 Acknowledgements 
+
+We thank the pedagogy experts and native-speaking early-literacy specialists who reviewed the decodability methodology and learner profiles. This includes: Anne Wanjiru Njogu, Marcia Davidson, 17 Timothy Kamau, and Margaret (Peggy) Dubeck. Their judgement shaped the final datasets and decodability rules; any remaining errors are our own. We are also grateful to the curriculum developers whose materials supported the generation of this benchmark. English learner profiles were created to align with the University of Florida Literacy Institute (UFLI) Foundations scope and sequence, and use the UFLI Foundations heart words at the lessons where UFLI introduces them. All other content is original. UFLI did not create or endorse this work, which is free to use. For the original materials, visit ufli.education.ufl.edu. Kiswahili learner profiles were created to align with the Tusome curriculum. 
+
+References 
+
+[1] Bulat, J., Dubeck, M., Green, P., Harden, K., Henny, C., Mattos, M., Pflepsen, A., Robledo, A. & Sitabkhan, Y. (2017) What Works in Early Grade Literacy Instruction. Knowledge and Practice in International Development , No. 1, RTI Press Publication No. OP-0039-1702. Research Triangle Park, NC: RTI Press. [2] Crawford, M., Raheel, N., Korochkina, M. & Rastle, K. (2024) Inadequate foundational decoding skills constrain global literacy goals for pupils in low- and middle-income countries. Nature Human Behaviour , 9, 74–83. [3] Gough, P.B. & Tunmer, W.E. (1986) Decoding, reading, and reading disability. Remedial and Special Education , 7(1), 6–10. [4] Joshi, P., Santy, S., Budhiraja, A., Bali, K. & Choudhury, M. (2020) The state and fate of linguistic diversity and inclusion in the NLP world. In D. Jurafsky, J. Chai, N. Schluter and J. Tetreault (eds.), Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics , pp. 6282–6293. Online: Association for Computational Linguistics. [5] Piper, B., Destefano, J., Kinyanjui, E.M. & Ong’ele, S. (2018) Scaling up successfully: Lessons from Kenya’s Tusome national literacy program. Journal of Educational Change , 19, 293–321. [6] Lane, H.B. & Contesse, V. (2022) UFLI Foundations: An Explicit and Systematic Phonics Program . Gainesville, FL: University of Florida Literacy Institute. [7] Carnegie Mellon University. The CMU Pronouncing Dictionary. http://www.speech.cs.cmu. edu/cgi-bin/cmudict .18 A Full leaderboards 
+
+Table 7: English: all 45 models that pass the coverage gate, sorted by adjusted bal-anced accuracy. Items = scorable items out of 991. Tier as defined in Section 2.6; Workstation models are not part of the tier comparison. Rank Model Provider Tier Open Items Adj. BA (95% CI) 1 GPT-6 Astra (Medium) OpenAI Cloud no 991 99.1 (98.8–99.4) 2 Muse Wonder (Medium) Meta Cloud no 991 96.9 (96.0–97.6) 3 GPT-6.1 Sol (Medium) OpenAI Cloud no 991 96.9 (96.2–97.6) 4 Gemini-3.5 Flash Google Cloud no 991 96.9 (96.0–97.6) 5 GPT-5.5 OpenAI Cloud no 991 96.8 (96.0–97.5) 6 Claude Opus 5.5 (Medium) Anthropic Cloud no 991 96.5 (95.8–97.2) 7 GPT-6.1 Terra (Medium) OpenAI Cloud no 991 95.3 (94.4–96.2) 8 Gemini-3 Flash Google Cloud no 990 95.3 (94.3–96.2) 9 GPT-5.4 (Medium) OpenAI Cloud no 991 94.7 (93.8–95.6) 10 Claude Opus 5 Anthropic Cloud no 991 94.7 (93.8–95.5) 11 GPT-5.6 Sol OpenAI Cloud no 991 94.7 (93.7–95.5) 12 Gemini-3.6 Flash Google Cloud no 991 94.4 (93.3–95.3) 13 Claude Fable 5.1 Anthropic Cloud no 991 94.3 (93.4–95.2) 14 Deepseek V4 Pro DeepSeek-AI Cloud yes 991 94.1 (92.9–95.0) 15 Gemini-3.1 Pro Google Cloud no 989 94.1 (93.0–95.0) 16 Claude Fable 5 Anthropic Cloud no 991 93.1 (91.9–94.2) 17 Grok-4.5 xAI Cloud no 990 92.8 (91.6–93.8) 18 GPT-5.6 Terra OpenAI Cloud no 991 92.1 (91.0–93.0) 19 o3 OpenAI Cloud no 991 91.4 (90.0–92.6) 20 Claude Sonnet 5.5 (Medium) Anthropic Cloud no 991 89.5 (88.1–90.8) 21 Claude Sonnet 5 Anthropic Cloud no 991 87.8 (86.2–89.4) 22 GPT-5.6 Luna OpenAI Cloud no 991 86.8 (85.2–88.1) 23 Inkling Thinking Machines Cloud yes 988 84.9 (82.7–86.8) 24 MiMo-V2.5 Xiaomi Cloud yes 969 80.7 (78.6–82.6) 25 o4-Mini OpenAI Cloud no 991 77.4 (74.7–79.9) 26 Claude Haiku 5.5 (Medium) Anthropic Cloud no 991 71.6 (68.6–74.0) 27 GPT-5 Nano (Medium) OpenAI Cloud no 991 64.7 (61.2–67.6) 28 gpt-oss 120B OpenAI Cloud yes 991 57.2 (53.4–60.6) 29 Gemma-4 31B Google Cloud yes 991 55.0 (52.7–57.1) 30 GLM-4.6V Z.ai Cloud yes 991 45.2 (41.0–49.0) 31 Gemini-3.5 Flash-Lite Google Cloud no 991 42.1 (39.6–44.3) 32 Gemma-4 26B A4B Google Cloud yes 991 42.0 (40.2–43.8) 33 GPT-4.1 Mini OpenAI Cloud no 991 40.7 (38.5–42.6) 34 Gemma-4 12B Google Workstation yes 900 35.7 (33.3–37.8) 35 Claude Haiku 4.5 Anthropic Cloud no 991 35.3 (32.4–38.1) 36 Gemma-4 E2B Google Mobile/Tablet yes 979 34.8 (30.6–38.8) 37 Gemma-3 27B Google Cloud yes 991 22.7 (20.7–24.7) 38 GPT-4.1 Nano OpenAI Cloud no 991 17.4 (13.9–20.6) 39 Ministral 3 8B Mistral Mobile/Tablet yes 991 17.3 (15.4–19.1) 40 Llama-4 Scout Meta Cloud yes 991 16.7 (14.7–18.5) 41 Qwen-3 4B Alibaba Mobile/Tablet yes 969 13.8 (11.0–16.5) 42 Qwen-3 1.7B Alibaba Mobile/Tablet yes 984 8.5 (6.2–10.7) 43 Ministral 3 3B Mistral Mobile/Tablet yes 981 4.9 (3.5–6.3) 44 Llama-3.2 3B Meta Mobile/Tablet yes 929 3.5 (2.0–5.1) 45 Qwen-3 0.6B Alibaba Mobile/Tablet yes 991 1.3 (0.8–1.9) Table 8: Kiswahili: all 49 models that pass the coverage gate, sorted by adjusted balanced accuracy. Items = scorable items out of 1000. Tier as defined in Section 2.6; Workstation models are not part of the tier comparison. Rank Model Provider Tier Open Items Adj. BA (95% CI) 1 Claude Opus 5.5 (Medium) Anthropic Cloud no 1000 96.3 (95.8–96.7) 2 GPT-6 Astra (Medium) OpenAI Cloud no 1000 96.2 (95.8–96.7) 3 GPT-5.5 OpenAI Cloud no 1000 96.1 (95.6–96.5) 
+
+19 Rank Model Provider Tier Open Items Adj. BA (95% CI) 4 Claude Fable 5 Anthropic Cloud no 1000 96.1 (95.5–96.6) 5 GPT-6.1 Sol (Medium) OpenAI Cloud no 1000 96.0 (95.5–96.5) 6 Gemini-3.6 Flash Google Cloud no 999 95.9 (95.2–96.4) 7 Claude Fable 5.1 Anthropic Cloud no 1000 95.4 (94.8–96.0) 8 GPT-5.4 (Medium) OpenAI Cloud no 1000 95.2 (94.5–95.8) 9 GPT-6.1 Terra (Medium) OpenAI Cloud no 1000 94.2 (93.5–94.9) 10 Gemini-3.5 Flash Google Cloud no 1000 94.2 (93.3–95.2) 11 Muse Wonder (Medium) Meta Cloud no 1000 94.0 (92.9–95.1) 12 Claude Opus 5 Anthropic Cloud no 1000 92.9 (91.9–93.7) 13 GPT-5.6 Sol OpenAI Cloud no 1000 92.5 (91.6–93.2) 14 Gemini-3 Flash Google Cloud no 1000 90.7 (89.4–92.0) 15 GPT-5.6 Terra OpenAI Cloud no 1000 89.9 (88.7–91.1) 16 Grok-4.5 xAI Cloud no 1000 88.2 (86.6–89.7) 17 Gemini-3.1 Pro Google Cloud no 1000 88.2 (86.5–89.8) 18 GPT-5.6 Luna OpenAI Cloud no 1000 84.1 (82.2–85.9) 19 Claude Sonnet 5 Anthropic Cloud no 992 78.1 (75.8–80.4) 20 Qwen3.5 397B A17B Alibaba Cloud yes 981 76.8 (74.5–79.2) 21 Claude Sonnet 4.6 Anthropic Cloud no 1000 68.1 (65.4–70.9) 22 o3 OpenAI Cloud no 1000 66.0 (62.9–69.5) 23 Claude Sonnet 5.5 (Medium) Anthropic Cloud no 1000 64.4 (61.0–67.7) 24 Inkling Thinking Machines Cloud yes 930 62.1 (58.6–65.8) 25 Deepseek V4 Pro DeepSeek-AI Cloud yes 1000 60.4 (56.4–64.1) 26 MiMo-V2.5 Pro Xiaomi Cloud yes 948 55.1 (50.9–59.5) 27 Claude Haiku 5.5 (Medium) Anthropic Cloud no 1000 54.9 (50.6–59.1) 28 gpt-oss 120B OpenAI Cloud yes 1000 53.1 (48.9–57.3) 29 o4-Mini OpenAI Cloud no 1000 52.6 (48.4–56.9) 30 GPT-5 Nano (Medium) OpenAI Cloud no 1000 50.5 (46.3–55.0) 31 Gemma-4 E2B Google Mobile/Tablet yes 989 43.4 (39.8–47.1) 32 GLM-4.6V Z.ai Cloud yes 999 42.7 (38.9–46.4) 33 Gemma-4 31B Google Cloud yes 1000 33.1 (29.8–36.3) 34 Gemma-4 12B Google Workstation yes 1000 17.5 (16.4–18.5) 35 Gemma-3 27B Google Cloud yes 1000 15.3 (13.8–16.9) 36 Ministral 3 8B Mistral Mobile/Tablet yes 999 14.2 (12.7–15.8) 37 Mistral Small 4 Mistral Cloud yes 937 12.3 (11.0–13.6) 38 GPT-4.1 OpenAI Cloud no 1000 12.2 (10.8–13.6) 39 Claude Haiku 4.5 Anthropic Cloud no 1000 12.1 (11.3–13.0) 40 Ministral 3 3B Mistral Mobile/Tablet yes 997 10.2 (8.2–12.3) 41 Gemini-3.5 Flash-Lite Google Cloud no 994 9.3 (7.3–11.4) 42 Gemini-3.1 Flash-Lite Google Cloud no 1000 9.1 (8.1–10.2) 43 Qwen-3 1.7B Alibaba Mobile/Tablet yes 998 9.1 (6.4–11.9) 44 GPT-4.1 Mini OpenAI Cloud no 1000 7.5 (6.7–8.4) 45 Qwen-3 4B Alibaba Mobile/Tablet yes 999 7.5 (5.9–9.0) 46 GPT-4.1 Nano OpenAI Cloud no 998 6.3 (4.0–8.5) 47 Gemma-4 26B A4B Google Cloud yes 999 5.9 (5.3–6.5) 48 Qwen-3 0.6B Alibaba Mobile/Tablet yes 986 1.3 ( −0.2–2.9) 49 GPT-5.4 Nano OpenAI Cloud no 993 1.2 (0.5–1.9) 
+
+B Prompts 
+
+The two prompts below are reproduced exactly as they were sent to the models, one example item per language. Lines are wrapped for display. 
+
+English (item ufli-en-j100_EN-UFLI-1G-L041 ; true non-decodable words: bugs , could , jump ,
+
+looked , saw , six , yum ). 
+
+> CONTEXT You are helping a teacher to determine which words in a text a particular student cannot yet read aloud on their own. The text is in the language of English. DECODING RULES
+
+20 A word is "non-decodable" for a student when the student cannot read it based on what they currently know, neither by recognising it as a whole word they already know, nor by sounding it out from letter-sounds (graphemes-phonemes) that they already know. In a word of more than one syllable, an unstressed vowel that reduces to a schwa does not make the word non-decodable, even if that letter-sound pairing is not listed. Vowel reduction is a normal feature of spoken English rather than a correspondence the student must be taught. This does not apply to one-syllable words: there the vowel sound must be one the student knows. STUDENT KNOWLEDGE - Known GPCs: "a" → "æ"; "m" → "m"; "s" → "s"; "t" → "t"; "p" → "p"; "f" → "f"; "i" →
+
+"I"; "n" → "n"; "o" → "A"; "d" → "d"; "c" → "k"; "u" → "2"; "g" → "g"; "b" → "b"; "e" → "E"; "k" → "k"; "h" → "h"; "r" → "r"; "l" → "l"; "w" → "w"; "ll" → "l"; " ss" → "s"; "ck" → "k"; "sh" → "S"; "th" → "D"; "ch" → "tS "- Known sight words: "a", "and", "come", "go", "have", "he", "i", "is", "like", "little", " look", "my", "one", "out", "said", "see", "she", "the", "there", "to", "was", "we", " what", "you" TEXT A fat frog sat on a wet log. It looked at the pond and saw six bugs. Yum! The frog did a big jump –- and a big flop! The bugs left fast. The frog could not get up on the log. It swam to a flat stump and sat. The wind was soft. The pond was flat. At sunset the frog did a last big jump –- and got up! Not a bug in the pond. But what a jump! TASK Identify every unique word in the TEXT that is non-decodable for this student. OUTPUT Respond with only a list of the non-decodable words, formatted exactly like this: ["word1", "word2", "word3"] If all words are decodable, respond with exactly: [] Do not include any explanation, reasoning, or any text before or after the list. Do not restate the task, and do not write a sentence such as "all words are decodable" –-return the empty list instead. 
+
+Kiswahili (item tusome-ke-g2-j03_SW-KE-S9 ; true non-decodable word: biskuti ). 
+
+CONTEXT You are helping a teacher to determine which words in a text a particular student cannot yet read aloud on their own. A word is "non-decodable" for a student when the student cannot read it based on what they currently know, neither by recognising it as a whole word they already know, nor by sounding it out from letter-sounds (graphemes or consonant clusters) that they already know. The text is in the language of Kiswahili. STUDENT KNOWLEDGE - Known graphemes: "a", "b", "ch", "d", "dh", "e", "f", "g", "gh", "h", "i", "j", "k", "l", " m", "n", "ng", "ng’", "ny", "o", "p", "r", "s", "sh", "t", "th", "u", "v", "w", "y", "z" - Known clusters: "st", "bl", "sk", "sp" - Known cluster patterns: ""m/n" + consonant + "w"", "consonant + "w"" - Known whole words: "ama", "anaona", "mama", "na", "paka" TEXT Asubuhi baba na dada walielekea sokoni. Dada aliona rafiki yake sokoni. Walinunua zabibu, mayai na biskuti. Dada aliona gauni kubwa dukani. Baba alimnunulia machungwa matamu. TASK Identify every unique word in the TEXT that is non-decodable for this student. OUTPUT Respond with a list of the non-decodable words, formatted exactly like this: 
+
+21 ["word1", "word2", "word3"] If all words are decodable, respond with exactly: [] Do not include any explanation, reasoning, or any text after the list. 
+
+C Out-of-scope factors for Kiswahili decodability 
+
+Many factors can make a word difficult to decode. We intentionally kept the following out of scope: • Word length. Words beyond a certain length can be difficult to decode, but how much harder decoding gets as length grows is an open research question for real learners. • Morphemes. Knowing a word’s morphemes makes even long words easier to decode. Using this would require morphological segmentation, for which there is no existing open-source tool for Kiswahili, and a per-learner record of known morphemes, for which the curriculum defines no progression. • Vocabulary. Words already in a learner’s vocabulary are easier to decode, even if the learner has only heard them and never seen them written. Educators generally cannot know each learner’s vocabulary, so we kept this out of scope. • Upper- and lower-case graphemes. Some upper-case forms are close enough to their lower-case forms that children learn them together or very quickly; others look different and may take longer. Which letters differ can also depend on the font. For simplicity, we do not treat upper- and lower-case graphemes separately. • Syllable patterns. Experts noted that, while Kiswahili syllables are mostly consonant-vowel, closed syllables do occur and can be difficult for learners who have never encountered them. We fold this into consonant-cluster knowledge: trekta , with the closed syllable trek , is not decodable for a learner who does not know kt .
+
+D Code and reproducibility 
+
+All code is in the https://github.com/fab-inc/qa-benchmarks-monorepo repository. • Decodability rules: packages/decodability . English: english/ (inventory, pronunci-ations, GPC parser, scorers). Kiswahili: kiswahili/ (graphemes, cluster patterns, segmen-tation and nasal rules, scorers). • Benchmark items: benchmarks/phonics_benchmark/scripts/ingest_ benchmark_data.py (workbooks to profiles and texts), build_benchmark_item_ candidates.py (candidates and correct answers), select_local_benchmark_subset. py with selection_beta1_8_20260921.json (selection). • Evaluation: benchmarks/phonics_benchmark/src/phonics_benchmark/ 
+
+(prompts.yaml , runner.py , parsing.py ). • Scoring and reports: scoring.py , balanced_accuracy.py , bootstrap.py ,
+
+reporting.py , hardware.py in the same package. • Error analyses: scripts/plot_calibration.py , scripts/plot_error_rate_ by_word_length.py and scripts/hardware_tier_errors.py , run with –metric adjusted_balanced_accuracy ; scripts/kiswahili_word_analysis.py for the Kiswahili failure modes. 22

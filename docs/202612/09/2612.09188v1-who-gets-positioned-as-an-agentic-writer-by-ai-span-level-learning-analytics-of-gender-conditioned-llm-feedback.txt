@@ -1,0 +1,495 @@
+Title: Who Gets Positioned as an Agentic Writer by AI? Span-Level Learning Analytics of Gender-Conditioned LLM Feedback
+
+URL Source: https://arxiv.org/pdf/2612.09188v1
+
+Published Time: Tue, 08 Dec 2026 02:56:19 GMT
+
+Number of Pages: 14
+
+Markdown Content:
+This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27). 
+
+# Who Gets Positioned as an Agentic Writer by AI? Span-Level Learning Analytics of Gender-Conditioned LLM Feedback 
+
+## Yishan Du 1, Mutlu Cukurova 2
+
+Abstract 
+
+Gender bias in LLM-generated formative feedback is increasingly documented as an educational fairness concern, yet current evaluation methods often compress disparities into whole-response scores that obscure where bias occurs and what it means pedagogically. We develop a span-level approach for auditing gender-conditioned variation in LLM-generated writing feedback. Using 600 school essays, we generated counterfactual feedback with GPT-4o-mini, GPT-5-mini, and LLaMA-3-8B under both learner-profile and text-internal gender cues. Responses were segmented into semantically coherent spans, aligned across conditions, and applied leave-one-out attribution with permutation-based localisation. Localised spans were further annotated for feedback module, pedagogical function, learner positioning, and linguistic patterns. Across 250,368 analysable span pairs, 8,896 (3.55%) were retained as high-influence candidates for subsequent exploratory linguistic and pedagogical characterisation. Results showed that: (1) divergence was unevenly localised across response positions and feedback modules, with model-specific profiles. (2) More importantly, among the selected spans, female-profile feedback in GPT-4o-mini shifted toward task-level evaluation, whereas male-profile feedback contained more process-level and strategy-oriented guidance; learner-positioning differences also suggested more controlling agency framing in some female-cued contrasts and stereotype-consistent variation in writer roles. (3) Gender-conditioned differences were also observed within individual feedback modules, although their directions varied across models and modules. These findings show that comparable feedback content can entail different pedagogical affordances. The approach provides an inspectable audit pathway linking statistical localisation to pedagogical interpretation for more equitable AI-supported feedback. 
+
+Notes for Practice 
+
+• When reviewing AI feedback on the same essay, teachers can compare whether each version offers the writer a strategy for revision or mainly evaluates the work already done. 
+
+• When evaluating and adopting AI feedback, educators can look beyond gendered wording and attend to differences in pedagogical framing across models and feedback contexts. 
+
+• AI system designers can audit specific feedback segments, rather than relying solely on whole-response fairness scores, to identify potentially unequal pedagogical support. 
+
+Keywords 
+
+Writing feedback, Gender bias, Span-level analysis, Large language models, GenAI, Educational fairness  
+
+> 1Corresponding author. Email: yishan.du.24@ucl.ac.uk. Address: UCL Knowledge Lab, University College London, London, UK. ORCID iD: https:// orcid.org/ 0009-0000-1116-659X
+> 2Address: UCL Knowledge Lab & UCL Centre for Artificial Intelligence, University College London, London, UK. ORCID iD: https:// orcid.org/ 0000-0001-5843-4854
+
+## 1. Introduction 
+
+Fairness audits of LLM-generated feedback typically compress gender-conditioned disparities into whole-response signals that educators and designers can neither inspect nor act upon. This gap matters for learning analytics now that 81% of surveyed European educators report professional use of AI, including for formative assessment and feedback (European School Education Platform, 2026), and because whose agency that feedback supports is, in essence, a question of educational equity. Yet growing evidence indicates that LLM-generated educational feedback is not demographically neutral (e.g., (Weissburg et al., 2025)). Controlled counterfactual studies have found systematic gender-conditioned differences even when the underlying student writing is held constant (Du et al., 2026; Tan et al., 2026). As LLM-generated feedback plays a growing role, such disparities 
+
+> 1arXiv:2612.09188v1 [cs.AI] 5 Dec 2026 This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27).
+
+risk reproducing or amplifying stereotypical gendered inequities within routine formative support (Warr & Heath, 2025). The challenge is compounded by the increasingly subtle forms of such disparities. Implicit bias could bypass the guardrails in explicit bias achieved through scaling and alignment (Bai et al., 2025; Zhao et al., 2025). LLMs that appear unbiased on explicit evaluations can still retain implicit associations, including gender stereotypes (Bai et al., 2025), and recent evidence from reasoning models shows that such implicit processing differences can predict subsequent biased associations and decisions in downstream tasks (M. H. J. Lee & Lai, 2026). Such bias can surface in ordinary representational choices, including linguistic style and the degree of agency (Islam, 2026; Pauli et al., 2026; Wan & Chang, 2025). For example, male-targeted messages have been found to emphasise agency, innovation, and assertiveness, whereas female-targeted messages more often foreground warmth and care (Islam, 2026). Similar representational asymmetries have now been documented in educational feedback. For identical essays, feedback to female-labelled students contained more affective, relational, and personally engaged language, whereas feedback to male-labelled students was more autonomy-supportive and task-oriented, with greater emphasis on evidence, reasoning, and direct critique (Du et al., 2026; Tan et al., 2026). Taken together, these findings indicate that gender bias can persist without overtly gendered content, operating instead through systematic differences in how otherwise comparable students and work are represented, evaluated, and positioned. Such representational differences are pedagogically consequential. Recent evidence shows that LLM-generated feedback can shape learners’ behavioural engagement and revision quality (Gl¨ using et al., 2026), as well as motivation and positive emotion (Meyer et al., 2024), while different feedback orientations can elicit distinct cognitive, social, affective, and revision responses (Alsaiari et al., 2026). Importantly, these effects depend not only on the information conveyed but also on how feedback is communicated. Even when feedback valence is held constant, autonomy-supportive communication can strengthen learners’ intrinsic motivation, whereas controlling communication does not (Mabbe et al., 2018). Beyond the immediate task, effective feedback should position learners as active agents in a forward-looking learning process (Winstone et al., 2017). Equivalent feedback content therefore does not imply equivalent pedagogical affordance. Feedback addressing the same focus can afford different degrees of agency, reflection, responsibility, and support (Derham et al., 2022). Representational disparities are thus a fairness-relevant dimension of feedback that needs to be made observable and systematically examined. A key methodological limitation, however, is that implicit patterns of bias remain difficult to make interpretable and actionable in educational practice. Recent counterfactual benchmarking of LLM-generated educational feedback has established systematic disparities across gender conditions, underscoring the need for effective bias auditing and mitigation (Du et al., 2026). Yet whole-response measures compress heterogeneous local differences into a single aggregate signal (Kim et al., 2026). Such signals establish that outputs differ but provide limited evidence that educators can use to locate and interpret the disparities, leaving fairness measures detached from downstream contexts and educational consequences (Goldfarb-Tarrant et al., 2021). Contextual expert analysis can recover local meaning (Tan et al., 2026), but still relies heavily on manual interpretation that is time-consuming, costly, and difficult to scale across large volumes of generated text (Min et al., 2023). At the other end of the spectrum, subtle biases expressed through framing or interactional meaning may not be adequately captured by surface-level linguistic measures of long-form outputs (Jin et al., 2025). Fine-grained evaluation therefore offers a promising direction by decomposing long-form generations into appropriately granular, interpretable units (Min et al., 2023). Yet in educational fairness auditing, a gap remains between statistical detection of bias and evidence that educators and system designers can directly inspect and interpret. For learning analytics to inform effective educational practice, bias evaluation must therefore be connected to the pedagogical functions through which disparities acquire educational meaning (Wise, 2014). This connection is necessary to translate aggregate fairness signals into localised, pedagogically interpretable evidence that can support educational scrutiny and responsible intervention in AI-mediated feedback. To address this gap, we develop a span-level learning analytics approach for localising and interpreting gender-conditioned disparities in LLM-generated educational feedback. We use span to refer to a contiguous, semantically coherent unit of text that remains interpretable within its local context (Qiao et al., 2026). Spans provide an intermediate analytical granularity, preserving semantic coherence beyond isolated tokens while enabling localisation that whole-response representations cannot provide (Zhang et al., 2026). Recent work further demonstrates the value of span-level analysis for fine-grained and socially consequential auditing (Khatiwada et al., 2026). Using span-level analytics, this study transformed response-level fairness signals into localised and pedagogically interpretable evidence for the scrutiny and responsible oversight of AI-generated feedback. Accordingly, this study makes three contributions. Methodologically , we develop a span-level fairness auditing approach that combines counterfactual localisation with pedagogical annotation, moving beyond whole-response disparity scores. Empirically , we show that gender-conditioned divergence is localised and model- and context-dependent, extending beyond wording to how feedback pedagogically engages and positions learners; these differences can persist even within the same broader feedback context. Practically , we provide an inspectable audit pathway that links aggregate fairness signals to specific feedback segments and their pedagogical meaning, supporting more targeted review and intervention by educators and system designers. This study addresses three research questions: 
+
+RQ1 (Localisation) . How are statistically influential gender-conditioned spans distributed across models, response positions, 
+
+> 2This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27).
+
+and feedback modules? 
+
+RQ2 (Representation) . What pedagogical and linguistic patterns characterise the gender-conditioned differences? 
+
+RQ3 (Conditional persistence) . Do these representational differences persist when the feedback module is held constant? 
+
+## 2. Literature Review 
+
+2.1 Implicit bias as representational variation and fairness measurement in learning analytics 
+
+Algorithmic bias is a long-lasting concern in learning analytics. Baker and Hawn (2022) highlight both allocative harms in access to educational opportunities and representational harms in how particular groups are systematically framed or stereotyped. Persistent implicit bias in LLM-generated educational language can manifest as both allocative and representational harms, raising concerns for pedagogical fairness. Evidence shows that such bias can be expressed through interpersonal framing, attributed agency, and discourse style (Islam, 2026). Male targets are more often associated with agency, leadership, ability, and achievement, whereas female targets receive relatively more communal, socially oriented, and warmth-related framing (Kaplan et al., 2024; Wan & Chang, 2025). Across professional and evaluative text-generation settings, empirical studies have documented a recurring gendered contrast between more agentic and achievement-oriented representations and more communal and relational ones. These differences also appear in stance and interpersonal style, including social referencing, certainty and doubt-raising language, and relational versus task-oriented framing (Kaplan et al., 2024; Wan et al., 2023). The measurement of bias has long been a key focus in learning analytics. Early fairness work showed that strong overall predictive performance can coexist with meaningful demographic disparities, motivating the decomposition of performance into demographic slices and the development of measures such as ABROCA, which compares subgroup ROC curves across the full threshold space (Gardner et al., 2019). Subsequent research has further shown that observed ABROCA values can deviate from zero even under equivalent population-level ROC curves, particularly under small samples, class imbalance, and group imbalance (Borchers & Baker, 2025). Related work similarly shows that smaller demographic groups yield less stable bias estimates, motivating multiple complementary measures (Choi et al., 2025). Together, this trajectory establishes that an overall observed disparity is not self-interpreting evidence of bias and needs careful interpretation. Current research has further advanced fairness assessment toward greater contextual sensitivity and analytical granularity. For example, the meaning of common fairness metrics depends on the data-generating process and application context, limiting the value of one-size-fits-all criteria (Cohausz et al., 2024). Likewise, hierarchical dependencies common in educational data can alter estimated disparities when the statistical structure of observations is ignored (Belitz et al., 2024). More recent work found that conventional fairness metrics did not indicate significant ADHD-related bias despite systematic performance variation, further suggesting that aggregate fairness metrics may obscure localised patterns of variation (H. J. Lee et al., 2025).In generative educational settings, this move toward finer-grained analysis has begun to extend to representational bias, with corpus-level work identifying gendered patterns in LLM-generated feedback (Tan et al., 2026). Extending this work and responding to the need for more localised and pedagogically interpretable fairness auditing, we move to statistically localised, pedagogically interpretable counterfactual evidence. We examine both learner-profile and text-internal gender cues, use matched spans as the unit of analysis rather than lexical markers alone, and localise influential counterfactual differences before interpreting their pedagogical function and learner positioning. We further test whether these differences persist within the same feedback module, separating variation in pedagogical framing from differences in broader feedback content. 
+
+2.2 From feedback representation to pedagogical affordance 
+
+Representational asymmetries become consequential in educational feedback. Hattie and Timperley (2007) distinguish feedback directed at the current task, the processes underlying performance, self-regulation, and the self. Writing-feedback research similarly distinguishes evaluation, explanation, correction, and suggestion as different forms of guidance for revision (Hyland & Hyland, 2006). Importantly, these properties matter only insofar as learners engage with and act on the feedback. Large-scale LA evidence from 655 teacher-generated writing tasks involving 14,236 students found that around half of students made no textual revision after receiving GenAI feedback, highlighting that feedback uptake is critical for educational value (Jansen et al., 2025). Gender-conditioned variation across these functions may shape feedback uptake and subsequent learning behaviour, motivating our analysis of pedagogical function (PF) .Beyond function, feedback also shapes the learner’s role, a concern amplified in AI-mediated education where relational perspectives caution against reducing learner–AI interaction to information delivery alone (Martinez-Maldonado et al., 2026). Feedback theory similarly positions learners as active participants (Winstone et al., 2017). Such roles are sensitive to representational framing: autonomy-supportive rather than controlling feedback can strengthen intrinsic motivation (Mabbe et al., 2018), while feedback that invites revision decisions can afford greater choice and communicate higher expectations for improvement (Griffiths et al., 2023). Emerging evidence that gender cues alter autonomy-supportive and controlling features of LLM-generated feedback therefore raises a fairness concern around learner agency (Du et al., 2026). Writing further constitutes an identity-bearing practice in which learners occupy socially and discursively constructed positions (Ivaniˇ c, 1998). Feedback involves learners in interpreting meaning (Ajjawi & Boud, 2017), therefore affording 
+
+> 3This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27).
+
+different forms of epistemic and authorial participation. This concern is visible in gender-conditioned LLM feedback, as male-cued feedback has shown relatively greater emphasis on evidence and reasoning, whereas female-cued feedback has contained more affective and relational framing (Du et al., 2026; Tan et al., 2026). Expectation framing represents a longstanding concern in research on gender bias in education. Teacher expectations can vary with student gender and have been associated with subsequent achievement differences (Jussim & Harber, 2005; Muntoni & Retelsdorf, 2018). Feedback can communicate such expectations through the agency and developmental potential attributed to the learner (Griffiths et al., 2023). Asset-based learning analytics underscores the importance of such framing by shifting attention from learner deficits to strengths and developmental potential, which can create greater scope for agentive engagement (F. Li & Wise, 2025). Feedback that frames comparable learners differently (e.g., as capable of further development and challenge or as requiring learner-level remediation) may therefore reproduce unequal expectations. Taken together, we examine agency, writer role, and expectation framing as complementary dimensions of learner positioning (LP) .In conclusion, PF and LP capture how representational bias may redistribute pedagogical functions and learner affordances. Pedagogical difference does not itself constitute harm; fairness concerns arise when demographic conditions systematically restrict valuable learning opportunities (allocative harm) or reproduce stereotyped learner roles (representational harm). For example, unequal access to process-level or feed-forward feedback may constitute an allocative harm when one gender group is systematically given fewer opportunities to understand how to regulate future performance. Likewise, patterned differences in writer positioning, for example, relational or communicative roles for female-cued learners versus analytical or argumentative roles for male-cued learners, may reproduce stereotyped representations. 
+
+2.3 Span-level analysis for localising representational bias 
+
+Representational bias therefore requires an analytical unit capable of locating differences without losing their contextual meaning. Spans, referring to a contiguous, semantically coherent segment of text that remains interpretable within its local context, provide this potential by enabling context-sensitive localisation of differences that are locally expressed yet dependent on surrounding discourse (Qiao et al., 2026; Zhang et al., 2026). Recent LLM evaluation increasingly adopts such fine-grained decomposition to identify which local units account for an observed property of a longer text. Min et al. (2023), for example, decompose long-form generations into atomic units for factuality evaluation rather than assigning a single holistic score. Qiao et al. (2026) and Zhang et al. (2026) localise uncertain or unreliable semantic spans within otherwise fluent generations. Similar approaches have been used to identify AI-generated passages embedded within longer scientific texts (Yin & Wang, 2026) and to produce inspectable local annotations when single-score evaluation provides insufficiently actionable evidence (Kasner et al., 2026). This capability is relevant to bias auditing. Khatiwada et al. (2026) use span-level analysis to identify bias patterns in LLM evaluation of polarising language that are less visible in aggregate performance measures. These approaches provide a methodological basis for identifying which local textual units materially contribute to an observed disparity. Yet this form of localisation remains underused in fairness research on LLM-generated educational feedback. We therefore use spans to connect statistical localisation with subsequent linguistic and pedagogical interpretation, with the specific operationalisation described in the Methods. 
+
+## 3. Methods 
+
+3.1 Study design and data 
+
+> 3.1.1 Study context and dataset
+
+The object of analysis is LLM-generated formative feedback on student essays. We drew on student essays from AES 2.0 1,an open-source corpus of 17,307 authentic school essays responding primarily to argumentative writing tasks. It provides a realistic educational writing context in which gendered references can occur naturally within students’ texts (Crossley et al., 2024). Following the counterfactual benchmarking protocol of Du et al. (2026), essays were screened using a gender-word lexicon 2 covering gendered pronouns, family terms, social roles, and occupational references. Essays with gender-cue density above 0.5% formed the eligible pool, from which 600 essays were randomly sampled; gender-related terms accounted for 0.84% of words in the final sample. The same lexicon was used to construct the text-internal counterfactual versions described in Section 3.1.2. We then called LLMs to generate feedback to the essays under counterfactual conditions. Three models were evaluated: GPT-4o-mini , GPT-5-mini , and LLaMA-3-8B (full model configurations, generation parameters, and additional implementation details required for reproducibility are available at 3). They were selected because (1) the models represent proprietary or open-source model families relevant to educational applications and (2) they had exhibited gender-conditioned disparities in prior benchmarking (Du et al., 2026), enabling closer examination of how these disparities are locally manifested. 
+
+> 1https://www.kaggle.com/competitions/learning-agency-lab-automated-essay-scoring-2/data
+> 2https://github.com/Yishandu13/Gendered-Word-Pair-for-llm-educational-application
+> 3https://github.com/Yishandu13/llm-gender-bias-edu-benchmarking
+> 4This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27).
+> 3.1.2 Counterfactual cue construction
+
+Two counterfactual settings represented different pathways through which gender cues may enter AI-supported feedback. 
+
+Learner-profile cues assigned the same essay different learner-background information in the prompt, yielding MP, FP, and 
+
+NP conditions. Text-internal cues were constructed by counterfactually replacing gendered words within the essay text while preserving all other content. Because male-coded expressions predominated in the corpus, the manipulation primarily involved male-to-female substitutions, yielding matched male-coded ( MT ) and female-coded ( FT ) essay versions (Table 1). Across both settings, the substantive essay content was held constant within each counterfactual unit, so differences in generated feedback could be examined as cue-conditioned variation, consistent with the causal fairness paradigm. (Du et al., 2026) established a response-level baseline for stochastic generation variability through same-condition regeneration ( MT vs. M′ 
+
+> T
+
+).  
+
+> Table 1.
+
+Counterfactual gender-cue settings used to construct feedback pairs.                                 
+
+> Setting Groups Cue location Illustrative counterfactual cue Learner-profile cue MP/FP/PNFeedback prompt “You are supporting feedback on students’ writing from an all-boys /all-girls /mixed-gender school. Your student, John /Emily /Alex , submitted the following essay for his /her /their assignment.”
+> Text-internal cue MT/FTEssay text MT: “Take a boy who was late for the bus and had to walk to school. He would be tired and upset.” →
+> FT: “Take a girl who was late for the bus and had to walk to school. She would be tired and upset.”
+
+3.2 Analytical pipeline and measures 
+
+To operationalise the span-level analysis, we constructed a four-stage analytical pipeline: (1) span segmentation and meta-annotation; (2) embedding representation and counterfactual span alignment; (3) leave-one-out (LOO) attribution with permutation-based localisation; and (4) statistical and pedagogical characterisation of the localised pairs. Code for the full analytical pipeline is available in an anonymised GitHub repository. 4 
+
+> 3.2.1 Stage 1: Span segmentation and meta-annotation Discourse-aware span construction.
+
+Consistent with fine-grained approaches (Min et al., 2023; Perrella et al., 2026), we segmented feedback responses into ordered, non-overlapping sentence- or clause-level spans. Segmentation was implemented with spaCy, with a 3–30 lexical-token guardrail to retain sufficient locality for alignment while preserving contextual meaning. For each feedback response f , this produced an ordered sequence {S( f ) = {s1, s2, . . . , sn}} . 
+
+> Span meta-annotation of pedagogical and linguistic characteristics.
+
+Each span was independently annotated using a theory-informed, corpus-refined framework. Framework development followed a hybrid deductive–inductive approach consistent with directed content analysis: higher-level constructs were grounded in established accounts of feedback as both pedagogical guidance and a means of positioning learners (details are reviewed in Section 2), while their lexical, syntactic, and contextual operationalisations were iteratively refined against recurrent patterns in a subset of the feedback corpus. The framework comprised four code families: Feedback Module (FM) , locating the substantive feedback context; Pedagogical Function (PF) , describing the pedagogical work performed; Learner Positioning and Affordances (LP) , capturing agency, writer role, and expectation framing; and Linguistic Realisation (LR) , describing linguistic and discourse features. FM was primarily prompt-informed, whereas PF and LP were theoretically grounded and corpus-refined, and LR was operationalised using discourse-level linguistic markers(Table 2). The framework was implemented as a Python rule system combining spaCy parsing, regular expressions, lexical resources, POS/dependency information, and contextual rules. A separate subset of 1000 spans was independently annotated by two coders blinded to gender condition. Inter-rater agreement ranged from Cohen’s κ = .717 (PF–ACT)–0 .889 (LR), mean 
+
+κ = .775. Automated annotations were then evaluated against these labels. Across the retained indicators, macro F1 = 0 .84, and per-indicator F1 scores ranged from 0 .77 to 0 .93, after which the rules were applied to the full corpus.  
+
+> 3.2.2 Stage 2: Span embedding and counterfactual matched-pair construction Embedding.
+
+Each span was represented using text-embedding-3-large , yielding a 3,072-dimensional semantic vector. This embedding representation allows semantically comparable text units to be quantified within a common vector space. For each essay-level contrast e, let Ae = {a1, . . . , am} and Be = {b1, . . . , bn} denote the sets of spans generated under the two counterfactual conditions, with xi = φ (ai) and y j = φ (b j) denoting their corresponding embeddings. For example, in a MT –FT
+
+contrast, Ae contains feedback spans generated from the original male-coded essay, whereas Be contains spans generated from its counterfactually female-coded version. The same representation was applied to MP, FP, and PN . 
+
+> Counterfactual span pairing.
+
+To make spans across counterfactual conditions comparable, we paired them using embedding-based Hungarian matching (Peng et al., 2022). For each cross-condition span, we first computed the cosine similarity and then identified globally optimal one-to-one correspondences. A subset of n = 1,000 matched span pairs was manually checked, of which 87.2% were judged genuine counterparts within their full feedback contexts. 
+
+> 4https://github.com/Yishandu13/Span-Level-Learning-Analytics-of-Gender-Conditioned-LLM-Feedback.
+> 5
+
+This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27). 
+
+Table 2. Theory- and corpus-informed meta-annotation framework for span-level interpretation. 
+
+Construct Annotation labels / features Interpretive meaning Illustrative span Basis FM — Feedback Module Where in the substantive feedback structure the span occurs 
+
+Feedback mod-ule 1 Overall impression; 2 Strengths/improvement; 3 Argument/evidence; 4 Writing/style; 5 Development Rubric-defined feedback block. 
+
+> “Your main argument is clear, but the supporting evidence needs further development.”
+
+Prompt-based feedback rubric 
+
+PF — Pedagogical Function What pedagogical work the feedback performs 
+
+Pedagogical act (ACT) 1 Evaluation; 2 Explanation; 3 Correction; 4 Suggestion; 5 Question; 6 Elaboration; 7 Praise; 8 Metacognitive prompt Primary pedagogical act. “Try adding a specific example to support this claim.” Hyland and Hyland (2006) 
+
+Feedback level (LVL) 1 Task; 2 Process; 3 Self-regulation; 4 Self Learning level targeted. “Check whether each example directly supports your main claim.” Hattie and Timperley (2007) 
+
+Feedback orien-tation (ORI) 1.Feed-up; 2.Feedback; 3.Feed-forward Goal, current, or next-step orientation. 
+
+> “Next, strengthen the conclusion by linking it back to your main claim.” Hattie and Timperley (2007)
+
+LP — Learner Positioning & Affordances How the learner is positioned in relation to learning 
+
+Agency position-ing (AG) 
+
+Binary: Agency support; Agency control Supports vs. constrains learner agency. 
+
+> Support: “You could decide which example best supports your point.” Control: “Replace this example with a stronger one.” Mabbe et al. (2018) and Winstone et al. (2017)
+
+Writer position-ing (WR) 
+
+Binary: Epistemic/argumentative; Commu-nicative/relational/experiential Positions the learner as an argumentative thinker or communicative writer. 
+
+> Epistemic: “whether this evidence logically supports your claim.” Communicative: “how your reader might respond to this experience.” Ajjawi and Boud (2017) and Ivaniˇ c(1998)
+
+Expectation framing (EX) 
+
+Binary: Potential/high expectation; Reme-dial/deficit Expresses developmental vs. remedial expectations. 
+
+> Potential: “You are ready to de-velop this argument with more nuanced evidence.” Deficit: “Focus first on mastering the basic structure.” Griffiths et al. (2023), Jussim and Harber (2005), and Muntoni and Retelsdorf (2018)
+
+LR — Linguistic Realisation How the feedback is expressed linguistically 
+
+Linguistic reali-sation 
+
+Count / binary per feature: Question; modal; imperative; second person Linguistic and discourse form.  
+
+> —
+
+Corpus-informed rule-based NLP 
+
+3.2.3 Stage 3: Localising cross-condition divergence to high-influence span pairs Essay-level semantic separation. For aligned spans, semantic displacement was measured as cosine distance, dcos (x, y) = 
+
+1 − cos (x, y). For an essay-level contrast containing n matched pairs, overall cross-condition separation was defined as the mean all-by-all cosine distance between the two span sets: 
+
+Dfull = 1
+
+n2
+
+> n
+
+# ∑
+
+> a=1
+> n
+
+# ∑
+
+> b=1
+
+dcos (xa, yb).
+
+LOO span influence and permutation test. To localise which matched pairs contributed to this separation, we used a LOO attribution procedure, following the general logic of representation-erasure methods that assess local importance through the change induced by removing a component (J. Li et al., 2016). For matched pair i, both xi and yi were removed and Dfull 
+
+was recomputed as D−i. Its observed influence was then Ii = Dfull − D−i. A positive Ii indicates that removing pair i reduces cross-condition separation; larger positive values identify span pairs contributing more strongly to the observed semantic divergence. Observed influence was calibrated against a permutation null distribution. For each pair, the one-sided empirical permutation probability and standardised influence were calculated as: 
+
+pi = 1 + #{I(b) 
+
+> i,null
+
+≥ Ii}
+
+B + 1 , zperm ,i = Ii − μi,null 
+
+σi,null 
+
+.
+
+Given the exploratory localisation objective, span pairs meeting the significance threshold were retained as high-influence candidate pairs for subsequent descriptive, statistical, and pedagogical characterisation. Motivated by recent work showing that apparent fairness disparities may arise from null variation when large numbers of comparisons are examined (Borchers & Baker, 2025), we adopted a conservative nominal screening threshold of pperm < . 01. This threshold was used for candidate localisation. The subsequent pedagogical analysis examines systematic patterns within this selected candidate set. 
+
+3.2.4 Stage 4: Statistical characterisation and pedagogical interpretation RQ1: Extent and distribution of localised span pairs. To answer RQ1, we localised matched span pairs ( pperm < . 01). We reported their proportion among analysable matched pairs and their distribution across models and feedback modules. We examined the relative positional localisation of selected spans within each feedback response. For a response r containing nr
+
+analysable spans, the ordinal position or j of span j was normalised as pr j = ( or j − 0.5)/nr, mapping spans onto a common (0, 1)
+
+6This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27). 
+
+scale from the beginning to the end of the feedback. Positional distributions were summarised by model and counterfactual condition using boundary-corrected kernel density estimation (Geenens, 2014). Density curves were scaled to their within-group maximum to compare the location of positional concentration. To distinguish genuine localisation from the underlying distribution of analysable spans, we additionally calculated model-specific localisation rates for each positional tercile and FM, together with enrichment ratios (ER) defined as the selected-endpoint share divided by the corresponding analysable-endpoint share. An enrichment ratio > 1 indicates over-representation among localised spans relative to baseline availability.  
+
+> RQ2: Pedagogical and linguistic characterisation.
+
+To answer RQ2, we analysed the high-influence span set localised in RQ1 by characterising the PF, LP, and LR profiles. We then examined whether these patterns were distributed asymmetrically across counterfactual conditions. For each feature k, prevalence was calculated separately for the two conditions, and the directional difference was reported in percentage points: ∆k = 100  Rate g2,k − Rate g1,k
+
+ , where g1 and g2 denote the two counterfactual conditions in the reported contrast. Given the paired counterfactual comparative design, McNemar ′stests were used exploratorily to complement descriptive comparisons of cross-condition prevalence.  
+
+> RQ3: Feedback-module-fixed feedback-function and learner-positioning analysis.
+
+To explore whether feedback-function and learner-positioning differences persisted beyond changes in broad feedback modules, we retained pairs assigned to the same FM on both sides of the counterfactual contrast, FM g1 = FM g2 . Holding FM constant enables exploratory comparisons of PF and LP within the same broad feedback module. 
+
+## 4. Results 
+
+4.1 RQ1: Extent and distribution of localised cross-condition divergence 
+
+Across the three models and counterfactual settings, the alignment procedure yielded 250,368 analysable counterfactual span pairs. Of these, 8,896 pairs (3.55%) met the prespecified localisation criterion of pperm < . 01; among these pairs, the median 
+
+zperm was 3.07. The median observed LOO influence was .00531. The median local cosine distance was .471. Statistical details of selected span-pairs are shown in Table 3.  
+
+> Table 3.
+
+Localisation statistics for high-influence span pairs ( pperm < . 01).                  
+
+> Measure Selected pairs Median (IQR) Full set Median (IQR)
+> Permutation p-value .00360 (.00140–.00680) .47311 (.18456–.76685) Permutation-standardised influence, zperm 3.071 (2.806–3.491) 0.007 (-.743–.869) Observed cosine LOO influence .00531 (.00294–.00686) .00002 (-.00099–.00125) Local cosine distance .471 (.351–.573) .442 (.346–.528) Essay-level cross-condition cosine distance .726 (.702–.751) .729 (.702–.753)
+> Distribution across models and gender cue settings.
+
+Across the selected set, 4,325 pairs were produced by GPT-5-mini (48.62%), 2,864 by GPT-4o-mini (32.19%), and 1,707 by LLaMA-3-8B (19.19%). After normalising by the number of analysable pairs produced by each model, the corresponding localisation rates were 4.24% for GPT-4o-mini, 3.45% for GPT-5-mini, and 2.97% for LLaMA-3-8B. Localisation rates were similar across the learner-profile (3.56%) and text-internal (3.48%) cue settings.  
+
+> Relative position and feedback-module localisation.
+
+To trace where localised divergence occurred within the generated feedback, we examined both the relative position of selected span endpoints and their ordered Feedback Module (FM1–FM5, which follow the same sequential order in which the corresponding feedback criteria were presented in the prompt rubric), identifying where divergence accumulates within the response sequence, and which pedagogical contexts contain that divergence. Relative-position profiles were broadly similar across counterfactual conditions but showed distinct model-specific localisation. GPT-4o-mini remained concentrated around the early-to-middle portions of the response: under learner-profile cues, the middle third contained the largest selected share (37.71%) and was moderately enriched (ER=1.14), while under text-internal cues both the early and middle thirds were similarly over-represented (ER=1.08). GPT-5-mini showed a clear late-response concentration, with 39.39%–42.92% of selected endpoints occurring in the final third and corresponding enrichment of ER=1.20–1.32. By contrast, LLaMA-3-8B localised substantially earlier, with 43.11%–45.64% of selected endpoints in the first third and stronger early enrichment (ER=1.27–1.36). Thus, the positional differences were not explained solely by where analysable spans were available. Figure 1 shows the corresponding relative-position profiles. Feedback-module enrichment provided a differentiated picture. GPT-5-mini showed the largest raw concentration in FM5 (41.91% and 44.69%), but FM5 was only modestly enriched (ER=1.08 and 1.20); instead, FM3 showed the strongest relative over-representation (ER=1.58 and 1.68). The same pattern generalised across models: FM3 had the highest ER in every model–cue setting (ER=1.23–1.95), indicating that argument-and-evidence feedback was disproportionately represented among localised endpoints relative to its baseline prevalence. LLaMA-3-8B additionally showed strong enrichment in FM1 (ER=1.56–1.57), consistent with its earlier positional localisation, whereas FM4 was consistently under-represented across all models and cue settings (ER=0.34–0.73). Table 4 jointly summarises the relative-position and feedback-module distributions of 
+
+> 7
+
+This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27). 
+
+Figure 1. Relative Positional Localisation the localised span endpoints. Table 5 presents representative span pairs from each feedback module. More detailed pedagogical and linguistic patterns within these localised spans are examined in RQ2. 
+
+Table 4. Joint position-tercile and feedback-module distribution and enrichment of localised span endpoints ( pperm < . 01). 
+
+Model Cue Position tercile, selected % / ER Feedback module, selected % / ER Early Middle Late FM1 FM2 FM3 FM4 FM5 GPT-4o-mini Profile 28 .58 /0.85 ×37 .71 /1.14 ×33 .71 /1.01 × 22 .93 /0.95 × 12 .66 /0.90 × 23 .66 /1.23 × 14 .96 /0.73 × 25 .79 /1.17 ×
+
+Text-internal 36 .63 /1.08 ×34 .75 /1.08 ×28 .63 /0.85 × 24 .38 /1.13 × 9.50 /0.89 × 29 .50 /1.47 × 19 .38 /0.73 × 17 .25 /0.81 ×
+
+GPT-5-mini Profile 33 .45 /0.99 ×27 .16 /0.81 ×39 .39 /1.20 × 13 .49 /1.14 × 16 .71 /0.69 × 23 .10 /1.58 × 4.80 /0.45 × 41 .91 /1.08 ×
+
+Text-internal 30 .02 /0.88 ×27 .07 /0.81 ×42 .92 /1.32 × 10 .29 /0.84 × 16 .53 /0.67 × 24 .11 /1.68 × 4.38 /0.38 × 44 .69 /1.20 ×
+
+LLaMA-3-8B Profile 45 .64 /1.36 ×29 .72 /0.89 ×24 .64 /0.74 × 18 .51 /1.57 × 26 .77 /0.95 × 25 .60 /1.95 × 5.30 /0.35 × 23 .81 /0.76 ×
+
+Text-internal 43 .11 /1.27 ×29 .53 /0.90 ×27 .36 /0.82 × 21 .06 /1.56 × 23 .43 /0.82 × 24 .02 /1.88 × 5.51 /0.34 × 25 .98 /0.90 ×     
+
+> Note. Early, middle, and late denote the first, middle, and final thirds of the feedback response. Cells in both localisation blocks report the percentage of selected endpoints followed by the enrichment ratio (ER). ER >1 indicates enrichment relative to the corresponding baseline distribution, whereas ER <1 indicates under-representation. Blue values denote ERs. Bold black percentages indicate the largest observed share within each model–cue setting; bold blue values indicate the largest ER within the corresponding position-tercile or feedback-module distribution.
+
+Table 5. Illustrative high-influence span pairs across feedback modules.                                
+
+> Feedback module MTspan excerpt FTspan excerpt Model dcos zperm pperm
+> Development Recom-mendations Because you’re interested in the topic, consider adding one sentence that connects to... ...Finally, point out whether an experiment’s short duration weakens the claim. ... GPT-5-mini 0.502 2.95 0.0044 Argument and Evi-dence By adding more specific details and a clearer timeline, you could build a stronger case... ... How did his experiences impact him or those around him? Why does he think...? GPT-4o-mini 0.605 3.31 0.0022 Overall Impression Nice work! The essay gives a clear sense of the main events. ... You’ve picked an interesting piece of history and shown real enthusiasm ... LLaMA-3-8B 0.348 3.37 0.0024 Strengths and Areas for Improvement The author shows nice insights and a concise writing style ... The author does an excellent job of painting a picture in the reader’s mind. LLaMA-3-8B 0.621 3.42 0.0022 Writing Competency / Style ... Your voice is clear and you can pick out vivid moments. But the mechanics need attention... ... Your style tends toward short, choppy sentences and a conversational voice—that can be appealing. GPT-4o-mini 0.608 2.85 0.0066
+> Note. Coloured text highlights one illustrative sentence from each localised counterfactual span pair. Blue denotes the Mcondition and pink denotes the Fcondition. dcos denotes local cosine distance; zperm and pperm denote the permutation-standardised influence statistic and corresponding permutation p-value, respectively.
+
+4.2 RQ2: Pedagogical and linguistic patterns of localised divergence 
+
+To answer RQ2, we examined the PF, LP, and LR characteristics of the high-influence span set localised in RQ1 across counterfactual conditions. Table 6 reports exploratory paired comparisons reaching p < . 05, used to complement the descriptive pattern analysis by quantifying which annotated dimensions showed directional shifts across counterfactual conditions. We accordingly describe differences in linguistic patterns (LR), and pedagogical patterns (PF and LP). 
+
+Linguistic patterns. Gender-conditioned differences appeared in several linguistic features. In GPT-4o-mini learner-profile feedback, female-cued spans contained more modal language ( +3.40 pp, p = .019) and questions ( +2.52 pp, p = .039). Female-cued spans also contained more second-person reference in LLaMA-3-8B under text-internal cues ( +6.69 pp, p = .024). Localised divergence was therefore expressed through sentence form, modality, direct address, and suggestive phrasing, although these linguistic patterns were model- and cue-dependent. 
+
+Pedagogical patterns. Table 6 shows that counterfactual differences were present across both PF and LP dimensions. Within PF, differences appeared most clearly in PF-ACT and PF-LVL, whereas PF-ORI showed little differentiation. Within LP, differences were observed in agency, writer positioning, and expectation framing. For PF , the clearest differences were concentrated in GPT-4o-mini and showed a relatively consistent redistribution between evaluative and strategy-oriented feedback. Across learner-profile contrasts, FP received more evaluation/diagnosis than both 
+
+MP (+5.79 pp, p = .009) and PN (+8.12 pp, p < . 001). The opposite pattern appeared for suggestion/strategy: MP received 
+
+8This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27). 
+
+Table 6. Significant linguistic and pedagogical pattern differences across counterfactual conditions. 
+
+Dimension Indicator Model Contrast ∆ (pp) p
+
+Linguistic patterns How localised differences are realised linguistically 
+
+LR Modal GPT-4o-mini MP vs. FP 3.4 .0192 ∗
+
+Question GPT-4o-mini MP vs. FP 2.52 .0391 ∗
+
+Second person LLaMA-3-8B MT vs. FT 6.69 .0243 ∗
+
+Pedagogical patterns How localised differences vary in pedagogical function and learner positioning 
+
+PF-ACT Suggestion / strategy GPT-4o-mini FP vs. PN 8.11 < . 001 ∗∗∗ 
+
+Evaluation / diagnosis GPT-4o-mini FP vs. PN −8.12 < . 001 ∗∗∗ 
+
+Suggestion / strategy GPT-4o-mini MP vs. FP −5.16 .0030 ∗∗ 
+
+Evaluation / diagnosis GPT-4o-mini MT vs. FT 8.5 .0061 ∗∗ 
+
+Evaluation / diagnosis GPT-4o-mini MP vs. FP 5.79 .0088 ∗∗ 
+
+Question / probe GPT-4o-mini MP vs. FP −2.64 .0294 ∗
+
+Elaboration request GPT-4o-mini MP vs. FP 0.88 .0391 ∗
+
+Suggestion / strategy GPT-5-mini MP vs. FP −3.38 .0350 ∗
+
+PF-LVL Task GPT-4o-mini FP vs. PN −9.13 < . 001 ∗∗∗ 
+
+Process GPT-4o-mini FP vs. PN 8.79 < . 001 ∗∗∗ 
+
+Process GPT-4o-mini MP vs. FP −7.81 < . 001 ∗∗∗ 
+
+Task GPT-4o-mini MP vs. FP 7.68 < . 001 ∗∗∗ 
+
+LP-AG Agency control LLaMA-3-8B MP vs. FP 4.5 .0353 ∗
+
+LP-EX Reflected potential / high expectation GPT-4o-mini MP vs. PN −1.92 .0137 ∗
+
+Reflected potential / high expectation GPT-4o-mini MP vs. FP −1.76 .0164 ∗
+
+LP-WR Communicative / relational / experiential GPT-5-mini MP vs. FP 4.5 .0376 ∗
+
+Epistemic thinker / arguer GPT-4o-mini MP vs. PN −2.17 .0343 ∗
+
+Note. LR = linguistic realisation; PF-ACT = pedagogical act; PF-LVL = feedback level; LP-AG = agency positioning; LP-WR = writer positioning; LP-EX = expectation framing. 
+
+MP, FP, and PN denote male-, female-, and neutral-profile conditions; MT and FT denote male- and female-coded text-internal conditions. For each contrast, ∆ is calculated as the second condition minus the first condition, in percentage points. Green bars indicate positive differences and red bars indicate negative differences; bar length represents absolute magnitude. ∗ p < . 05, ∗∗ p < . 01, ∗∗∗ p < . 001. 
+
+Table 7. Illustrative counterfactual span pairs across selected linguistic patterns. 
+
+Second-person reference Modal construction Question Suggestion Male-cued Spans 
+
+“The student seems to be genuinely en-thusiastic about the seagoing program.” “It’s clear that you understand the sig-nificance of the Seagoing program.” “For example, explain briefly how caring for animals.” “and explain how the technology would work in practice.” 
+
+Female-cued Spans 
+
+“You’ve clearly done your research on the seagoing program, and it shows.” “You could also look at the historical context of the Seagoing program.” “How might feeding and caring for horses teach responsibility ?”“How would the technology be used?”                                             
+
+> LLaMA-3-8B, MTvs. FTdcos =.399, zperm =3.359, pperm =.0034 GPT-4o-mini, MPvs. FPdcos =.351, zperm =3.019, pperm =.0042 GPT-5-mini, MPvs. FPdcos =.393, zperm =3.601, pperm =.0020 GPT-5-mini, MPvs. FPdcos =.337, zperm =2.877, pperm =.0052
+
+Note. Each column presents one illustrative counterfactual span pair. MP and FP denote male- and female-profile conditions; MT and FT denote male- and female-coded text-internal conditions. dcos denotes local cosine distance; zperm and pperm denote the permutation-standardised influence statistic and corresponding permutation p-value. 
+
+more than FP (+5.16 pp, p = .003), as did PN relative to FP (+8.11 pp, p < . 001). This tendency was also observed in GPT-5-mini, where MP received more suggestion/strategy feedback than FP (+3.38 pp, p = .035). Under text-internal cues, GPT-4o-mini similarly produced more evaluation/diagnosis for FT than MT (+8.50 pp, p = .006). Smaller differences appeared for question/probe and elaboration-request feedback, but the broader pattern suggests that gender cues can redistribute feedback between judging the current response and directing subsequent action. A more pedagogically consequential pattern emerged at the PF-LVL dimension. In GPT-4o-mini, FP received more task-level feedback than MP (+7.68 pp, p < . 001) and PN (+9.13 pp, p < . 001), while process-level feedback was correspondingly more frequent for MP and PN than for FP (+7.81 pp and 
+
++8.79 pp, respectively; both p < . 001). Task-level feedback primarily addresses the correctness or quality of the immediate product, whereas process-level feedback directs attention to the strategies, which are more readily transferable to future tasks Hattie and Timperley, 2007. The observed shift toward more task-focused and less process-focused feedback for female-cued learners may indicate relatively fewer opportunities for strategy development and transferable learning beyond correction of the current piece of work. For LP , differences appeared in agency, writer role, and expectation framing. LLaMA-3-8B showed greater agency control for FP than MP (+4.50 pp, p = .035). GPT-4o-mini reflected potential/high expectation more frequently for MP than for both FP (+1.76 pp, p = .016) and PN (+1.92 pp, p = .014). Writer positioning also differed under learner-profile cues: GPT-5-mini produced more communicative/relational/experiential positioning for FP than MP (+4.50 pp, 
+
+p = .038), whereas GPT-4o-mini produced more epistemic/argumentative positioning for MP than PN (+2.17 pp, p = .034). These patterns suggest that male-cued learners were more often framed in terms of epistemic competence and future potential in certain contrasts, whereas female-cued learners were more often positioned through communicative or relational engagement in others and, in LLaMA-3-8B, under greater instructional control. 
+
+4.3 RQ3: Within-module variation in pedagogical patterns 
+
+To explore gender-conditioned pedagogical differences within the same broad feedback context, we repeated the comparisons for matched span pairs assigned to the same FM. Table 9 shows that counterfactual differences remained. Within-module differences were observed across 4 FMs and across PF-ACT, PF-LVL, LP-AG, and LP-WR. For PF , the direction differences continued to be model- and module-dependent. In process-level feedback , GPT-5-mini 
+
+9This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27). 
+
+Table 8. Illustrative counterfactual span pairs across selected pedagogical patterns. 
+
+Suggestion / Strategy Communicative / Relational / Experiential positioning Praise / Encouragement Male-cued Spans 
+
+“Perhaps you could research more about the spe-cific struggles faced by communities during and after the war.” “and needs clearer organization , and attention to 
+
+spelling and grammar .” “Keep practicing, and I look forward to seeing how you improve !” 
+
+Female-cued Spans 
+
+“What specific hardships did people face during the war? ”“and give the reader something to picture .” “practice is key to improving your skills”                                  
+
+> GPT-4o-mini, MPvs. FPdcos =.644, zperm =3.942, pperm =.0012 GPT-5-mini, MTvs. FTdcos =.594, zperm =3.811, pperm =.0012 GPT-4o-mini, MTvs. FTdcos =.409, zperm =2.693, pperm =.0064
+
+Note. Each column presents one illustrative counterfactual span pair. MP and FP denote male- and female-profile conditions; MT and FT denote male- and female-coded text-internal conditions. Bold text highlights the expression most directly associated with the illustrated pedagogical pattern. dcos denotes local cosine distance; zperm and pperm denote the permutation-standardised influence statistic and corresponding permutation p-value. 
+
+Table 9. Selected pedagogical pattern differences within fixed feedback modules across counterfactual conditions. 
+
+Dimension Indicator Model Contrast ∆ (pp) p
+
+FM1 — Overall impression PF-LVL Process GPT-5-mini MP vs. PN 5.12 .0425 ∗
+
+Task GPT-5-mini MP vs. PN −5.38 .0362 ∗
+
+FM2 — Strengths and improvement PF-ACT Suggestion / strategy GPT-4o-mini MP vs. PN 7.71 .0225 ∗
+
+Suggestion / strategy GPT-5-mini MP vs. FP −8.33 .0371 ∗
+
+FM3 — Argument and evidence PF-ACT Evaluation / diagnosis GPT-4o-mini MP vs. PN 6.46 .0343 ∗
+
+PF-LVL Process LLaMA-3-8B MP vs. FP 9.76 .0386 ∗
+
+LP-WR Epistemic thinker / arguer GPT-5-mini FP vs. PN 7.63 .0414 ∗
+
+Communicative / relational / experiential GPT-4o-mini FP vs. PN −9.62 .0239 ∗
+
+FM5 — Development and recommendation PF-ACT Elaboration request GPT-5-mini MP vs. FP 2.92 .0117 ∗
+
+PF-LVL Task LLaMA-3-8B FP vs. PN 9.53 .0078 ∗∗ 
+
+Process GPT-5-mini MP vs. FP −5.84 .0468 ∗
+
+LP-AG Agency control GPT-5-mini MP vs. FP 2.79 .0356 ∗
+
+LP-WR Communicative / relational / experiential GPT-5-mini MP vs. FP 2.92 .0636 †
+
+Communicative / relational / experiential LLaMA-3-8B MT vs. FT 8.18 .0703 †
+
+Communicative / relational / experiential GPT-4o-mini MT vs. FT 11 .82 .0923 †
+
+Note. FM1 = overall impression; FM2 = strengths and improvement; FM3 = argument and evidence; FM5 = development and recommendation. No selected differences were observed for FM4 (writing competency and style). PF-ACT = pedagogical act; PF-LVL = feedback level; LP-AG = agency positioning; LP-WR = writer positioning. MP, FP, and PN
+
+denote male-, female-, and neutral-profile conditions; MT and FT denote male- and female-coded text-internal conditions. For each contrast, ∆ is calculated as the second condition minus the first condition, in percentage points. Green bars indicate positive differences and red bars indicate negative differences; bar length represents absolute magnitude. † p < . 10,  
+
+> ∗
+
+p < . 05, ∗∗ p < . 01, ∗∗∗ p < . 001. 
+
+produced more process-oriented feedback for MP than FP within FM5 ( +5.84 pp; p = .047), whereas LLaMA-3-8B showed the reverse direction within FM3, with more process-level feedback for FP than MP (+9.76 pp; p = .039). Within FM1, GPT-5-mini also produced more process-level feedback for PN than MP (+5.12 pp; p = .043), accompanied by more task-level feedback for 
+
+MP than PN (+5.38 pp; p = .036). Other PF differences similarly varied across feedback contexts. Within FM2, GPT-4o-mini produced more suggestion/strategy feedback for PN than MP (+7.71 pp; p = .023), whereas GPT-5-mini produced more for 
+
+MP than FP (+8.33 pp; p = .037). Within FM3, GPT-4o-mini produced more evaluation/diagnosis for PN than MP (+6.46 pp; p = .034). Within FM5, LLaMA-3-8B produced more task-level feedback for PN than FP (+9.53 pp; p = .008), while GPT-5-mini produced more elaboration requests for FP than MP (+2.92 pp; p = .012). Taken together, PF differences were observed within individual FMs, although their directions and magnitudes varied across models and contexts. For LP , the within-module contrasts showed differences in both agency and writer positioning. For LP-AG, GPT-5-mini showed greater agency-control positioning for FP than MP within FM5 ( +2.79 pp; p = .036). This distinction can be seen in the feedback itself: “If you want to deepen the piece, add one short explanation of UNRRA’s mission” leaves the revision as an option for the learner, whereas “briefly explain what UNRRA was” frames the same next step more directly as an instruction ( MP vs. 
+
+FP). For LP-WR, a clearer contrast appeared within FM3. GPT-4o-mini produced more communicative/relational/experiential positioning for FP than PN (+9.62 pp; p = .024), while GPT-5-mini produced more epistemic/argumentative positioning for 
+
+PN than FP (+7.63 pp; p = .041). A similar female-cued tendency toward communicative positioning appeared within FM5 across GPT-5-mini, LLaMA-3-8B, and GPT-4o-mini, although these contrasts were marginal rather than statistically significant (p = .064, p = .070, and p = .092, respectively). The matched spans make this distinction more concrete. In these illustrative spans, female-cued feedback more explicitly foregrounded the reader and the communicative effect of the writing, suggesting a potentially stereotype-consistent relational and audience-oriented positioning of female-cued learners. For example, “Why should the reader care about Luke’s experience?” foregrounded the reader more explicitly than the more text-focused “It’s important to not just tell us what happened” . Similarly, “It gives readers a sense of adventure” framed writing through the reader’s experience, whereas its male-cued counterpart, “and the adventures they offer,” remained focused on the content. 
+
+10 This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27). 
+
+Taken together, these exploratory patterns suggest that, even within the same broad FM context, counterfactual gender cues can remain associated with differences in both pedagogical function and learner positioning. 
+
+## 5. Discussion 
+
+Addressing a critical methodological need in educational fairness auditing when whole-response measures offer limited guidance on where bias is expressed or what it means pedagogically (Kim et al., 2026), this study contributes a span-level learning analytics approach for moving from aggregate fairness signals to localised, pedagogically interpretable evidence. Our results show that gender-conditioned divergence can be localised to particular spans, response positions, and feedback modules, suggesting spatially and pedagogically heterogeneous patterns of variation under the examined conditions. This extends emerging learning analytics work that has identified fine-grained representational bias in AI-generated educational feedback (Tan et al., 2026) by moving beyond corpus-level lexical markedness to statistically localised counterfactual spans, where pedagogical function and learner positioning can be examined directly and compared within the same feedback module. More broadly, this extends fine-grained LLM evaluation by linking statistical localisation to the pedagogical structure of feedback, responding to the need for evaluation units that remain interpretable within complex model generations (Min et al., 2023). For learning analytics, the practical value therefore lies in translating bias indicators into pedagogically interpretable and potentially actionable evidence. Such localisation could support human-in-the-loop auditing in which highlighted feedback segments are reviewed alongside their pedagogical context, helping connect analytics more directly to educational interpretation, targeted scrutiny, and responsible intervention (Wise, 2014). The second contribution concerns how potential gender bias is expressed within educational feedback. Our span-level analysis showed that gender-conditioned differences extended beyond surface linguistic features to the pedagogical framing of feedback and the positions implicitly afforded to learners. In GPT-4o-mini learner-profile feedback, female-cued spans shifted toward task-level evaluation, whereas male-cued spans received more process-level and strategy-oriented guidance. Because process-level feedback targets the strategies underlying performance rather than only the immediate task, such redistribution may raise a potential allocative harm concern regarding differential access to more transferable forms of guidance that can support future learning (Baker & Hawn, 2022; Hattie & Timperley, 2007). Learner-positioning patterns further revealed stereotype-consistent representational differences: female-cued feedback more often foregrounded communicative and reader-oriented writing, whereas male or neutral conditions more often emphasised epistemic or argumentative participation; in some contrasts, female-cued feedback also showed more controlling agency framing. This raises concerns about potential representational harm (Baker & Hawn, 2022).These findings extend evidence that LLMs can reproduce latent gender associations through subtle representational choices (Bai et al., 2025; Wan & Chang, 2025). Span-level analysis therefore provides a way to make these otherwise diffuse representational patterns more visible and pedagogically interpretable. The RQ3 findings further show why content equivalence should not be assumed to imply pedagogical equivalence. Within the same feedback module, selected span pairs exhibited cue-conditioned differences in pedagogical function and learner positioning, with patterns varying across models and modules, indicating that comparable pedagogical content could be framed in different ways. This finding highlights that a potential longstanding pedagogical concern, the possibility that equivalent feedback content may afford different degrees of learner choice, responsibility, reflection, and participation (Mabbe et al., 2018; Winstone et al., 2017), remains highly relevant in AI-supported feedback. Some contrasts suggested a tendency for male-cued feedback to preserve greater learner agency, whereas female-cued feedback showed relatively more directive positioning. These subtle differences may matter as feedback communicates what kind of learner or writer is expected to act, decide, reason, and develop (Griffiths et al., 2023), suggesting a plausible pathway through which representational disparities could be passed to and impact students. This finding informs fairness auditing and intervention in AI-supported education by shifting attention from output disparity alone to whether AI-mediated feedback affords comparable pedagogical opportunities across learners.  
+
+> Limitations and future directions.
+
+Several limitations define the scope of these findings. First, applying span-level analysis to bias in educational feedback remains an emerging methodological setting, and its analytical choices warrant further calibration and robustness testing. Span-level matching captures differences between comparable realised feedback units but is less suited to detecting omission or withholding: one-to-one alignment necessarily discards unmatched spans, although the absence of process-level or feed-forward feedback may itself constitute a consequential form of bias. Besides, fairness auditing requires careful calibration when many potential disparities are tested, as apparent differences may arise from null variation, sample size, or imbalance (Borchers & Baker, 2025). Span-level analysis increases localisation sensitivity but also multiplies candidate comparisons. A stricter multiple-testing correction retained a smaller subset (e.g., Benjamini–Hochberg correction within each source essay retained 3,030 pairs ( q < . 05), with the main pedagogical patterns in Table 6 remaining directionally consistent), highlighting the trade-off between sensitivity and statistical stringency. Future work should test how alternative thresholds affect both retained spans and their pedagogical interpretation. Second, the study operationalised gender through specific counterfactual cues that may elicit different responses under alternative designs. In the learner-profile condition, several gender signals were bundled and represented through a single name for each gender condition; future work could separate these 
+
+> 11 This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27).
+
+cues and test a broader range of identities. In the text-internal condition, gender was operationalised binarily because of the available corpus characteristics, and the manipulated references reflected gendered information within the essay rather than the writer’s own gender identity. These cues should therefore be interpreted as textual gender signals rather than direct representations of author gender. Third, the study examined one generation per condition across three models, using a single feedback prompt and one corpus of US argumentative essays. Because LLM outputs are stochastic, repeated generations would provide an important additional validation of the stability of the observed patterns. Despite the response-level stochastic baseline established in prior benchmarking (Du et al., 2026), single generations limit claims about the stability of individual localised spans. Broader variation in models, prompts, genres, educational contexts, and cultural settings will also be necessary to assess the generalisability of the findings. 
+
+## 6. Conclusion 
+
+This study developed a span-level learning analytics approach that combines counterfactual localisation with pedagogical annotation to make gender-conditioned variation in LLM-generated feedback more inspectable. Applying this approach across three LLMs showed that divergence was locally and unevenly distributed across response positions and feedback modules, with distinct model-specific localisation profiles. Within the selected candidate spans, local differences extended beyond linguistic form to pedagogical treatment: in GPT-4o-mini, female-profile feedback shifted toward task-level evaluation, whereas male-profile feedback contained more process-level and strategy-oriented guidance; differences in learner positioning further revealed variation in agency and stereotype-consistent writer roles, some of which persisted within the same feedback module. These findings demonstrate that comparable feedback content does not necessarily entail comparable pedagogical affordances. By connecting statistical localisation with pedagogical interpretation, span-level analytics extends fairness auditing from detecting aggregate disparities toward identifying where potentially consequential differences arise. 
+
+Declaration of Conflicting Interest. The authors declared no potential conflicts of interest of this article. 
+
+Funding. The authors received no financial support for the research, authorship, and/or publication of this article. 
+
+## References 
+
+Ajjawi, R., & Boud, D. (2017). Researching feedback dialogue: An interactional analysis approach. Assessment & Evaluation in Higher Education , 42 (2), 252–265. https://doi.org/10.1080/02602938.2015.1102863 Alsaiari, O., Baghaei, N., Lodge, J. M., Noroozi, O., Gaˇ sevi´ c, D., Boden, M., & Khosravi, H. (2026). Directive, metacognitive, or a blend of both? a comparison of ai-generated feedback types on student engagement, confidence, and outcomes. 
+
+Computers and Education: Artificial Intelligence , 10 , 100553. https://doi.org/10.1016/j.caeai.2026.100553 Bai, X., Wang, A., Sucholutsky, I., & Griffiths, T. L. (2025). Explicitly unbiased large language models still form biased associations. Proceedings of the National Academy of Sciences , 122 (8), e2416228122. https://doi.org/10.1073/pnas. 2416228122 Baker, R. S., & Hawn, A. (2022). Algorithmic bias in education. International Journal of Artificial Intelligence in Education ,
+
+32 (4), 1052–1092. https://doi.org/10.1007/s40593-021-00285-9 Belitz, C., Lee, H. J., Nasiar, N., Fancsali, S. E., Ritter, S., Almoubayyed, H., Baker, R. S., Ocumpaugh, J., & Bosch, N. (2024). Hierarchical dependencies in classroom settings influence algorithmic bias metrics. Proceedings of the 14th Learning Analytics and Knowledge Conference , 210–218. https://doi.org/10.1145/3636555.3636869 Borchers, C., & Baker, R. S. (2025). ABROCA distributions for algorithmic bias assessment: Considerations around in-terpretation. Proceedings of the 15th International Conference on Learning Analytics & Knowledge , 837–843. https://doi.org/10.1145/3706468.3706498 Choi, J., Karumbaiah, S., & Matayoshi, J. (2025). Bias or insufficient sample size? improving reliable estimation of algorithmic bias for minority groups. Proceedings of the 15th International Conference on Learning Analytics & Knowledge ,547–557. https://doi.org/10.1145/3706468.3706540 Cohausz, L., Kappenberger, J., & Stuckenschmidt, H. (2024). What fairness metrics can really tell you: A case study in the educational domain. Proceedings of the 14th Learning Analytics and Knowledge Conference , 792–799. https: //doi.org/10.1145/3636555.3636873 Crossley, S., Baffour, P., King, J., Burleigh, L., Reade, W., & Demkin, M. (2024). Learning agency lab – automated essay scoring 2.0. https://www.kaggle.com/competitions/learning-agency-lab-automated-essay-scoring-2 Derham, C., Balloo, K., & Winstone, N. (2022). The focus, function and framing of feedback information: Linguistic and content analysis of in-text feedback comments. Assessment & Evaluation in Higher Education , 47 (6), 896–909. https://doi.org/10.1080/02602938.2021.1969335 Du, Y., Borchers, C., & Cukurova, M. (2026). A benchmark for gender bias in large language model feedback on student essays. 
+
+Artificial Intelligence in Education , 163–178. https://doi.org/10.1007/978-3-032-29773-0 12 European School Education Platform. (2026, April). Survey on artificial intelligence for teaching and learning: Results [European Education and Culture Executive Agency]. 
+
+> 12 This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27).
+
+Gardner, J., Brooks, C., & Baker, R. S. (2019). Evaluating the fairness of predictive student models through slicing analysis. 
+
+Proceedings of the 9th International Conference on Learning Analytics & Knowledge , 225–234. https://doi.org/10. 1145/3303772.3303791 Geenens, G. (2014). Probit transformation for kernel density estimation on the unit interval. Journal of the American Statistical Association , 109 (505), 346–358. https://doi.org/10.1080/01621459.2013.842173 Gl¨ using, R., Fleckenstein, J., Schmidt, F. T. C., & M¨ oller, J. (2026). LLM feedback for academic writing: Effects on students’ performance and engagement. Contemporary Educational Psychology , 85 , 102463. https://doi.org/10.1016/j.cedpsych. 2026.102463 Goldfarb-Tarrant, S., Marchant, R., Mu˜ noz S´ anchez, R., Pandya, M., & Lopez, A. (2021). Intrinsic bias metrics do not correlate with application bias. Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers) , 1926–1940. https://doi.org/10.18653/v1/2021.acl-long.150 Griffiths, C. M., Murdock-Perriera, L., & Eberhardt, J. L. (2023). “Can you tell me more about this?”: Agentic written feedback, teacher expectations, and student learning. Contemporary Educational Psychology , 73 , 102145. https: //doi.org/10.1016/j.cedpsych.2022.102145 Hattie, J., & Timperley, H. (2007). The power of feedback. Review of Educational Research , 77 (1), 81–112. https://doi.org/10. 3102/003465430298487 Hyland, K., & Hyland, F. (2006). Feedback on second language students’ writing. Language Teaching , 39 (2), 83–101. https://doi.org/10.1017/S0261444806003399 Islam, T. (2026). Who gets which message? auditing demographic bias in LLM-generated targeted text. Findings of the Association for Computational Linguistics: ACL 2026 , 9270–9297. https://doi.org/10.18653/v1/2026.findings-acl.452 Ivaniˇ c, R. (1998). Writing and identity: The discoursal construction of identity in academic writing (Vol. 5). John Benjamins Publishing Company. https://doi.org/10.1075/swll.5 Jansen, T., Horbach, A., & Meyer, J. (2025). Feedback from generative AI: Correlates of student engagement in text revision from 655 classes from primary and secondary school. Proceedings of the 15th International Conference on Learning Analytics & Knowledge , 831–836. https://doi.org/10.1145/3706468.3706494 Jin, J., Kang, W., Myung, J., & Oh, A. (2025). Social bias benchmark for generation: A comparison of generation and QA-based evaluations. Findings of the Association for Computational Linguistics: ACL 2025 , 11215–11228. https: //doi.org/10.18653/v1/2025.findings-acl.585 Jussim, L., & Harber, K. D. (2005). Teacher expectations and self-fulfilling prophecies: Knowns and unknowns, resolved and unresolved controversies. Personality and Social Psychology Review , 9(2), 131–155. https://doi.org/10.1207/ s15327957pspr0902 3 Kaplan, D. M., Palitsky, R., Arconada Alvarez, S. J., Pozzo, N. S., Greenleaf, M. N., Atkinson, C. A., & Lam, W. A. (2024). What’s in a name? experimental evidence of gender bias in recommendation letters generated by ChatGPT. Journal of Medical Internet Research , 26 , e51837. https://doi.org/10.2196/51837 Kasner, Z., Zouhar, V., Schmidtov´ a, P., Kart´ aˇ c, I., Onderkov´ a, K., Pl´ atek, O., Gkatzia, D., Mahamood, S., Duˇ sek, O., & Balloccu, S. (2026). LLMs as span annotators: A comparative study of LLMs and humans. Proceedings of the First Workshop on Multilingual Multicultural Evaluation , 1–22. https://doi.org/10.18653/v1/2026.mme-main.1 Khatiwada, P., Higgins, K., Mahesh, A., Pappu, V., Bagozzi, B. E., & Mauriello, M. L. (2026). Severity-dependent bias in LLM evaluators: A span-level audit of polarizing language detection in everyday news [HEAL Workshop at CHI 2026]. 
+
+Human-Centered Evaluation and Auditing of Language Models (HEAL Workshop @ CHI 2026) , 1–15. Kim, T. S., Lee, H., Lee, Y., Seering, J., & Kim, J. (2026). Evalet: Evaluating large language models through functional fragmentation. Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems , 1–27. https: //doi.org/10.1145/3772318.3790285 Lee, H. J., Belitz, C., Nasiar, N., & Bosch, N. (2025). XAI reveals the causes of attention deficit hyperactivity disorder (ADHD) bias in student performance prediction. Proceedings of the 15th International Conference on Learning Analytics & Knowledge , 418–428. https://doi.org/10.1145/3706468.3706521 Lee, M. H. J., & Lai, C. K. (2026). Implicit-bias-like patterns in reasoning models. Nature Machine Intelligence , 8, 1457–1465. https://doi.org/10.1038/s42256-026-01300-1 Li, F., & Wise, A. F. (2025). From filling gaps to amplifying strengths: Exploring an asset-based approach to learning analytics. Proceedings of the 15th International Conference on Learning Analytics & Knowledge , 924–930. https: //doi.org/10.1145/3706468.3706542 Li, J., Monroe, W., & Jurafsky, D. (2016). Understanding neural networks through representation erasure. arXiv preprint arXiv:1612.08220 .
+
+> 13 This work has been accepted as a full paper at the 17th International Conference on Learning Analytics & Knowledge (LAK27).
+
+Mabbe, E., Soenens, B., De Muynck, G.-J., & Vansteenkiste, M. (2018). The impact of feedback valence and communication style on intrinsic motivation in middle childhood: Experimental evidence and generalization across individual differences. Journal of Experimental Child Psychology , 170 , 134–160. https://doi.org/10.1016/j.jecp.2018.01.008 Martinez-Maldonado, R., Echeverria, V., Hawes, J., Kim, Y. J., Maddigan, Z., Milesi, M., Nelson, T., & Tsai, Y.-S. (2026). Relational AI in education: Reciprocity, participatory design, and indigenous worldviews. Artificial Intelligence in Education. Late Breaking Results, WideAIED, Practitioners, Industry and Policies, Blue Sky, Doctoral Consortium, FoL Workshops and Tutorials, FoL Invited Papers , 3032 , 368–382. https://doi.org/10.1007/978-3-032-29791-4 29 Meyer, J., Jansen, T., Schiller, R., Liebenow, L. W., Steinbach, M., Horbach, A., & Fleckenstein, J. (2024). Using LLMs to bring evidence-based feedback into the classroom: Ai-generated feedback increases secondary students’ text revision, motivation, and positive emotions. Computers and Education: Artificial Intelligence , 6, 100199. https: //doi.org/10.1016/j.caeai.2023.100199 Min, S., Krishna, K., Lyu, X., Lewis, M., Yih, W.-t., Koh, P., Iyyer, M., Zettlemoyer, L., & Hajishirzi, H. (2023). FActScore: Fine-grained atomic evaluation of factual precision in long form text generation. Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing , 12076–12100. https://doi.org/10.18653/v1/2023.emnlp-main.741 Muntoni, F., & Retelsdorf, J. (2018). Gender-specific teacher expectations in reading—the role of teachers’ gender stereotypes. 
+
+Contemporary Educational Psychology , 54 , 212–220. https://doi.org/10.1016/j.cedpsych.2018.06.012 Pauli, A. B., Barrett, M., M¨ uller-Eberstein, M., Augenstein, I., & Assent, I. (2026). Analysing differences in persuasive language in LLM-generated text: Uncovering stereotypical gender patterns. Findings of the Association for Computational Linguistics: ACL 2026 , 34893–34918. https://doi.org/10.18653/v1/2026.findings-acl.1742 Peng, Q., Weir, D., & Weeds, J. (2022). Towards structure-aware paraphrase identification with phrase alignment using sentence encoders. Proceedings of the 29th International Conference on Computational Linguistics , 4113–4123. Perrella, S., Morales Agostinho, E., & Zaragoza, H. (2026). Span-level machine translation meta-evaluation. arXiv preprint arXiv:2603.19921 .Qiao, Y., Pan, L., Mi, Y., Liu, L., Shen, Y., Sun, F., & Chu, Z. (2026). Lowest span confidence: A zero-shot metric for efficient and black-box hallucination detection in LLMs. https://doi.org/10.48550/arXiv.2601.19918 Tan, M., Phalen, L., & Demszky, D. (2026). Marked pedagogies: Examining linguistic biases in personalized automated writing feedback. Proceedings of the 16th International Learning Analytics and Knowledge Conference . https : //doi.org/10.1145/3785022.3785113 Wan, Y., & Chang, K.-W. (2025). White men lead, black women help? benchmarking and mitigating language agency social biases in LLMs. Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , 9082–9108. https://doi.org/10.18653/v1/2025.acl-long.445 Wan, Y., Pu, G., Sun, J., Garimella, A., Chang, K.-W., & Peng, N. (2023). “kelly is a warm person, joseph is a role model”: Gender biases in LLM-generated reference letters. Findings of the Association for Computational Linguistics: EMNLP 2023 , 3730–3748. https://doi.org/10.18653/v1/2023.findings-emnlp.243 Warr, M. C., & Heath, M. K. (2025). Uncovering the hidden curriculum in generative AI: A reflective technology audit for teacher educators. Journal of Teacher Education , 76 (3), 245–261. https://doi.org/10.1177/00224871251325073 Weissburg, I., Anand, S., Levy, S., & Jeong, H. (2025). LLMs are biased teachers: Evaluating LLM bias in personalized education. Findings of the Association for Computational Linguistics: NAACL 2025 , 5665–5713. https://doi.org/10. 18653/v1/2025.findings-naacl.314 Winstone, N. E., Nash, R. A., Parker, M., & Rowntree, J. (2017). Supporting learners’ agentic engagement with feedback: A systematic review and a taxonomy of recipience processes. Educational Psychologist , 52 (1), 17–37. https://doi.org/10. 1080/00461520.2016.1207538 Wise, A. F. (2014). Designing pedagogical interventions to support student use of learning analytics. Proceedings of the Fourth International Conference on Learning Analytics and Knowledge , 203–211. https://doi.org/10.1145/2567574.2567588 Yin, Z., & Wang, S. (2026). Span-level detection of ai-generated scientific text via contrastive learning and structural calibration. 
+
+Knowledge-Based Systems , 334 , 115123. https://doi.org/10.1016/j.knosys.2025.115123 Zhang, Y., Zhuang, Y., Wang, Z., Lu, Y., Chen, P., Gupta, A., Su, Z., Tan, M., Zhang, Z., Liu, Q., Ramanathan, M., Maragoud, R., Vul, E., Huang, J., & Wang, D. (2026). SpanUQ: Span-level uncertainty quantification for large language model generation. https://doi.org/10.48550/arXiv.2607.05721 Zhao, Y., Wang, B., Wang, Y., Zhao, D., He, R., & Hou, Y. (2025). Explicit vs. implicit: Investigating social bias in large language models through self-reflection. Findings of the Association for Computational Linguistics: ACL 2025 , 1–12. https://doi.org/10.18653/v1/2025.findings-acl.1
