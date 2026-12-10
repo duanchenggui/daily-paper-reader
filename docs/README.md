@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-09</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-10</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 11 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 10 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
     <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>3</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>8</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>6</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>4</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-09 04:35:17 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-10 08:52:00 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,9 +69,9 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今日筛完11篇AI教育论文：精读3篇、速读8篇，焦点落在RAG找资源与个性化学习路径。</p>
-<p>最值得看的是9.0分的EduRAG（用检索增强聊天机器人发现开放教育资源）和8.0分的“自校正离散扩散+教学法引导”学习路径推荐；速读里可顺带关注7.0分的相关性饱和场景个性化重排。</p>
-<p>普通读者可先读EduRAG了解怎么找开放课程资源，再按“学习目标→路径推荐→结果重排”的顺序看后两篇。</p>
+<p>今日完成 10 篇文献筛选（6 篇精读、4 篇速读），主题集中在 AI 支持的学习分析与 LLM 教学优化。</p>
+<p>最值得关注两个方向：一是家庭可见的学习分析如何平衡“可见性”与“学生自主”（9.0），二是 LLM 导师在维持学生参与度的同时优化教学法（9.0）。</p>
+<p>普通读者建议先读这两篇 9 分精读，若关注编程教育可再延伸速读中的学生建模与 LLM 技能画像稳定性研究。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -80,12 +80,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">3 篇</strong>
+    <strong class="dpr-home-dashboard-count">6 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="EduRAG: A Retrieval-Augmented Chatbot for Open Educational Resource Discovery">EduRAG: A Retrieval-Augmented Chatbot for Open Educational Resource Discovery</span></li><li><span class="dpr-home-dashboard-paper-title" title="Learning Path Recommendation via Self-Corrective Discrete Diffusion with Pedagogically Aware Guidance">Learning Path Recommendation via Self-Corrective Discrete Diffusion with Pedagogically Aware Guidance</span></li><li><span class="dpr-home-dashboard-paper-title" title="Assessment of Pre-Service Teachers in Higher Education: Process-Product Evidence Under Generative AI">Assessment of Pre-Service Teachers in Higher Education: Process-Product Evidence Under Generative AI</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Family-Facing Learning Analytics in AI-Supported Math Homework: Between Visibility and Agency">Family-Facing Learning Analytics in AI-Supported Math Homework: Between Visibility and Agency</span></li><li><span class="dpr-home-dashboard-paper-title" title="Optimizing Tutor LLMs for Pedagogy While Maintaining Student Engagement">Optimizing Tutor LLMs for Pedagogy While Maintaining Student Engagement</span></li><li><span class="dpr-home-dashboard-paper-title" title="DGTune: Dynamic Hierarchical Gradient Aggregation for Multi-Dimensional Tutor Model Optimization">DGTune: Dynamic Hierarchical Gradient Aggregation for Multi-Dimensional Tutor Model Optimization</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>3</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>6</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -93,12 +93,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">8 篇</strong>
+    <strong class="dpr-home-dashboard-count">4 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Breaking the Tie: Personalized Reranking for Relevance-Saturated Educational User-Generated Content Search">Breaking the Tie: Personalized Reranking for Relevance-Saturated Educational User-Generated Content Search</span></li><li><span class="dpr-home-dashboard-paper-title" title="UDGames v1: Verifying the Grammar of User and LLM-Generated Text with Universal Dependencies for Low-Resource Language-Learning Games">UDGames v1: Verifying the Grammar of User and LLM-Generated Text with Universal Dependencies for Low-Resource Language-Learning Games</span></li><li><span class="dpr-home-dashboard-paper-title" title="Tool Competence and Judgement -- Critical Thinking as an Educational Goal in the Age of AI">Tool Competence and Judgement -- Critical Thinking as an Educational Goal in the Age of AI</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Behavior-Informed Student Modeling in Programming Practice">Behavior-Informed Student Modeling in Programming Practice</span></li><li><span class="dpr-home-dashboard-paper-title" title="Mechanism-Aware Cognitive Recalibration for Cold-Start Cognitive Diagnosis">Mechanism-Aware Cognitive Recalibration for Cold-Start Cognitive Diagnosis</span></li><li><span class="dpr-home-dashboard-paper-title" title="Agreement and Run-to-Run Stability of LLM-Generated Programming Skill Profiles: An Exploratory Study">Agreement and Run-to-Run Stability of LLM-Generated Programming Skill Profiles: An Exploratory Study</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>8</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>4</strong></span></div>
 </section>
 </div>
 

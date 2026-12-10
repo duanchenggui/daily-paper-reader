@@ -1,0 +1,890 @@
+Title: Mechanism-Aware Cognitive Recalibration for Cold-Start Cognitive Diagnosis
+
+URL Source: https://arxiv.org/pdf/2612.12637v1
+
+Published Time: Wed, 09 Dec 2026 02:28:52 GMT
+
+Number of Pages: 12
+
+Markdown Content:
+> PREPRINT 1
+
+# Mechanism-Aware Cognitive Recalibration for Cold-Start Cognitive Diagnosis 
+
+Shanshan Wang, Jiaxin Pang, Xun Yang, Xiaowei Fu, Mengzhu Wang, Xingyi Zhang 
+
+Abstract —Cognitive Diagnosis (CD) is crucial for intelligent education, yet the continuous influx of new exercises poses a strict zero-shot exercise cold-start challenge to existing diagnos-tic systems. Recent methods leverage Large Language Models (LLMs) to bridge this gap, but they remain limited by two diagnostic-specific biases. Consider that each interaction involves two entities, i.e. , students and exercises. On the one hand, for the student-side, prematurely converting historical interactions into textual profiles compresses fine-grained continuous cognitive evidence into coarse semantic descriptions. On the other hand, for the exercise-side, directly using LLM-derived representa-tions may introduce surface-similarity bias, where superficial textual cues overshadow the underlying cognitive mechanisms driving student responses. To address these limitations, we propose Mechanism-Aware Cognitive Recalibration (MACR), a behavior-based framework for zero-shot cognitive diagnosis. Firstly, MACR learns continuous student anchors that are metric-preserving from historical response logs, preserving fine-grained cognitive variation without textualizing student states. Secondly, instead of employing LLMs as direct diagnosticians, our MACR leverages their semantic priors and applies behavior-based con-trastive recalibration. This transforms exercise semantics into mechanism-aligned measurement variables, thereby reducing surface-similarity bias. Finally, MACR introduces parallel-form reliability inference at the student–exercise level, which estimates prediction stability across semantically equivalent variants to mitigate wording-induced instability. Experiments show that MACR consistently outperforms state-of-the-art baselines while alleviating LLM-induced bias, improving semantic robustness, and maintaining efficient inference for new exercises. 
+
+Index Terms —Cognitive diagnosis, Zero-shot learning, Large language models, Cold-start, Contrastive learning, Intelligent education. 
+
+I. I NTRODUCTION 
+
+Cognitive Diagnosis (CD) is a core component of intelligent education systems that aims to infer the latent knowledge states of students from historical learning interactions [1]–[3]. Accurate diagnosis supports downstream applications such as personalized exercise recommendation, computerized adaptive 
+
+Shanshan Wang and Jiaxin Pang are with the State Key Labora-tory of Opto-Electronic Information Acquisition and Protection Technol-ogy, the Institute of Physical Science and Information Technology, An-hui University, Hefei, Anhui, China (e-mail: wang.shanshan@ahu.edu.cn; Q24301225@stu.ahu.edu.cn). Xun Yang is with the Department of Electronic Engineering and Informa-tion Science, University of Science and Technology of China, Hefei, Anhui, China (e-mail: hfutyangxun@gmail.com). Xiaowei Fu is with the School of Computing and Artificial Intelli-gence, Southwest Jiaotong University, Chengdu, Sichuan, China (e-mail: fxw@swjtu.edu.cn). Xiaowei Fu is the corresponding author. Mengzhu Wang is with the School of Artificial Intelligence, Hebei Univer-sity of Technology, Tianjin, China (e-mail: dreamkily@gmail.com). Xingyi Zhang is with the School of Computer Science and Technology, Anhui University, Hefei, Anhui, China (e-mail: xyzhanghust@gmail.com). 
+
+Fig. 1. Empirical evidence of two language-centric biases in zero-shot cognitive diagnosis. (a) Compared with continuous behavioral anchors (upper, Sil. = 0 .17 ), textual student profiles (lower, Sil. = 0 .04 ) exhibit weaker geometric separability across student mastery levels. (b) An illustrative algebraic example and aggregate results on Qwen2.5-7B show that the LLM is misled by shared surface narratives (“car travel” in A and B, quadratic 
+
+2x2 + 3 x = 11 ) rather than identifying the mechanism-equivalent linear equation ( C, 2x + 5 = 13 ). 
+
+testing, and adaptive learning [4]–[11]. However, the contin-uous emergence of new exercises poses a zero-shot cold-start challenge: target exercises arrive without historical student responses, making it difficult for traditional cognitive diagnosis models (CDMs) to estimate reliable exercise parameters [12]– [14]. Recent studies introduce Large Language Models (LLMs) to alleviate the zero-shot cold-start problem by exploiting their rich semantic priors [15]–[17]. However, most existing LLM-based methods still formulate zero-shot CD largely as a language-space alignment problem. For example, LRCD [13] constructs textual cognitive profiles for educational entities and maps them to a unified language space. KCD [18] uses LLMs to generate textual summaries of students’ cognitive statuses and exercise attributes. LMCD [14] further performs token-level semantic-cognitive fusion by concatenating student tokens with exercise texts in the LLM hidden space. Although language priors are useful, CD is fundamentally grounded in continuous student states and student–exercise interaction pat-terns, not merely a text-understanding task. We formalize the overreliance on language-space representations for diagnosis as the Language-Centric Cognitive Fallacy , in which coarse linguistic descriptions are treated as diagnostically sufficient and surface semantic proximity is conflated with cognitive-arXiv:2612.12637v1 [cs.AI] 8 Dec 2026 PREPRINT 2
+
+mechanism equivalence. As shown in Fig. 1, the above fallacy induces two diagnosis-specific biases. On the student side, it causes textual compres-sion of cognitive evidence , which compresses fine-grained continuous variation and degrades personalized diagnosis. To examine this effect, Fig. 1(a) visualizes two representations of the same students using t-SNE: Continuous Behavioral Anchors learned from response patterns (upper panel) and Textual Student Profiles (lower panel). Different colored dots represent different levels of mastery, and Sil. denotes the silhouette coefficient, with a larger value indicating clearer within-group compactness and between-group separation. The value of Sil. decreases from 0.17 to 0.04, showing that textual profiling substantially weakens the separability of the group between mastery levels preserved by continuous anchors. On the exercise side, the language-centric cognitive fallacy leads to surface similarity bias in exercise representation , where superficial textual patterns rather than underlying cognitive mechanisms ( e.g. , algebraic operation structures) dominate the model’s judgment, severely misleading zero-shot inference. To quantify this effect of surface-similarity, we construct exercise triplets containing an anchor A, a candidate similar on the sur-face but different in mechanism B (quadratic vs. linear), and a candidate different on the surface but equivalent in mechanism 
+
+C (both linear). Given that anchor A is answered correctly, Qwen2.5-7B is asked which candidate is more likely to be answered correctly. As shown in Fig. 1(b), it favors the surface similar candidate B in 68% of cases, revealing an overreliance on surface similarity [19]–[21]. This mismatch suggests that LLM semantics should be transformed into behavior-based measurement variables and calibrated by response patterns, rather than used as final representations. To address language-centric biases in zero-shot CD, we propose MACR , a Mechanism-Aware Cognitive Recalibration framework that transforms LLM-derived semantic priors into behavior-based cognitive representations through a three-stage pipeline. First, to tackle student-side textual compression, MACR introduces the Metric-Preserving Student Anchoring module, which learns non-linguistic continuous student an-chors directly from historical responses. These anchors by-pass textual profiling and preserve fine-grained student-side cognitive evidence in a continuous metric space. Second, to mitigate exercise-side surface-similarity bias, MACR per-forms Behavior-Grounded Exercise Recalibration: rather than treating the LLM as a direct diagnostician, it projects LLM output into measurement variables. These variables interact with student anchors to induce student-wise response dis-tributions. Then, behavior-guided contrastive calibration en-courages mechanism-equivalent exercises to produce similar measurement variables and response distributions, while sep-arating surface-similar but cognitively distinct exercises in both spaces. Finally, to reduce wording-induced uncertainty under single-phrasing inference, MACR introduces Parallel-Form Reliability Inference at the student–exercise level. By estimating prediction stability across semantically equivalent variants, MACR down-weights unstable predictions and yields more robust zero-shot diagnostic results. In general, the main contributions are summarized as follows.  
+
+> •
+
+We identify the Language-Centric Cognitive Fallacy in LLM-based zero-shot cognitive diagnosis and decouple it into two diagnosis-specific biases: student-side tex-tual compression of cognitive evidence and exercise-side surface-similarity bias.  
+
+> •
+
+We propose MACR, a mechanism-aware framework that integrates metric-preserving student anchoring, behavior-based exercise recalibration, and parallel-form reliability inference in a unified behavior-based paradigm.  
+
+> •
+
+Extensive experiments on real-world datasets show that MACR outperforms SOTA baselines in zero-shot CD and alleviates LLM-induced representational bias. II. R ELATED WORK 
+
+A. Cognitive Diagnosis and Cold-Start Challenges 
+
+Cognitive Diagnosis Models (CDMs) aim to infer students’ latent knowledge profiles from interaction logs [1], [2]. Clas-sical psychometric frameworks such as IRT [22], MIRT [23] and DINA [1] govern response probabilities through strictly monotonic or logistic formulations. Deep CDMs, including NeuralCD [3], KaNCD [24], and relation-aware models [25]– [28], enhance diagnostic expressiveness by incorporating neu-ral interactions and concept graphs. However, these paradigms fundamentally adhere to a collaborative-filtering formulation: reliable estimation of exercise parameters requires abundant observed student responses [12]. Consequently, they struggle under zero-shot cold-start scenarios, where new exercises arrive without any historical interaction logs. To alleviate this, structural transfer methods like TechCD [12] and non-interactive exercise modeling [29], [30] propagate cognitive embeddings via concept topological proximity. However, they remain topology-dependent and cannot reliably infer fine-grained cognitive requirements when target exercises lack relational connectivity or historical responses. 
+
+B. LLMs in Educational Assessment and Diagnostic Biases 
+
+Pretrained language models and Large Language Models (LLMs) [15], [17], [31]–[33] provide rich semantic priors for zero-shot educational tasks. In cognitive diagnosis, re-cent efforts fall into three streams: in-context prompting that treats LLMs as direct evaluators [34], textual profiling ( e.g. ,LRCD [13], KCD [18]) that summarizes student and exercise statuses into natural language descriptions, and token-level fusion ( e.g. , LMCD [14]) that concatenates student tokens with exercise text in hidden states. Despite their effectiveness, we formalize that these approaches suffer from the Language-Centric Cognitive Fallacy : treating psychometric diagnosis as a text-matching task. On the student side, textual profiling causes textual compression of cognitive evidence , collapsing fine-grained continuous proficiencies into coarse summaries. On the exercise side, semantic embeddings introduce surface-similarity bias [19]–[21], where models are misled by super-ficial narrative contexts rather than underlying mathematical structures. Although contrastive learning has been introduced to align representations in visual and NLP domains [35]–[37], naive text-level alignment fails to separate cover stories from operational mechanisms. MACR addresses this by projecting PREPRINT 31. Metric-Preserving Student Anchoring 
+
+> ...
+
+=
+
+> Anchor matrix
+> ...
+> Interaction Function
+
+2. Behavior-Grounded Exercise Recalibration 
+
+> Interaction Function
+
+3. Parallel-Form Reliability Inference 
+
+> Variant Generator Prompt • Exercise text • Mechanism focus • Rewriting rules • • •
+
+Behavior-Grounded Predictor 
+
+> • • • Sample Generator Prompt • Exercise text • Mechanism • Positive • Negative
+> Positive Negative Anchor
+> Surface-similar Same mechanism
+> Weighted Fusion
+> • • •
+> ...
+> Exercise text
+> KC texts LLM Encoder
+> Measurement space Behavior space
+> Base problem context Same mechanism, Diff context Diff mechanism, Same context
+> .. .
+> Interaction Logs
+> Learning Pull Push
+> Fig. 2. Overview of the MACR framework. The framework comprises three stages: Metric-Preserving Student Anchoring from historical responses, Behavior-Grounded Exercise Recalibration via semantic-to-measurement projection, and Parallel-Form Reliability Inference across semantically equivalent variants.
+
+semantics into measurement variables recalibrated via dual-space (measurement and behavior) contrastive objectives. 
+
+C. Test Reliability and LLM Uncertainty Quantification 
+
+Zero-shot LLM inferences are notoriously vulnerable to phrasing variations and prompt formatting [38]. Although consistency sampling, self-paraphrasing and consensus strate-gies [39]–[41] help quantify prediction uncertainty in NLP, educational measurement has long evaluated test stability through parallel-form reliability in Classical Test Theory (CTT) [42]–[44], which posits that equivalent test forms should produce consistent true-score measurements. Existing uncertainty-aware CDMs focus almost exclusively on noisy response logs or uncertain student proficiencies [45]–[47], neglecting the wording-induced instability of LLM-encoded cold-start items. MACR bridges test-theoretic parallel forms with zero-shot inference, utilizing an unsupervised consensus-weighting scheme over isomorphic variants to suppress phras-ing outliers. III. P ROBLEM FORMULATION 
+
+A. Zero-Shot Exercise Cold-Start Formulation 
+
+Let U = {u1, u 2, . . . , u N } denote the set of students, 
+
+K = {c1, c 2, . . . , c K } denote the set of knowledge concepts (KC), and E = Es ∪ E t denote the set of exercises, where 
+
+Es and Et are disjoint set of source and target exercise (Es ∩ E t = ∅). Each exercise ej ∈ E is accompanied by a textual stem xj and an annotated subset of KC Kj ⊆ K .The observed source-domain interaction logs are denoted as 
+
+Ωs = {(ui, e j , y ij ) | ui ∈ U , e j ∈ E s, y ij ∈ { 0, 1}} , where 
+
+yij = 1 indicates that the student ui answers the exercise ej
+
+correctly and yij = 0 otherwise. We focus on the cold start exercise setting for the zero-shot cognitive diagnosis. In this setting, the target exercises ej ∈ E t arrive without historical student responses during training, while sharing overlapping knowledge concepts with the source domain ( Ks ∩ K t̸ = ∅,where Ks = S 
+
+> em∈E s
+
+Km and Kt = S  
+
+> ej∈E t
+
+Kj ). Formally, given the source response logs Ωs and the side information 
+
+(xj , Kj ) of an unseen target exercise ej ∈ E t, the goal is to induce the probability distribution of the student response 
+
+pj = [ p1j , p 2j , . . . , p N j ] ∈ [0 , 1] N , where pij = P (yij = 1 |
+
+ui, e j ).
+
+B. Operational Definition of Cognitive Mechanism 
+
+A central premise of our framework is distinguishing an exercise’s superficial text from its underlying cognitive mech-anism . Since cognitive reasoning can be viewed at varying levels of abstraction, we operationally anchor the granularity of the cognitive mechanism of an exercise to the KC space of the diagnostic system K and its required problem-solving structure. Specifically, the cognitive mechanism of an exercise 
+
+ej is defined by the tuple (Kj , Oj ), where Kj specifies the targeted knowledge concepts and Oj denotes the underlying operational reasoning structure ( i.e. , the governing mathemati-cal rules, relational constraints, and multi-step inference logic required to reach the solution), independent of its narrative cover story. Under this operational definition:  
+
+> •
+
+Mechanism-Equivalent Exercises: Two exercises ej and 
+
+ej+ are mechanism-equivalent if they share the same target KC set ( Kj = Kj+ ) and an isomorphic operational PREPRINT 4
+
+reasoning structure ( Oj ∼= Oj+ ), even if their surface narratives xj and xj+ come from completely different real-world scenarios ( e.g. , reframing a linear rate equation from “vehicle travel” to “factory production”). Psycho-metrically, mechanism-equivalent exercises impose con-sistent proficiency demands and difficulty thresholds, thereby inducing aligned response distributions across the student population.  
+
+> •
+
+Surface-Similar but Mechanism-Different Exercises: 
+
+Two exercises ej and ej− are surface similar but mechanism-different if their textual stems xj and xj−
+
+share high lexical overlap or identical background scenar-ios, but differ in either their assessed KCs ( Kj̸ = Kj− ) or their operational reasoning structures ( Oj̸ ∼= Oj− , e.g. , a first-order linear relation versus a quadratic relation under the same “vehicle travel” cover story), thus requiring distinct student proficiency profiles to solve. IV. M ECHANISM -A WARE COGNITIVE RECALIBRATION 
+
+To alleviate the Language-Centric Cognitive Fallacy under zero-shot scenarios, we propose our MACR, a framework that converts LLM-derived semantic priors into behavior-based diagnostic variables through a three-stage pipeline, as illustrated in Fig. 2. First, on the student side , MACR exploits the metric-preserving student anchoring to learn continuous student anchors from source-domain responses, preserving student-side cognitive evidence without textualizing histori-cal interactions. Second, on the exercise side , with frozen anchors, MACR deploys the behavior-grounded exercise re-calibration module to project the exercise and KC semantics into measurement variables. Measurement and behavior-level contrastive objectives further recalibrate the exercise space to separate surface similarity from cognitive-mechanism equiva-lence. Third, during inference , MACR performs parallel-form reliability inference to produce stable results via constructing semantically equivalent variants, estimating prediction consis-tency across them and down-weighting unreliable predictions. The overall training and inference procedure is summarized in Algorithm 1. 
+
+A. Metric-Preserving Student Anchoring 
+
+In zero-shot cognitive diagnosis, target exercises lack re-sponse records, whereas source-domain student interactions are typically available. To this end, MACR first constructs a student-side metric coordinate system before handling unseen exercises. This design follows the psychometric view that student proficiency is a latent continuous variable inferred from behavioral responses [22], [23], [44]. It directly addresses the Textual Compression of Cognitive Evidence : converting historical interactions into textual profiles compresses fine-grained proficiency differences into coarse semantic descrip-tions, which limits personalized diagnosis. To preserve student-side behavioral evidence, MACR learns non-linguistic continuous student anchors from source-domain interactions instead of relying on textual summaries. For each student ui, we denote the proficiency anchor as ai ∈ Rd and collect all anchors as A = [ a1; · · · ; aN ] ∈ RN ×d, where d
+
+Algorithm 1 MACR Training and Inference 
+
+Require: Source responses Ωs, exercise texts {xj }, KC sets 
+
+{K j }, contrastive sets {P (j), N (j)}, interaction function 
+
+Gψ
+
+Ensure: Zero-shot response predictions {˜pij } for target exer-cises ej ∈ E t 
+
+> 1:
+
+Stage 1: Metric-Preserving Student Anchoring  
+
+> 2:
+
+for each epoch do  
+
+> 3:
+
+Sample mini-batch B ⊂ Ωs; compute ˆysij = Gψ (ai, ϕ sj )
+
+via Eq. (2)  
+
+> 4:
+
+Update student anchors A, source variables {ϕsj }, and 
+
+ψ via Lanchor in Eq. (1)  
+
+> 5:
+
+end for  
+
+> 6:
+
+Freeze A and ψ; discard temporary source parameters 
+
+{ϕsj } 
+
+> 7:
+
+Stage 2: Behavior-Grounded Exercise Recalibration  
+
+> 8:
+
+for each epoch do  
+
+> 9:
+
+For anchor ej and its contrastive pairs P(j) ∪ N (j),extract LLM features (hj , C j ) and fuse zj via Eq. (3)  
+
+> 10:
+
+Project zj to measurement variables ϕj via Eq. (4) and induce pij = Gψ (ai, ϕ j ) over frozen A via Eq. (5)  
+
+> 11:
+
+Compute Lsim = Lresp +λmLmeas +λbLbeh via Eqs. (6)– (10)  
+
+> 12:
+
+Update predictor parameters Θpred =
+
+{θLoRA , θ attn , {θq }} via Lsim  
+
+> 13:
+
+end for  
+
+> 14:
+
+Freeze predictor parameters Θpred  
+
+> 15:
+
+Stage 3: Parallel-Form Reliability Inference  
+
+> 16:
+
+for each target exercise ej ∈ E t do  
+
+> 17:
+
+Generate T variants to form Vj = {x(t) 
+
+> j
+
+}Tt=0 via Eq. (11); compute ϕ(t) 
+
+> j
+
+and p(t) 
+
+> ij
+
+= Gψ (ai, ϕ (t) 
+
+> j
+
+) via Eq. (12)  
+
+> 18:
+
+Compute consensus μij , reliability weights α(t) 
+
+> ij
+
+, and final prediction ˜pij = PTt=0 α(t) 
+
+> ij
+
+p(t) 
+
+> ij
+
+via Eq. (13)  
+
+> 19:
+
+end for 
+
+is the latent cognitive dimension (aligned with the KC space 
+
+|K| or a compact latent subspace). We optimize these anchors alongside source-domain exercise parameters through response reconstruction using binary cross-entropy (BCE) loss: 
+
+Lanchor = 1
+
+|Ωs|
+
+X
+
+> (i,j )∈Ωs
+
+BCE  yij , ˆysij 
+
+ , (1) where the source-domain response probability is modeled via a psychometric interaction function Gψ :
+
+ˆysij = Gψ
+
+ ai, ϕ sj
+
+ . (2) Here, Gψ is the shared diagnostic interaction function used across all stages, and ϕsj = {rsj , bsj , s sj } denotes the exercise-side measurement variables of source exercise ej , comprising a non-negative knowledge-demand vector rsj ∈ Rd 
+
+> +
+
+(masked by the exercise’s KC indicator Kj ), a difficulty-threshold vector 
+
+bsj ∈ Rd, and a positive discrimination scalar ssj ∈ R+. To evaluate compatibility across linear and nonlinear diagnostic assumptions, we instantiate Gψ with two canonical backbones: PREPRINT 5 
+
+> •
+
+MIRT Instantiation: Under Multidimensional Item Re-sponse Theory [23], Gψ is parameter-free ( ψ = ∅) and models the response probability via a bilinear logistic formulation: GMIRT (ai, ϕ j ) = σ sj · (rj )⊤(ai − bj ),where σ(·) denotes the sigmoid function.  
+
+> •
+
+NCD Instantiation: Following NeuralCD [3], we first compute the diagnostic interaction vector xij = rj ⊙
+
+(σ(ai) − σ(bj )) · σ(sj ), where ⊙ is the Hadamard prod-uct, and pass xij through a monotonic multi-layer per-ceptron GNCD (ai, ϕ j ) = fψ (xij ). Crucially, to enforce the psychometric monotonicity assumption ( ∂GNCD  
+
+> ∂a ik
+
+≥ 0
+
+for every cognitive dimension k), all weight matrices in 
+
+fψ are parameterized via non-negative transformations (Softplus ) with monotonic activations. Crucially, the strict monotonicity constraint of Gψ pre-vents the student anchor matrix A from degenerating into arbitrary identity embeddings: because response probabilities are monotonically governed by the coordinate differences 
+
+(ai − bj ), minimizing Lanchor embeds students into an ordinal metric coordinate system where geometric proximity reflects behavioral response similarity. After Stage 1 converges, both 
+
+A and the monotonic interaction parameters ψ are frozen, serving as a fixed behavioral coordinate system for evaluating unseen cold-start exercises. 
+
+B. Behavior-Grounded Exercise Recalibration 
+
+With the student coordinate system fixed, this section addresses how to incorporate cold-start exercises into that space. The goal is to produce measurement variables for each unseen exercise, so that they could yield diagnostically meaningful response predictions when evaluated against the frozen anchors. Specifically, we project each exercise’s text and KC semantics into the measurement variables required by Gψ , so that LLM-derived representations are expressed in a form compatible with the diagnostic model. Then, we evaluate these projected variables against source-domain re-sponses using the shared interaction function, ensuring that the mapping is grounded in actual student behavior. Further, we apply contrastive objectives at both the measurement and behavior levels, so that the resulting space reflects cognitive mechanisms rather than surface similarities. 
+
+1) From semantic priors to measurement variables: Given an exercise ej with textual stem xj and associated KCs 
+
+Kj , MACR obtains the LLM-derived exercise representation 
+
+hj = fLLM (xj ) ∈ Rdh and KC representations Cj =[ck]k∈K j ∈ R|K j |× dh with ck = fLLM (tk) ∈ Rdh , where tk
+
+denotes the textual description of KC k and dh is the hidden di-mension of the LLM encoder. This use of pretrained language representations is related to prior text encoders and embedding models [31]–[33], [48]. To align the exercise semantics with its intended cognitive targets, we treat the exercise representation 
+
+hj as the query to attend over its associated KC representations 
+
+Cj via scaled dot-product attention [49], and concatenate the aggregated KC context ˜cj with hj to form zj ∈ R2dh :
+
+˜cj = X
+
+> k∈K j
+
+softmax k
+
+ (WQhj )⊤(WK ck)
+
+√dh
+
+
+
+WV ck,zj = [ hj ; ˜ cj ],
+
+(3) where WQ, W K , W V ∈ Rdh×dh are learnable linear projection matrices. Since zj is still derived from the language space, MACR does not use it as the final diagnostic feature. Instead, it is passed through a measurement-variable bottleneck. Specifically, for each measurement variable q ∈ Tψ =
+
+{r, b, s }, MACR employs a dedicated two-layer MLP pro-jection head gθq (zj ) = W (q)2 GELU( W (q)1 zj + b(q)1 ) + b(q)2
+
+(where W (q)1 ∈ Rdm×2dh compresses the fused semantics into a dm-dimensional hidden layer, followed by W (q)2 mapping to the target cognitive dimension d or scalar 1). To satisfy the psychometric domain constraints of Gψ , the exercise-side measurement variables ϕj = {rj , bj , s j } are parameterized as: rj = qj ⊙ σ(gθr (zj )) , bj = gθb (zj ),sj = Softplus( gθs (zj )) , (4) where qj ∈ { 0, 1}d is the binary KC indicator mask of Kj ,ensuring that the knowledge demand rj ∈ Rd
+
+> +
+
+, difficulty threshold bj ∈ Rd, and discrimination sensitivity sj ∈ R+
+
+strictly match the coordinate space of Stage 1. 
+
+2) From measurement variables to response distributions: 
+
+An exercise representation is diagnostically meaningful only when it induces plausible response behavior over anchored students. Therefore, MACR evaluates the projected measure-ment variables through the same interaction function used in the metric-preserving student anchoring stage: 
+
+pij = Gψ (ai, ϕ j ). (5) Evaluating all student anchors in parallel yields the student-wise response distribution pj = [p1j , . . . , p N j ] ∈ [0 , 1] N .During training, the same semantic-to-measurement pipeline (referred to as the Behavior-Grounded Predictor in Fig. 2) is applied to source-domain exercises and optimized by recon-structing observed source responses: 
+
+Lresp = 1
+
+|Ωs|
+
+X
+
+> (i,j )∈Ωs
+
+BCE( yij , p ij ). (6) This objective grounds exercise-side measurement variables in actual student response behavior, while allowing the learned mapping to be applied to unseen cold-start exercises during inference. 
+
+3) Mechanism-driven contrastive recalibration: Although 
+
+Lresp provides behavioral supervision, it does not explic-itly remove the surface-similarity bias inherited from LLM semantic priors. Grounded in our operational definition of cognitive mechanism (Kj , Oj ) in Section III, MACR con-structs a positive index set P(j) and a hard-negative index set N (j) for each source anchor exercise ej ∈ E s, where 
+
+C(j) = P(j) ∪ N (j) [35]–[37], [50]. Specifically, each 
+
+j+ ∈ P (j) indexes a mechanism-equivalent positive exercise 
+
+ej+ that preserves the target KCs and operational reasoning structure while varying the narrative context, whereas each 
+
+j− ∈ N (j) indexes a surface-similar hard-negative exercise 
+
+ej− that retains the background scenario of xj but alters the underlying mathematical operations or target KCs. To mitigate potential generation noise, the constructed triplets undergo PREPRINT 6
+
+consistency filtering and quality verification to remove invalid or ambiguous samples prior to training. At the measurement level, mechanism-equivalent exer-cises should induce similar measurement variables. Let 
+
+mj denote the normalized concatenation of all variables in measurement-variable set ϕj , and define κm(j, j ′) =exp(sim( mj , mj′ )/τ m) with τm as the temperature parameter. The measurement-level contrastive loss is 
+
+Lmeas = − X
+
+> j
+
+log 
+
+P 
+
+> j+∈P (j)
+
+κm(j, j +)
+
+P 
+
+> j′∈C (j)
+
+κm(j, j ′) . (7) At the behavior level, mechanism-equivalent exercises should also induce similar response distributions over anchored stu-dents. Using the predicted probabilities from Eq. (5), we define the behavioral distance over a mini-batch of student anchors 
+
+Bu as 
+
+Db(ej , e j′ ) = 1
+
+|B u|
+
+X
+
+> ui∈B u
+
+(pij − pij ′ )2 , (8) and set κb(j, j ′) = exp( −Db(ej , e j′ )/τ b), with τb as the temperature parameter. Then the behavior-level contrastive loss is 
+
+Lbeh = − X
+
+> j
+
+log 
+
+P 
+
+> j+∈P (j)
+
+κb(j, j +)
+
+P 
+
+> j′∈C (j)
+
+κb(j, j ′) . (9) The overall objective for exercise-side simulation and recali-bration is 
+
+Lsim = Lresp + λmLmeas + λbLbeh , (10) where λm and λb control the strengths of measurement-level and behavior-level recalibration. After recalibration, exercise representations are no longer judged by language similarity alone, but by the measurement variables and student-wise response distributions they induce. 
+
+C. Parallel-Form Reliability Inference 
+
+Although mechanism-driven recalibration mitigates surface-similarity bias, zero-shot inference can still be sensitive to the specific wording of a cold-start exercise. A single phras-ing may induce unstable predictions for certain students, especially when the exercise text deviates from the seman-tic patterns seen during training. Therefore, the question is whether the induced student–exercise prediction is reliable under mechanism-equivalent reformulations. Inspired by the parallel-form reliability principle in Classi-cal Test Theory [43], [44], MACR performs reliability-aware inference over multiple equivalent exercise forms. For each cold-start exercise ej , we construct the aggregation pool Vj
+
+comprising the original phrasing and T mechanism-equivalent but semantically diverse variants generated by mechanism-preserving prompts: 
+
+Vj = {x(0)  
+
+> j
+
+, x (1)  
+
+> j
+
+, . . . , x (T ) 
+
+> j
+
+}, (11) where x(0)  
+
+> j
+
+≡ xj denotes the original exercise stem and 
+
+x(1)  
+
+> j
+
+, . . . , x (T ) 
+
+> j
+
+denote the generated variants. Including the original phrasing is essential because it is the only form guaranteed to be faithful to the actual exercise at cold-start     
+
+> TABLE I PROMPT TEMPLATES FOR GENERATING PARALLEL -FORM VARIANTS .
+> System Prompt: You are an expert educational psychologist and math teacher. Your task is to rewrite the given exercise into a specific variant while strictly maintaining its mathematical mechanism, difficulty, and ground-truth answer.
+> [Heuristic Variant Prompt]: Rewrite the following exercise by injecting detailed, step-by-step reasoning cues and hints into the narrative. Make it feel like a teacher is guiding the student.
+> [Logic Distillation Variant Prompt]: Strip away all narrative background and real-world context from the following exercise. Condense it into bare-bones mathematical logic and explicit formulaic requirements.
+> [Isomorphic Variant Prompt]: Completely change the surface narrative and real-world scenario of the following exercise ( e.g. , change “shopping” to “factory production”) without altering the numbers, operations, or the underlying knowledge concepts being tested.
+
+time; incorporating it into the aggregation avoids discarding the ground-truth wording. The pool thus contains T +1 forms. We adopt a Chain-of-Thought (CoT) prompting strategy with three variant templates, as shown in Table I: Heuristic injects step-by-step reasoning cues; Logic Distillation strips narra-tive context into bare-bones mathematical logic; Isomorphic 
+
+replaces the surface scenario while preserving numbers, op-erations, and underlying KCs. All templates enforce strict preservation of the mathematical mechanism, difficulty, and ground-truth answer. These three templates define comple-mentary reformulation dimensions (pedagogical scaffolding, logical abstraction, and scenario transfer); to ensure lexical and contextual diversity across T variants, each variant is gen-erated with explicit non-redundancy constraints and distinct target scenarios. Each form in Vj is processed by the same behavior-grounded predictor to obtain its measurement variables ϕ(t) 
+
+> j
+
+.The prediction for student ui under the t-th variant is then computed through the shared interaction function: 
+
+p(t) 
+
+> ij
+
+= Gψ (ai, ϕ (t) 
+
+> j
+
+), t = 0 , . . . , T. (12) Since target responses are unavailable in the zero-shot set-ting, MACR cannot directly assess the reliability of each pre-diction by comparing it with ground-truth labels. We therefore use cross-form behavioral consistency as a proxy: if different mechanism-equivalent forms induce similar predictions for the same student–exercise pair, the prediction is more likely to be driven by the underlying cognitive mechanism rather than by accidental wording. Specifically, for each student– exercise pair (ui, e j ), we compute the cross-form consensus as μij = 1 
+
+> T+1
+
+PTt=0 p(t) 
+
+> ij
+
+. Then MACR assigns larger weights to forms that are closer to the consensus rather than uniformly averaging all forms. Let d(t) 
+
+> ij
+
+= (p(t) 
+
+> ij
+
+− μij )2 denote the deviation of the t-th form, the reliability weight and final prediction are computed as 
+
+α(t) 
+
+> ij
+
+= exp( −d(t) 
+
+> ij
+
+/τ u)
+
+PTℓ=0 exp( −d(ℓ) 
+
+> ij
+
+/τ u) , ˜pij =
+
+> T
+
+X
+
+> t=0
+
+α(t) 
+
+> ij
+
+p(t) 
+
+> ij
+
+, (13) where τu controls the sharpness of reliability weighting. Note that while inspired by classical parallel-form the-ory, Eq. (13) estimates unsupervised cross-form prediction PREPRINT 7
+
+centrality [40]; its validity builds upon Stage 2’s behavior-grounded recalibration ensuring that the generated variants are mechanism-aligned in expectation, thereby suppressing occasional phrasing-induced outliers rather than amplifying systematic bias. V. E XPERIMENTS 
+
+A. Experimental Setup 1) Datasets and Preprocessing: We conduct experiments on NIPS34 and XES3G5M, both of which provide exercise texts, knowledge-concept annotations, and student–exercise response records. For both datasets, we applied preprocessing steps to ensure data quality: exercises with missing KC tags were filtered out; for XES3G5M, fine-grained KC trees were unified into a flattened 1,175-dimensional KC space; students with fewer than 15 interaction logs and exercises with fewer than 10 source-domain responses were removed to prevent sparsity during student anchoring; all mathematical formulas were normalized into standard LaTeX format, and images or unrecognizable characters were replaced with textual place-holders. For each of five independent exercise-level splits, 20% of exercises were held out as the zero-shot target set, and the remaining source exercises were divided into training and pseudo-cold validation sets at a 9:1 ratio. Hyperparame-ters are selected exclusively using the pseudo-cold validation exercises; target responses are used only for final evaluation. Table II summarizes the statistics of the processed datasets. 
+
+2) Compared Methods: We compare MACR with the fol-lowing categories of baselines, all applicable to MIRT/NCDM prediction heads. 
+
+Reference Bounds: Random samples response probabili-ties from Uniform(0 , 1) and serves as a lower bound. Oracle 
+
+splits the target cold-start exercises into 80% training and 20% test subsets, trains the CDM directly on the 80% portion, and evaluates on the remaining 20%, following the protocol of [14]. This baseline represents the supervised performance of fitting isolated item parameters under the same interac-tion function when target responses are partially observed; it serves as a reference for each CDM backbone rather than a strict theoretical upper bound, since cross-exercise semantic regularization and multi-form ensemble inference may exceed isolated parameter fitting. 
+
+TechCD: a graph-based method that propagates cognitive signals across exercises through exercise–KC relational struc-tures [12]. 
+
+NLP-based: pretrained language baselines, including 
+
+BERT , RoBERTa , and BGE [31]–[33], which encode exer-cise text and KC descriptions as semantic priors for cold-start initialization. 
+
+KCD: a framework that utilizes LLMs to generate textual diagnostic summaries of students and exercises, aligning them via contrastive learning [18]. 
+
+LMCD: a state-of-the-art zero-shot framework that utilizes LLMs to enrich textual descriptions via knowledge diffusion and concatenates student tokens with exercise texts to capture interactions via causal attention [14].     
+
+> TABLE II STATISTICS OF THE PROCESSED XES3G5M AND NIPS34 DATASETS .
+
+Metric XES3G5M NIPS34 
+
+Scale Information 
+
+# Students 11,453 4,918 # Exercises 7,652 948 # KCs 1,175 86 # Logs 5,139,044 1,382,727 
+
+Interaction Statistics 
+
+Logs per Student 448.7 281.2 Logs per Exercise 671.6 1,458.6 Interaction Density (%) 5.86 29.66                                                                            
+
+> TABLE III HYPERPARAMETER SEARCH SPACE AND OPTIMAL SETTINGS ACROSS
+> ALL STAGES .
+> Hyperparameter Search Space Optimal
+> Stage 1: Metric-Preserving Student Anchoring
+> Anchor / Latent Dimension ( d){64 ,128 ,|K|} |K|
+> Parameter Initialization {Normal ,Xavier Uniform }Xavier Uniform Stage 1 Learning Rate {5e-4,1e-3,2e-3}1e-3
+> Interaction Batch Size ( |B| ){512 ,1024 ,2048 }1024
+> Stage 1 Training Epochs {30 ,50 ,100 }50
+> Stage 2: Behavior-Grounded Exercise Recalibration
+> LoRA Rank ( r){4,8,16 ,32 }8
+> LoRA Alpha ( α){16 ,32 ,64 }32
+> Stage 2 Learning Rate {5e-5,1e-4,5e-4}1e-4
+> Student Anchor Batch Size ( |B u|){64 ,128 ,256 }128
+> Contrastive Temperatures ( τm, τ b){0.05 ,0.07 ,0.1,0.2}0.07 ,0.1
+> Contrastive Weight ( λm){0.1,0.5,1.0}0.5
+> Contrastive Weight ( λb){0.1,0.5,1.0}1.0
+> Stage 2 Training Epochs {5,10 ,20 }10
+> Stage 3: Parallel-Form Reliability Inference
+> Reliability Temperature ( τu){0.05 ,0.1,0.5}0.1
+> Parallel-Form Variants ( T){0,1,2,3,4,5,6}2
+
+Direct-LLM: a training-free in-context prompting baseline that directly feeds a student’s historical interaction logs along-side the unseen target exercise stem and KC descriptions into the backbone LLM (Qwen2.5-72B-Instruct) as a direct diagnostician, where continuous correctness probabilities are derived from the normalized next-token logits of “Yes” and “No”. 
+
+3) Evaluation Metrics: Following standard practice in cog-nitive diagnosis, we adopt AUC, prediction accuracy (ACC), and root mean square error (RMSE) as the main evaluation metrics. All results are reported as mean ± standard deviation over five independent exercise-level splits. 
+
+4) Implementation Details: We use Llama-3.2-3B-Instruct (dh = 3072 ) as the default backbone LLM for semantic prior extraction. To obtain exercise and KC embeddings ( hj and Cj
+
+in Stage 2), we format inputs using explicit instruction tem-plates: “ Analyze the cognitive requirement and mathematical logic of the following exercise: {stem }” for xj , and “ Define the educational knowledge concept: {KC name and description }”for tk, then apply ℓ2-normalized last-token pooling over the final hidden states. In Stage 1, student anchors A, source variables {ϕsj }, and interaction parameters ψ are initialized with Xavier uniform initialization and trained for 50 epochs PREPRINT 8         
+
+> TABLE IV OVERALL PERFORMANCE COMPARISON (%) UNDER THE ZERO -SHOT EXERCISE COLD -START SETTING . R ESULTS ARE REPORTED AS MEAN ±STANDARD DEVIATION OVER FIVE INDEPENDENT EXERCISE -LEVEL SPLITS . T HE BEST NON -ORACLE RESULT IN EACH BLOCK IS HIGHLIGHTED IN BOLD .∗
+> INDICATES STATISTICALLY SIGNIFICANT IMPROVEMENT OVER THE STRONGEST BASELINE VIA PAIRED t-TEST (p < 0.01 ).
+
+BASE Method XES3G5M NIPS34 
+
+AUC ↑ ACC ↑ RMSE ↓ AUC ↑ ACC ↑ RMSE ↓
+
+Direct-LLM 61.85 ±0.35 70.12 ±0.31 46.85 ±0.18 62.42 ±0.38 58.15 ±0.34 50.45 ±0.21 MIRT Oracle 75.89 ±0.33 77.82 ±0.21 39.46 ±0.09 77.41 ±0.22 70.76 ±0.24 43.81 ±0.16 Random 49.89 ±0.14 49.80 ±0.22 57.75 ±0.12 49.47 ±0.21 49.14 ±0.26 57.60 ±0.13 BERT 66.15 ±0.32 75.83 ±0.25 41.93 ±0.08 72.17 ±0.24 66.38 ±0.23 46.42 ±0.09 RoBERTa 65.78 ±0.15 76.03 ±0.23 41.82 ±0.09 72.04 ±0.26 66.31 ±0.22 46.09 ±0.11 BGE 67.10 ±0.13 76.01 ±0.12 41.82 ±0.10 73.61 ±0.21 67.52 ±0.24 45.81 ±0.15 TechCD 52.06 ±0.16 75.09 ±0.21 44.48 ±0.12 55.54 ±0.25 55.20 ±0.23 49.69 ±0.14 KCD 65.42 ±0.12 75.38 ±0.14 42.08 ±0.13 70.44 ±0.21 61.46 ±0.26 48.98 ±0.15 LMCD 67.42 ±0.21 75.59 ±0.25 41.74 ±0.04 74.31 ±0.23 68.23 ±0.22 45.27 ±0.16 MACR (ours) 68.97 ±0.23 * 77.04 ±0.29 * 41.03 ±0.09 * 75.78 ±0.26 * 69.13 ±0.19 * 44.64 ±0.09 *
+
+NCD Oracle 71.66 ±0.24 76.44 ±0.22 40.95 ±0.16 77.11 ±0.23 70.68 ±0.21 44.18 ±0.15 Random 50.68 ±0.25 50.13 ±0.21 57.63 ±0.12 50.11 ±0.24 50.16 ±0.16 57.45 ±0.13 BERT 62.71 ±0.21 72.20 ±0.16 44.70 ±0.13 71.59 ±0.22 66.53 ±0.25 47.07 ±0.14 RoBERTa 62.24 ±0.23 71.00 ±0.24 46.22 ±0.15 72.04 ±0.31 66.30 ±0.22 46.10 ±0.16 BGE 62.61 ±0.24 72.46 ±0.22 44.78 ±0.11 73.39 ±0.26 67.41 ±0.25 45.98 ±0.13 TechCD 55.45 ±0.15 75.01 ±0.23 43.27 ±0.09 55.75 ±0.22 54.14 ±0.24 52.80 ±0.11 KCD 67.41 ±0.22 76.02 ±0.15 41.62 ±0.13 72.09 ±0.26 66.07 ±0.21 48.19 ±0.14 LMCD 64.08 ±0.16 74.36 ±0.21 42.84 ±0.12 74.27 ±0.24 67.76 ±0.25 45.45 ±0.13 MACR (ours) 67.77 ±0.26 * 76.34 ±0.23 * 41.53 ±0.09 * 75.82 ±0.31 * 69.06 ±0.28 * 44.72 ±0.07 *
+
+using the AdamW optimizer (weight decay 1e-4, learning rate 
+
+1e-3, batch size |B| = 1024 ). In Stage 2, parameter-efficient adaptation is performed using LoRA ( r = 8 , α = 32 ) with MLP hidden dimension dm = 512 , and optimized via AdamW (learning rate 1e-4). Unless otherwise specified, the number of generated variants in Stage 3 is set to T = 2 (yielding 
+
+T +1 = 3 parallel forms in total). All models are implemented in PyTorch and trained with DeepSpeed on three NVIDIA RTX 3090 Ti GPUs. Hyperparameters across all stages are selected according to AUC on the pseudo-cold validation exercises. Table III reports the complete search spaces and optimal settings. 
+
+B. Performance Comparisons 
+
+To verify the effectiveness of MACR, Table IV reports the diagnostic performance comparisons of various methods under the zero-shot exercise cold-start setting. Two represen-tative interaction functions, MIRT and NCD, are adopted to assess compatibility across different educational measurement assumptions. Overall, MACR consistently and significantly (p < 0.01 via paired t-tests) achieves the best performance among all non-oracle methods across both datasets, both inter-action functions, and all three evaluation metrics, substantially narrowing the gap toward the supervised Oracle reference. Comparing different baseline categories reveals several clear trends. First, directly prompting an LLM with his-torical interaction records (Direct-LLM) yields the weakest diagnostic performance among semantic methods ( 61 .85% 
+
+and 62 .42% AUC on XES3G5M and NIPS34), lagging even behind lightweight encoders like BERT and BGE (we provide a dedicated analysis of its probability miscalibration and context bottlenecks in Section V-F). Second, the graph-based method TechCD exhibits weak ranking capability in AUC (52 .06% on XES3G5M and 55 .54% on NIPS34 under MIRT), because propagating signals solely through exercise–KC topol-ogy cannot distinguish fine-grained exercise characteristics when target response logs are absent. Notably, TechCD still attains ∼ 75 .0% ACC on XES3G5M despite its near-random AUC; this stems from the dataset’s skewed positive class prevalence ( ∼ 75 .1% overall correctness rate), where simply predicting the majority class yields high thresholded accuracy. Consequently, ranking-based AUC and probability-calibrated RMSE serve as much more discriminative indicators of fine-grained diagnostic quality than ACC on XES3G5M. Third, pretrained language encoders (BERT, RoBERTa, and BGE) substantially outperform TechCD and Direct-LLM by mapping exercise stems and KC descriptions into structured CDM parameters, with BGE generally leading this group. Fourth, LLM-enhanced CDM methods (KCD and LMCD) further leverage richer semantic priors, yet their performance fluctu-ates across settings. Specifically, KCD underperforms BGE on NIPS34 across both backbones, confirming that compressing student interaction histories into coarse textual summaries loses fine-grained diagnostic evidence. Meanwhile, LMCD performs competitively on NIPS34 but degrades noticeably on XES3G5M under the nonlinear NCD backbone ( 64 .08% 
+
+AUC vs. 67 .41% for KCD). By contrast, MACR significantly surpasses the strongest baselines across all configurations (p < 0.01 ). For instance, it outperforms LMCD by 1.55% 
+
+and 1.47% in AUC under MIRT on XES3G5M and NIPS34, PREPRINT 9   
+
+> TABLE V ABLATION RESULTS OF MACR BASED ON NCD.
+
+Variant XES3G5M NIPS34 AUC ↑ ACC ↑ RMSE ↓ AUC ↑ ACC ↑ RMSE ↓
+
+Random Anchor 52.86 ±0.31 52.51 ±0.27 54.63 ±0.14 51.08 ±0.30 54.91 ±0.27 57.36 ±0.16 ACR-Profile Anchor 64.94 ±0.27 74.31 ±0.24 42.28 ±0.11 73.31 ±0.27 66.82 ±0.25 45.49 ±0.13 Text-Profile Anchor 64.37 ±0.29 73.88 ±0.26 42.61 ±0.13 72.82 ±0.29 66.36 ±0.26 45.83 ±0.14 w/o KC Attention 66.42 ±0.26 75.56 ±0.25 42.07 ±0.11 74.57 ±0.28 67.95 ±0.26 45.38 ±0.12 w/o Lmeas 66.98 ±0.24 75.91 ±0.23 41.86 ±0.10 75.09 ±0.27 68.41 ±0.25 45.09 ±0.11 w/o Lbeh 66.84 ±0.25 75.83 ±0.24 41.93 ±0.11 74.96 ±0.28 68.30 ±0.25 45.16 ±0.12 w/o Contrastive 65.78 ±0.28 74.93 ±0.26 42.55 ±0.13 73.91 ±0.30 67.47 ±0.27 45.78 ±0.14 Single Form 66.94 ±0.21 75.79 ±0.23 41.74 ±0.10 75.39 ±0.30 68.79 ±0.27 44.92 ±0.09 Mean PF 67.56 ±0.24 76.22 ±0.23 41.63 ±0.09 75.61 ±0.29 68.93 ±0.27 44.81 ±0.08 
+
+MACR 67.77 ±0.26 76.34 ±0.23 41.53 ±0.09 75.82 ±0.31 69.06 ±0.28 44.72 ±0.07 
+
+and by 3.69% and 1.55% under NCD (while also consistently exceeding KCD across all metrics). This demonstrates that preserving continuous student anchors and recalibrating exer-cise semantics into behavior-grounded measurement variables provide stronger diagnostic constraints than direct in-context prompting, language-space alignment, or token-level fusion. Furthermore, MACR demonstrates strong adaptability across both dataset scales and CDM backbones. On the large-scale, sparse XES3G5M dataset ( 5.86% interaction density and 
+
+1, 175 KCs) and the denser NIPS34 dataset ( 29 .66% density and 86 KCs), MACR consistently maintains top accuracy and lowest RMSE across both linear psychometric (MIRT) and neural (NCD) backbones, confirming its generality as a plug-and-play zero-shot diagnostic framework. 
+
+C. Ablation Study 
+
+To assess each component, we conduct ablation studies based on the NCD interaction function. The results are shown in Table V. 
+
+1) Effect of Student Anchoring: We compare three al-ternatives against our response-reconstructed anchors: ran-domly initialized embeddings (Random Anchor), KC-level average-correct-rate profiles from source-domain responses (ACR-Profile Anchor), and textual student profiles generated by prompting an LLM with historical interactions (Text-Profile Anchor). Random Anchor yields the worst perfor-mance, confirming that student-side evidence is essential. Both ACR-Profile and Text-Profile anchors substantially outper-form Random Anchor, but still lag behind MACR across all metrics ( e.g. , MACR improves AUC by 2.83 and 3.40 percentage points over ACR-Profile and Text-Profile anchors on XES3G5M, and by 2.51 and 3.00 percentage points on NIPS34), indicating that coarse KC-level statistics and textual profiles miss fine-grained behavioral variation that our contin-uous anchors preserve. 
+
+2) Effect of Exercise Recalibration: We ablate four vari-ants: removing the KC-aware attention (w/o KC Attention), removing the measurement-level or behavior-level contrastive objective individually (w/o Lmeas , w/o Lbeh ), and removing both (w/o Contrastive). Table V shows that w/o KC Attention Raw LLM w/o Contrastive w/o meas     
+
+> w/o beh
+> MACR −0.05 0.00 0.05 0.10 0.15 0.20 0.25
+> Mechanism-alignment margin
+> (a) Alignment margin
+> Δrepr
+> Δbeh
+> Raw LLM w/o Contrastive MACR −0.2 −0.1 0.0 0.1 0.2 0.3
+> Triplet-level margin Δ
+> (b) Margin distribution
+> Δrepr
+> Δbeh
+> Fig. 3. Surface-bias reduction. MACR improves mechanism alignment in both measurement and behavior spaces.
+
+leads to a clear performance drop, confirming that aligning exercise stems with explicit KC semantics is important. Re-moving either contrastive objective also degrades performance, and removing both (w/o Contrastive) leads to the largest drop within this group. This indicates that both measurement-level and behavior-level contrastive objectives help correct surface-similarity bias, and that relying solely on response reconstruction leaves the model vulnerable to LLM-induced artifacts. 
+
+3) Effect of Parallel-Form Inference: We compare two strategies against MACR: Single Form, which uses only the original phrasing; and Mean PF, which uniformly averages predictions across all T +1 forms in Vj . Single Form performs the lowest among the inference variants, confirming that rely-ing on a single phrasing is sensitive to wording fluctuations. Mean PF improves over Single Form by aggregating multiple variants, but still underperforms MACR. The gap indicates that uniform averaging is suboptimal when certain gener-ated variants deviate in quality, whereas student–exercise-level reliability-weighted aggregation better suppresses inconsistent predictions. 
+
+D. Diagnostic Behavior Analysis 1) Surface-Bias Reduction Analysis: To examine whether MACR corrects surface-similarity bias, we construct for each unseen cold-start exercise ej ∈ E t a verified evaluation triplet 
+
+(ej , e + 
+
+> j
+
+, e − 
+
+> j
+
+) (strictly disjoint from the source-domain training set Es), where e+ 
+
+> j
+
+is mechanism-equivalent but lexically di-PREPRINT 10 0.0 0.2 0.4 0.6 0.8 1.0   
+
+> Predicted probability of correctness
+> 0.00 0.25 0.50 0.75 1.00 1.25 1.50 1.75
+> Density of students
+> (a) Response distributions
+> Original ( μ=0.57) Heuristic ( μ=0.51) Logic Distill. ( μ=0.58) Isomorphic ( μ=0.56) MACR Agg. ( μ=0.56)
+> Single Form Mean PF MACR 0.0 0.2 0.4 0.6 0.8 1.0
+> Relative instability
+> (b) Prediction instability ̄
+> v
+> Shift
+
+Fig. 4. Parallel-form reliability and prediction stability analysis. 0 (Single) 1 2 3 4 5 6             
+
+> Number of Parallel-Form Variants T
+> 66 68 70 72 74 76
+> AUC / ACC (%)
+> 66.94 67.39 67.77 67.81 67.83 67.84 67.85 75.79 76.08 76.34 76.36 76.37 76.38 76.38
+> AUC (%) ACC (%) RMSE 41.0 41.2 41.4 41.6 41.8 42.0 42.2
+> RMSE
+> 41.74 41.66 41.53 41.51 41.50 41.50 41.49
+
+Fig. 5. Effect of the parallel-form variant count T . Diagnostic performance improves and gradually stabilizes after T = 2 (i.e. , T +1 = 3 forms in total). 
+
+vergent and e− 
+
+> j
+
+is surface-similar but cognitively distinct. A mechanism-aligned diagnostic space should place ej closer to 
+
+e+ 
+
+> j
+
+than to e− 
+
+> j
+
+. We evaluate this alignment in both the exercise representation space and the induced student behavior space. Let fj denote the L2-normalized exercise representation— specifically, the projected measurement-variable vector mj
+
+in the measurement space for calibrated models, and the uncalibrated semantic feature zj /∥zj ∥2 prior to measurement projection for Raw LLM. Grounded in the cosine similarity of 
+
+fj and the behavioral distance Db(ej , e j′ ) in Eq. (5)–(8), we define the representation-level and behavior-level alignment margins as 
+
+∆repr (ej ) = f ⊤ 
+
+> j
+
+f + 
+
+> j
+
+− f ⊤ 
+
+> j
+
+f − 
+
+> j
+
+,
+
+∆beh (ej ) = 
+
+q
+
+Db(ej , e − 
+
+> j
+
+) −
+
+q
+
+Db(ej , e + 
+
+> j
+
+), (14) where a larger positive margin indicates stronger mechanism alignment. As shown in Fig. 3(a), raw LLM representations yield negative margins ( ∆repr = −0.04 , ∆beh = −0.02 ), indicating that surface lexical similarity dominates uncal-ibrated priors. The w/o Contrastive variant only partially alleviates this, and removing either Lmeas or Lbeh weak-ens alignment in the corresponding space. Fig. 3(b) further shows that MACR systematically shifts the triplet-level mar-gin distributions toward the positive region, confirming that behavior-grounded contrastive recalibration effectively miti-gates surface-similarity bias. 
+
+2) Parallel-Form Reliability Analysis: We first examine how individual parallel variants affect student-wise response distributions. As illustrated in Fig. 4(a), while the Original stem ( μ = 0 .57 ), Logic Distillation ( μ = 0 .58 ), and Isomor-phic ( μ = 0 .56 ) variants induce closely aligned probability densities, the Heuristic variant ( μ = 0 .51 ) exhibits a noticeable leftward shift due to wording-induced perturbation. By down-weighting deviating variants via Eq. (13), MACR Aggregation (μ = 0 .56 ) resists the outlier phrasing and recovers a stable consensus distribution. 
+
+3) Prediction Stability Analysis: To quantitatively assess stability across varying form availability, we perform R boot-strap form-subset resampling trials for each target exercise 
+
+ej ∈ Et from its candidate pool Vj . Let ˆp(r) 
+
+> j,m
+
+∈ [0 , 1] N
+
+denote the student-wise prediction vector of strategy m ∈{Single Form , Mean PF , MACR } in trial r, with trial-averaged mean ¯pj,m = 1
+
+> R
+
+PRr=1 ˆp(r)
+
+> j,m
+
+. We define the exercise-level out-put variance Vm(ej ) and pairwise L1 prediction shift Sm(ej )
+
+across trials as 
+
+Vm(ej ) = 1
+
+N R 
+
+> R
+
+X
+
+> r=1
+
+ˆp(r) 
+
+> j,m
+
+− ¯pj,m 
+
+> 22
+
+,Sm(ej ) = 2
+
+N R (R − 1) 
+
+X
+
+> 1≤r<s ≤R
+
+ˆp(r) 
+
+> j,m
+
+− ˆp(s) 
+
+> j,m 1
+
+,
+
+(15) and normalize both by each exercise’s maximum single-form deviation upper bound ( Vmax (ej ) and Smax (ej )) across Et to obtain the relative instability metrics ¯v and Shift ∈ [0 , 1] . As shown in Fig. 4(b), Single Form suffers from high relative instability ( ¯v = 0 .94 , Shift = 0 .95 ). Mean PF moderately reduces this sensitivity, whereas MACR achieves the low-est relative variance ( 0.72 ) and shift ( 0.76 ), confirming that reliability-weighted aggregation yields more stable zero-shot diagnoses. 
+
+4) Sensitivity Analysis of the Number of Variants: We further evaluate the sensitivity of MACR to the number of generated variants by varying T from 0 (Single Form) to 6. As shown in Fig. 5, the performance gains are most pronounced from T = 0 to T = 2 , and then gradually saturate for T > 2.Considering both diagnostic accuracy and inference cost, we set T = 2 (i.e. , a pool of T +1 = 3 forms including the original) as the default. 
+
+E. Practical Analysis 1) Generalization across LLM Backbones: To examine whether MACR depends on a specific language model, we replace its semantic encoder with five instruction-tuned back-bones of varying sizes and families. All variants share the same training configuration with backbone-specific represen-tations projected into a common measurement space. As shown in Fig. 6, MACR maintains competitive performance across all five backbones. These results suggest that MACR effectively leverages diverse LLM representations, with its diagnostic performance shaped by both backbone capacity and behavior-grounded recalibration. Notably, stronger backbones (e.g. , Qwen2.5-7B) can even exceed the Oracle reference in Table IV. This is because the Oracle estimates free exercise parameters ϕj for each target item in isolation from its 80% response split—making it susceptible to sample sparsity and response noise—and evaluates a single static parameterization 
+
+Gψ (ai, ϕ j ). In contrast, MACR regularizes ϕj through cross-exercise semantic priors and contrastive recalibration, while its PREPRINT 11 Gemma-2 2B Phi-3.5 Mini Qwen2.5 3B Llama-3.2 3B Qwen2.5 7B         
+
+> 64 67 70 73 76 79
+> AUC (%)
+> 66.5 65.9 67.1 67.8 69.1 74.2 73.9 74.9 75.8 77.2
+> (a) Diagnostic AUC
+> Gemma-2 2B Phi-3.5 Mini Qwen2.5 3B Llama-3.2 3B Qwen2.5 7B
+> 40 41 42 43 44 45 46
+> RMSE (%)
+> 42.5 42.8 41.4 41.5 40.8 45.5 45.2 45.0 44.7 43.9
+> (b) Diagnostic RMSE
+> Gemma-2 2B Phi-3.5 Mini Qwen2.5 3B Llama-3.2 3B Qwen2.5 7B
+> 64 68 72 76 80
+> ACC (%)  74.6 74.3 75.9 76.3 78.1 67.2 66.9 68.6 69.0 71.2
+> (c) Diagnostic ACC
+> XES3G5M NIPS34
+
+Fig. 6. Generalization of MACR across different LLM backbones. TABLE VI END -TO -END LATENCY FOR ONE COLD -START EXERCISE UNDER DIFFERENT STUDENT POPULATION SIZES .
+
+Method 0.5K 2K 5K 11.5K 
+
+NCD 0.004 ±0.0004 0.007 ±0.0005 0.012 ±0.0008 0.024 ±0.0014 LMCD 0.86 ±0.03 3.09 ±0.08 7.55 ±0.14 17.18 ±0.27 MACR ( T = 2 ) 0.286 ±0.006 0.291 ±0.007 0.298 ±0.007 0.316 ±0.009 
+
+Stage 3 parallel-form aggregation forms a reliability-weighted mixture PTt=0 α(t) 
+
+> ij
+
+Gψ (ai, ϕ (t) 
+
+> j
+
+) that reduces prediction vari-ance beyond single-point CDM evaluation. 
+
+2) Inference Efficiency: To evaluate the efficiency of MACR, we evaluate the end-to-end latency for predicting the complete student-wise response distribution of one cold-start exercise. After 10 warm-up runs, we measure 100 exercises over five repeated runs, covering online LLM encoding, exer-cise recalibration, reliability aggregation, and student predic-tion (offline parallel-form generation and disk I/O excluded). As shown in Table VI, NCD achieves the lowest latency due to its lightweight neural interaction. LMCD requires student-conditioned LLM processing, causing its latency to increase from 0.86 to 17.18 seconds as the population grows from 500 to 11,500. In contrast, MACR performs LLM computation for a fixed number of exercise forms and predicts all stu-dent responses through batched matrix interaction; its latency increases only from 0.286 to 0.316 seconds, roughly 54 .4×
+
+faster than LMCD at the largest scale. This confirms MACR’s scalability for population-level diagnosis. 
+
+F. Limitations of Direct In-Context Prompting (Direct-LLM) 
+
+Table IV first reveals the clear limitations of employing an LLM as a direct zero-shot diagnostician via in-context prompt-ing. Although Direct-LLM exploits pre-trained semantic priors over exercise stems and historical logs, it still lags behind CDM-grounded methods in performance. Even lightweight pretrained encoders (BERT, RoBERTa, and BGE) paired with MIRT or NCD outperform Direct-LLM by 9.17–11.19 per-centage points in AUC on NIPS34 (and up to 5.25 percentage points on XES3G5M), while MACR achieves decisive gains of 7.12% / 5.92% in AUC on XES3G5M and 13.36% / 13.40% on NIPS34 (under MIRT / NCD), accompanied by large RMSE reductions from 46.85 to 41.03 / 41.53 on XES3G5M and from 50.45 to 44.64 / 44.72 on NIPS34. This pronounced gap empirically validates the Language-Centric Cognitive Fallacy from two aspects: first, serializing a student’s interaction history into a bounded textual context window discards global collaborative patterns and compresses fine-grained proficiency differences across hundreds of logs; second, predicting responses directly in language space suffers from surface-similarity bias and severe probability miscalibra-tion. Specifically, raw LLM next-token probabilities exhibit extreme overconfidence (clustering sharply near > 0.9 or 
+
+< 0.1) and fail to induce the smooth, continuous proficiency distributions characteristic of psychometric models, leading to Direct-LLM’s degraded ACC (70.12% and 58.15%) and elevated RMSE (46.85 and 50.45). These findings confirm that LLMs should serve as calibrated providers of exercise measurement variables rather than direct end-to-end diagnos-ticians. VI. C ONCLUSION 
+
+We identified the language-centric cognitive fallacy in LLM-based zero-shot diagnosis, which manifests as textual compres-sion of student evidence and surface-similarity bias in exercise representations. To address these issues, we proposed MACR for zero-shot cognitive diagnosis, combining continuous stu-dent anchoring, behavior-grounded exercise recalibration, and parallel-form reliability aggregation. Experiments on two real-world datasets demonstrate improved diagnostic performance, reduced surface-similarity bias, and enhanced robustness to wording variations. Future work will investigate broader cross-domain settings. REFERENCES [1] B. W. Junker and K. Sijtsma, “Cognitive assessment models with few assumptions, and connections with nonparametric item response theory,” 
+
+Applied Psychological Measurement , vol. 25, no. 3, pp. 258–272, 2001. [2] L. T. DeCarlo, Cognitive Diagnosis Models . Cambridge University Press, 2011. [3] F. Wang, Q. Liu, E. Chen, Z. Huang, Y. Chen, Y. Yin, Z. Huang, and S. Wang, “Neural cognitive diagnosis for intelligent education systems,” in AAAI , 2020, pp. 6153–6161. [4] Z. Huang, Q. Liu, E. Chen, H. Zhao, M. Gao, G. Wei, Y. Su, and G. Hu, “Enriching educational knowledge graphs for recommendation,” in CIKM , 2019, pp. 2467–2470. [5] H. Bi, H. Ma, Z. Huang, Q. Liu, E. Chen, Y. Su, and S. Wang, “Quality meets diversity: A model-agnostic framework for computerized adaptive testing,” in CIKM , 2020, pp. 25–34. [6] A. T. Corbett and J. R. Anderson, “Knowledge tracing: Modeling the acquisition of procedural knowledge,” User Modeling and User-Adapted Interaction , vol. 4, no. 4, pp. 253–278, 1994. [7] C. Piech, J. Bassen, J. Huang, S. Ganguli, M. Sahami, L. J. Guibas, and J. Sohl-Dickstein, “Deep knowledge tracing,” in NeurIPS , vol. 28, 2015. [8] J. Zhang, X. Shi, I. King, and D.-Y. Yeung, “Dynamic key-value memory networks for knowledge tracing,” in WWW , 2017, pp. 765–774. [9] A. Ghosh, N. Heffernan, and A. S. Lan, “Context-aware attentive knowledge tracing,” in SIGKDD , 2020, pp. 2330–2339. PREPRINT 12 
+
+[10] S. Wang, F. Yuan, K. Wang, X. Yang, X. Zhang, and M. Wang, “Dual-state personalized knowledge tracing with emotional incorporation,” 
+
+IEEE Transactions on Knowledge and Data Engineering , 2024. [11] S. Wang, X. Zhang, X. Yang, X. Zhang, and K. Wang, “Learning states enhanced knowledge tracing: Simulating the diversity in real-world learning process,” Expert Systems with Applications , vol. 274, 2025. [12] W. Gao, H. Wang, Q. Liu, F. Wang, X. Lin, L. Yue, Z. Zhang, R. Lv, and S. Wang, “Leveraging transferable knowledge concept graph embedding for cold-start cognitive diagnosis,” in SIGIR , 2023. [13] S. Liu, Z. Zhou, Y. Liu, J. Zhang, and H. Qian, “Language representation favored zero-shot cross-domain cognitive diagnosis,” in SIGKDD , 2025. [14] X. Chen, J. Zhang, T. Zhou, and F. Zhang, “Llm-cdm: A large language model enhanced cognitive diagnosis for intelligent education,” in IEEE Access , 2025. [15] T. B. Brown, B. Mann, N. Ryder, M. Subbiah, J. Kaplan, P. Dhariwal, A. Neelakantan, P. Shyam, G. Sastry, A. Askell et al. , “Language models are few-shot learners,” in NeurIPS , vol. 33, 2020, pp. 1877–1901. [16] H. Touvron, L. Martin, K. Stone, P. Albert, A. Almahairi, Y. Babaei, N. Bashlykov, S. Batra, P. Bhargava, S. Bhosale et al. , “Llama 2: Open foundation and fine-tuned chat models,” arXiv preprint arXiv:2307.09288 , 2023. [17] A. Dubey, A. Jauhri, A. Pandey, A. Kadian, A. Al-Dahle, A. Letman, A. Mathur, A. Schelten, A. Yang, A. Fan et al. , “The llama 3 herd of models,” arXiv preprint arXiv:2407.21783 , 2024. [18] Z. Dong, J. Chen, and F. Wu, “Knowledge is power: Harnessing large language models for enhanced cognitive diagnosis,” in AAAI , 2025. [19] R. T. McCoy, E. Pavlick, and T. Linzen, “Right for the wrong reasons: Diagnosing syntactic heuristics in natural language inference,” in ACL ,2019, pp. 3428–3448. [20] R. Geirhos, J.-H. Jacobsen, C. Michaelis, R. Zemel, W. Brendel, M. Bethge, and F. A. Wichmann, “Shortcut learning in deep neural networks,” Nature Machine Intelligence , vol. 2, no. 11, pp. 665–673, 2020. [21] T. Niven and H.-Y. Kao, “Probing neural network comprehension of natural language arguments,” in ACL , 2019, pp. 4658–4664. [22] G. Rasch, Probabilistic Models for Some Intelligence and Attainment Tests . Danish Institute for Educational Research, 1960. [23] M. D. Reckase, Multidimensional Item Response Theory . Springer, 2009. [24] F. Wang, Q. Liu, E. Chen, Z. Huang, Y. Yin, Z. Huang, and S. Wang, “Knowledge association neural cognitive diagnosis,” in AAAI , 2020. [25] W. Gao, Q. Liu, Z. Huang, E. Chen, Y. Yin, H. Bi, and S. Wang, “Rcd: Relation map driven cognitive diagnosis for intelligent education systems,” in SIGIR , 2021, pp. 501–510. [26] S. Wang, Y. Ye, X. Yang, P. Wang, M. Wang, and X. Zhang, “Typicd: Cognitive diagnosis via problem-type-guided bias correction,” IEEE Transactions on Knowledge and Data Engineering , vol. 38. [27] S. Wang, Z. Zeng, X. Yang, K. Xu, and X. Zhang, “Boosting neural cognitive diagnosis with student’s affective state modeling,” Proceedings of the AAAI Conference on Artificial Intelligence , vol. 38, no. 1, pp. 620–627, 2024. [28] S. Wang, Z. Zeng, X. Yang, and X. Zhang, “Self-supervised graph learning for long-tailed cognitive diagnosis,” Proceedings of the AAAI Conference on Artificial Intelligence , vol. 37, no. 1, pp. 110–118, 2023. [29] F. Yao, Q. Liu, M. Hou, S. Tong, Z. Huang, E. Chen, J. Sha, and S. Wang, “Exploiting non-interactive exercises in cognitive diagnosis,” in IJCAI , 2023. [30] F. Wang, X. Xu, Y. Gou, J. Sun, W. Cui, and F. Meng, “Dynamic neural transfer for domain-level zero-shot cognitive diagnosis,” in Advanced Intelligent Computing Technology and Applications , 2025. [31] J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, “Bert: Pre-training of deep bidirectional transformers for language understanding,” in ACL ,2019, pp. 4171–4186. [32] Y. Liu, M. Ott, N. Goyal, J. Du, M. Joshi, D. Chen, O. Levy, M. Lewis, L. Zettlemoyer, and V. Stoyanov, “Roberta: A robustly optimized bert pretraining approach,” arXiv preprint arXiv:1907.11692 , 2019. [33] J. Chen, S. Xiao, P. Zhang, K. Luo, D. Lian, and Z. Liu, “Bge m3-embedding: Multi-lingual, multi-functionality, multi-granularity text embeddings through self-knowledge distillation,” arXiv preprint arXiv:2402.03216 , 2024. [34] H. Ma, C. Wang, S. Song, S. Yang, L. Zhang, and X. Zhang, “Large language models are zero-shot cross-domain diagnosticians in cognitive diagnosis,” Frontiers of Digital Education , 2025. [35] A. v. d. Oord, Y. Li, and O. Vinyals, “Representation learning with contrastive predictive coding,” arXiv preprint arXiv:1807.03748 , 2018. [36] T. Chen, S. Kornblith, M. Norouzi, and G. Hinton, “A simple framework for contrastive learning of visual representations,” in ICML , 2020, pp. 1597–1607. [37] P. Khosla, P. Teterwak, C. Wang, A. Sarna, Y. Tian, P. Isola, A. Maschinot, C. Liu, and D. Krishnan, “Supervised contrastive learn-ing,” in NeurIPS , vol. 33, 2020, pp. 18 661–18 673. [38] J. Wei, X. Wang, D. Schuurmans, M. Bosma, B. Ichter, F. Xia, E. Chi, Q. Le, and D. Zhou, “Chain-of-thought prompting elicits reasoning in large language models,” in NeurIPS , vol. 35, 2022, pp. 24 824–24 837. [39] X. Wang, J. Wei, D. Schuurmans, Q. Le, E. Chi, S. Narang, A. Chowdh-ery, and D. Zhou, “Self-consistency improves chain of thought reasoning in language models,” in ICLR , 2023. [40] X. Chen, K. Zhou, N. Sch¨ arli, D. Zhou, and E. H. Chi, “Universal self-consistency for large language model generation,” in EMNLP , 2023, pp. 4712–4728. [41] Y. Chen, D. Yang, and K. Narasimhan, “Self-paraphrasing improves generalization of large language models,” in ACL , 2024. [42] L. J. Cronbach, “Coefficient alpha and the internal structure of tests,” 
+
+Psychometrika , vol. 16, no. 3, pp. 297–334, 1951. [43] E. H. Haertel, “Reliability,” in Educational Measurement , 4th ed., R. L. Brennan, Ed. American Council on Education and Praeger, 2006, pp. 65–110. [44] F. M. Lord, Applications of Item Response Theory to Practical Testing Problems . Lawrence Erlbaum Associates, 1980. [45] X. Li, Q. Liu, Z. Huang, E. Chen, and S. Wang, “Relicd: A reliable cognitive diagnosis framework for noisy student response data,” in AAAI ,2024. [46] A. Kendall and Y. Gal, “What uncertainties do we need in bayesian deep learning for computer vision?” in NeurIPS , vol. 30, 2017. [47] C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, “On calibration of modern neural networks,” in ICML , 2017, pp. 1321–1330. [48] N. Reimers and I. Gurevych, “Sentence-bert: Sentence embeddings using siamese bert-networks,” in EMNLP , 2019, pp. 3982–3992. [49] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. Kaiser, and I. Polosukhin, “Attention is all you need,” in NeurIPS ,vol. 30, 2017. [50] A. Radford, J. W. Kim, C. Hallacy, A. Ramesh, G. Goh, S. Agarwal, G. Sastry, A. Askell, P. Mishkin, J. Clark et al. , “Learning transferable visual models from natural language supervision,” in ICML , 2021, pp. 8748–8763.

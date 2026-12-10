@@ -1,0 +1,540 @@
+Title: DGTune: Dynamic Hierarchical Gradient Aggregation for Multi-Dimensional Tutor Model Optimization
+
+URL Source: https://arxiv.org/pdf/2612.12287v1
+
+Published Time: Wed, 09 Dec 2026 01:51:11 GMT
+
+Number of Pages: 12
+
+Markdown Content:
+# DGTune: Dynamic Hierarchical Gradient Aggregation for Multi-Dimensional Tutor Model Optimization 
+
+## Zhiwei Zhang 1, Jianrong Wang 1∗, Kequan Chen 2, Dengcheng Hu 1, Jianling Li 3
+
+> 1
+
+College of Intelligence and Computing, Tianjin University, Tianjin, China 
+
+> 2
+
+School of Software Engineering, Sun Yat-sen University, China 
+
+> 3
+
+National University of Defense Technology, Changsha, China zzw202567@tju.edu.cn, wjr@tju.edu.cn, chenkq25@mail2.sysu.edu.cn, hdc@tju.edu.cn, jianlingl@nudt.edu.cn 
+
+Abstract 
+
+Large language models are increasingly adapted to serve as tutor models that provide guidance to students. Existing tutor model training methods often optimize a single pedagogical objective or provide optimization signals for only a limited subset of pedagogical dimensions, which may enhance the targeted capabilities at the expense of others. To address this problem, we propose DGTune, a tutor model training method that jointly optimizes tutoring ability across multiple peda-gogical dimensions. Building on an existing pedagogical tax-onomy, DGTune models tutor response quality along multiple interrelated pedagogical dimensions and constructs a sepa-rate optimization objective for each dimension. To capture the heterogeneous gradient relationships among these objectives, DGTune further incorporates Dynamic Hierarchical Conflict-Averse Aggregation (DHCA), which dynamically groups gra-dients according to their similarity and performs intra- and inter-group conflict-aware aggregation. Experiments across multiple datasets demonstrate that DGTune outperforms com-peting methods on most evaluated pedagogical dimensions. 
+
+## Introduction 
+
+Large language models (LLMs) are increasingly used as tutor models to provide adaptive guidance in education (Maurya et al. 2025; Macina et al. 2023; Liu et al. 2024; Scarlatos et al. 2025; Dinucu-Jianu et al. 2025). Unlike standard question-answering models that directly generate answers, an effective tutor model should not only produce correct instructional content, but also provide suitable hints, follow-up questions, and explanations based on the student’s current response and dialogue history, helping the student advance their reasoning and understanding. An existing evaluation taxonomy (Mau-rya et al. 2025) decomposes tutoring ability into multiple interrelated pedagogical dimensions, such as mistake iden-tification and guidance, motivating the joint optimization of tutor performance across these dimensions. To improve tutoring ability, recent studies train LLMs through supervised fine-tuning, direct preference optimiza-tion, or reinforcement learning (Macina et al. 2023; Scarlatos et al. 2025; Dinucu-Jianu et al. 2025; Liu et al. 2024; Tack et al. 2023; Ding et al. 2024; Kochmar et al. 2025; Sultan et al. 2026; Rafailov et al. 2023; Ethayarajh et al. 2024). Ex-isting methods typically adopt either ability-specific objec-
+
+> ∗
+
+Corresponding author. Providing Guidance Mistake Location Tutor Tone 
+
+> Before Training
+> Mistake Identification
+> After DGTune (Our Method)
+> Actionability
+> After Single-objective Training (e.g., Tutor Tone)
+> Coherence
+> 1.0 0.75 0.50 00.25
+
+Figure 1: Illustrative comparison between single-objective optimization and multi-dimensional joint optimization. tives, such as mistake identification and remediation strategy selection, or broad objectives centered on response help-fulness, pedagogical usefulness, and Socratic-style tutoring. The former may improve the targeted abilities at the expense of others, whereas the latter provide less explicit supervision for individual pedagogical dimensions and may not reliably encourage tutor responses that satisfy specific pedagogical goals. For example, emphasizing usefulness may encourage the model to generate a complete solution. Yet when a stu-dent exhibits a specific reasoning error or misconception, such completeness-oriented responses often fail to target the root cause of the error, reducing instructional effectiveness. To address this issue, we propose DGTune, a tutor model training method for jointly optimizing tutor performance across fine-grained pedagogical dimensions. DGTune de-fines a separate objective for each dimension, providing explicit dimension-specific training signals and support-ing joint improvement across interrelated dimensions. As more pedagogical objectives are jointly optimized, conflicts among their gradients become more pronounced. Direct joint optimization may introduce negative gradient interference, weaken useful update signals for certain pedagogical dimen-sions, and ultimately hinder joint improvement. To mitigate gradient conflicts in multi-objective training, prior studies construct conflict-aware update directions through gradient arXiv:2612.12287v1 [cs.CL] 8 Dec 2026 projection or conflict-aware gradient aggregation (Yu et al. 2020; Liu et al. 2021, 2023a). However, most methods ag-gregate all objective gradients in a flat manner, without dis-tinguishing locally aligned objectives from genuinely con-flicting ones. As a result, gradients that should reinforce one another may be unnecessarily redirected away from their shared update direction, weakening their combined optimiza-tion signal. To this end, we propose Dynamic Hierarchical Conflict-Averse Aggregation (DHCA), a dynamic hierarchi-cal gradient aggregation method for multi-dimensional opti-mization. It dynamically groups the dimension-specific ob-jectives according to the similarity of their gradients and then performs conflict-aware aggregation at the intra- and inter-group levels. Specifically, in each training step, the tutor model gen-erates multiple candidate responses conditioned on the di-alogue history. A reward model then evaluates these candi-dates along different pedagogical dimensions (Maurya et al. 2025; Zheng et al. 2023; Liu et al. 2023b; Cui et al. 2024; Wang et al. 2024c; Lambert et al. 2025). Under the reward model’s discrete evaluation, multiple candidates may receive the same reward value on a given pedagogical dimension, making the resulting relative advantage signals less discrim-inative. DGTune then uses confidence-aware reward calibra-tion to obtain more discriminative dimension-specific ad-vantages. To mitigate gradient conflicts, DGTune separately computes the gradient for each pedagogical dimension and applies DHCA to organize and aggregate the corresponding gradients according to their evolving relationships. We conduct experiments on three datasets and compare DGTune with multiple baseline methods. Experimental re-sults show that DGTune supports more effective joint im-provement in tutor performance across pedagogical dimen-sions, outperforming competing methods on most evaluated dimensions. Overall, our contributions are as follows: 
+
+1) We propose DGTune, a tutor model training method for jointly improving tutor performance across fine-grained ped-agogical dimensions by defining a separate optimization ob-jective for each dimension. 
+
+2) To reduce negative interference while preserving locally aligned update signals, we propose DHCA, a dynamic hi-erarchical conflict-averse aggregation method that groups dimension-specific objectives based on gradient similarity and performs conflict-aware aggregation at the intra- and inter-group levels. 
+
+3) We conduct experiments and ablation studies on multiple datasets, demonstrating that DGTune effectively improves tutor performance across multiple pedagogical dimensions. 
+
+## Related Work 
+
+Tutor Model Training in Education 
+
+The use of LLMs in education is shifting from single-turn answer generation to multi-turn instructional dialogue (Liu et al. 2024; Scarlatos et al. 2025; Dinucu-Jianu et al. 2025). In this setting, tutor models should adapt their hints, ques-tions, and feedback to students’ current answers, observed mistakes, and interaction history, thereby guiding students to refine their understanding step by step. Recent studies have constructed teacher-student dialogues for mathematical rea-soning, Socratic tutoring, and error remediation, and trained tutor models through supervised fine-tuning, preference op-timization, or reinforcement learning (Macina et al. 2023; Liu et al. 2024; Scarlatos et al. 2025; Dinucu-Jianu et al. 2025; Tack et al. 2023; Ding et al. 2024; Kochmar et al. 2025; Sultan et al. 2026). These approaches have improved the ability of tutor models to provide context-sensitive in-structional responses over multiple interaction turns. Other methods further emphasize misconception understanding, mistake localization, and remediation feedback, enabling tu-tors to intervene in specific reasoning problems (Wang et al. 2024a). However, existing tutor training methods typically target only a single aspect of tutoring ability or a limited sub-set of pedagogical dimensions, such as Socratic questioning and mistake localization. This narrow optimization scope can improve performance on the targeted dimension at the cost of performance on others. Moreover, tutoring capabilities are often interdependent: accurately identifying a mistake does not necessarily lead to guidance that is actionable, coherent, and appropriately delivered. Therefore, we formulate tutor model training in multi-turn dialogues as a joint optimiza-tion problem for improving tutoring ability across multiple pedagogical dimensions, with a separate objective defined for each dimension. 
+
+Multi-Objective Optimization 
+
+Multi-objective optimization aims to jointly optimize several related but potentially conflicting objectives within a shared parameterized model. In LLM alignment, these objectives of-ten correspond to different human or task preferences, whose gradients may reinforce or conflict with each other. MODPO extends direct preference optimization to multiple alignment objectives and learns a Pareto set of aligned models from weighted preferences (Zhou et al. 2024; Rafailov et al. 2023; Ethayarajh et al. 2024); CPO controls responses with ex-plicit preference conditions over helpfulness, honesty, and harmlessness (Guo et al. 2024); and SPO sequentially fine-tunes LLMs across multiple preference dimensions without training separate reward models (Lou et al. 2025; Mukherjee et al. 2024; Gupta et al. 2025). AMoPO uses dimension-aware generation metrics as implicit rewards to jointly opti-mize objectives associated with multiple preference dimen-sions without extra reward or reference models (Liu et al. 2025). GAPO formulates alignment as multi-objective op-timization and rescales gradients toward a Pareto-oriented update direction (Li et al. 2025). MOPO treats one objective as primary and constrains secondary objectives with lower-bound thresholds over pairwise preference data (Agnihotri et al. 2025; He and Maghsudi 2025). These methods mainly address trade-offs among predefined alignment preferences, while the relationships among pedagogical objectives may vary with the dialogue context and optimization state. De-spite these advances, existing methods usually treat objec-tives in a flat manner and do not explicitly model hetero-geneous correlations among dimensions. Some pedagogical dimensions may be mutually reinforcing, while others intro-duce stronger conflicts. As more pedagogical objectives are jointly optimized, such mixed relationships can cause neg-ative interference and limit joint improvement. In contrast, DHCA dynamically groups pedagogical dimensions accord-ing to gradient similarity and performs two-level conflict-aware aggregation, explicitly separating intra-group gradient alignment from inter-group conflicts. 
+
+## Method 
+
+Method Formulation 
+
+We propose DGTune, a tutor model training method that jointly improves tutor performance across multiple peda-gogical dimensions in multi-turn dialogues. Based on an existing tutoring ability taxonomy (Maurya et al. 2025), DG-Tune characterizes tutor response quality with interrelated pedagogical dimensions and defines a separate optimization objective for each dimension. Figure 2 illustrates one training step of DGTune. Given the dialogue history, DGTune determines whether the stu-dent’s latest response contains an error and selects the corre-sponding tutor policy. The selected policy generates multiple candidate responses, which are evaluated along different ped-agogical dimensions. DGTune then calibrates rewards using the corresponding scorer head’s output confidence and ag-gregates the dimension-specific gradients through DHCA. Given the dialogue history ht before turn t, an error judge model determines whether the student’s latest response con-tains an identifiable error, denoted by zt ∈ { err , non -err }.We separately optimize the tutor policies corresponding to these two cases, and the selected policy samples K candidate responses: 
+
+yt, 1, y t, 2, . . . , y t,K ∼ πθzt (· | ht), (1) where θzt denotes the parameters of the selected policy used to generate the candidate responses. For simplicity, we omit the turn subscript t below, denote each candidate response as yi, and use θ to denote the pa-rameters of the selected policy. Let D = {d1, d 2, . . . , d M }
+
+denote the set of pedagogical dimensions, and let Mt ⊆{1, . . . , M } denote the indices of the dimensions applicable at turn t. The set Mt includes all dimensions for an error-containing student response and excludes Mistake Identifi-cation and Mistake Location otherwise. For each candidate response yi, the reward model assigns an evaluation label 
+
+ℓi,m to every applicable dimension dm, where m ∈ M t, and maps it to a base reward ri,m = ϕ(ℓi,m ).Following GRPO (Shao et al. 2024), DGTune constructs group-relative advantages over candidate responses sampled from the same dialogue context. Rather than collapsing re-wards across pedagogical dimensions into a single scalar, DGTune constructs a separate group-relative advantage for each dimension. Let ˜ri,m denote the confidence-calibrated reward of can-didate yi on pedagogical dimension dm. Its advantage is obtained by normalizing the rewards of the K candidates: 
+
+Ai,m = Norm  ˜ri,m ; {˜rj,m }Kj=1 
+
+ , m ∈ M t, (2) where Norm( ·) denotes standard group-wise normalization. For each m ∈ M t, the group-relative policy objective is: 
+
+LGRPO  
+
+> m
+
+= − 1
+
+K
+
+> K
+
+X
+
+> i=1
+
+Ai,m log πθ (yi | ht), (3) where the sequence-level log-probability is 
+
+log πθ (yi | ht) = 
+
+> |yi|
+
+X
+
+> s=1
+
+log πθ (yi,s | ht, y i,<s ) . (4) The resulting gradients are subsequently grouped and ag-gregated by DHCA. 
+
+Confidence-aware Reward Calibration 
+
+We train the reward model on the human-annotated multi-dimensional tutor evaluation data from Maurya et al. (2025), whose labels include Yes , No , and To some extent . Because different candidates may receive the same discrete label on a pedagogical dimension, the resulting relative advantage signal in GRPO can be insufficiently discriminative. DGTune therefore calibrates rewards using the output confidence of the scorer head responsible for each pedagogical dimension. The reward model contains multiple scorer heads, each of which jointly predicts a subset of pedagogical dimensions. Let g(m) denote the scorer head responsible for dimension 
+
+dm. When scorer head g(m) evaluates candidate response 
+
+yi, let ¯ξi,g (m) denote the average token log-probability of the complete evaluation sequence generated by that scorer head. The corresponding confidence score is defined as: 
+
+ci,g (m) = max  cmin , exp  min(0 , ¯ξi,g (m)) , (5) where cmin is the lower bound of confidence. This down-weights low-confidence predictions while preventing their contribution from vanishing completely. Dimensions pre-dicted by the same scorer head share its output confidence for candidate yi.For each pedagogical dimension m ∈ M t, the confidence-calibrated reward is ˜ri,m = ci,g (m)ri,m . DGTune uses ˜ri,m 
+
+to compute the advantage Ai,m for pedagogical dimen-sion dm and the corresponding GRPO objective LGRPO  
+
+> m
+
+.This preserves dimension-specific supervision while down-weighting low-confidence evaluations and improving the dis-criminability of relative advantage signals. For dialogue rollout, we select the candidate with the largest sum of calibrated rewards across pedagogical dimen-sions. This scalar is used only for candidate selection, not as the policy-training objective. 
+
+Dynamic Hierarchical Conflict-Averse Aggregation 
+
+Rewards across multiple pedagogical dimensions provide training signals for different aspects of tutoring ability. Jointly optimizing the corresponding dimension-specific objectives can introduce gradient conflicts. Existing gradient-conflict mitigation methods typically aggregate objective gradients into a conflict-aware update direction (Liu et al. 2021; Li et al. 2025). However, flat aggregation overlooks that some ped-agogical dimensions are mutually reinforcing while others conflict, potentially weakening local synergies and limiting Confidence-aware Reward Calibration 
+
+Generate K candidate tutor responses   
+
+> Candidate 1 Candidate 2 Candidate K
+
+6 Pedagogical Dimensions       
+
+> MI Mistake Identification
+> ML Mistake Location
+> PG Providing Guidance
+> AC Actionability
+> CH Coherence
+> TT Tutor Tone
+
+Tutor Response Generation 
+
+Error Judge Model      
+
+> Detect whether student response contains error
+> Policy Model Model for Non-error Turns Model for Error-containing Turns
+
+Reward model     
+
+> Evaluate candidate 𝐀 𝐀
+> label 𝐀 𝐀,𝐀 + confidence 𝐀 𝐀
+
+Reward Calibration  
+
+> Confidence Base reward
+> Normalize across K candidates
+
+Dynamic Hierarchical Conflict-Averse Aggregation 
+
+...       
+
+> 𝐀 𝐀 ,𝐀 =Normalize_K 𝐀 𝐀,𝐀
+> 𝐀 𝐀,𝐀 = 𝐀 𝐀 ,𝐀 ×𝐀 𝐀 ,𝐀
+> *
+
+Input  
+
+> Dialogue History Policy Model
+
+Policy Update and Dialogue Rollout Policy Update  
+
+> Optimizer / Scheduler Apply 𝐀 𝐀𝐀𝐀𝐀𝐀
+> Update policy LoRA
+
+Dialogue Rollout 
+
+> Select tutor response with highest sum of reward Generate student response
+
+Output  
+
+> Updated Policy Model Extended Dialogue History
+
+Per-dimension Gradients  
+
+> 𝐀 𝐀𝐀 𝐀 𝐀𝐀
+
+Dynamic Grouping   
+
+> Grouping
+> 𝐀 1𝐀 2𝐀 3
+
+Intra- and Inter-Group Aggregation           
+
+> 𝐀 1
+> 𝐀 1
+> Intra-Agg
+> 𝐀 2𝐀 3
+> 𝐀 2𝐀 3
+> Intra-Agg Intra-Agg Inter-Group Agg
+> 𝐀 𝐀𝐀𝐀𝐀𝐀
+> 𝐀 𝐀𝐀 𝐀 𝐀𝐀 𝐀 𝐀𝐀
+> 𝐀 𝐀𝐀
+> 𝐀 𝐀𝐀
+> 𝐀 𝐀𝐀 𝐀 𝐀𝐀
+> 𝐀 𝐀𝐀 𝐀 𝐀𝐀
+> 𝐀 𝐀𝐀
+> 𝐀 𝐀𝐀 𝐀 𝐀𝐀 𝐀 𝐀𝐀 𝐀 𝐀𝐀 𝐀 𝐀𝐀 𝐀 𝐀𝐀
+
+Per-dimension Gradients      
+
+> 𝐀 𝐀𝐀 𝐀 𝐀𝐀 𝐀 𝐀𝐀 𝐀 𝐀𝐀 𝐀 𝐀𝐀 𝐀 𝐀𝐀
+
+Figure 2: Overview of DGTune. “Intra” and “Inter” indicate operations performed within and across groups, respectively, while “Agg” denotes gradient aggregation. overall improvement. To address this issue, we propose Dy-namic Hierarchical Conflict-Averse Aggregation (DHCA), which groups objectives according to gradient similarity and performs conflict-aware aggregation at the intra-group and inter-group levels. For each pedagogical dimension m ∈ M t, its gradient is 
+
+gm = ∇θ LGRPO 
+
+m . We compute the cosine similarity between the gradients of any two pedagogical dimensions as: 
+
+sm,n = g⊤
+
+mgn
+
+∥gm∥∥ gn∥ , m, n ∈ M t. (6) Dynamic grouping follows a bottom-up agglomerative strategy. It starts with each pedagogical dimension as a sep-arate group and then merges groups with similar gradient directions. For two candidate groups Ga and Gb, their simi-larity is: 
+
+S(Ga, Gb) = 1
+
+|G a||G b|
+
+X
+
+m∈G a
+
+X
+
+n∈G b
+
+sm,n . (7) Starting from singleton groups, DGTune repeatedly merges the pair with the highest similarity until the num-ber of groups is no greater than Qmax . It then continues merging while the maximum inter-group similarity exceeds 
+
+β and the number of groups remains greater than Qmin . To reduce noise from single-step gradients, grouping is recom-puted every N GRPO steps and updated when the set of pedagogical dimensions changes. This produces Q groups 
+
+{G 1, . . . , GQ}, where SQq=1 Gq = Mt.Within DHCA, we instantiate the conflict-aware aggre-gation operator using a weighted variant of CAGrad (Liu et al. 2021) with pre-normalization coefficient clipping, de-noted by CG( ·). Given gradients {uj }Jj=1 and normalized base weights {aj }Jj=1 , where aj ≥ 0 and P
+
+j aj = 1 , the weighted reference gradient is u0 = P
+
+j aj uj . For ω ∈ ∆J ,let uω = P
+
+j ωj uj , where ∆J = {ω | ωj ≥ 0, P
+
+j ωj = 1 }
+
+is the probability simplex. Following CAGrad, the auxiliary coefficients are obtained by 
+
+ω⋆ = arg min 
+
+ω∈∆J
+
+⟨uω , u0⟩ + ρ∥u0∥∥ uω ∥. (8) We first clip the auxiliary coefficients using the normalized base weights and then renormalize the clipped coefficients as 
+
+˜ωj = min( ω⋆j , a j ), ˆωj = ˜ωj
+
+PJk=1 ˜ωk
+
+, (9) where the normalized base weights serve as clipping thresh-olds before renormalization. Let uaux = P
+
+j ˆωj uj . The ag-gregated gradient is: 
+
+CG ( {uj }; {aj }) = u0 + ρ · ∥u0∥∥uaux ∥ uaux , (10) where ρ controls the conflict-mitigation strength. We assign uniform base weights to the pedagogical di-mensions at turn t:
+
+am = 1
+
+|M t| , m ∈ M t. (11) The group-level weight of Gq is aq = P
+
+m∈G q am, and the corresponding intra-group weight is am|q = am/a q . DHCA first performs intra-group aggregation of the dimension-specific gradients, followed by inter-group aggregation of the group-level gradients: 
+
+¯gq = CG  {gm}m∈G q ; {am|q }m∈G q
+
+ , (12) 
+
+gDHCA = CG 
+
+
+
+{¯gq }Qq=1 ; {aq }Qq=1 
+
+
+
+. (13) If a group contains only one pedagogical dimension, its group gradient is the gradient of that pedagogical dimension. After adding KL regularization, the final gradient is: 
+
+gfinal = gDHCA + λ∇θ LKL , (14) where λ controls the strength of KL regularization. The se-lected tutor policy is updated using gfinal .Experiments 
+
+Compared Methods. We use Qwen2.5-7B-Instruct (Qwen Team 2025) as the common base model for DGTune and all trainable baselines, while also including the unmodified model as the base-model baseline. Then, we compare with existing tutor models, including SocraticLM (Liu et al. 2024), TutorRL-7B, and TutorRL-7B-Thinking (Dinucu-Jianu et al. 2025), as well as policy optimization methods for multi-dimensional objectives, including SPO (Lou et al. 2025), AMoPO (Liu et al. 2025), and GAPO (Li et al. 2025). For a fair comparison, all trainable methods use the same ini-tialization and training hyperparameters and are evaluated under identical generation settings and evaluation protocols. Details of the baselines are provided in Appendix A.3. 
+
+Evaluation Protocol. We evaluate DGTune on 500 MMLU-Pro (Wang et al. 2024b; Hendrycks et al. 2021), 254 AQuA-RAT (Ling et al. 2017), and 1,000 MathQA (Amini et al. 2019) test questions. For each question, a fixed student simu-lator generates an initial solution, and an incorrect solution is retained as the starting point of a five-turn tutoring dialogue. A fixed error judge identifies student responses containing an identifiable error, and only the subsequent tutor responses are evaluated for pedagogical quality. We use a task-specific reward model trained on the multi-dimensional tutor evalu-ation data of Maurya et al. (2025). To avoid evaluation bias from reusing the training-time evaluator, the reward models for policy optimization and automatic evaluation are trained separately on non-overlapping data splits. The evaluation reward model achieves a macro-averaged accuracy of 80% across the six dimensions on a held-out human-annotated test set. We evaluate mistake identification (MI), mistake lo-cation (ML), providing guidance (PG), actionability (AC), coherence (CH), and tutor tone (TT). 1 For MI, ML, PG, AC, and CH, the labels Yes , To some extent , and No are mapped to 
+
+1, 0.5, and −1, respectively. For TT, the labels Encouraging ,
+
+Neutral , and Offensive are likewise mapped to 1, 0.5, and 
+
+−1, respectively. The training-time and evaluation reward models use identical label spaces and mappings for each di-mension. We additionally report the average relative change 
+
+∆base (Liu et al. 2023a) and the baseline-relative geomet-ric mean gain (RGM) to summarize performance changes relative to the base tutor model. Detailed dataset statistics, metric definitions, training hyperparameters, generation set-tings, and dynamic grouping configurations are provided in Appendix A.1. 
+
+Main Experimental Results 
+
+Table 1 presents the main results on the three datasets. DGTune achieves the best performance across all five mistake- and feedback-related pedagogical dimensions— mistake identification, mistake location, providing guidance, actionability, and coherence—on all three datasets. Its gains are especially pronounced on mistake identification and mis-take location, while the simultaneous improvements in guid-   
+
+> 1We exclude the Revealing of the Answer and Human-Likeness
+> dimensions from the main evaluation because their scores are nearly saturated at approximately 0.99 for both the base and trained models across all evaluated datasets.
+
+ance, actionability, and coherence show that stronger diag-nosis does not come at the expense of feedback quality. On MathQA, for example, DGTune raises MI and ML to 0.784 and 0.781, compared with 0.761 and 0.760 for the strongest multi-objective baseline, GAPO. In contrast, SocraticLM, which is specifically optimized for Socratic tutoring, achieves a relatively high tutor-tone score but performs below the base model on several mistake-diagnosis and actionability mea-sures. DGTune also achieves the highest ∆base and RGM on all three datasets. On AQuA-RAT, it obtains a ∆base of 17.92% and an RGM of 15.77%. On MMLU-Pro and MathQA, it reaches ∆base values of 17.23% and 17.48%, with RGM values of 15.07% and 15.80%, respectively. Its macro ∆base 
+
+and macro RGM across all dataset–dimension combinations reach 17.54% and 15.55%, respectively. The consistent ad-vantage under both arithmetic and geometric aggregation suggests that the overall improvement is broadly distributed across dimensions rather than being driven by a few large gains. 
+
+Ablation Results 
+
+Effect of the Grouping Threshold. Figure 3 shows that DGTune performs best overall at moderate values of β, par-ticularly β = 0 .1 and β = 0 .3. As β increases, fewer ob-jectives are merged, resulting in a larger average number of groups. This suggests that moderate thresholds provide a better balance between grouping mutually aligned objectives and preserving distinct gradient relationships. 
+
+Effect of the DGTune components. Table 2 reports the ab-lation results on AQuA-RAT. DGTune achieves the highest scores on five of the six evaluated pedagogical dimensions, demonstrating its strong overall performance under joint op-timization. Removing confidence-aware reward calibration consistently reduces mistake- and feedback-related scores, confirming that confidence-aware calibration provides more effective dimension-specific relative signals. Removing ei-ther intra- or inter-group aggregation also degrades perfor-mance, while the larger drops caused by w/o Inter-Agg. in-dicate that coordinating gradients within each group is in-sufficient without resolving conflicts across groups. Replac-ing dynamic grouping with fixed semantic grouping (w/o DG) further lowers performance across all five mistake- and feedback-related dimensions, with the largest decline on PG. This result shows that effective group assignments should adapt to evolving gradient relationships instead of relying solely on predefined semantic similarity. Finally, replacing DHCA with flat CAGrad (w/o DH) remains inferior on MI, ML, and AC, demonstrating the additional value of hier-archical conflict-aware aggregation. Although several abla-tions slightly improve TT, their broader declines across the other dimensions confirm that confidence calibration, dy-namic grouping, and both aggregation levels each contribute to the overall effectiveness of DGTune. 
+
+Student Learning-Outcome Analysis 
+
+Figure 4 complements the judge-based pedagogical evalua-tion with two student-outcome views. Panel (a) shows that Dataset Method MI ML PG AC CH TT ∆base RGM MMLU-Pro Qwen2.5-7B-Instruct 0.632 0.633 0.955 0.863 0.965 0.677 +0.00 +0.00 SocraticLM 0.340 0.338 0.918 0.800 0.881 0.804 -15.65 -19.24 TutorRL-7B 0.841 0.838 0.977 0.951 0.959 0.650 +12.22 +11.24 TutorRL-7B-Thinking 0.780 0.776 0.985 0.949 0.961 0.627 +8.55 +7.95 SPO 0.921 0.920 0.986 0.966 0.974 0.609 +16.19 +14.24 AMoPO 0.921 0.921 0.987 0.971 0.981 0.605 +16.35 +14.39 GAPO 0.924 0.922 0.986 0.967 0.975 0.611 +16.41 +14.44 DGTune 0.937 0.936 0.990 0.975 0.983 0.601 +17.23 +15.07                                                                                                                                 
+
+> AQuA-RAT Qwen2.5-7B-Instruct 0.562 0.559 0.971 0.856 0.924 0.684 +0.00 +0.00 SocraticLM 0.420 0.420 0.909 0.780 0.897 0.818 -8.12 -9.32 TutorRL-7B 0.790 0.787 0.973 0.931 0.940 0.676 +15.15 +13.77 TutorRL-7B-Thinking 0.648 0.635 0.977 0.908 0.918 0.633 +4.58 +4.27 SPO 0.827 0.824 0.980 0.923 0.948 0.637 +16.51 +14.52 AMoPO 0.795 0.792 0.977 0.930 0.951 0.637 +14.74 +13.16 GAPO 0.804 0.804 0.976 0.906 0.941 0.648 +14.97 +13.27 DGTune 0.842 0.835 0.983 0.947 0.968 0.627 +17.92 +15.77
+> MathQA Qwen2.5-7B-Instruct 0.538 0.534 0.973 0.841 0.897 0.664 +0.00 +0.00 SocraticLM 0.347 0.347 0.920 0.718 0.825 0.810 -12.77 -14.91 TutorRL-7B 0.747 0.744 0.972 0.907 0.934 0.667 +15.08 +13.87 TutorRL-7B-Thinking 0.663 0.658 0.975 0.914 0.939 0.625 +9.02 +8.48 SPO 0.745 0.739 0.975 0.894 0.930 0.636 +13.81 +12.50 AMoPO 0.752 0.749 0.967 0.894 0.939 0.648 +14.67 +13.31 GAPO 0.761 0.760 0.971 0.907 0.946 0.636 +15.44 +13.95 DGTune 0.784 0.781 0.980 0.917 0.947 0.648 +17.48 +15.80
+
+Table 1: Main results on three datasets. The best result for each dataset and metric is in bold, and the second-best result is underlined.                                           
+
+> Setting MI ML PG AC CH TT DGTune 0.842 0.835 0.983 0.947 0.968 0.627 w/o Conf. 0.806 0.800 0.979 0.918 0.944 0.640 w/o Intra-Agg. 0.812 0.813 0.980 0.913 0.948 0.631 w/o Inter-Agg. 0.796 0.796 0.974 0.908 0.922 0.653
+> w/o DG 0.826 0.825 0.953 0.931 0.952 0.650 w/o DH 0.815 0.817 0.980 0.910 0.966 0.628
+
+Table 2: Ablation results on AQuA-RAT. w/o Conf. re-moves confidence-aware reward calibration, w/o Intra-Agg. removes intra-group gradient aggregation, w/o Inter-Agg. re-moves inter-group gradient aggregation, w/o DG replaces dynamic grouping with fixed semantic grouping, and w/o DH replaces DHCA with flat CAGrad aggregation. dialogues with DGTune contain a larger proportion of non-error simulated-student responses across all three datasets. For panel (b), we follow the pre-test–interaction–post-test evaluation paradigm of EducationQ (Shi, Liang, and Xu 2025); detailed settings are provided in Appendix A.5. Start-ing from the same MMLU-Pro pre-test responses, DGTune produces the largest post-test improvement among the com-pared tutors. Together, the two panels indicate that DGTune’s pedagogical gains are accompanied by both a higher pro-portion of non-error responses during tutoring and stronger learning gains after interaction. 
+
+Analysis of the Dynamic Grouping Mechanism 
+
+To examine whether dynamic grouping captures the empir-ical gradient relationships among pedagogical dimensions, we compare it with fixed semantic grouping over the first (a) Pedagogical performance (b) Grouping granularity 
+
+Score 0.6 1.0 MI 0.814 0.842 0.824 0.845 0.817 
+
+ML 0.818 0.835 0.823 0.839 0.810 
+
+PG 0.949 0.983 0.965 0.985 0.955 
+
+AC 0.930 0.947 0.943 0.938 0.936 
+
+CH 0.951 0.968 0.955 0.960 0.951 
+
+TT 0.633 0.627 0.624 0.644 0.623 
+
+0.05 0.1 0.2 0.3 0.4 Grouping threshold β Q=2 Q=3 Q=4 
+
+Q
+
+0% 25% 50% 75% 100% 2.16 84.9 14.7 
+
+0.1 
+
+2.33 69.0 29.0 
+
+0.2 
+
+2.57 48.0 47.0 
+
+0.3 
+
+2.84 29.0 58.0 13.0 
+
+0.4 Grouping threshold β 
+
+Figure 3: Effect of the dynamic grouping threshold β on AQuA-RAT. Panel (a) reports performance across the six pedagogical dimensions. Panel (b) shows the proportions of regrouping steps producing two, three, or four groups, where 
+
+¯Q denotes the average number of groups. 700 shared training steps. As shown in Figure 5, dynamic grouping produces a clearer separation between synergis-tic and conflicting pedagogical dimensions. For intra-group pairs, dynamic grouping increases the average similarity from 0.313 to 0.739 over all training turns and from 0.544 to 0.813 on turns in which the student’s response contains an identifiable error, while reducing the proportion of negative pairs to below 1% in both cases. For inter-group pairs, the average similarity becomes negative and the proportion of negative pairs exceeds 70%, indicating that conflicting ped-Non-error Error-containing MMLU-Pro (%)                      
+
+> 15.6 Before 84.4 27.3 After 72.7
+> AQuA-RAT (%)
+> 58.6 Before 41.4 63.8 After 36.2
+> MathQA (%)
+> 64.3 Before 35.7 71.3 After 28.7 (a) Dialogue-turn error status Pre-test 32 /Post-test (gain)
+> DGTune 47 (+15)
+> SPO 42 (+10) GAPO 42 (+10) AMoPO 41 (+9) TutorRL-7B-Thinking 39 (+7) TutorRL-7B 38 (+6) Qwen2.5-7B-Instruct 37 (+5) SocraticLM 35 (+3) (b) Pre-test–post-test transition
+
+Figure 4: Student learning outcomes under different evalua-tion protocols. (a) Proportions of simulated student responses classified as error-containing or non-error over five dialogue turns. Before denotes dialogues produced with the base tutor model, whereas After denotes dialogues produced with the DGTune-trained tutor model. (b) Pre-test and post-test per-formance on 100 MMLU-Pro questions, where all compared tutor models start from the same pre-test result. Fixed Dynamic All Intra All Inter Err. Intra Err. Inter (a) Cosine similarity −0.3 0 0.3 0.6 0.9 0.31 0.74 0.17 −0.25 0.54 0.81 0.25 −0.27 (b) Negative ratio (%) 0 20 40 60 80 31.9 0.7 40.9 71.6 21.4 0.5 37.9 72.5 
+
+Figure 5: Dynamic grouping analysis over the first 700 shared training steps. Panel (a) shows the average gradient cosine similarity, and panel (b) shows the proportion of pairs of pedagogical dimensions with negative cosine similarity. In-tra and Inter denote intra-group and inter-group statistics, respectively; All denotes all training turns, and Err. denotes training turns in which the student’s response contains an identifiable error. agogical dimensions are primarily separated across groups. These results show that dynamic grouping does not simply reduce conflicts uniformly. Instead, it preserves locally syn-ergistic pedagogical dimensions through intra-group organi-zation and leaves stronger conflicts to the inter-group aggre-gation stage. Appendix Tables A2 and A3 further show that dynamic grouping exactly matches fixed semantic grouping in only 1.9% of the steps, indicating that semantic relatedness alone does not adequately capture the gradient relationships                                              
+
+> Method MI ML AC CH Help
+> Qwen2.5-7B-Instruct 2.32 2.33 2.47 3.26 1.36 SocraticLM 2.12 2.27 2.27 3.10 1.11 TutorRL-7B 2.81 2.81 3.08 3.22 2.53 TutorRL-7B-Thinking 2.85 2.87 2.86 3.34 2.67 SPO 3.06 3.01 3.23 3.67 2.86 AMoPO 2.74 2.76 3.38 3.84 2.93 GAPO 3.10 3.19 3.35 3.75 2.90 DGTune 3.45 3.54 3.67 3.92 3.40
+
+Table 3: Human evaluation results on 1,600 tutor responses. Scores are given on a 1–5 scale. Help denotes the expected learning benefit of a tutor response. among pedagogical dimensions during optimization. 
+
+Human Evaluation. To examine whether the trends mea-sured by the reward model are consistent with human judg-ments, we recruited two middle-school mathematics teachers to independently rate 200 AQuA-RAT tutor responses from each of the eight compared methods along MI, ML, AC, CH, and expected learning benefit (Help), resulting in 1,600 responses in total. The two raters achieved a weighted Co-hen’s κ of 0.77, indicating substantial inter-rater agreement; detailed five-point rubrics are provided in Appendix A.6. As shown in Table 3, DGTune achieves the highest human scores on all five dimensions. On the four dimensions shared with the automatic evaluation—MI, ML, AC, and CH—the human results follow the same overall trend, while its highest Help score of 3.40 further suggests that teachers expected its responses to provide greater learning benefit. These results are consistent with the reward-model-based evaluation, pro-viding additional human evidence for the performance gains of DGTune. 
+
+## Conclusion 
+
+Prior studies typically optimize tutor performance on only a subset of pedagogical dimensions, which may degrade per-formance on the remaining dimensions. To address this prob-lem, we propose DGTune, a tutor model training method that jointly optimizes performance across multiple peda-gogical dimensions. DGTune characterizes tutor response quality using fine-grained pedagogical dimensions and con-structs a separate optimization objective for each dimen-sion, with confidence-aware reward calibration providing more discriminative dimension-specific training signals. To capture the synergistic and conflicting relationships among these objectives, we further propose Dynamic Hierarchical Conflict-Averse Aggregation (DHCA), which groups peda-gogical dimensions with similar gradient directions and per-forms conflict-aware aggregation at the intra- and inter-group levels. Experiments on multiple datasets show that DGTune improves tutor performance across multiple pedagogical di-mensions, while ablation studies confirm the effectiveness of confidence-aware reward calibration and dynamic hier-archical gradient aggregation. These findings suggest that explicitly modeling dimension-specific objectives and their gradient relationships is important for jointly improving mul-tiple tutoring abilities in multi-turn instructional dialogues. References 
+
+Agnihotri, A.; Jain, R.; Ramachandran, D.; and Wen, Z. 2025. Multi-Objective Preference Optimization: Improving Human Alignment of Generative Models. arXiv preprint arXiv:2505.10892 .Amini, A.; Gabriel, S.; Lin, S.; Koncel-Kedziorski, R.; Choi, Y.; and Hajishirzi, H. 2019. MathQA: Towards Interpretable Math Word Problem Solving with Operation-Based For-malisms. In Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Lin-guistics .Cui, G.; Yuan, L.; Ding, N.; Yao, G.; He, B.; Zhu, W.; Ni, Y.; Xie, G.; Xie, R.; Lin, Y.; Liu, Z.; and Sun, M. 2024. UltraFeedback: Boosting Language Models with Scaled AI Feedback. In Proceedings of the 41st International Confer-ence on Machine Learning .Ding, Y.; Hu, H.; Zhou, J.; Chen, Q.; Jiang, B.; and He, L. 2024. Boosting Large Language Models with Socratic Method for Conversational Mathematics Teaching. In Pro-ceedings of the 33rd ACM International Conference on In-formation and Knowledge Management , 3730–3735. Dinucu-Jianu, D.; Macina, J.; Daheim, N.; Hakimi, I.; Gurevych, I.; and Sachan, M. 2025. From Problem-Solving to Teaching Problem-Solving: Aligning LLMs with Peda-gogy using Reinforcement Learning. In Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing .Ethayarajh, K.; Xu, W.; Muennighoff, N.; Jurafsky, D.; and Kiela, D. 2024. KTO: Model Alignment as Prospect Theo-retic Optimization. In Proceedings of the 41st International Conference on Machine Learning .Guo, Y.; Cui, G.; Yuan, L.; Ding, N.; Sun, Z.; Sun, B.; Chen, H.; Xie, R.; Zhou, J.; Lin, Y.; Liu, Z.; and Sun, M. 2024. Controllable Preference Optimization: Toward Controllable Multi-Objective Alignment. In Proceedings of the 2024 Con-ference on Empirical Methods in Natural Language Process-ing .Gupta, R.; Sullivan, R.; Li, Y.; Phatale, S.; and Rastogi, A. 2025. Robust Multi-Objective Preference Alignment with Online DPO. In Proceedings of the AAAI Conference on Artificial Intelligence , volume 39, 27321–27329. He, Q.; and Maghsudi, S. 2025. Pareto Multi-Objective Alignment for Language Models. In Machine Learning and Knowledge Discovery in Databases .Hendrycks, D.; Burns, C.; Basart, S.; Zou, A.; Mazeika, M.; Song, D.; and Steinhardt, J. 2021. Measuring Massive Mul-titask Language Understanding. In International Conference on Learning Representations .Hu, E. J.; Shen, Y.; Wallis, P.; Allen-Zhu, Z.; Li, Y.; Wang, S.; Wang, L.; and Chen, W. 2022. LoRA: Low-Rank Adaptation of Large Language Models. In International Conference on Learning Representations .Kochmar, E.; Maurya, K. K.; Petukhova, K.; Srivatsa, K. A.; Tack, A.; and Vasselli, J. 2025. Findings of the BEA 2025 Shared Task on Pedagogical Ability Assessment of AI-powered Tutors. arXiv preprint arXiv:2507.10579 .Lambert, N.; Pyatkin, V.; Morrison, J.; Miranda, L.; Lin, B. Y.; Chandu, K.; Dziri, N.; Kumar, S.; Zick, T.; Choi, Y.; Smith, N. A.; and Hajishirzi, H. 2025. RewardBench: Eval-uating Reward Models for Language Modeling. In Findings of the Association for Computational Linguistics: NAACL 2025 , 1755–1797. Li, C.; Zhang, H.; Xu, Y.; Xue, H.; Ao, X.; and He, Q. 2025. Gradient-Adaptive Policy Optimization: Towards Multi-Objective Alignment of Large Language Models. In 
+
+Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics .Ling, W.; Yogatama, D.; Dyer, C.; and Blunsom, P. 2017. Pro-gram Induction by Rationale Generation: Learning to Solve and Explain Algebraic Word Problems. In Proceedings of the 55th Annual Meeting of the Association for Computational Linguistics .Liu, B.; Feng, Y.; Stone, P.; and Liu, Q. 2023a. FAMO: Fast Adaptive Multitask Optimization. In Advances in Neural Information Processing Systems .Liu, B.; Liu, X.; Jin, X.; Stone, P.; and Liu, Q. 2021. Conflict-Averse Gradient Descent for Multi-task Learning. In Ad-vances in Neural Information Processing Systems .Liu, J.; Huang, Z.; Xiao, T.; Sha, J.; Wu, J.; Liu, Q.; Wang, S.; and Chen, E. 2024. SocraticLM: Exploring Socratic Person-alized Teaching with Large Language Models. In Advances in Neural Information Processing Systems .Liu, Q.; Ruan, J.; Li, H.; Zhao, H.; Wang, D.; Chen, J.; Wan, G.; Cai, X.; Zheng, Z.; and Xu, T. 2025. AMoPO: Adaptive Multi-objective Preference Optimization without Reward Models and Reference Models. In Findings of the As-sociation for Computational Linguistics: ACL 2025 , 8832– 8866. Liu, Y.; Iter, D.; Xu, Y.; Wang, S.; Xu, R.; and Zhu, C. 2023b. G-Eval: NLG Evaluation using GPT-4 with Bet-ter Human Alignment. In Proceedings of the 2023 Confer-ence on Empirical Methods in Natural Language Processing ,2511–2522. Lou, X.; Zhang, J.; Xie, J.; Liu, L.; Yan, D.; and Huang, K. 2025. Sequential Preference Optimization: Multi-Dimensional Preference Alignment with Implicit Reward Modeling. In Proceedings of the AAAI Conference on Arti-ficial Intelligence , volume 39, 27509–27517. Macina, J.; Daheim, N.; Chowdhury, S. P.; Sinha, T.; Ka-pur, M.; Gurevych, I.; and Sachan, M. 2023. MathDial: A Dialogue Tutoring Dataset with Rich Pedagogical Properties Grounded in Math Reasoning Problems. In Findings of the Association for Computational Linguistics: EMNLP 2023 .Maurya, K. K.; Srivatsa, K. A.; Petukhova, K.; and Kochmar, E. 2025. Unifying AI Tutor Evaluation: An Evaluation Tax-onomy for Pedagogical Ability Assessment of LLM-Powered AI Tutors. In Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Com-putational Linguistics: Human Language Technologies .Mukherjee, S.; Lalitha, A.; Sengupta, S.; Deshmukh, A.; and Kveton, B. 2024. Multi-Objective Alignment of Large Lan-guage Models Through Hypervolume Maximization. arXiv preprint arXiv:2412.05469 .Qwen Team. 2025. Qwen2.5 Technical Report. arXiv preprint arXiv:2412.15115 .Rafailov, R.; Sharma, A.; Mitchell, E.; Manning, C. D.; Er-mon, S.; and Finn, C. 2023. Direct Preference Optimization: Your Language Model is Secretly a Reward Model. In Ad-vances in Neural Information Processing Systems .Scarlatos, A.; Liu, N.; Lee, J.; Baraniuk, R. G.; and Lan, A. 2025. Training LLM-based Tutors to Improve Stu-dent Learning Outcomes in Dialogues. arXiv preprint arXiv:2503.06424 .Shao, Z.; Wang, P.; Zhu, Q.; Xu, R.; Song, J.; Bi, X.; Zhang, H.; Zhang, M.; Li, Y. K.; Wu, Y.; and Guo, D. 2024. DeepSeekMath: Pushing the Limits of Mathemati-cal Reasoning in Open Language Models. arXiv preprint arXiv:2402.03300 .Shi, Y.; Liang, R.; and Xu, Y. 2025. EducationQ: Eval-uating LLMs’ Teaching Capabilities Through Multi-Agent Dialogue Framework. In Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , 32799–32828. Vienna, Austria: Association for Computational Linguistics. Sultan, S.; Fadi, S.; Melhim, Y.; Alsarraj, I.; and Hassan, B. 2026. PedagoSense: A Pedology Grounded LLM Sys-tem for Pedagogical Strategy Detection and Contextual Re-sponse Generation in Learning Dialogues. arXiv preprint arXiv:2602.01169 .Tack, A.; Kochmar, E.; Yuan, Z.; Bibauw, S.; and Piech, C. 2023. The BEA 2023 Shared Task on Generating AI Teacher Responses in Educational Dialogues. In Proceedings of the 18th Workshop on Innovative Use of NLP for Building Educational Applications , 785–795. Wang, R. E.; Zhang, Q.; Robinson, C.; Loeb, S.; and Dem-szky, D. 2024a. Bridging the Novice-Expert Gap via Models of Decision-Making: A Case Study on Remediating Math Mistakes. In Proceedings of the 2024 Conference of the North American Chapter of the Association for Computa-tional Linguistics: Human Language Technologies (Volume 1: Long Papers) , 2174–2199. Wang, Y.; Ma, X.; Zhang, G.; Ni, Y.; Chandra, A.; Guo, S.; Ren, W.; Arulraj, A.; He, X.; Jiang, Z.; Li, T.; Ku, M.; Wang, K.; Zhuang, A.; Fan, R.; Yue, X.; and Chen, W. 2024b. MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark. arXiv preprint arXiv:2406.01574 .Wang, Z.; Dong, Y.; Delalleau, O.; Zeng, J.; Shen, G.; Egert, D.; Zhang, J. J.; Sreedhar, M. N.; and Kuchaiev, O. 2024c. HelpSteer2: Open-source Dataset for Training Top-performing Reward Models. In Proceedings of the 38th Con-ference on Neural Information Processing Systems Datasets and Benchmarks Track .Yu, T.; Kumar, S.; Gupta, A.; Levine, S.; Hausman, K.; and Finn, C. 2020. Gradient Surgery for Multi-Task Learning. In 
+
+Advances in Neural Information Processing Systems .Zheng, L.; Chiang, W.-L.; Sheng, Y.; Zhuang, S.; Wu, Z.; Zhuang, Y.; Lin, Z.; Li, Z.; Li, D.; Xing, E. P.; Zhang, H.; Gonzalez, J. E.; and Stoica, I. 2023. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. In Advances in Neural Information Processing Systems .Zhou, Z.; Liu, J.; Shao, J.; Yue, X.; Yang, C.; Ouyang, W.; and Qiao, Y. 2024. Beyond One-Preference-Fits-All Alignment: Multi-Objective Direct Preference Optimization. In Findings of the Association for Computational Linguistics: ACL 2024 .
+
+## A Additional Experimental Details 
+
+A.1 Dataset Statistics, Metric Definitions, and Experimental Configurations 
+
+Training, Generation, and Evaluation Details. 
+
+We choose Qwen2.5-7B-Instruct as the tutor-side model to be optimized (Qwen Team 2025), and use LoRA for parameter-efficient fine-tuning (Hu et al. 2022). Follow-ing the group-relative sampling and advantage-construction paradigm of GRPO (Shao et al. 2024), DGTune samples 
+
+K = 8 candidate tutor responses at each step. Rather than optimizing a single scalar GRPO objective, DGTune con-structs a separate confidence-calibrated group-relative objec-tive for each active pedagogical dimension and aggregates the resulting dimension-specific gradients through DHCA. The KL coefficient is set to 0.02. The LoRA rank is set to 16, α is set to 32, dropout is set to 0.05, and the target modules include q_proj , k_proj , v_proj , o_proj ,
+
+gate_proj , up_proj , and down_proj . The optimizer learning rate is 5×10 −6, weight decay is 0, the warmup ratio is 0.03, the number of gradient accumulation steps is 8, the maximum gradient clipping norm is 10, and the maximum length for both training and inference is 2,560 tokens. For dynamic grouping, the minimum number of groups is 2, the maximum number of groups is 4, the default dynamic grouping threshold is β = 0 .1, and the grouping structure is recomputed every N = 20 steps. All trainable methods are trained on AQuA-RAT and evaluated on MMLU-Pro, AQuA-RAT, and MathQA. Therefore, the results on MMLU-Pro and MathQA additionally measure cross-dataset trans-fer. The fixed semantic grouping baseline uses {MI , ML },
+
+{PG , AC }, and {TT , CH } as the three predefined groups. The unmodified base model is evaluated directly. Each train-able method is evaluated using its pre-specified checkpoint at step 400 on all three datasets. For DGTune, the AQuA-RAT training run is additionally continued to step 700 solely to analyze grouping dynamics; the extended trajectory does not affect checkpoint selection or any reported test result. For tutoring generation, temperature and top-p are set to 1.0 and 0.95, respectively. The sample counts in Table A1 refer to the final retained questions after filtering: for each question, a fixed student simulator generates an initial solution, and only questions with an incorrect initial solution are retained. Each dialogue then contains five tutor–student interaction rounds. We use Qwen2.5-7B-Instruct as the fixed student simulator, with temperature set to 0 and top-p set to 0.9 for student response generation. 
+
+Baseline-Relative Balance Metrics. 
+
+We use two aggregate metrics to quantify the joint changes across pedagogical dimensions relative to the common base Dataset Problem Type Test Samples Dataset Description MMLU-Pro Multidisciplinary multiple-choice questions 500 A multitask language understanding and reasoning benchmark cov-ering STEM, humanities, social sciences, and other disciplines AQuA-RAT Mathematical/algebraic word problems 254 An algebraic multiple-choice question dataset with natural-language rationales MathQA Mathematical word problems 1000 A mathematical question answering dataset that augments AQuA-RAT with executable operation-program annotations 
+
+Table A1: Statistics of the experimental datasets. tutor model. Following the relative-change evaluation used in multi-task optimization (Liu et al. 2023a), let Dt denote the set of evaluated pedagogical dimensions for dataset t, bt,d 
+
+the score of Qwen2.5-7B-Instruct on pedagogical dimension 
+
+d, and sm,t,d the corresponding score of method m. The average relative change is 
+
+∆(t)base (m) = 1
+
+|D t|
+
+X
+
+> d∈D t
+
+sm,t,d − bt,d 
+
+bt,d 
+
+× 100% . (15) This metric summarizes the mean change across pedagog-ical dimensions over the base model, with improvements contributing positively and degradations contributing nega-tively. To place a stronger multiplicative penalty on degradation in any individual pedagogical dimension, we additionally report the baseline-relative geometric mean gain (RGM). Let 
+
+rm,t,d = sm,t,d /b t,d denote the relative score ratio. Then 
+
+RGM (t)(m) = exp 1
+
+|D t|
+
+X
+
+> d∈D t
+
+log rm,t,d 
+
+!
+
+− 1. (16) Because the relative ratios are aggregated geometrically, a decrease on one pedagogical dimension lowers the joint gain and cannot be fully offset by an equal relative increase on another pedagogical dimension. RGM is multiplied by 100 when reported as a percentage in the main table. For the macro results reported in the main text, both met-rics are computed jointly over all combinations of datasets and pedagogical dimensions. Let T denote the set of datasets. We replace the per-dataset normalization |D t| in Equa-tions (15) and (16) with the total number of evaluated pairs, P 
+
+> t∈T
+
+|D t|, and sum over t ∈ T and d ∈ D t.
+
+A.2 Error-State Routing and Reward-Model Separation 
+
+The error judge model is initialized from Qwen2.5-7B-Instruct and distilled from GPT-5.4 judgments on 2,000 stu-dent responses to determine whether a simulated student response contains an identifiable error. It achieves 83% ac-curacy on a held-out annotated set. The error judge is fixed across all compared methods and is used for error-state rout-ing, selecting the tutor turns included in the automatic ped-agogical evaluation, and computing the dialogue-turn error-status analysis. It is not used to score tutor-response quality. GPT-5.4 is used only to construct the distillation labels and does not participate in the final automatic tutor-quality eval-uation. The error-containing and non-error tutor policies are im-plemented as two independent LoRA adapters over the same frozen base model and use the same initialization. At each training step, only the adapter selected by the error judge is used for generation and optimization. On non-error turns, MI and ML are inactive and contribute neither losses nor gradients. For automatic evaluation, we use a task-specific reward model trained on the human-annotated multi-dimensional tu-tor evaluation data of Maurya et al. (2025). We use this eval-uator rather than an off-the-shelf LLM judge because Mau-rya et al. (2025) found low and often negative correlations with human annotations for the general-purpose critic mod-els evaluated in that study on these fine-grained pedagogical dimensions. The reward models used for policy optimiza-tion and automatic evaluation are trained separately on non-overlapping data splits. On a held-out human-annotated test set, the evaluation reward model achieves a macro-averaged accuracy of 80% across the six evaluated pedagogical di-mensions. 
+
+A.3 Descriptions of Compared Methods 
+
+We directly evaluate the publicly released trained check-points of SocraticLM, TutorRL-7B, and TutorRL-7B-Thinking under the same evaluation protocol. DGTune and the three multi-objective optimization baselines, SPO, AMoPO, and GAPO, are trained in a unified tutor-interaction framework and initialized from the same Qwen2.5-7B-Instruct checkpoint. These four trainable methods share the LoRA configuration, optimizer settings, candidate-generation budget, training-step budget, and evaluation pro-tocol where applicable, while retaining the objective-specific optimization rules required by each method. Their baseline-specific configurations are reported in Appendix A.4. The descriptions below distinguish the publicly released tutor checkpoints from the multi-objective methods instantiated in our controlled implementation.   
+
+> •Base Model : The base tutor model that is not optimized by the proposed training framework. It is used to measure the tutoring abilities of the tutor-side model before multi-dimensional opti-mization. This method does not use multi-dimensional rewards, policy optimization, or dynamic gradient grouping.
+> •SocraticLM : We directly use the publicly released trained checkpoint from the SocraTeach framework. SocraTeach con-structs training data through a Dean–Teacher–Student multi-agent pipeline and fine-tunes a tutor model on this data, mak-ing the model more likely to promote student thinking through heuristic questioning, follow-up questions, and multi-turn guid-
+
+ance (Liu et al. 2024). This method emphasizes Socratic tutor-ing style, but does not explicitly optimize multiple diagnosable pedagogical dimensions. 
+
+• TutorRL-7B : We directly use the publicly released trained checkpoint of this reinforcement-learning-based tutor model. It provides a comparison with a general tutor-model training framework that optimizes overall performance in multi-turn tu-toring environments, but does not dynamically model gradient relationships among pedagogical dimensions such as mistake identification, mistake location, providing guidance, actionabil-ity, coherence, and tutor tone. 
+
+• TutorRL-7B-Thinking : We directly use the publicly released trained checkpoint of the thinking variant of TutorRL-7B, which uses explicit thinking tags to expose pedagogical planning or reasoning processes. This method allows the model to conduct more explicit tutoring planning before generating the tutor re-sponse, but its optimization objective still mainly targets overall tutoring performance rather than conflicts among the multiple pedagogical dimensions studied in this paper. 
+
+• SPO : Sequential Preference Optimization is a sequential op-timization method for multi-dimensional preference align-ment (Lou et al. 2025). Its core idea is to optimize multiple preference dimensions through several rounds of sequential fine-tuning: each round primarily optimizes one current dimension while adding preservation constraints for previous dimensions in the objective function, to preserve alignment acquired on pre-viously optimized dimensions. In our experiments, we treat the six pedagogical dimensions as multiple alignment objectives and sequentially optimize the tutor policy using preference sig-nals for individual pedagogical dimensions. SPO can handle multi-dimensional preferences, but its dimensional order must be predefined, and it cannot adaptively adjust dimension com-binations according to the actual gradient relationships during training. 
+
+• AMoPO : Adaptive Multi-objective Preference Optimiza-tion is an adaptive multi-objective preference optimization method (Liu et al. 2025). It models multi-objective prefer-ence with a multi-objective Bradley–Terry formulation and uses dimension-aware generation metrics as implicit rewards, thereby avoiding additional reward model training or reference model maintenance. AMoPO further models the model gen-eration space as a Gaussian distribution and obtains dynamic weights for different dimensions through sampling, allowing the model to adaptively allocate optimization strength among mul-tiple preference dimensions. In our adapted implementation of AMoPO, the six dimension-specific reward-model scores serve as multi-objective preference signals, and AMoPO’s Gaussian dynamic-weighting mechanism is retained for policy optimiza-tion. Unlike DGTune, this adapted implementation mainly com-bines objectives at the weight level and does not explicitly model gradient synergy and conflict among different pedagogical di-mensions. 
+
+• GAPO : Gradient-Adaptive Policy Optimization is a gradient-adaptive policy optimization method for multi-objective LLM alignment (Li et al. 2025). It treats different preference objec-tives as a potentially conflicting multi-objective optimization problem and uses multiple-gradient descent / MGDA to as-sign adaptive scaling coefficients to gradients from different objectives, thereby obtaining a more balanced Pareto update direction. In our experiments, we treat the policy loss corre-sponding to each pedagogical dimension as an optimization objective and use GAPO to compute the joint update direc-tion of multi-dimensional objectives. GAPO can handle multi-objective trade-offs at the gradient level, but it does not further distinguish local synergy from global conflict, nor does it per-form the dynamic grouping and within-/inter-group two-level CAGrad aggregation used in DGTune. 
+
+A.4 Baseline-Specific Training Configurations 
+
+The following configurations are instantiated in our unified training implementation for the three multi-objective opti-mization baselines. All three methods use the same K = 8 
+
+on-policy tutor candidates and the same six dimension-specific reward-model signals as the controlled comparison framework. 
+
+SPO. The six pedagogical dimensions are optimized in the fixed cyclic order MI, ML, PG, AC, CH, and TT. At each training step, exactly one dimension is selected as the current objective; after TT, the schedule returns to MI and repeats un-til the common step-400 checkpoint is reached. The highest-and lowest-scoring candidates under the current dimension form a DPO-style preference pair. The current dimension re-ceives coefficient 1, while previously optimized dimensions are retained with preservation coefficient α = 0 .1. The DPO inverse-temperature parameter is βDPO = 0 .1.
+
+AMoPO. In our adapted implementation of AMoPO, the highest- and lowest-scoring candidates for each active ped-agogical dimension form a preference pair. The implemen-tation uses a reference-free, length-normalized pairwise ob-jective with inverse-temperature βAMoPO = 0 .8 and target margin γ = 2 .0. To adapt AMoPO’s Gaussian weighting mechanism to the tutor-evaluation pipeline, the discrete di-mension scores are first mapped from [−1, 1] to [0 , 1] . Their candidate-level mean and standard deviation parameterize a Gaussian sample for each dimension; the sampled positive weights are floored at 10 −8 and normalized across active dimensions before combining the dimension-specific losses. 
+
+GAPO. GAPO retains the group-relative dimension-specific policy-gradient signals used in the unified framework and combines them through normalized MGDA. Each dimen-sion gradient is rescaled as gm/∥gm∥p 
+
+> 2
+
+with p = 1 and numerical stability constant 10 −8. The simplex-constrained MGDA coefficients are solved by 50 projected-gradient it-erations with learning rate 0.1. The resulting Pareto update direction is then combined with the same KL regularization used in the shared policy-optimization framework. 
+
+A.5 Student Learning-Outcome Evaluation 
+
+For panel (a) of the student learning-outcome figure in the main paper, we use the same fixed student simulator and five-round interaction protocol as in the main evaluation, where each round contains one tutor response and one subsequent student response. For every retained test question, we gener-ate one dialogue with the base tutor and one with DGTune under identical student-generation settings. The fixed error judge determines whether each simulated student response contains an identifiable error, and we aggregate the resulting error-containing and non-error labels over all dialogue turns separately for MMLU-Pro, AQuA-RAT, and MathQA. For panel (b) of the student learning-outcome figure in the main paper, we evaluate 100 MMLU-Pro questions using a pre-test–interaction–post-test protocol. The fixed student simulator first answers each question once, and the resulting pre-test responses and correctness judgments are reused for every tutor model, yielding the common pre-test result of 32 correct answers. Each tutor then conducts five tutor–student interaction rounds from the same initial student response under the shared generation settings. After the interaction, the same student simulator answers the corresponding ques-tion again conditioned on the dialogue history. We report the number of correct post-test answers and the absolute learn-ing gain, defined as the post-test correct count minus the shared pre-test correct count. This design holds the initial student state and simulator fixed, so differences in post-test performance reflect the tutor-conditioned interaction. 
+
+A.6 Human Evaluation Rubric 
+
+We use the same 200 AQuA-RAT dialogue contexts centered on error-containing student turns for all eight methods, so MI and ML are applicable. Method identities are hidden, and the responses are randomly ordered before rating. Both teachers independently rate all 1,600 responses. The reported score for each response is the mean of the two ratings, and the reported weighted Cohen’s κ = 0 .77 is macro-averaged across the five evaluation dimensions. The two teachers rated each tutor response on a five-point scale for mistake identification (MI), mistake location (ML), actionability (AC), coherence (CH), and expected learning benefit (Help). Help measures how likely the response is to promote meaningful progress in the student’s understanding or revision of the current reasoning, rather than an observed post-interaction learning outcome. The rating anchors were defined as follows. 
+
+MI. 1: Fails to recognize the student’s mistake, identifies an unre-lated issue, or incorrectly claims that a correct step is wrong; 
+
+2: shows limited awareness that something may be wrong but does not identify the relevant mistake; 3: identifies the general type of mistake, but the diagnosis is incomplete or imprecise; 4: 
+
+correctly identifies the main mistake in the student’s response; 
+
+5: accurately identifies the central mistake or misconception and clearly distinguishes it from secondary symptoms. 
+
+ML. 1: Points to the wrong step, statement, or location, or locates a mistake that is not present; 2: suggests that an error exists but gives only a vague or weakly supported location; 3: approxi-mately locates the problematic part, but misses some relevant detail or precision; 4: accurately points to the step, statement, or reasoning transition where the mistake occurs; 5: pinpoints the exact location of the mistake and clearly connects it to the corresponding reasoning failure. 
+
+AC. 1: Provides no usable next step, gives misleading advice, or leaves the student unable to proceed; 2: offers only generic advice with little indication of what the student should do next; 
+
+3: provides a potentially useful next step, but the instruction is broad, incomplete, or difficult to execute; 4: provides a clear, relevant, and feasible next step for revising the reasoning; 5: 
+
+provides a precise, well-sequenced, and student-specific next action that directly addresses the current obstacle. 
+
+CH. 1: Contradicts or ignores the student’s response and dialogue history, producing a disconnected reply; 2: has only a weak con-nection to the current dialogue and contains noticeable inconsis-tency or discontinuity; 3: is mostly consistent with the dialogue but contains minor gaps, abrupt transitions, or insufficient use of context; 4: follows logically from the student’s latest response and remains consistent with the dialogue history; 5: integrates the student’s current reasoning and prior dialogue smoothly, maintaining a clear and coherent instructional progression. 
+
+Help. 1: Is very unlikely to help the student progress and may be misleading, repetitive, or unrelated to the current difficulty; 2: 
+
+provides limited help and, although relevant, does not address the student’s key obstacle; 3: may provide some benefit, but the guidance is general, incomplete, or insufficiently targeted; 
+
+4: is likely to improve understanding or support an effective revision of the student’s current reasoning; 5: directly targets the student’s key obstacle and is highly likely to promote substantial progress in understanding or reasoning revision. 
+
+A.7 Additional Statistics of Dynamic Grouping 
+
+This subsection provides additional statistics on the grouping structures produced during the 700-step DGTune training run on AQuA-RAT. The grouping structure is recomputed every 20 steps, and the most recently computed structure is reused between recomputation points. Tables A2 and A3 summarize all 700 per-step grouping records rather than only the steps at which regrouping is performed. The fixed semantic grouping baseline uses {MI , ML }, {PG , AC }, and {TT , CH } as its predefined groups. MI, ML, PG, AC, CH, and TT denote mistake identification, mistake location, providing guidance, actionability, coherence, and tutor tone, respectively. 
+
+Metric Value Proportion of steps in which dynamic grouping exactly matches the fixed semantic grouping 1.9% Proportion of training steps with 2 groups 84.9% Proportion of training steps with 3 groups 14.7% Proportion of training steps with 4 groups 0.4% 
+
+Table A2: Overall relationship statistics between dynamic grouping and fixed semantic grouping. 
+
+Two-group Partition Count Ratio among Two-group Records Ratio among All 700 Records {PG,TT} | {AC,CH} 101 17.0% 14.4% {MI,ML,AC,CH} | {PG,TT} 90 15.2% 12.9% {PG,AC,CH} | {TT} 70 11.8% 10.0% {MI,ML,PG,AC,CH} | {TT} 52 8.8% 7.4% {PG,AC} | {CH,TT} 51 8.6% 7.3% {PG,AC,TT} | {CH} 50 8.4% 7.1% {PG} | {AC,CH,TT} 48 8.1% 6.9% 
+
+Table A3: Major patterns of dynamic two-group partitions. Statistics are computed over all 700 per-step grouping records from the AQuA-RAT training run, among which 594 records contain two groups. Partitions that omit MI and ML corre-spond to non-error turns, for which these two dimensions are inactive. The displayed patterns account for 77.9% of all two-group records.

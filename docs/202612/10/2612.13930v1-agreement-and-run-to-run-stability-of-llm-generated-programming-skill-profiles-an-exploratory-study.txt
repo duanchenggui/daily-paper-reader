@@ -1,0 +1,261 @@
+Title: Agreement and Run-to-Run Stability of LLM-Generated Programming Skill Profiles: An Exploratory Study
+
+URL Source: https://arxiv.org/pdf/2612.13930v1
+
+Published Time: Thu, 10 Dec 2026 01:19:50 GMT
+
+Number of Pages: 8
+
+Markdown Content:
+Preprint. Accepted at the 17th International Conference on Learning Analytics and Knowledge (LAK27). To appear in a special issue of the Journal of Learning Analytics. 
+
+# Agreement and Run-to-Run Stability of LLM-Generated Programming Skill Profiles: An Exploratory Study 
+
+## Rubaiya Tarannum Mrittika 1, Md. Saif Mahamud 2, Anika Tabassum 3, Marzan Binte Abid 4, Md. Fahim Arefin 5
+
+Abstract 
+
+Learning analytics systems need reliable learner profiles to guide instructional support, but the agreement and consistency of large language model (LLM) skill estimates remain unclear. We compared three LLMs using first-attempt responses from 69 students to 64 programming problems across seven voluntary programming contests and a 12-skill Q-matrix. Each model generated mastery scores in five separate sessions, and the cell-wise medians were compared with aggregated DINA estimates for 720 student-skill pairs. DINA served as a model-based reference, not verified ground truth. Agreement was limited (Lin’s CCC = 0.277–0.354), with mean absolute errors of 13.18–14.58 percentage points. A constant DINA-median baseline had lower error (9.01), showing why simple baselines matter when mastery is imbalanced. Across repeated runs, 10–34% of student-skill pairs crossed the 50% mastery threshold. The results show disagreement and variation across runs under one prompting protocol, but do not establish diagnostic accuracy for either approach. Sparse and overlapping skill coverage also limits the interpretation of DINA profiles. Before using generated profiles to guide learner support, their uncertainty and accuracy need to be checked against independent evidence. 
+
+Notes for Practice 
+
+• Overall programming scores can hide differences across skills, so detailed learner profiles need reliable estimates. 
+
+• In this exploratory study, LLM-generated skill profiles showed limited agreement with a DINA comparator, and some mastery decisions changed across repeated sessions. 
+
+• Instructors should inspect supporting assessment evidence and uncertainty before using generated skill estimates to guide learner support. 
+
+Keywords 
+
+Cognitive Diagnostic Models, Large Language Models, Programming Skill Diagnosis, DINA, G-DINA, Q-Matrix 
+
+> 1
+
+Email: rubaiyatarannum-2021411225@cs.du.ac.bd Address: Department of Computer Science and Engineering, University of Dhaka, Dhaka 1000, Bangladesh. ORCID iD: https://orcid.org/0009-0005-2394-9141 
+
+> 2
+
+Email: mdsaif-2021011210@cs.du.ac.bd Address: Department of Computer Science and Engineering, University of Dhaka, Dhaka 1000, Bangladesh. ORCID iD: https://orcid.org/0009-0004-4905-7566 
+
+> 3
+
+Email: anika-2019417844@cs.du.ac.bd Address: Department of Computer Science and Engineering, University of Dhaka, Dhaka 1000, Bangladesh. ORCID iD: https://orcid.org/0009-0008-3697-0304 
+
+> 4
+
+Email: marzan.abid@gmail.com Address: Department of Computer Science and Engineering, University of Dhaka, Dhaka 1000, Bangladesh. ORCID iD: https://orcid.org/0009-0000-9134-7613 
+
+> 5
+
+Corresponding author Email: fahim@cse.du.ac.bd Address: Department of Computer Science and Engineering, University of Dhaka, Dhaka 1000, Bangladesh. ORCID iD: https://orcid.org/0000-0002-3413-4774 
+
+## 1. Introduction 
+
+Programming courses generate substantial data from programming tasks, submissions, and assessments (Paiva et al., 2023), which can support learning analytics and the identification of students’ learning difficulties. However, grades and overall scores provide limited information about specific programming skills. Students with similar overall performance may have different strengths and weaknesses, making fine-grained skill diagnosis important for understanding which skills students have or have not mastered and for providing targeted support. Cognitive Diagnostic Models (CDMs) provide a way to estimate mastery of specific skills from assessment responses. Using a Q-matrix that links each problem to its required skills, CDMs can produce learner profiles that show mastery across 
+
+1arXiv:2612.13930v1 [cs.CY] 8 Dec 2026 Preprint. Accepted at the 17th International Conference on Learning Analytics and Knowledge (LAK27). To appear in a special issue of the Journal of Learning Analytics. 
+
+individual programming skills. Such profiles provide more detailed learner information than an overall performance score and can support targeted learning interventions. Recent studies have used Large Language Models (LLMs) for programming tasks such as code assessment, error identifica-tion, feedback generation, and hint generation (Hellas et al., 2023; Kiesler et al., 2023; Phung et al., 2023, 2025), but their ability to infer mastery of predefined programming skills remains less explored. Reliable LLM-based diagnosis could provide learner-state information from programming data and complement learning analytics approaches. This raises the question of how well LLMs can diagnose fine-grained programming skills compared with a CDM-based reference. To address these questions, this study investigates fine-grained programming skill diagnosis through three research questions: • RQ1: How do DINA and G-DINA compare in model fit and convergence on programming contest data, and which model is suitable as a comparison reference for subsequent analysis? • RQ2: To what extent can LLMs reproduce DINA-based skill mastery estimates, and how does their agreement compare with simple baselines? • RQ3: How consistent are LLM-generated skill estimates across repeated runs and across different LLMs? Using a programming-skill Q-matrix and first-attempt response data from student submissions, the study compares CDM-based and LLM-generated mastery profiles while treating the CDM as a comparison reference rather than an independently validated measure of true mastery. 
+
+## 2. Background and Related Work 
+
+Cognitive Diagnostic Models (CDMs) are statistical models that estimate learners’ mastery of specific skills from assessment responses. They use a Q-matrix to represent the skills required by each item and a Student Response Matrix to estimate learners’ mastery profiles across multiple skills (Wang et al., 2024). Several CDMs have been developed for different assumptions about how skills contribute to item performance. The DINA 
+
+model uses a conjunctive assumption, where all skills required by an item are needed for success, while accounting for guessing and slipping. The G-DINA model provides a more general formulation that can represent different effects of the required skills. These models have been applied in educational assessment to obtain fine-grained learner profiles. CDMs have also been applied to programming education to diagnose specific programming skills. Garcia (2025) demon-strated the use of CDMs for fine-grained diagnosis in introductory programming, estimating students’ mastery across multiple programming-related attributes. Huang and Wang (2023) proposed a neural network-based cognitive diagnostic model for programming domains that incorporates students’ submitted source code and exercise difficulty to infer their knowledge mastery. Together, these studies illustrate the application of cognitive diagnostic approaches to representing students’ programming knowledge at a fine-grained level. More recently, LLMs have been explored for educational assessment and cognitive diagnosis. Chen et al. (2025) proposed LLM-CDM to use LLMs for knowledge-concept extraction and Q-matrix refinement, while Sonkar et al. (2024) investigated instruction-tuned LLMs as cognitive student models for reproducing specific misconceptions in algebra. Cognitive diagnosis concepts have also been applied to LLMs themselves: Zhao et al. (2025) used knowledge-component tagging and LLM-generated diagnoses of individual errors to guide targeted data synthesis, evaluating the approach by downstream benchmark gains rather than by the consistency of the diagnoses. These studies show the potential of LLMs for knowledge modelling, but do not directly address learners’ mastery across a predefined set of programming skills. Prior studies have explored CDM-based programming diagnosis and LLM-based cognitive modelling, but it remains unclear whether LLMs can reliably diagnose mastery across predefined programming skills. In particular, the consistency of LLM-generated skill profiles with CDM-based diagnosis has not been systematically established. 
+
+## 3. Methods 
+
+3.1 Data Collection and Preprocessing 
+
+We collected programming practice data from seven voluntary programming contests (Contest 1–7), comprising 69 unique undergraduate CSE students and 64 programming problems, with 23–65 students and 5–14 problems per contest. Participation in the practice contests was voluntary, and students did not participate in every contest. We collected source codes and verdict sequences for each student–problem pair and manually examined the codes to identify error sequences, which helped construct the Q-matrix and verify the data. Response matrices for DINA and LLMs used first-attempt verdicts only. Student identities were anonymized using unique identifiers (e.g., user 1, user 2). Students agreed that their anonymized practice submissions could be used for research. We did not seek formal ethical review because the study used only anonymized practice data that students provided voluntarily. As the LLMs were accessed through their public web interfaces (Section 3.4), only the anonymized Q-matrix and binary response matrices (1/0/N/A) were entered; no names, student numbers, source code, or other identifying information were shared. 
+
+> 2Preprint. Accepted at the 17th International Conference on Learning Analytics and Knowledge (LAK27). To appear in a special issue of the Journal of Learning Analytics.
+
+3.2 Q-Matrix and Student Response Matrix Construction 
+
+We defined a taxonomy of 12 programming skills (Table 1) and mapped each programming problem to the skills required for its solution. The resulting Q-matrix (Table 2) represents the problem-skill relationship, where q jk = 1 if problem j requires skill k,and q jk = 0 otherwise: 
+
+Q = [ q jk ]J×K , q jk ={︄ 1, if problem j requires skill k,
+
+0, otherwise .
+
+Here, J = 64 is the total number of unique problems and K = 12 is the number of programming skills. Based on the submission verdicts, we constructed a separate student response matrix (Table 3) for each contest. Each matrix represents student performance in that contest, where xi j = 1 indicates an accepted solution on the first attempt, xi j = 0 indicates an attempted but not first-attempt-accepted solution, and problems a student did not attempt were treated as missing rather than incorrect: 
+
+X = [ xi j ]N×Jc , xi j =
+
+⎧⎪⎨⎪⎩
+
+1, if student i solved problem j on the first attempt ,
+
+0, if student i attempted problem j but did not solve it on the first attempt ,
+
+N/A , if student i did not attempt problem j.
+
+Thus, seven contest-specific response matrices were constructed, while the Q-matrix provides the common skill representa-tion across all contests. The Q-matrix was validated through multiple rounds of review by programming experts and instructors, who independently examined the problem-skill mappings and refined disagreements through discussion. 
+
+3.3 CDM-Based Skill Diagnosis 
+
+DINA and G-DINA models were fitted separately for each of the seven contests using the CDM package in R (George et al., 2016). Before fitting, each response matrix was aligned with its corresponding Q-matrix. For each model, posterior mastery probabilities were obtained for every student-skill pair and expressed as percentages. Values were marked as missing (N/A) when the student attempted no problem in that contest that required the skill. For each model, the seven contest-level mastery profiles were aggregated into a single profile per student across the 12 skills. Let nck denote the number of problems requiring skill k in contest c. The skill-specific contest weight was defined as 
+
+wck =
+
+√nck 
+
+∑Cc′=1
+
+√nc′k
+
+,
+
+with wck = 0 when nck = 0. For student i and skill k, only contests with valid mastery evidence were included: 
+
+Pfinal  
+
+> ik
+
+= ∑c∈Cik wck Pick 
+
+∑c∈Cik wck 
+
+,
+
+where Cik contains the contests in which student i attempted at least one problem requiring skill k. Missing values were excluded from both the numerator and denominator, so they did not lower the final mastery estimate. The number of contributing contests was recorded as the evidence strength for each student-skill estimate. We compared DINA and G-DINA using AIC, BIC, and CAIC. Lower values indicate better fit after accounting for model complexity. For the likelihood ratio test, the degrees of freedom were the difference in parameter counts. Thus, information criteria assess fit and model complexity, while the LRT tests whether the additional parameters improve fit significantly. Given the small sample size relative to model complexity, we also recorded convergence within 1,000 iterations and the number of problems measuring each skill (Table 4). The selected model served as a comparison baseline for the LLM analysis, not as a measure of true mastery. 
+
+3.4 LLM-Based Skill Diagnosis and CDM Comparison 
+
+Three LLMs (GPT-5.5, Claude Opus 5.5, and Gemini 3.6 Flash) were evaluated using the same Q-matrix and student response data used for CDM diagnosis. Each model received the full Q-matrix and response matrices from all seven contests, where unattempted problems were represented as N/A, defined in the prompt as not attempted, with no further instruction on how to treat them. Using the prompt shown in Table 5, each model generated a mastery profile for all 69 students across the 12 programming skills. We submitted the same prompt five times to each model in separate sessions through their web interfaces, using default settings from 23–25 September 2026. No previous outputs or external feedback were shared between runs. We used the median of the five outputs as the final mastery estimate and treated scores of 50% or higher as mastered for categorical analysis. The complete prompt and Q-matrix are available in the supplementary materials. 
+
+> 3Preprint. Accepted at the 17th International Conference on Learning Analytics and Knowledge (LAK27). To appear in a special issue of the Journal of Learning Analytics.
+
+Table 1. Programming Skill Categories ( S1-S12 )              
+
+> Skill Name
+> S1 Syntax and Language Rules S2 Data Type Handling S3 Input Handling S4 Output Formatting S5 Logical Reasoning S6 Edge Case Awareness S7 String Handling S8 Loop Handling S9 Array Handling S10 Sorting S11 Algorithm Implemen-tation S12 Performance Opti-mization
+
+Table 2. Q-Matrix Representation          
+
+> Problem S1 S2 . . .
+> P1 10. . .
+> P2 01. . .
+> .......... . .
+
+Table 3. Student Response Matrix          
+
+> Student P1 P2 . . .
+> U1 10. . .
+> U2 01. . .
+> .......... . .
+
+Table 4. Skill coverage: number of problems requiring each skill in each contest (from the Q-matrix).                                                                                                        
+
+> Skill C1 C2 C3 C4 C5 C6 C7 Total
+> S1 Syntax 14 55612 10 12 64 S2 Data Type 14 556310 12 55 S3 Input 13 55612 10 12 63 S4 Output 10 55612 10 12 60 S5 Logic/Math 13 55612 912 62 S6 Edge Case 523412 512 43 S7 String 401002411 S8 Loop 715512 8947 S9 Array 004012 4424 S10 Sorting 00001012S11 Algorithm 013611 1527 S12 Performance 00005038Problems 14 55612 10 12 64 Skills covered 8810 811 10 12 12
+
+The final LLM profiles were aligned with the selected CDM profile by student and skill. Of the 828 possible student–skill pairs (69 × 12), 720 had usable DINA estimates; the remaining 108 were excluded because the student attempted no problem requiring that skill in any contest (S10: 44, S12: 26, S7: 16, S9: 15, S11: 4, S8: 3). We measured continuous agreement overall and by skill using mean absolute error (MAE), mean bias (LLM minus DINA), and Lin’s concordance correlation coefficient (CCC). We classified scores of at least 50% as mastery and used Cohen’s kappa (κ) to assess categorical agreement. Since relatively few CDM estimates were classified as non-mastered, categorical agreement was treated as complementary to the continuous analysis. To quantify uncertainty, 95% confidence intervals for MAE and CCC were estimated using 2,000 student-level bootstrap resamples, sampling students with replacement along with their skill estimates. LLM differences were tested using paired bootstrap intervals from the same resampled students, with significance when intervals excluded zero. Agreement was also compared with three baselines: constant 100%, constant DINA median, and each student’s proportion of correct responses on skill-related problems. 
+
+Table 5. LLM prompting framework for skill mastery estimation. 
+
+Prompt Component Instruction Role & Input Expert psychometrician/data analyst in educational data mining and competitive program-ming. Given a Q-matrix (problem-skill requirements) and response matrix (1 = correct on first attempt, 0 = attempted but not correct on first attempt, N/A = not attempted). 
+
+Task Analyze skill requirements and response patterns; estimate each student’s mastery across skills using an appropriate multi-attribute psychometric/statistical approach. For failed multi-skill problems, use performance on other problems sharing relevant skills to infer likely deficiencies. 
+
+Output Return CSV only, with students as rows, Q-matrix skills as columns, and mastery esti-mates ranging from 0-100% (0 = total novice, 100 = absolute mastery). 
+
+3.5 LLM Reliability Analysis 
+
+For each LLM, run-to-run variation across the five runs was summarized by the cell-wise standard deviation (SD) and interquartile range (IQR), and single-run test-retest reliability by the intraclass correlation coefficient ICC(A,1) under a two-way random-effects absolute-agreement model. The reliability of the five-run median profile used as the final estimate was not tested. Diagnostic stability was measured by the decision-change rate: the proportion of student-skill pairs whose five run estimates included at least one score below 50% and at least one score of 50% or above (min r Mir < 50 ≤ max r Mir , where Mir 
+
+is the estimate from run r). Because these reliability measures do not require a DINA estimate, they were computed on all 828 student-skill pairs, for which every LLM produced an estimate in all runs. We measured consistency between models using MAE and CCC across all 828 pairs of median five-run profiles. Each run was also compared with DINA on the 720 pairs with available estimates. Claude Opus 5.5 was used for language editing and technical support, including code debugging and figure style refinement. All analyses, interpretations, and final manuscript content were reviewed and verified by the authors. 
+
+> 4Preprint. Accepted at the 17th International Conference on Learning Analytics and Knowledge (LAK27). To appear in a special issue of the Journal of Learning Analytics.
+
+## 4. Results 
+
+4.1 DINA vs. G-DINA: Selecting the Comparison Model 
+
+DINA and G-DINA were fitted separately on the seven programming contest datasets (23-65 students per contest) to select the CDM baseline for skill diagnosis. Models were compared using AIC, BIC, and CAIC, where lower values indicate better fit after accounting for complexity, and the likelihood ratio test (LRT) was used to evaluate whether G-DINA’s additional parameters provided a significant improvement over DINA.  
+
+> Figure 1.
+
+Model fit comparison between DINA and G-DINA across programming contests. Lower AIC, BIC, and CAIC values indicate better model fit after accounting for model complexity (logarithmic scale).  
+
+> Table 6.
+
+Likelihood ratio test between DINA and G-DINA. Dataset χ2 statistic d f p-value Contest-1 142.65 916 1.00 Contest-2 14.75 406 1.00 Contest-3 13.44 1782 1.00 Contest-4 33.57 1140 1.00 Contest-5 23.89 5992 1.00 Contest-6 120.70 1756 1.00 Contest-7 83.97 5736 1.00 As shown in Fig. 1, DINA achieved lower AIC, BIC, and CAIC values in all contests. Although G-DINA showed higher log-likelihood values, it required far more parameters than DINA (453-6,083 vs. 47-103), which may cause overfitting when data are limited. Also, G-DINA did not reach convergence within 1,000 iterations in five contests, while DINA converged in every contest. The LRT results in Table 6 showed no significant improvement from using G-DINA over DINA (all tests: p = 1.00). This suggests that the extra parameters in G-DINA did not provide additional value for these data. However, since G-DINA failed to converge in five contests, the results mainly reflect estimation difficulties rather than evidence that DINA is a better model. Therefore, DINA was chosen as a more stable and simpler reference model. This model was used only as a comparison baseline, not as the true answer, because each contest estimated up to 12 skills from a limited number of problems (5-14 problems) with unequal skill coverage. For example, S1-S5 were covered by 55-64 problems, while S10 and S12 were covered by only 2 and 8 problems, respectively. 
+
+4.2 CDM vs. LLM - Can LLMs Reproduce CDM-Like Skill Profiles? 
+
+The same evidence and skill definitions as DINA were used to evaluate GPT-5.5, Claude Opus 5.5, and Gemini 3.6 Flash in order to address RQ2. Each LLM was run five times independently, and the median student-skill estimate was used for analysis. Agreement on the 720 of 828 possible student-skill pairs with usable DINA estimates was evaluated using MAE, bias, Lin’s CCC, and Cohen’s κ. 95% confidence intervals were calculated using 2,000 student-level bootstrap resamples.  
+
+> Table 7.
+
+Agreement between DINA and LLM mastery estimates ( n = 720 student-skill cells). Values in brackets are 95% bootstrap confidence intervals. Model MAE ↓ Bias CCC ↑ κ
+
+GPT-5.5 14.45 [12.93,16.04] +7.02 0.326 [0.230,0.412] 0.08 Claude Opus 5.5 13.18 [11.95,14.41] –3.73 0.354 [0.264,0.429] 0.22 Gemini 3.6 Flash 14.58 [13.03,16.23] +8.46 0.277 [0.187,0.362] 0.04 
+
+Baselines 
+
+Constant (100%) 15.37 +15.37 0 0.00 Constant (DINA median) 9.01 +3.46 0 0.00 Response rate 25.86 –22.49 0.173 0.06 Table 7 shows limited reproduction of DINA at the student-skill level, with MAE ranging from 13.18 to 14.58 and CCC 
+
+> 5Preprint. Accepted at the 17th International Conference on Learning Analytics and Knowledge (LAK27). To appear in a special issue of the Journal of Learning Analytics.
+
+from 0.277 to 0.354. Claude Opus 5.5 achieved the lowest MAE, highest CCC, and smallest bias, but differences among LLMs were small. Among six uncorrected paired comparisons (three model pairs × MAE and CCC; Supplementary S4.14), only two 95% confidence intervals excluded zero: lower MAE for Claude Opus 5.5 than Gemini 3.6 Flash ( −1.40 [ −2.70, −0.03]) and higher CCC for GPT-5.5 than Gemini 3.6 Flash ( +0.049 [0.010, 0.094]). Neither remained significant after Bonferroni correction for six tests. The larger Claude Opus 5.5 – Gemini 3.6 Flash CCC difference ( +0.078 [ −0.0002, 0.144]) was not significant, because the highly correlated GPT-5.5 and Gemini 3.6 Flash profiles (CCC = 0.889) give a narrower paired interval. Overall, no clear LLM ranking emerged; GPT-5.5 and Gemini 3.6 Flash showed positive bias, while Claude Opus 5.5 slightly underestimated mastery. DINA estimates were highly concentrated at the upper end (mean = 84.6, median = 88.1, SD = 12.8),     
+
+> (a) DINA–LLM agreement trends. (b) Skill-specific MAE.
+> Figure 2.
+
+Agreement between DINA and LLM mastery estimates: (a) relationship between DINA and LLM scores; (b) skill-specific MAE. with 41.4% of cells above 90% mastery and only 12 non-mastered cells. In paired bootstrap tests, only Claude Opus 5.5 had lower MAE than the constant-100% baseline (15.37; difference −2.19, 95% CI [ −3.81, −0.54]); the differences for GPT-5.5 (−0.92 [ −1.92, 0.16]) and Gemini 3.6 Flash ( −0.79 [ −1.63, 0.10]) were not significant. All LLMs had lower MAE than the response-rate baseline (25.86). However, the DINA-median constant baseline achieved lower MAE (9.01) than all LLMs, showing that low error can be obtained from the strong mastery imbalance without student-specific information; because this baseline uses the DINA distribution itself, it should be regarded as an optimistic benchmark. Nevertheless, LLMs showed higher CCC (0.277-0.354) than the response-rate baseline (0.173; paired differences +0.104 to +0.182, all 95% CIs excluded zero), suggesting some ability to capture student-level differences. Figure 2a shows that all LLMs had a positive but weak relationship with DINA and were not well calibrated. GPT-5.5 and Gemini 3.6 Flash showed strong ceiling effects, assigning exactly 100% mastery to 61% and 52% of the 720 pairs, respectively, while Claude Opus 5.5 did not produce exact 100% scores in its median profile. Figure 2b illustrates that agreement varies by skill, with smaller mistakes for syntax, data types, and loops and larger errors for sorting and string handling. No LLM consistently performed best across all skills. Binary agreement was also limited ( κ = 0.04-0.22). More generally, all agreement results are limited by DINA’s mastery ceiling. With only 12 of 720 cells non-mastered, the measures are less informative. Thus, low agreement may partly reflect DINA rather than the LLMs, while high agreement does not guarantee accurate diagnosis. LLMs captured general proficiency patterns but did not closely reproduce DINA mastery profiles. Their predictions showed calibration differences and varying errors across skills. Thus, LLM-based diagnosis is better viewed as a rough approximation than a replacement for cognitive diagnosis models. 
+
+4.3 LLM vs. LLM: Reliability of LLM-Based Skill Diagnosis 
+
+Reliability was assessed using within-model consistency throughout five runs and between-model agreement across median profiles (Section 3.5). Table 8 shows that single-run predictions had limited reliability, particularly for GPT-5.5 and Claude Opus 5.5 (ICC(A,1) = 0.36 and 0.26). Gemini 3.6 Flash produced the most consistent estimates, with the lowest variability (SD = 9.2), the highest  
+
+> 6Preprint. Accepted at the 17th International Conference on Learning Analytics and Knowledge (LAK27). To appear in a special issue of the Journal of Learning Analytics.
+> Table 8.
+
+Reliability of LLM-generated mastery estimates across five runs ( n = 828 student-skill pairs per model). SD and IQR are averaged over pairs. Changes is the percentage of pairs with at least one run below 50% and at least one run at or above 50%.                 
+
+> Model SD ↓IQR ↓ICC(A,1) ↑Changes ↓
+> GPT-5.5 15.6 12.9 0.36 31% Claude Opus 5.5 18.7 24.3 0.26 34% Gemini 3.6 Flash 9.2 8.1 0.52 10%
+
+single-run reliability (ICC(A,1) = 0.52), and the smallest decision-change rate (10%). Lower variability does not imply better diagnosis, and the ceiling effect alone does not explain it: GPT-5.5 had more exact-100% cells (61% vs. 52%) but varied more across runs. Figure 3 shows the variation among individual runs. Across single runs, MAE ranged from 12.1 to 27.3 percentage points  
+
+> Figure 3.
+
+Variation of individual LLM runs compared with the CDM. Dots show the agreement of each single run with DINA; diamonds show the agreement of the cell-wise five-run median profile (Table 7), which need not equal the median of the single-run values. for Claude Opus 5.5 (bias −26 .9 to +8.3), from 14.7 to 22.4 for GPT-5.5 (bias −16 .6 to +10 .0), and only from 11.1 to 15.7 for Gemini 3.6 Flash (bias +4.1 to +8.1). For Gemini 3.6 Flash, the median profile’s bias ( +8.46) exceeded that of every single run, so aggregation moved its estimates further toward the ceiling. Between-model comparisons showed similar but not identical profiles. GPT-5.5 and Gemini 3.6 Flash agreed strongly (CCC = 0.889, MAE = 3.1), whereas Claude Opus 5.5 agreed less with GPT-5.5 (CCC = 0.570) and Gemini 3.6 Flash (CCC = 0.543). GPT-5.5 and Gemini 3.6 Flash thus shared tendencies that did not converge toward DINA, whereas Claude Opus 5.5 agreed only moderately with either. Overall, a single LLM response is unstable for fine-grained skill diagnosis. 
+
+## 5. Discussion 
+
+For RQ1, DINA was selected based on its lower AIC, BIC, and CAIC values and convergence across all contests, although estimates from the two five-problem contests require caution. For RQ2, LLMs showed limited agreement with DINA but captured some differences beyond the response-rate baseline, with no significant differences among models after correction. For RQ3, single-run stability was low (ICC(A,1) = 0.26–0.52), with 10–34% decision changes across runs. Gemini 3.6 Flash was the most stable, while Claude Opus 5.5 showed the closest agreement with DINA but greater variation. GPT-5.5 and Gemini 3.6 Flash also showed strong agreement (CCC = 0.889). The reliability of five-run median predictions was not evaluated. 
+
+Threats to Validity 
+
+• Construct validity: We created the Q-matrix manually using a defined set of skills. Some problems may not clearly match the skills, and limited skill coverage may affect the results. • External validity: The small number of students, problems, skills, and LLMs may limit how widely the findings apply. • Evaluation validity: LLMs were mainly compared with DINA, not with actual mastery labels. Therefore, the results show how closely LLMs match DINA, not how accurately they diagnose skills. • Prompt dependence: LLM results may change with different prompts, settings, or model versions. This study used only one prompt design. 
+
+> 7Preprint. Accepted at the 17th International Conference on Learning Analytics and Knowledge (LAK27). To appear in a special issue of the Journal of Learning Analytics.
+
+Overall, LLMs can support cognitive diagnosis models but cannot yet replace them. While CDMs provide clear and interpretable skill profiles, LLM-based diagnosis needs further evaluation using independent learning outcomes. 
+
+## 6. Conclusion 
+
+This study explored whether LLM-generated programming skill profiles were consistent across runs and agreed with DINA. The profiles varied across sessions and showed limited agreement with DINA, partly due to sparse and overlapping skill coverage. These results suggest caution when using such profiles to support learners. Since individual skill profiles are not yet validated, future work should compare them with students’ later performance or instructor assessments before using them in teaching. 
+
+## 7. Declaration 
+
+7.1 Author Contributions: 
+
+Mrittika and Mahamud led the research, including data collection, experimentation, and manuscript preparation. Tabassum and Abid contributed to writing and verification. Arefin provided methodological guidance, research direction, writing support, and supervision. All authors approved the final manuscript. 
+
+7.2 Declaration of Conflicting Interest: 
+
+The authors declared no potential conflicts of interest with respect to the research, authorship, and/or publication of this article. 
+
+7.3 Funding: 
+
+The authors declared no financial support for the research, authorship, and/or publication of this article. 
+
+## References 
+
+Chen, X., Zhang, J., Zhou, T., & Zhang, F. (2025). LLM-CDM: A large language model enhanced cognitive diagnosis for intelligent education. IEEE Access , 13 , 47165–47180. https://doi.org/10.1109/ACCESS.2025.3549309 Garcia, M. B. (2025). Profiling the skill mastery of introductory programming students: A cognitive diagnostic modeling approach. Education and Information Technologies , 30 (5), 6455–6481. https://doi.org/10.1007/s10639-024-13039-6 George, A. C., Robitzsch, A., Kiefer, T., Groß, J., & ¨ Unl¨ u, A. (2016). The R package CDM for cognitive diagnosis models. 
+
+Journal of Statistical Software , 74 (2), 1–24. https://doi.org/10.18637/jss.v074.i02 Hellas, A., Leinonen, J., Sarsa, S., Koutcheme, C., Kujanp¨ a¨ a, L., & Sorva, J. (2023). Exploring the responses of large language models to beginner programmers’ help requests. Proceedings of the 2023 ACM Conference on International Computing Education Research – Volume 1 (ICER ’23) , 93–105. https://doi.org/10.1145/3568813.3600139 Huang, Y., & Wang, K. (2023). Cognitive diagnosis for programming domains. Proceedings of the 2023 4th International Conference on Artificial Intelligence and Education (ICAIE 2023) , 153–163. https://doi.org/10.2991/978-94-6463-242-2 19 Kiesler, N., Lohr, D., & Keuning, H. (2023). Exploring the potential of large language models to generate formative program-ming feedback. 2023 IEEE Frontiers in Education Conference (FIE) , 1–5. https://doi.org/10.1109/FIE58773.2023. 10343457 Paiva, J. C., Leal, J. P., & Figueira, ´ A. (2023). PROGpedia: Collection of source-code submitted to introductory programming assignments. Data in Brief , 46 , 108887. https://doi.org/10.1016/j.dib.2023.108887 Phung, T., Choi, H., Wu, M., Singla, A., & Brooks, C. (2025). Plan more, debug less: Applying metacognitive theory to AI-assisted programming education. Artificial Intelligence in Education (AIED 2025) , 3–17. https://doi.org/10.1007/978-3-031-98414-3 1 Phung, T., P˘ adurean, V.-A., Cambronero, J., Gulwani, S., Kohn, T., Majumdar, R., Singla, A., & Soares, G. (2023). Generative AI for programming education: Benchmarking ChatGPT, GPT-4, and human tutors. Proceedings of the 2023 ACM Conference on International Computing Education Research – Volume 2 (ICER ’23) , 41–42. https://doi.org/10.1145/ 3568812.3603476 Sonkar, S., Chen, X., Liu, N., Baraniuk, R. G., & Sachan, M. (2024). LLM-based cognitive models of students with misconcep-tions. https://doi.org/10.48550/arXiv.2410.12294 Wang, F., Gao, W., Liu, Q., Li, J., Zhao, G., Zhang, Z., Huang, Z., Zhu, M., Wang, S., Tong, W., & Chen, E. (2024). A survey of models for cognitive diagnosis: New developments and future directions. https://doi.org/10.48550/arXiv.2407.05458 Zhao, H., Han, J., Liang, J., Xiao, Y., Meng, X., & Wei, J. (2025). CDS: Data synthesis method guided by cognitive diagnosis theory. Findings of the Association for Computational Linguistics: ACL 2025 , 8370–8393. https://doi.org/10.18653/ v1/2025.findings-acl.439

@@ -1,0 +1,394 @@
+Title: DiscoAgent: LLM-Based Agents That Discover Context to Operationalize Theory in Trace-Based Learning Analytics
+
+URL Source: https://arxiv.org/pdf/2612.14896v1
+
+Published Time: Thu, 10 Dec 2026 03:09:59 GMT
+
+Number of Pages: 14
+
+Markdown Content:
+Volume 1(1), 1—10. http://dx.doi.org/xxx-xxx-xxx 
+
+# DiscoAgent: LLM-Based Agents That Discover Context to Operationalize Theory in Trace-Based Learning Analytics 
+
+## Dominik Glandorf 1, Seyed Parsa Neshaei 2, Fares Fawzi 3, Ekaterina Shved 4, Fatma-Bet ¨ ul G ¨ ures 5, Harvey Ngoe Kolle 6, Lennox Victor Ruffiner 7, Manuela Pineros-Rodriguez 8, Paola Mejia-Domenzain 9, Michael Hielscher 10 , Doreen Prasse 11 , Mrinmaya Sachan 12 , Tanja K ¨ aser 13 
+
+Abstract 
+
+Trace-based learning analytics relies on indicators that operationalize theoretical constructs within a specific learning context. Developing such context-sensitive operationalizations requires substantial expert effort, limiting their scala-bility. We introduce DiscoAgent, an LLM-based agentic framework for contextualizing and operationalizing theoretical constructs from trace data. DiscoAgent first builds an understanding of a learning environment by interacting with its user interface and analyzing learner traces, then specifies and implements trace-based indicators for the theoretical constructs. We evaluate DiscoAgent across six diverse learning contexts, assessing context understanding and indicator variability, predictive value, construct relevance, and evidence fidelity. We also interview ten experts about their perceptions of DiscoAgent and preferences for human–AI collaboration. We find that DiscoAgent answers 92.6% of questions about learning contexts correctly. Experts judge 86% of generated indicators as related to their intended constructs, while also identifying substantial evidence-fidelity concerns. They particularly value DiscoAgent for indicator implementation and ideation, while preferring high-level, evidence-linked transparency and iterative control. Overall, our findings demonstrate the potential of agentic AI to support context-sensitive operationalization of theory from trace data while retaining expert involvement in establishing high-quality indicators. 
+
+Notes for Practice 
+
+• Agentic AI can support the development of learning analytics for a new digital learning environment and propose indicators of learner behavior through exploring the platform and its collected log data. 
+
+• Agentic AI can generate theoretically meaningful indicators of learner behavior across diverse learning contexts. Experts can refine these indicators using their knowledge of the construct and learning context. 
+
+• When introducing agentic AI into learning analytics workflows, experts should remain involved at meaningful decision points through high-level summaries, linked evidence, and opportunities to revise outputs. 
+
+Keywords 
+
+Agentic AI, Trace Data, Learning Theory, Learning Analytics, Human–AI Collaboration, Large Language Models 
+
+Submitted: 10/11/12 — Accepted: 10/11/12 — Published: 10/11/12 
+
+> 1
+
+Email: dominik.glandorf@epfl.ch. Address: EPFL, Switzerland. ORCID: https:// orcid.org/ 0009-0000-0038-2721 
+
+> 2
+
+Email: seyed.neshaei@epfl.ch. Address: EPFL, Switzerland. ORCID: https:// orcid.org/ 0000-0002-4794-395X 
+
+> 3
+
+Email: fares.fawzi@epfl.ch. Address: EPFL, Switzerland. ORCID: https:// orcid.org/ 0000-0002-5331-579X 
+
+> 4
+
+Email: kate.kutsenok@epfl.ch. Address: EPFL, Switzerland. ORCID: https:// orcid.org/ 0009-0004-8915-3640 
+
+> 5
+
+Email: fatma-betul.gures@epfl.ch. Address: EPFL, ETH Z ¨ urich, Switzerland. ORCID: https:// orcid.org/ 0000-0002-8664-1022 
+
+> 6
+
+Email: kolle@ualberta.ca. Address: University of Alberta, Canada. ORCID: https:// orcid.org/ 0009-0002-0280-4996 
+
+> 7
+
+Email: lennox.ruffiner@epfl.ch. Address: EPFL, Switzerland. ORCID: https:// orcid.org/ 0009-0000-3196-3641 
+
+> 8
+
+Email: manuela.pineros@epfl.ch. Address: EPFL, Switzerland. ORCID: https:// orcid.org/ 0009-0006-8158-1223 
+
+> 9
+
+Email: paola@schole.ai. Address: Schol ´ e AI, Switzerland. ORCID: https:// orcid.org/ 0000-0003-1242-3134 
+
+> 10
+
+Email: michael.hielscher@phsz.ch. Address: Schwyz University of Teacher Education, Switzerland. ORCID: https:// orcid.org/ 0009-0001-8437-7889 
+
+> 11
+
+Email: doreen.prasse@phsz.ch. Address: Schwyz University of Teacher Education, Switzerland. ORCID: https:// orcid.org/ 0000-0003-0486-0393 
+
+> 12
+
+Email: mrinmaya.sachan@inf.ethz.ch. Address: ETH Z ¨ urich, Switzerland. ORCID: https:// orcid.org/ 0000-0001-8787-8681 
+
+> 13
+
+Email: tanja.kaeser@epfl.ch. Address: EPFL, Switzerland. ORCID: https:// orcid.org/ 0000-0003-0672-0415 1arXiv:2612.14896v1 [cs.AI] 9 Dec 2026 1. Introduction 
+
+Logs of learners’ actions in digital learning environments (DLEs), also called trace data, allow for insights into learning processes and learners’ competences (Siadaty et al., 2016; Winne, 2020). Trace-based learning analytics transforms raw traces into indicators of theoretical constructs for individual learners. Developing such indicators requires grounding in learning theory: Khalil et al. (2023) identified 32 theories used in learning analytics, with self-regulated learning (SRL; Winne and Hadwin, 1998) being the most common (28% of analyzed works). However, grounding indicators in theory alone is not sufficient: Theory operationalization strongly depends on the learning context (Nath et al., 2025; Song et al., 2025). Relevant context parameters include the learning design as well as the affordances and constraints of the DLE (Greene et al., 2011; Lockyer et al., 2013). For example, operationalizing the SRL construct of “planning” requires identifying which tasks and actions support planning and mapping their traces to an indicator. Even seemingly simple constructs such as time-on-task require knowing what constitutes on- and off-task behavior and how time is measured in the context (Kovanovi´ c et al., 2015). Because indicator operationalization is context-specific, it has traditionally been performed for a fixed, known learning context. Experts apply learning theory to this context, guided by frameworks that require manual inspection or redesign of the DLE and trace data (Mislevy et al., 1999; Saint et al., 2020; Siadaty et al., 2016). When the learning design or trace data change, this contextualization may need to be repeated, limiting generalizability and scalability (Khalil & Prinsloo, 2025; Nath et al., 2025). While individual indicators might therefore not generalize across contexts, the process of operationalizing them potentially can. Prior work has begun to automate individual aspects of contextualization (Gritz et al., 2025; Wang et al., 2025), such as extracting course-resource structure to contextualize temporal behavior (Rotelli et al., 2026). However, these approaches remain tied to predefined context parameters, theories, or platforms. A more general approach should instead adapt diverse theoretical constructs to different learning environments. The goal is not to make indicators context-independent, but to make their context-specific operationalization scalable. We introduce DiscoAgent, an agentic AI framework that identifies theory-relevant context in a learning environment and uses it to specify context-appropriate trace-based indicators. It explores the user interface and learner traces to understand the learning environment, then suggests indicators for given theoretical constructs and implements them in code. This enables context-specific operationalization across browser-based learning environments and learning theories. DiscoAgent is intended to collaborate with experts rather than replace them. We therefore provide representations of its intermediate and final outputs that allow experts to inspect and influence its work. To evaluate DiscoAgent’s capabilities and its potential for human–AI collaboration, we address the following research questions: How well does agentic AI understand learning contexts compared with humans and non-agentic AI (RQ1)? To what extent do indicators specified by agentic AI capture intended theoretical constructs, vary across learners, and predict learning outcomes (RQ2)? How do learning analytics experts perceive DiscoAgent and envision human–AI interaction for theory operationalization (RQ3)? To answer these questions, we evaluate DiscoAgent across six digital learning contexts spanning different DLEs, learner populations, and theoretical frameworks, compare it with non-agentic AI and a non-expert human, and interview ten learning analytics experts who interacted with it in contexts they had previously researched. We find that DiscoAgent answers 92.6% of contextual questions correctly and that experts judge 86% of its indicators as construct-related but flag evidence-fidelity concerns in most of them, while valuing the agent most for implementation and ideation. 
+
+## 2. Background and Related Work 
+
+Our work builds on theory-driven trace analysis, scalable learning analytics, agentic AI, and human–AI collaboration. 
+
+Theory Contextualization in Trace-Based Learning Analytics. Trace data, also called log, interaction, or clickstream data, capture learners’ interactions with DLEs at scale. Grounding trace analysis in theory helps avoid discovering coincidental patterns (Khalil et al., 2023). However, operationalizing theory from traces depends on the learning context, including which behaviors are observable and how they indicate theoretical constructs (Bakharia et al., 2016; Lockyer et al., 2013; Nath et al., 2025; Winne, 2020). When they account for both theory and context, trace analyses can provide meaningful insights that are consequential for learning (Khalil et al., 2023). Importantly, different theories require different contextual information. In the case of SRL, trace-based measurement frameworks use action and pattern libraries to map context-specific behaviors onto constructs such as planning, performance, and reflection (Saint et al., 2020; Siadaty et al., 2016). When operationalizing cognitive load theory, video lecture character-istics and problem structure are relevant context (Larmuseau et al., 2019; Merkt et al., 2022), while social learning theory operationalization distinguishes public and private collaboration channels as context (Paredes & Chung, 2012). Evidence-Centered Design (ECD) formalizes this relationship through student, task, and evidence models (Mislevy et al., 1999): The student model specifies the theoretical construct, the task model the context in which observable traces arise, and 
+
+> 2
+
+the evidence model links the two. Thus, valid trace-based indicators require theory- and context-specific evidentiary reasoning for argument-based validity (Goldhammer et al., 2021). 
+
+Generalizability and Scalability in Learning Analytics. Generalizability and scalability are central challenges of learning analytics (Khalil & Prinsloo, 2025). For theory-based trace analysis, generalization is particularly challenging because indicators depend on the learning context. Differences in learning design, scaffolds, or constraints can make indicators inappropriate or unusable in a new environment (Nath et al., 2025). For example, sequence patterns that indicated engagement in one course may not transfer to another with differently structured learning materials (Song et al., 2025). Transferring theory-based analyses therefore requires adapting their operationalizations to the new context, creating substantial manual effort. Previous approaches address scalability in three ways. First, context-independent indicators reduce the need for adaptation but sacrifice context specificity; even seemingly generic indicators such as time-on-task depend on identifying which interactions constitute task engagement. AutoML (Bosch, 2021), for example, generates generic features from predefined operations without theoretical grounding. Second, crowdsourcing distributes indicator specification across humans but retains manual effort and does not ensure theoretical grounding (Joarder & Chatti, 2026; Veeramachaneni et al., 2014). Third, automated approaches can adapt predefined aspects of context, such as resource sequencing and hierarchy (Rotelli et al., 2026), but remain limited to specific context variables and platform data structures. 
+
+Agentic AI in Learning Analytics. We use agentic AI, a form of generative AI (GenAI), for context-specific theory operationalization. Agentic AI equips LLMs (large language models) with external tools to solve tasks autonomously and iteratively (Yehudai et al., 2026). For DiscoAgent, two external tools are crucial. Web use enables the agent to interact with the user interface (UI) of a DLE, while terminal access enables programmatic exploration of trace data. GenAI has shown potential for learning analytics, particularly for qualitative coding, data annotation, and data interpreta-tion (Yan et al., 2024). LLMs have, for example, supported codebook development and coding of educational data (Xavier et al., 2026; Zambrano et al., 2026), extracted knowledge components in dialogue (Scarlatos et al., 2025), and generated actionable reports from reading-behavior analyses (Davalos et al., 2025). However, theory-driven construct operationalization with GenAI remains unexplored in learning analytics. The most closely related work uses web agents to generate context descriptions for trace-data analysis (Wang et al., 2025). It uses vision-language models (VLMs) with predefined interaction options to describe a DLE and predict dropout at the learning-resource level. DiscoAgent instead starts from theoretical constructs, freely explores the DLE and its traces, and operationalizes constructs into indicators at the individual-learner level. 
+
+Human–AI Collaboration. Expert efforts in theory operationalization may be reduced by AI, but the task still involves theoretical and contextual judgments. Therefore, the goal is not full automation but effective interaction between experts and AI. Cukurova (2026) distinguishes five levels of human–AI teaming, with only the highest beginning to meet learning sciences standards for collaboration. Starting from transactional teaming, where the system performs discrete actions on request, each level adds an affordance: a shared state the human can inspect and contest ( situational ), a human-set shared goal governing an extended task ( operational ), asymmetric adaptation , where the system durably revises its outputs after feedback but defers to the human ( praxical ), and symmetric adaptation and joint reasoning , where the system also challenges the human’s reasons with its own while the human retains final authority ( synergistic ). Higher levels are not always preferable because they require additional attention, time, and trust, but theory operationalization may benefit from them because it requires contextual and theoretical judgment. Prior work in learning analytics illustrates both the potential and challenges of human–AI collaboration. AI-supported workflows can improve efficiency and accuracy (Singh et al., 2024; Szymanski et al., 2024; Xavier et al., 2026), but human intervention can also reduce performance when experts override correct AI outputs (Chen et al., 2026). This suggests that effective collaboration requires allocating complementary roles: Experts can use contextual knowledge to identify and resolve ambiguous AI outputs (Xu et al., 2026; Yan et al., 2023), while AI can productively challenge expert judgments (Ramanathan et al., 2025). Carefully designed workflows can combine these roles while retaining efficiency gains (Z. Li et al., 2026). However, how experts and agentic AI should collaborate in context-sensitive theory operationalization, and which levels of teaming are required, remains unexplored. 
+
+## 3. Method 
+
+DiscoAgent is an agentic AI framework that discovers learning contexts and operationalizes theoretical constructs into trace-based indicators. Figure 1 summarizes the framework and its evaluation across six learning contexts. We evaluate DiscoAgent’s context understanding (RQ1) and generated indicators (RQ2), and investigate how learning analytics experts perceive and would like to interact with the agent (RQ3). 
+
+> 3
+
+Data & Context DiscoAgent Outputs Research Questions   
+
+> 6 diverse learning contexts
+> Theory
+> (per context)
+> 1,064 learners Traces Stage 1: Context Discovery
+> Stage 2: Theory Operationalization
+> Documentation Indicators + Implementation
+> 10 experts Observe, interact, comment
+> RQ1: Context Understanding
+> Q&A: 45 expert questions / context
+> RQ3: Perception + Collaboration
+> User Study with experts
+> Query traces Provide theory Browse environment Provide context
+> Inform Interact RQ2: Indicator Quality
+> Expert judgment + predictiveness
+
+Figure 1. Overview of the DiscoAgent framework and evaluation. 
+
+3.1 Agentic AI Framework “DiscoAgent” 
+
+As illustrated in Figure 1, DiscoAgent mimics experts’ theory-operationalization process by first understanding the learning context before mapping theoretical constructs to trace-based indicators. In Stage 1 ( context discovery ), the agent explores the DLE through its browser interface and analyzes traces using Python to create context documentation. In Stage 2 ( theory operationalization ), it receives the theoretical constructs and uses this documentation, with continued access to the UI and traces, to specify and implement indicators. 
+
+3.1.1 A Learning Context Taxonomy for Theory Operationalization 
+
+To operationalize theoretical constructs from traces, DiscoAgent needs to identify aspects of the learning context that affect how learner behavior should be interpreted. Prior work identifies many context parameters for digital learning and trace analysis (Liu et al., 2025; Lockyer et al., 2013; Mislevy et al., 1999; Nath et al., 2025), but rarely explains how they affect trace interpretation. We propose a threefold taxonomy that distinguishes how learner behavior is intended, facilitated, or constrained through task requirements, scaffolds, and interface constraints. The taxonomy guides DiscoAgent’s design and evaluation. 
+
+Task Requirements (Intended Behavior). Task requirements describe the behavior that learners are expected to exhibit. This includes the learning goals (e.g., performing a specific skill such as solving a math problem), task standards (the quality or quantity of the learning product that is expected from students, e.g., answering in complete sentences), and prerequisite skills. Task requirements also cover the structure of the activity, including sequential, hierarchical, or temporal relationships between subtasks. E.g., indicators of progress compare behavior to expected task behavior, indicators of linearity depend on the temporal relationship between two resources (Rotelli et al., 2026), and indicators of procrastination need context information about deadlines (Teich et al., 2025). 
+
+Scaffolds (Facilitated Behavior). Scaffolds facilitate behavior required by the task (Lockyer et al., 2013). This includes explicit scaffolds, such as pop-ups, expandable hints, or permanently visible guidance (van Alten et al., 2020), as well as implicit scaffolds, such as tools for planning or note-taking, that support the learner without directly prescribing actions (T. Li et al., 2025). Scaffolds can be adaptive to the learner or environment state, or fixed (Boulahmel et al., 2025). Indicators can reflect scaffold use or weight learner behavior more heavily when it occurs without a scaffold. 
+
+Interface Constraints (Forced Behavior). Interface constraints describe behavior that is prevented or forced by the envi-ronment. For example, pop-ups may have to be answered before continuing, learners may not be able to return to a previous stage (Greene et al., 2011), or events may be triggered automatically by other events. For trace data analysis, such constraints can render features meaningless; for example, response rates to self-assessments when responding is mandatory. Indicators of double-checking and revisions also depend on the availability of resources at a given time point. 
+
+3.1.2 DiscoAgent Pipeline 
+
+DiscoAgent uses a two-stage pipeline that separates learning-context discovery from theory operationalization. 
+
+Stage 1: Context Discovery. In the first stage, the agent discovers the context and creates a context documentation file (learning process.md ) structured around the three aspects of our context taxonomy. To this end, it explores the UI via a browser, using a URL and credentials for a demo learner account (one account per experimental condition where relevant). It also uses Python to analyze logs from randomly sampled learners. We sample only five learners to focus on structure instead of distributional information. 
+
+Stage 2: Theory Operationalization. In the second stage, DiscoAgent operationalizes a theoretical framework, speci-fied as a list of constructs (Table 1), and implements the resulting indicators in Python. The agent creates two artifacts: 
+
+indicators.csv , listing each indicator with the intended construct, a name, a natural-language description, and explicit                                                      
+
+> 4Context Setting, Population & Data Key Scaffolds & Constraints Theoretical Framework
+> Glacier Journalism Project Project-based writing in an LMS; aged 10–11; N=624; multi-week. Traces: task access, highlighting, notes, writing, prompts/responses. Outcome:
+> teacher-rated metacognition. Half received metacognitive prompts & strategy instruction; students were required to respond to prompts and instructions.
+> Metacognition: task comprehension/orienting, planning, comprehension checking, monitoring/review, and product review.
+> Intro to Coding Lab Online programming IDE; higher education; N=10; one semester. Traces:
+> keylogs and attempts. Outcome: none. Code templates, LLM feedback available for randomized assignments. Print statements unavailable for debugging.
+> PRIMM (Sentance et al., 2019): predict, run, investigate, modify, make.
+> Linear Algebra Course Open edX course; higher education;
+> N=139; one semester. Traces: video interactions, problem attempts, forum posts. Outcome: exam grade. Multiple attempts for some quizzes; answers could not be revealed in graded quizzes; no experimental intervention. Progress bars and extra materials.
+> Behavioral SRL: effort, consistency, regularity, and control.
+> Pens´ ee Reflective writing assistant; vocational students; N=78; two ∼30-min sessions one week apart. Traces: texts, messages.
+> Outcome: reflection quality in post-test. Chatbot-based planning vs. static questions; key-concept extraction and reflection classifier for support. Stages could not be skipped.
+> Reflective writing: reflection breadth (Gibbs cycle) and depth.
+> PharmaSim Scenario-based pharmacy workplace simulation; vocational students; N=62;
+> ∼45 min. Traces: client dialogue & information-resource access. Outcome:
+> diagnostic reasoning quality. Problematizing vs. structuring scaffolding using a diagnostic checklist & mind map; LLM-based pharmacist feedback. Fixed list of medicines and learning notes for look-up.
+> Diagnostic reasoning: diagnostic checklist use, interpersonal relationships, causal analysis.
+> Spectrophotometry Lab Inquiry learning with a PhET Beer–Lambert simulation; vocational students; N=151; ∼30 min. Traces:
+> variable manipulation, data recording, plotting. Outcome: post-test score. Data plotting; optimal laser color selected when switching solutions; variables restricted to predefined bounds.
+> Inquiry learning: control of variables, experimenting under optimal conditions, exploring full range.
+
+Table 1. Learning contexts used to evaluate DiscoAgent. reasoning for the choice; and implementation.py , a single self-contained Python script that reads logs and outputs one value per student and indicator. The agent uses the learning context documentation from Stage 1 to identify task requirements, scaffolds, and constraints relevant to indicators. If needed, it can gather further context from the UI and sampled logs. 
+
+Implementation Details. To instantiate DiscoAgent, we used Claude Code v2.1.228 as the agentic harness for Anthropic’s 
+
+claude-opus-4-8 as the underlying LLM. We isolated it in a Docker environment to restrict its context. Claude Code accessed Chrome via the Model Context Protocol and analyzed logs using Python 3 with libraries such as pandas and scipy. Per context, both stages combined consumed approximately 9–47M cached input tokens and 100–395K output tokens, at an API cost of roughly US$9–38. We release the code including prompts alongside the supplement 1.
+
+3.2 Evaluation Contexts and Data 
+
+We evaluated DiscoAgent across six browser-based DLEs varying in learning domain, population, affordances, duration, open-endedness of interactions, theoretical framework, and trace structure and richness. The contexts comprise the Glacier Journalism Project , a project-based DLE supporting writing; the Intro to Coding Lab , an online programming environment; the 
+
+Linear Algebra Course , a flipped classroom (Mejia-Domenzain et al., 2022); Pens´ ee , a reflective writing assistant (Neshaei et al., 2026); PharmaSim , a pharmacy workplace simulation (G¨ ures ¸ et al., 2025); and the Spectrophotometry Lab , an inquiry-learning environment using a PhET simulation (Shved et al., 2024). Table 1 summarizes their characteristics. All corresponding data collections were conducted under ethics approval. We used the Glacier Journalism Project and Spectrophotometry Lab to develop DiscoAgent and froze its implementation before evaluation on the remaining four held-out contexts. 
+
+3.3 Agentic AI Capability Evaluation 
+
+We first evaluated DiscoAgent offline by assessing its ability to understand each context (RQ1) and operationalize theoretical constructs as learning analytics indicators (RQ2). 
+
+3.3.1 Context Understanding (RQ1) 
+
+Understanding the learning context is a prerequisite for theory operationalization, as it determines how constructs can be represented and computed from traces. 
+
+Procedure. For each learning context and category (Section 3.1.1), a researcher knowledgeable about that context curated 15 questions and answers, in total 6 × 3 × 15 = 270 pairs. We allowed both closed and open questions if they had a clear answer. 
+
+> 1
+
+https://github.com/epfl-ml4ed/DiscoAgent-LAK27 
+
+5The full list of questions is in the supplement. We then generated answers with DiscoAgent, ablated variants, and static AI baselines to assess the contributions of different information sources and agentic tool use. 
+
+Metric. Answers were judged as correct or incorrect against the reference answers by an LLM judge ( gpt-5.4-mini ), given the question and reference answer (exact prompt in the supplement). To validate the judge, two authors independently annotated a stratified sample of 54 answers from all approaches and jointly resolved disagreements. The annotators agreed on 90.7% of judgments (Cohen’s κ = 0.78), and the LLM judge agreed with their consensus on 94.4% ( κ = 0.87). We report the percentage of correct answers according to the LLM judge. Each approach was run once due to the cost; repeated runs in the supplement indicate that run-to-run variability does not change the ordering of approaches. 
+
+Compared approaches. We compared DiscoAgent settings against static AI, non-expert human, and chance baselines to assess context understanding and the contributions of different information sources. In Doc only , DiscoAgent first generates the context documentation and then answers questions based on it, testing how much relevant information the agent captures proactively without knowing the questions in advance. In Doc + Follow-up , DiscoAgent can additionally re-consult the UI and traces for targeted exploration. In No doc , DiscoAgent skips Stage 1 and directly explores the UI and traces to answer each question. Finally, we ablated information access from Doc + Follow-up by removing either the UI ( No UI ) or traces ( No logs ) in both stages. All settings use the prompt template in the supplement. As static AI baselines, the Static LLM answered questions based only on a short description of the learning context, while the Static VLM received a single informative UI screenshot. These baselines assess context understanding from minimal static information without exploring the environment. Exact inputs and prompts are provided in the supplement. The Random baseline randomly answers “Yes” or “No” to all questions, providing a chance reference. For the human non-expert baseline, an author initially unfamiliar with the respective learning context answered the questions with access to the same UI and traces as DiscoAgent. The human spent 60–120 minutes on each context (median 82 minutes). To assess the robustness of this reference, a second non-expert (not an author) with comparable context knowledge answered a random subset of eight questions per category in each held-out context. 
+
+> 3.3.2 Construct Operationalization Quality (RQ2)
+
+Theory operationalization requires indicators that meaningfully represent theoretical constructs in context. 
+
+Metrics. To assess argument-based validity, we derived two expert-rated dimensions from the ECD model for valid process indicators (Section 2). Construct relevance captures whether the behavior reflected by an indicator is plausibly associated with its intended construct. Experts rated indicators as unrelated if the behavior does not occur in the context or is unrelated to the construct, associated if it is expected to vary with the construct but may be confounded, and primarily driven if the construct is expected to be the main source of variation. Evidence fidelity captures whether the computation appropriately extracts evidence of the behavior from the context. Experts flagged issues as main input when selected traces were too narrow (missing relevant traces) or broad (including irrelevant ones), context when conditioning or normalization was inappropriate, transformation 
+
+when the operation applied to the traces could be improved, or other with a free-text explanation. We assessed evidence fidelity only for indicators rated as related, since unrelated indicators would be discarded. For each context, the expert, who also curated the RQ1 questions and was the only rater with sufficient knowledge of the environment, study setting, constructs, and traces, rated all 7–15 indicators based on their name, construct, description, reasoning, and implementation, blinded to configuration. As complementary empirical validity evidence, we assessed convergence with expert-crafted indicators available from prior work. We z-standardized indicators, flipped signs if necessary, averaged multiple indicators operationalizing the same construct, and computed Pearson correlations between automatically generated and expert-crafted indicators for the same and different constructs. Significance was tested against zero with Bonferroni correction. Finally, we assessed variability and predictive performance. An indicator was considered variable if its computation completed within 10 minutes, produced at least two distinct values, had no single value covering more than 95% of learners, and had less than 50% missingness. Where learning outcomes were available, we assessed predictiveness with a standardized ridge regression on all variable indicators using 5-fold cross-validation, with regularization tuned within each fold. We report the out-of-fold Spearman correlation between predicted and observed outcomes and uncertainty across five fold assignments. 
+
+Compared approaches. Our main evaluation used the full DiscoAgent pipeline: Stage 1 explores the UI and collected traces to construct the context documentation, and Stage 2 uses it with the theoretical framework to generate and implement indicators, with continued access to the UI and traces for targeted follow-up. To assess the contribution of the agentic workflow to argument-based validity, we compared DiscoAgent with a non-agentic LLM . The same underlying model received the theoretical framework, task scope, and up to ∼100,000 tokens of trace samples (exact prompt in the supplement), but no context documentation, UI access, or ability to query additional traces. To assess convergence with existing human operationalizations, we compared DiscoAgent’s indicators with expert-crafted indicators from prior work in the three contexts for which such indicators were available: Spectrophotometry Lab, Linear Algebra Course, and Pens´ ee. 
+
+> 6
+
+Finally, we compared variability and predictiveness across DiscoAgent, the non-agentic LLM, expert-crafted indicators where available, and an AutoML baseline as a theory-agnostic reference. For the AutoML features, we extracted generic per-student features: total and distinct event counts, session duration and event rate; inter-event time statistics (mean, standard deviation, median, 10th and 90th percentiles, and maximum) and gaps longer than 30 seconds; event counts in the first and last session quintiles; and count and relative frequency of the K = 30 most common event types. Each feature was treated as an indicator for comparability. 
+
+3.4 Expert Perception and Interaction Preferences (RQ3) 
+
+While RQ1 and RQ2 evaluate DiscoAgent’s autonomous capabilities, its intended use is to support rather than replace experts in theory operationalization. We therefore conducted an exploratory expert study to examine how experts perceive DiscoAgent and how they would want to understand and influence its context-discovery and theory-operationalization processes. 
+
+Participants. Ten experts participated (six learning scientists and four computer scientists; four women and six men), recruited through convenience sampling among researchers who had worked with at least one of our learning contexts. All worked with trace data at least occasionally (three regularly) and used agentic AI at least occasionally (six regularly). Seven were very comfortable reading Python, two somewhat, and one not at all. Each participant selected a learning context they had previously researched and theoretical constructs they had operationalized in it. All six contexts were covered, with Pens´ ee, PharmaSim, Linear Algebra Course, and Spectrophotometry Lab covered by two participants. No participant had contributed questions or annotations to RQ1 or RQ2. All participants gave informed consent (ethics approval EPFL HREC No. 065-2022). 
+
+Procedure. Sessions were held remotely following a web-based protocol (exact questions and details in the supplement). A pre-survey assessed participants’ background, their perception of indicator development without AI (time cost and transferability of indicators across units and platforms), and their trust in an AI agent to understand a learning context, suggest meaningful indicators, and correctly implement them (1 = not at all to 5 = completely). Participants then evaluated both DiscoAgent stages in their selected context. For each stage, they inspected several representations of the agent’s work for about five minutes each, progressing from final artifacts to process. Stage 1 included the context documentation, a live run, and the activity protocol; in Stage 2, we presented the indicator descriptions and implementation instead of the documentation. During live runs, participants could interact with the agent and were asked to think aloud about its performance, how well they could understand its work, and what they would change. After each stage, participants reflected on the agent’s strengths and limitations, desired presentation of its work, and how they would want to influence it. They also ranked the representations by mental demand, ability to detect mistakes, and usefulness for guiding the agent. Mental effort after each live run was measured on the 9-point scale of Paas et al. (1994). A post-survey assessed perceived control, transparency, usefulness, and intention to use the agent, and repeated the trust items, followed by open questions about opportunities, challenges, and potential time savings. Sessions lasted 42–112 minutes (Mdn = 63) and were audio- and screen-recorded. 
+
+Analyses. We report descriptive statistics for the closed items. For each ranking, we report the number of participants who placed a representation first. Recordings were transcribed automatically 2. We analyzed think-alouds and answers to open questions using reflexive thematic analysis (Braun & Clarke, 2019). The first author inductively coded all ten transcripts and developed an initial codebook. A second author reviewed the code applications and flagged codes with unclear or overlapping definitions, acting as a critical friend rather than an independent rater. The first author revised the codebook accordingly, sharpening definitions and merging codes. The final codebook contained 102 codes (647 coded segments) in six themes: agent affordances, failure modes, suggested improvements, collaboration, opportunities, and challenges. We then deductively mapped the codes concerning the interaction between experts and the agent to the affordances defining Cukurova’s levels of teaming (Section 2), separately for the two directions of information flow: experts understanding the agent (agent to expert) and experts 
+
+influencing the agent (expert to agent). 
+
+## 4. Results 
+
+We evaluated how well DiscoAgent understands learning contexts (RQ1), assessed its ability to operationalize theory (RQ2), and investigated experts’ perceptions and preferences for interacting with it (RQ3). 
+
+4.1 RQ1: Agentic AI Learning Context Understanding 
+
+Figure 2 shows the share of contextual questions correctly answered across DiscoAgent settings and baselines, separately for development and held-out contexts. 
+
+Proactive context discovery and targeted follow-up. Without access to the evaluation questions during context discovery (Doc only), DiscoAgent’s documentation contains sufficient information to correctly answer 77 .8% of questions in development      
+
+> 2https://turboscribe.ai
+> 70% 20% 40% 60% 80% 100% Context Questions Answered Correctly
+> DiscoAgent
+> Development Contexts (n=90)
+> 0% 20% 40% 60% 80% 100% Context Questions Answered Correctly
+> DiscoAgent
+> Held-out Contexts (n=180)
+> Category Task requirements Scaffolds Constraints
+> Human non-expert Random Static VLM Static LLM No UI No logs No doc Doc + Follow-up Doc only
+> Configuration
+
+Figure 2. DiscoAgent’s context understanding, measured by correctly answering expert-curated questions. Doc denotes the documentation file produced in Stage 1, and UI and logs denote the information sources. Error bars are Wilson 95% confidence intervals on the overall proportion. contexts and 82 .2% in held-out contexts. Thus, the agent proactively captures a substantial share of expert-identified contextual information without knowing which information will later be queried. In the intended DiscoAgent use, however, specific information needs become available, for example, when operationalizing a theoretical construct into indicators. These can guide targeted exploration of the UI and traces, substantially increasing correctness: Allowing the agent to re-consult the UI and traces raises performance to 87 .8% (development) and 95 .0% (held-out, combined 92 .6%). Directly exploring the UI and traces in response to the questions, without first constructing context documentation (No doc), reaches a similar 90 .0% and 93 .3%. Thus, for explicit information needs, targeted exploration recovers contextual information effectively even without prior context documentation. 
+
+Contribution of information sources. Removing access to traces (No logs) has little effect on context understanding, with a correctness of 90 .0% and 88 .9% in development and held-out contexts. In contrast, removing access to the UI (No UI) reduces correctness to 67 .8% and 79 .4%. Thus, for the contextual information captured by our questions, the UI provides substantially more information than the traces alone. 
+
+Comparison with baselines. Static AI baselines perform substantially below the agentic settings: The LLM reached 47 .8%/60 .6% and the VLM 55 .6%/57 .8% in development/held-out contexts, respectively, compared with 14 .4%/17 .8% for the random baseline. Providing a static description or screenshot therefore captures some contextual information, but substantially less than actively exploring the learning environment. The non-expert human, who could inspect the same UI and traces as DiscoAgent, reaches 81 .1%/66 .1%. On the held-out subset answered by both, the second non-expert reached a similar correctness (70 .8% vs. 69 .8%), although the two often failed on different questions (Cohen’s κ = 0.13). While comparable to proactive context discovery on development contexts, human performance is lower on held-out contexts and below DiscoAgent with targeted follow-up on both sets. 
+
+In summary, DiscoAgent proactively captures most expert-identified contextual information, while targeted exploration further closes information gaps once specific downstream needs are known. UI access contributes substantially more to context understanding than traces alone. 
+
+4.2 RQ2: Agentic AI Construct Operationalization Quality 
+
+Argument-based validity. We first examined whether the generated indicators constitute plausible operationalizations of their intended theoretical constructs. Figure 3 summarizes expert ratings of construct relevance and evidence fidelity for DiscoAgent and the non-agentic LLM baseline. Across all contexts ( n = 72 indicators), experts rated 86% of DiscoAgent’s indicators as related to the intended construct: They judged 53% to be primarily driven by the construct and another 33% to be associated. Ratings varied across contexts, with 77% of indicators related to their constructs in development contexts and 90% in held-out contexts. For the non-agentic LLM baseline ( n = 60), a similar share of indicators was related to the construct as for DiscoAgent (85% vs. 86%). However, fewer were judged to be primarily driven by the construct (35% vs. 53%), and half were rated only as associated (50%). Construct relevance, however, does not establish whether an indicator extracts the optimal evidence. Among the indicators rated as related, experts identified evidence-fidelity concerns for 58% of DiscoAgent’s indicators (71% development; 53% held-out) and a similar 65% of the non-agentic LLM’s. For DiscoAgent, the most frequent concern involved the main input 
+
+(DiscoAgent 37%; LLM 20%), where the trace filter was too narrow or too broad; for example, an indicator in the science simulation considered recording actions but not the exploration of slider values. Transformation concerns (21%; 29%) were                   
+
+> 8Glacier Journalism Project Intro to Coding Lab Linear Algebra Course Pensée PharmaSim Spectrophotometry Lab 55547410 4755425
+> DiscoAgent
+> 1542624628353126
+> Non-agentic LLM
+
+(a) Construct relevance        
+
+> Unrelated Associated Primarily driven 0% 20% 40% 60% 80% 100% Any issue Main input Transformation Context Other
+> 58% 37% 21% 15% 10% 65% 20% 29% 24% 16%
+
+(b) Evidence fidelity issues  
+
+> DiscoAgent Non-agentic LLM
+
+Figure 3. Expert ratings of DiscoAgent and the non-agentic LLM baseline. (a) Construct relevance per learning context (number of indicators per rating). (b) Share of related indicators with evidence-fidelity concerns, pooled across contexts, with 95% Wilson confidence intervals. Effort Consistency Regularity Control Effort Consistency Regularity Control                     
+
+> 0.52* -0.40* 0.42* 0.21 0.23 0.04 0.35* 0.27* -0.29* 0.29* 0.28* -0.15 0.00 -0.11 0.04 -0.00
+> Linear Algebra Course (n=139)
+> Reflection Depth Reflection Breadth Reflection Depth Reflection Breadth
+> 0.03 0.15 0.33* 0.31*
+> Pensée (n=78)
+> Control of Variables Optimal Conditions Range Control of Variables Optimal Conditions Range
+> 0.61* 0.09 0.41* -0.13 0.30* -0.08 0.14 0.16 0.42*
+> Spectrophotometry Lab (n=151)
+> 1.00
+> 0.75
+> 0.50
+> 0.25
+> 0.00 0.25 0.50 0.75 1.00
+> Pearson's r
+> Expert-crafted indicators Indicators by DiscoAgent
+
+Figure 4. Convergent and discriminant validity of DiscoAgent’s indicators against expert-crafted features. Per context, we correlate the per-learner mean of z-scored DiscoAgent indicators (rows) with that of expert-crafted features (columns). Framed cells show convergent validity; off-diagonal cells show cross-construct confounding. * marks Bonferroni-adjusted p < . 05. most frequent for the LLM and included reliance on keywords, word counts, or tool-provided semantic detectors rather than models for classifying natural-language traces. Context concerns (15%; 24%) reflected inappropriate conditioning, such as computing indicators in the wrong situation or for experimental conditions in which they were not meaningful; their higher rate for the LLM fits with its lack of access to the learning environment beyond the trace sample. Combining “not primarily driven” and any issue, 76% of DiscoAgent’s related indicators showed an issue versus 84% for the LLM. 
+
+Convergence with expert operationalizations. We next assessed whether DiscoAgent’s indicators capture similar information to existing expert-crafted operationalizations in the three contexts for which these were available. Figure 4 shows construct-level correlations between the two sets of indicators. Overall, convergent validity was mixed: DiscoAgent’s indicators significantly correlated with their expert-crafted counterparts for two-thirds of the constructs. In the Spectrophotometry Lab, all three same-construct pairs correlated significantly, though Control of Variables also correlated with the human Range feature ( r = .41), consistent with a main-input concern that the trace filter captures a broader activity signal. In Linear Algebra, only Effort and Regularity converged; Consistency and Control did not, and the expert features themselves were not fully independent of each other. In Pens´ ee, Breadth converged, but Depth did not, and DiscoAgent’s Breadth also correlated with the human Depth feature. Thus, while DiscoAgent often captures information similar to existing human operationalizations, the off-diagonal correlations indicate that several indicators also capture behavior associated with neighboring constructs. 
+
+Computational and predictive utility. Finally, we examined whether the generated indicators are computationally usable and capture information predictive of learning outcomes. Figure 5 compares DiscoAgent with the non-agentic LLM and, where available, expert-crafted indicators and AutoML features. DiscoAgent produced variable indicators across all six contexts, whereas indicators generated by the non-agentic LLM failed the variability criteria in the Glacier Project and Pens´ ee. Predictive performance varied substantially across contexts, with no approach consistently achieving the highest performance. DiscoAgent’s indicators generally contained outcome-relevant information, but did not show a consistent predictive advantage over the non-agentic LLM. The expert features were generally less predictive than DiscoAgent’s and the LLM’s, whose predictiveness they only matched in the Linear Algebra Course. Interestingly, AutoML, despite being unconstrained by theory and using numerous features, likewise did not consistently achieve the highest predictiveness. Additional ablations, removing Stage 1 or restricting DiscoAgent’s UI access, yielded similar results for variability, predictiveness, and convergence with expert-crafted indicators; we report these analyses in the supplement. 
+
+9DiscoAgent Non-agentic LLM AutoML Expert-crafted        
+
+> 050 100
+> Variable indicators (%)  (a) Indicator variability
+> DiscoAgent Non-agentic LLM AutoML Expert-crafted
+> 0.0 0.5
+> Predictiveness (  ) (b) Predictiveness
+> Non-computable
+> Glacier Journalism Project Intro to Coding Lab Linear Algebra Course Pensée PharmaSim Spectrophotometry Lab
+
+Figure 5. (a) Share of computable and variable indicators per approach and context (Wilson 95% CI). (b) Predictiveness of learning outcomes across contexts, measured as 5-fold cross-validated rank-correlation between ridge regression predictions and learning outcomes, where available (Error bars: ±1 SD across folds). 100% 75% 50% 25% 0% 25% 50% 75% 100% Percentage of participants Intention to use Usefulness Transparency Control               
+
+> 10% 10% 70% 10% 20% 70% 10% 10% 20% 60% 10% 10% 30% 20% 40% Strongly disagree Disagree Neutral Agree Strongly agree
+
+Figure 6. Post-session perceptions of DiscoAgent ( n = 10). Diverging stacked bars are centered on the neutral response. 
+
+In summary, DiscoAgent generates computationally usable, theory-related indicators, although expert ratings and conver-gence with human operationalizations reveal remaining validity limitations. 
+
+4.3 RQ3: Expert Perception and Interaction Preferences 
+
+We first examined experts’ perceptions of DiscoAgent’s two stages and then their overall perceptions and collaboration preferences. The pre-survey confirmed the scalability challenge motivating DiscoAgent: Seven experts rated indicator development as very or extremely time-consuming, nine reported that implementations usually or always require adaptation across platforms, and eight expected only some indicators to remain conceptually meaningful across similar learning contexts. 
+
+Perceptions. Experts were generally positive about DiscoAgent after using it (Figure 6): Eight would use the agent in their research, eight expected it to improve their effectiveness at indicator development, and seven found it clear what the agent was doing. Perceived control was more divided, with four experts agreeing that they felt in control, and four disagreeing. Mental effort during the live runs was moderate on average but varied widely ( M = 4.1 out of 9 in both stages, SD = 1.9 pooled). Experts generally found the final artifacts more useful than the live agent process for assessing the agent. The documentation was ranked most useful for spotting mistakes in Stage 1 by five experts, and the indicator descriptions in Stage 2 by eight; the live run ranked lowest in both stages. Six experts would also rely primarily on the indicator descriptions to guide the agent. 
+
+Context understanding. Nine experts agreed with most of the context documentation, with P5 noting that “anyone can [...] look at that document and know exactly what the entire educational or learning platform is all about, what the students were expected to do, the conditions, the constraints and everything.” Four experts also appreciated that the agent cross-checked UI findings against the logs. However, five experts identified factual errors and six noted missing information. Six experts questioned whether the agent captured the context conceptually, particularly the pedagogical goals connecting tasks and scaffolds: “What I don’t see is this [...] overall picture, where we are actually heading” (P4). During live runs, experts also observed interface failures, slow or stuck interactions, and inaccessible audio content. As a result, trust in context understanding remained moderate ( M = 3.0 before vs. 3 .2 after the session). 
+
+Indicator suggestions. Seven experts considered at least some suggested indicators good, while eight criticized specific suggestions. The most common concern was insufficient attention to the situation in which a behavior occurred (five experts), such as experimental condition, task difficulty, or course phase. Three experts also preferred semantic classification of natural-language traces over keyword detection. Trust in the agent’s indicator suggestions remained stable ( M = 3.2 before vs. 3 .1after). Nevertheless, five experts valued the agent for broadening the space of possible indicators; as P5 put it, it could “help us to discover features that we may not think of as humans.” 
+
+Indicator implementation. Implementation received the most positive feedback: Nine experts commented positively on the generated code, and trust in correct implementation increased from M = 3.6 to 4 .2. Six expected the agent to save them time, particularly “in converting a well-specified protocol into a deterministic program for computing features” (P10). However, three noted that correctness can be difficult to verify from reading code alone.              
+
+> 10 Level (added affordance) Understanding the agent (agent →expert) Influencing the agent (expert →agent) Transactional (request →
+> action) Judging the agent by its final artifacts (6); reproducible analysis files such as notebooks (3) Automatic approval of non-critical actions (3) Situational (+ shared state) High-level summaries of findings with details on demand (8); evidence for each claim, e.g., screenshots (8); plain language (5) Asking about and challenging claims (7) Operational (+ shared goal) Visible setup and instructions (10); visible plan and current objective (10); acknowledgment of steering messages (4) Agreeing on a plan before execution (4); pausing, slowing down, or stopping a run (4); rewinding to an earlier agent state (4) Praxical (+ asymmetric adaptation) –Revision after feedback on results (6); editing artifacts from which the agent continues (2); agent asks for input when uncertain (5) Synergistic (+ symmetric adaptation and joint reasoning) Declaring when evidence for a construct is insufficient (1) Co-ideation of constructs and indicators (4); agent challenges the expert’s indicators (1)
+
+Table 2. Expert requirements for working with DiscoAgent across levels of human–AI teaming. Numbers indicate experts (out of 10). 
+
+Suggested improvements for autonomous use. Experts primarily called for richer information sources and stronger validation. Six suggested additional inputs, including research papers, instructional materials, source code, and traces from more learners. They also wanted the agent to validate indicators, for example through edge cases, simulated learners, or inspection of their empirical distributions. Further suggestions included temporally resolved and population-normalized indicators and richer semantic processing. One expert argued that the agent should refuse to implement an indicator when the available data provide insufficient evidence for the construct. 
+
+Preferences for expert–AI teaming. Table 2 maps the requirements that experts expressed onto Cukurova’s levels of teaming, separated by the direction of information flow. Understanding the agent. Experts wanted transparency at the level of goals, findings, and evidence rather than low-level agent actions. At the transactional level, experts generally preferred evaluating the agent through inspectable outputs rather than continuously observing its process. P10 compared this to supervising a master’s student: “I want to be able to discuss what we’re going to do [...] And then I want to get results in a format that I can use to understand what they did.” At the situational level, experts wanted selective rather than exhaustive transparency. Low-level actions were largely considered distracting, whereas high-level findings and the evidence supporting individual claims were important. Experts also wanted to interrogate this evidence when needed. Thus, transparency was less about exposing the complete agent process than about making its conclusions traceable and inspectable. At the operational level, experts needed greater awareness of what the agent had been instructed to do and what it was currently trying to accomplish. All experts sought clarification about the setup and at some point lost track of the agent’s objective, suggesting that shared awareness of the agent’s goals was not sufficiently supported by the current interface. Finally, at the synergistic level, one expert wanted the agent to recognize when evidence was insufficient to operationalize a construct, a requirement for a collaborator that does not defer. 
+
+Influencing the agent. Experts differed in how closely they wanted to steer the agent, but generally favored intervention at meaningful points over continuously monitoring its actions. Some wanted to intervene during execution, whereas others considered following a run too time-consuming. At the transactional level, some experts preferred automatically approving non-critical actions, reducing the need to supervise routine agent behavior. At the operational level, experts wanted control over the agent’s plan and execution. They wanted to agree on a plan before execution and to be able to pause, slow down, rewind, or stop the agent when it went astray. At the praxical level, experts envisioned an iterative workflow rather than one-shot delegation: They wanted to review results, provide feedback, and let the agent revise them, with options to directly edit artifacts from which the agent could continue. The agent should actively involve them in uncertain decisions. As P4 explained, “I would never assume I just set the super perfect mega prompt and then the complete product falls out in perfect form.” Finally, at the synergistic level, experts envisioned co-ideating constructs and indicators. At the same time, five experts warned against overreliance on the agent’s outputs, and three emphasized that conceptual work should remain with humans. 
+
+## 5. Discussion 
+
+We proposed DiscoAgent, an agentic AI framework for context-aware theory operationalization from trace data, and evaluated it quantitatively and qualitatively. DiscoAgent correctly answered 92.6% of expert-curated context questions (RQ1), driven largely by its UI access and outperforming static AI baselines and a non-expert human. However, this understanding does not fully translate into indicator quality (RQ2): Experts judged 86% of DiscoAgent’s indicators as construct-related, yet 76% of these had evidence-fidelity or confounder issues, such as non-optimal trace filtering. Still, the non-agentic LLM, given trace samples but no agentic capabilities, produced fewer indicators primarily driven by their construct (35% vs. 53%) and failed the variability criteria in a third of contexts. While the documentation artifact was not necessary for the agent’s performance (cf. No doc in RQ1), experts found it helpful for inspecting its state (RQ3). They trusted the agent’s implementation most, wanted 
+
+> 11
+
+evidence-linked, iterative control over its conceptual work, and differed in how closely they wanted to follow the agent. The tension between high contextual understanding and problematic indicators can be explained through the ECD model (Mislevy et al., 1999). UI access appears to help understand the learning tasks, but less to determine which traces provide valid evidence of targeted constructs. Our context taxonomy, inspired by prior work (Liu et al., 2025; Lockyer et al., 2013; Nath et al., 2025), may therefore be too narrow for high-quality operationalization. It should extend beyond tasks, scaffolds, and constraints to capture how these aspects manifest in traces and provide evidence for theoretical constructs. The appropriate level of expert involvement depends on the subtask. Our interviews triangulate the findings from RQ1 and RQ2. Although agreeing with most of the agent’s documentation, experts doubted that DiscoAgent captured the overarching pedagogical goal, a conceptual understanding that our factual RQ1 questions did not probe. Beyond an improved context taxonomy, they would like to challenge the agent on the documentation or simply modify this artifact. Their most frequent indicator criticisms—missing conditioning on experimental conditions, tasks, or course phases, and keyword-based rather than semantic transformations—mirrored the evidence-fidelity concerns in RQ2. The agent’s implementation was seen most positively. Through the lens of Cukurova (2026), this suggests that coding can be delegated transactionally, while conceptual work calls for higher levels. Ideating high-quality theory operationalizations requires checkpoints in the agent’s early stages, potentially through co-ideation, a plan mode, and iterative critique of indicator descriptions. Our work also has several limitations . For RQ1, we focused on a subset of contextual information. Learning context is broad (Liu et al., 2025; Nath et al., 2025), and we do not cover aspects such as social context. We considered only a subset of learning theories and DLEs. Since some contexts are documented online, agentic context discovery cannot be fully isolated from LLM knowledge. UI access also allowed browsing other websites, though we never observed this. We assumed logs were available, although their design already encodes contextual knowledge through event selection, naming, and content. Logging was outside our scope, but experts suggested that agents could also support its design. We restricted predictiveness analysis to linear models, consistent with our focus on interpretable indicators with monotonic associations to outcomes. Moreover, due to the cost of agentic runs, we evaluated each approach only once despite GenAI’s nondeterminism. Repeated runs in selected settings suggest that this variability has limited impact on our findings (see supplement), but they do not replace systematic repetition across all contexts and approaches. In RQ2, a single expert rated each context because rating required deep contextual knowledge, which precludes interrater reliability. However, blinded ratings mean that any rater bias affects both configurations alike, and the automated analyses provide rating-independent evidence. The user study used a small convenience sample, and most participants knew the interviewer, potentially introducing social desirability. Participants inspected each representation for only five minutes, and live runs differed from those producing the shown artifacts, so observations were partial. Participants experienced DiscoAgent in a one-shot setting, so their teaming requirements were envisioned rather than tested. Finally, one author coded transcripts, with a second acting as a critical friend. We therefore did not compute intercoder reliability, consistent with reflexive thematic analysis, and participant counts indicate pattern prevalence rather than importance. 
+
+Future work will focus on an extended contextual taxonomy that also addresses explicit links between the task model and the evidence model. The agent should use self-validation methods as suggested by experts. Semantic indicators for dialogue-based environments will cater to the needs of an increasingly conversation-based digital learning landscape. Finally, the collaboration affordances identified in RQ3, such as evidence-linked documentation, plan checkpoints, and editable artifacts, should be implemented alongside richer context information and evaluated for their effects on indicator validity and how experts interact with the agent’s interface. Such collaboration may make context-specific theory operationalization scalable while retaining the expert judgment needed for valid learning analytics. 
+
+## Acknowledgements 
+
+This work was supported by the Jacobs Foundation as part of DEEP (Digital Education for Equity in Primary Schools). We thank Bahar Radmehr, Konstantinos Michos, and April Wang for helpful comments and the study participants for their time. The authors used Claude to assist with writing code and to improve the language of author-drafted text. All AI-assisted code and text were reviewed, verified, and edited by the authors, who take full responsibility for the manuscript’s content. 
+
+## References 
+
+Bakharia, A., Corrin, L., De Barba, P., Kennedy, G., Gaˇ sevi´ c, D., Mulder, R., Williams, D., Dawson, S., & Lockyer, L. (2016). A conceptual framework linking learning design with learning analytics. In LAK’16 (pp. 329–338). https://doi.org/10 .1145/2883851.2883944 Bosch, N. (2021). AutoML feature engineering for student modeling yields high accuracy, but limited interpretability. Journal of EDM , 13 (2), 55–79. https://doi.org/10.5281/ZENODO.5275314 Boulahmel, A., Djelil, F., & Smits, G. (2025). Investigating self-regulated learning measurement based on trace data: A systematic literature review. Technology, Knowledge and Learning , 30 (1), 119–156. https://doi.org/10.1007/s10758-0 25-09816-y 
+
+> 12
+
+Braun, V., & Clarke, V. (2019). Reflecting on reflexive thematic analysis. Qualitative Research in Sport, Exercise and Health ,
+
+11 (4), 589–597. https://doi.org/10.1080/2159676X.2019.1628806 Chen, E., Li, J., Huang, S., Tang, X., Lin, J., Carvalho, P., & Koedinger, K. (2026). AI knows best? The paradox of expertise, AI-reliance, and performance in educational tutoring decision-making tasks. In LAK’26 (pp. 736–743). https://doi.org/1 0.1145/3785022.3785035 Cukurova, M. (2026). What do you mean by human-AI collaboration: Prerequisite functions and the affordances needed to achieve it. https://doi.org/10.48550/arXiv.2606.15509 Davalos, E., Zhang, Y., Srivastava, N., Salas, J. A., McFadden, S., Cho, S.-J., Biswas, G., & Goodwin, A. (2025). LLMs as educational analysts: Transforming multimodal data traces into actionable reading assessment reports. In AIED’25 
+
+(pp. 191–204). https://doi.org/10.1007/978-3-031-98417-4 14 Goldhammer, F., Hahnel, C., Kroehne, U., & Zehner, F. (2021). From byproduct to design factor: On validating the interpretation of process indicators based on log data. L Assess Educ , 9(1), 20. https://doi.org/10.1186/s40536-021-00113-5 Greene, J. A., Moos, D. C., & Azevedo, R. (2011). Self-regulation of learning with computer-based learning environments. 
+
+New Directions for Teaching and Learning , 2011 (126), 107–115. https://doi.org/10.1002/tl.449 Gritz, W., Salih, H., Hoppe, A., & Ewerth, R. (2025). From formulas to figures: How visual elements impact user interactions in educational videos. In AIED’25 (pp. 453–467). https://doi.org/10.1007/978-3-031-98420-4 32 G¨ ures ¸, F. B., Nazaretsky, T., Radmehr, B., Rau, M., & K¨ aser, T. (2025). How instructional sequence and personalized support impact diagnostic strategy learning. In AIED’25 (pp. 422–429). https://doi.org/10.1007/978-3-031-98465-5 53 Joarder, S., & Chatti, M. A. (2026). Human-centred development of indicators for self-service learning analytics: A transparency through exploration approach. J. Learn. Anal. , 13 (1), 163–189. https://doi.org/10.18608/jla.2026.8921 Khalil, M., & Prinsloo, P. (2025). The lack of generalisability in learning analytics research: Why, how does it matter, and where to? In LAK’25 (pp. 170–180). https://doi.org/10.1145/3706468.3706489 Khalil, M., Prinsloo, P., & Slade, S. (2023). The use and application of learning theory in learning analytics: A scoping review. 
+
+Journal of Computing in Higher Education , 35 (3), 573–594. https://doi.org/10.1007/s12528-022-09340-3 Kovanovi´ c, V., Gaˇ sevi´ c, D., Dawson, S., Joksimovi´ c, S., & Baker, R. (2015). Does time-on-task estimation matter? Implications on validity of learning analytics findings. J. Learn. Anal. , 2(3), 81–110. https://doi.org/10.18608/jla.2015.23.6 Larmuseau, C., Vanneste, P., Desmet, P., & Depaepe, F. (2019). Multichannel data for understanding cognitive affordances during complex problem solving. In LAK’19 (pp. 61–70). https://doi.org/10.1145/3303772.3303778 Li, T., Yan, L., Iqbal, S., Srivastava, N., Singh, S., Rakovi´ c, M., Swiecki, Z., Tsai, Y.-S., Gaˇ sevi´ c, D., Fan, Y., & Li, X. (2025). Analytics of self-regulated learning strategies and scaffolding: Associations with learning performance. C&E: AI , 8,100410. https://doi.org/10.1016/j.caeai.2025.100410 Li, Z., Tang, L., Xia, M., Li, X., Chen, N., Gaˇ sevi´ c, D., & Fan, Y. (2026). When LLMs fall short in deductive coding: Model comparisons and human–AI collaboration workflow design. In LAK’26 (pp. 685–696). https://doi.org/10.1145/378502 2.3785130 Liu, N., Bradford, B., Hatchett, J., Diaz, G., Luzi, L., Wang, Z., Mallick, D. B., & Baraniuk, R. (2025). Learning context: A unified framework and roadmap for context-aware AI in education. https://doi.org/10.48550/arXiv.2512.24362 Lockyer, L., Heathcote, E., & Dawson, S. (2013). Informing pedagogical action: Aligning learning analytics with learning design. American Behavioral Scientist , 57 (10), 1439–1459. https://doi.org/10.1177/0002764213479367 Mejia-Domenzain, P., Marras, M., Giang, C., & K¨ aser, T. (2022). Identifying and comparing multi-dimensional student profiles across flipped classrooms. In AIED’22 (pp. 90–102). https://doi.org/10.1007/978-3-031-11644-5 8 Merkt, M., Hoppe, A., Bruns, G., Ewerth, R., & Huff, M. (2022). Pushing the button: Why do learners pause online videos? 
+
+Computers & Education , 176 , 104355. https://doi.org/10.1016/j.compedu.2021.104355 Mislevy, R., Steinberg, L., Breyer, F., Almond, R., & Johnson, L. (1999). A cognitive task analysis with implications for designing simulation-based performance assessment. Computers in Human Behavior , 15 (3-4), 335–374. https : //doi.org/10.1016/S0747-5632(99)00027-8 Nath, D., Fan, Y., Gaˇ sevi´ c, D., & Rajendran, R. (2025). Balancing contextualization and generalization in trace-based measurement of self-regulated learning: A systematic review of theoretically grounded studies. Review of Educational Research . https://doi.org/10.3102/00346543251382238 Neshaei, S. P., Davis, R. L., & K¨ aser, T. (2026). Moving beyond review: Applying language models to planning and translation in reflection. In AIED’26 (pp. 75–90). https://doi.org/10.1007/978-3-032-29763-1 6 Paas, F. G. W. C., Van Merri¨ enboer, J. J. G., & Adam, J. J. (1994). Measurement of cognitive load in instructional research. 
+
+Perceptual and Motor Skills , 79 (1), 419–430. https://doi.org/10.2466/pms.1994.79.1.419 Paredes, W. C., & Chung, K. S. K. (2012). Modelling learning & performance: A social networks perspective. In LAK’12 
+
+(pp. 34–42). https://doi.org/10.1145/2330601.2330617 
+
+> 13
+
+Ramanathan, S., Lim, L.-A., Mottaghi, N. R., & Buckingham Shum, S. (2025). When the prompt becomes the codebook: Grounded prompt engineering (GROPROE) and its application to belonging analytics. In LAK’25 (pp. 713–725). https://doi.org/10.1145/3706468.3706564 Rotelli, D., No¨ el, Y., Lall´ e, S., & Luengo, V. (2026). Automated enrichment of course structure into Moodle logs: The contribution of context-aware structural information to advance learning analytics. In LAK’26 (pp. 598–609). https: //doi.org/10.1145/3785022.3785119 Saint, J., Whitelock-Wainwright, A., Gaˇ sevi´ c, D., & Pardo, A. (2020). Trace-SRL: A framework for analysis of microlevel processes of self-regulated learning from trace data. IEEE TLT , 13 (4), 861–877. https://doi.org/10.1109/TLT.2020.30 27496 Scarlatos, A., Baker, R. S., & Lan, A. (2025). Exploring knowledge tracing in tutor-student dialogues using LLMs. In LAK’25 
+
+(pp. 249–259). https://doi.org/10.1145/3706468.3706501 Sentance, S., Waite, J., & Kallia, M. (2019). Teachers’ experiences of using PRIMM to teach programming in school. In 
+
+Proceedings of SIGCSE ’19 (pp. 476–482). https://doi.org/10.1145/3287324.3287477 Shved, E., Bumbacher, E., Mejia-Domenzain, P., Kapur, M., & K¨ aser, T. (2024). Teaching and measuring multidimensional inquiry skills using interactive simulations. In AIED’24 (pp. 482–496). https://doi.org/10.1007/978-3-031-64302-6 34 Siadaty, M., Gaˇ sevi´ c, D., & Hatala, M. (2016). Trace-based micro-analytic measurement of self-regulated learning processes. J. Learn. Anal. , 3(1), 183–214. https://doi.org/10.18608/jla.2016.31.11 Singh, A., Brooks, C., Wang, X., Li, W., Kim, J., & Wilson, D. (2024). Bridging learnersourcing and AI: Exploring the dynamics of student-AI collaborative feedback generation. In LAK’24 (pp. 742–748). https://doi.org/10.1145/3636555.3636853 Song, Y., Oliveira, E., De Barba, P., Kirley, M., & Thompson, P. (2025). Investigating validity and generalisability in trace-based measurement of self-regulated learning: A multidisciplinary study. In LAK’25 (pp. 339–350). https://doi.org/10.1145 /3706468.3706511 Szymanski, M., Ooge, J., De Croon, R., Vanden Abeele, V., & Verbert, K. (2024). Feedback, control, or explanations? Supporting teachers with steerable distractor-generating AI. In LAK’24 (pp. 690–700). https://doi.org/10.1145/3636555.3636933 Teich, K., Borchers, C., & Rummel, N. (2025). Using log data to analyze the impact of adaptive support on self-regulated learning in adult online education. In EC-TEL’25 (pp. 457–472). https://doi.org/10.1007/978-3-032-03870-8 31 van Alten, D. C. D., Phielix, C., Janssen, J., & Kester, L. (2020). Self-regulated learning support in flipped learning videos enhances learning outcomes. Computers & Education , 158 , 104000. https://doi.org/10.1016/j.compedu.2020.104000 Veeramachaneni, K., O’Reilly, U.-M., & Taylor, C. (2014). Towards feature engineering at scale for data from massive open online courses. https://doi.org/10.48550/arXiv.1407.5238 Wang, S., Mitchell, J., & Piech, C. (2025). AI web agents can effectively guide lesson design and predict student outcomes. In 
+
+AIED’25 (pp. 290–304). https://doi.org/10.1007/978-3-031-98417-4 21 Winne, P. (2020). Construct and consequential validity for learning analytics based on trace data. Computers in Human Behavior ,
+
+112 , 106457. https://doi.org/10.1016/j.chb.2020.106457 Winne, P., & Hadwin, A. (1998). Studying as self-regulated learning. In D. J. Hacker & J. Dunlosky (Eds.), Metacognition in educational theory and practice (pp. 277–304). Xavier, C., Rodrigues, L., Valdo, A., Carvalho, A., Matos, G., Kalinke, L., Vilela, R., Resende, E., Moraes, T., Silva, M., Nobre-Silva, N., Costa, N., Ribeiro, F., Pinheiro, A., Gasevic, D., & Ferreira Mello, R. (2026). From solo graders to assisted annotation: Integrating LLM suggestions into the educational data creation pipeline. In LAK’26 (pp. 96–105). https://doi.org/10.1145/3785022.3785033 Xu, Z., Khatri, V., Dai, Y., Liu, X., Li, S., Zhang, X., & Yu, R. (2026). Enhancing LLM-based data annotation with error decomposition. In LAK’26 (pp. 325–335). https://doi.org/10.1145/3785022.3785070 Yan, L., Echeverria, V., Nieto, G. F., Jin, Y., Swiecki, Z., Zhao, L., Gaˇ sevi´ c, D., & Martinez-Maldonado, R. (2023). Human-AI collaboration in thematic analysis using ChatGPT: A user study and design recommendations. https://doi.org/10.4855 0/arXiv.2311.03999 Yan, L., Martinez-Maldonado, R., & Gaˇ sevi´ c, D. (2024). Generative artificial intelligence in learning analytics: Contextualising opportunities and challenges through the learning analytics cycle. In LAK’24 (pp. 101–111). https://doi.org/10.1145/3 636555.3636856 Yehudai, A., Eden, L., Li, A., Uziel, G., Zhao, Y., Bar-Haim, R., Cohan, A., & Shmueli-Scheuer, M. (2026). A survey on evaluation of LLM-based agents. In Findings of ACL’26 (pp. 26690–26714). https://doi.org/10.18653/v1/2026 .findings-acl.1330 Zambrano, A. F., Wei, Z., Zhang, J., Baker, R. S., Ocumpaugh, J., Barany, A., Liu, X., Ginger, J., Paquette, L., Zhou, Y., & Borchers, C. (2026). Data plus theory equals codebook: Leveraging LLMs for human-AI code-book development. 
+
+Journal of EDM , 18 (1), 25–65. https://doi.org/10.5281/zenodo.18352290

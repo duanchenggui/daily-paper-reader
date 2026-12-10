@@ -1,0 +1,754 @@
+Title: Multi-level Equivalent Parallel Exam Papers Generation via Heterogeneous Graph-based Reinforcement Learning
+
+URL Source: https://arxiv.org/pdf/2612.15129v1
+
+Published Time: Thu, 10 Dec 2026 03:36:22 GMT
+
+Number of Pages: 15
+
+Markdown Content:
+# Multi-level Equivalent Parallel Exam Papers Generation via Heterogeneous Graph-based Reinforcement Learning 
+
+## Zhizezhang Gao a,∗∗ , Jiaqi Liu a,∗∗ , Kaixuan Li a,∗∗ , Mohammed Saqr b, Xia Sun a and Jun Feng a,∗
+
+> a
+
+School of Computer Science, Northwest University, Xi’an, China 
+
+> b
+
+University of Eastern Finland, Joensuu, Finland 
+
+A R T I C L E I N F O 
+
+Keywords :Parallel paper generation Heterogeneous graph Reinforcement learning Multi-level equivalence 
+
+A B S T R A C T 
+
+Parallel paper generation (PPG) aims to automatically produce multiple exam papers that are distinct in content yet equivalent in assessment quality, a task increasingly important in smart education. Existing methods largely rely on metaheuristic optimization or deep knowledge tracing, but they treat students, questions, and knowledge as isolated components and overlook rich inter- and intra-layer interactions. As a result, they struggle to guarantee multi-level equivalence across generated papers. To address this, we propose GRL-EPG, a heterogeneous graph-based reinforcement learning framework that unifies student-question-knowledge modeling and multi-objective exam paper gen-eration (EPG). Specifically, we construct a heterogeneous graph using student-question interactions, question-knowledge mappings, and knowledge texts. A multi-layer graph attention network aggregates cross-layer information, and a reinforcement learning agent jointly optimizes four key objectives when generating exam papers: difficulty, validity, rationality, and discrimination. Building on this framework, we design a PPG algorithm that replaces questions via natural knowledge-linked subsets, enhancing structural parallelism across exam papers. With introduction of reliability, we propose other three new indicators: knowledge distribution entropy, knowledge frequency quotient, and connected components entropy, to provide a comprehensive evaluation framework which assesses equivalence across four levels: group, individual, knowledge, and problem. Extensive experiments on three real-world datasets demonstrate that GRL-EPG achieves state-of-the-art performance while maintaining strong multi-level equivalence. Analysis further reveals how the model balances trade-offs among potentially conflicting exam objectives. Our code and datasets are available at https://github.com/ Gzzz2022/GRL-EPG .
+
+## 1. Introduction 
+
+Online learning systems provide rich resources and in-teractive feedback that support educators and improve stu-dents’ learning experiences [2, 7, 17]. However, scientif-ically sound evaluations remain necessary to verify mas-tery. Exam papers are a primary assessment tool and, when combined with analytics and personalized feedback, support precision teaching in intelligent educational environments [29, 11, 13]. Manually creating high-quality exam papers is time-consuming and requires deep knowledge of curricula, ques-tion banks, and students’ mastery, a burden that grows in large-scale online courses [31]. Exam paper generation (EPG) should also reflect students’ learning progress and teachers’ objectives. Building on EPG, the task of parallel 
+
+paper generation (PPG) needs to design multiple different versions of exam papers which share almost identical as-sessment efficacy while containing nearly distinct sets of questions, ensuring fairness in assessment and mitigates risk of cheating. Thus, the demand for automated EPG and PPG 
+
+> ∗
+
+Corresponding author: fengjun@nwu.edu.cn 
+
+> ∗∗
+
+These authors contribute equally to this work.  
+
+> gaozhizezhang@stumail.nwu.edu.cn
+
+(Z. Gao);  
+
+> 202322935@stumail.nwu.edu.cn
+
+(J. Liu); 202221516@stumail.nwu.edu.cn (K. Li); mohammed.saqr@uef.fi (M. Saqr); raindy@nwu.edu.cn (X. Sun);  
+
+> fengjun@nwu.edu.cn
+
+(J. Feng) 
+
+> ORCID
+
+(s): 0009-0003-8545-0376 (Z. Gao); 0009-0008-4718-5766 (J. Liu); 0009-0004-6101-6011 (K. Li); 0000-0003-0572-641X (X. Sun);  
+
+> 0000-0002-0706-2103
+
+(J. Feng) 
+
+that cater to personalized needs of teachers and students is increasingly growing [18, 3, 14]. Prior EPG work has improved meta-heuristic methods to optimize attributes such as difficulty and discrimination under global sampling framework [19, 8]. Despite progress, such methods rely on expert-labeled question attributes and typically ignore student performance on assembled paper [31]. Recent EPG approaches use deep knowledge tracing (DKT) to model student learning and guide paper genera-tion, often outperforming classical meta-heuristics [31, 30, 24]. However, DKT-based methods usually treat student-question and question-knowledge relations as separate stages, underutilizing prior knowledge graphs and cross-layer in-teractions, and they also commonly rely on manually parti-tioned question subsets to reduce search space [24]. Subsequently, with the advancement of research, the closely related task of parallel paper generation (PPG) has at-tracted attention. Previous studies have primarily employed EPG algorithms to generate multiple papers and evaluated their effectiveness based on overall population-level metrics [30, 24]. Nevertheless, this approach mainly focuses on the equivalence of assessment across student groups, while 
+
+overlooking three other critical levels of equivalence: individual students, knowledge, and problem .To address these gaps, we propose GRL-EPG as shown in Fig. 1, a heterogeneous graph-based reinforcement learn-ing framework that jointly models students, questions, and knowledge and optimizes multiple paper-level objectives. 
+
+First Author et al.: Preprint submitted to Elsevier Page 1 of 15 arXiv:2612.15129v1 [cs.AI] 9 Dec 2026 Generating Multi-level Equivalent Parallel Exam Papers  
+
+> Figure 1: Illustration of our GRL-EPG framework: comprehen-sive structure of students-questions-knowledge heterogeneous graph-based reinforcement learning.
+
+First, we construct the student-question-knowledge hetero-geneous graph by incorporating students’ response records, knowledge-question relations, and textual knowledge based on graph cognitive diagnosis. Then, we design a multi-objective reinforcement learning (RL) agent to harmonize difficulty, validity, rationality, and discrimination. Specifi-cally, difficulty corresponds to test-level difficulty and test targeting in Classical Test Theory (CTT) and Item Response Theory (IRT) [16]; discrimination reflects the ability of a test to differentiate examinees with different proficiency levels, which is a core concept in both CTT and IRT. The validity objective operationalizes content validity by align-ing the knowledge distribution of generated papers with the intended curriculum coverage, as emphasized in classical assessment standards [12]. Finally, rationality captures score distribution targeting, which is closely related to the notion of test information concentration around a target ability level in IRT. Framing these objectives in this way clarifies how the proposed technology serves fundamental assessment princi-ples rather than purely technical optimization goals. Based on this framework, we design a PPG algorithm that uses nat-ural sub-question sets (questions linked to knowledge nodes) to replace items while preserving parallel correlations. Our study aims to investigates following research questions: • RQ1: How does GRL-EPG perform in EPG com-pared with SOTA methods? • RQ2: How does each objective within GRL-EPG contributes to the EPG task? • RQ3: Can GRL-EPG produce parallel papers that maintain equivalence across multiple levels? And our contributions are concluded as follows: • A novel heterogeneous graph-based reinforcement learning framework GRL-EPG is designed to model student-question-knowledge holistically and jointly optimizes four paper objectives: difficulty, validity, rationality, and discrimination. • We propose a novel PPG algorithm, where the ques-tions connected to knowledge nodes and their adjacent nodes in the graph are treated as natural sub-question sets, enabling equivalent question replacement to cre-ate parallel exam papers while maintaining consistent assessment efficacy across different versions. • Based on the definition of parallel papers, with the introduction of reliability, we propose three novel in-dicators: knowledge distribution entropy, knowledge frequency quotient, and connected components en-tropy, to construct a comprehensive evaluation frame-work that assesses equivalence across four hierarchi-cal levels: student group, individual, knowledge, and question. The rest of this paper is organized as follows. Related work is reviewed in Section 2. The problem definitions of EPG and PPG are described in Section 3. Then, we detail the methodology of our GRL-EPG framework in Section 4, in-cluding the construction and iterations of student-question-knowledge heterogeneous graph, exam paper update based on graph and four objectives guided reinforcement learning, and knowledge node-based parallel paper generation algo-rithm. Section 5 presents experimental setup, results, visu-alizations, and in-depth analysis in detail. Finally, Section 6 is conclusions. 
+
+## 2. Related Work 
+
+2.1. Exam Paper Generation 
+
+Researchers have explored various EPG algorithms, which can be categorized into three types: random gener-ation, meta-heuristic algorithms, and recent deep learning-based methods. The first type focuses on randomly selecting questions from a question bank, including random selection [5], random sequencing [19], and shuffling algorithms [1]. While simple and easy to implement and deploy, these methods lack control over exam specifications, such as difficulty. The second type treats exam generation as an optimiza-tion problem, using meta-heuristic algorithms to optimize multi-objective paper construction [8]. This includes lo-cal search algorithms like simulated annealing [33], hy-bridization algorithms like mathematical programming [18], swarm-based algorithms like particle swarm optimization [20], and evolutionary-based algorithms like genetic algo-rithms [8]. Extensive research into improving these algo-rithms, which often suffer from low search efficiency in later stages leading to local optima, has significantly advanced the progress of EPG over the past decade [19]. However, these methods heavily rely on expert-labeled specifications such as difficulty, knowledge coverage, and duration [24]. In fact, these specifications are inherently relative measures, as students at different stages of learning may perceive them differently. Expert labeling is not only prone to bias but also inefficient. To address above issues, the third type splits the task into two stages: the first stage introduces DKT to assess students’   
+
+> First Author et al.: Preprint submitted to Elsevier Page 2 of 15 Generating Multi-level Equivalent Parallel Exam Papers
+
+knowledge mastery based on their response records, while the second stage optimizes the generated paper accord-ing to students’ predicted performance via different genera-tion strategies: GA, dynamic programming [31], generative 
+
+adversarial networks (GAN) [30], and reinforcement learn-ing [24]. These methods replace traditional expert-labeled specifications with neural network-predicted values. Ideally, the quality of an exam paper should be validated by its outcomes-specifically, students’ actual performance. How-ever, in practice, exams cannot be administered to students prior to their official release due to confidentiality con-cerns, which are intended to prevent leaks and cheating [31]. Therefore, simulating students’ current learning progress and knowledge mastery to predict their performance on generated papers serves as an ideal alternative, enabling the incorporation of other exam specifications related to student performance as optimization indicators for paper generation, such as the ideal discrimination and distribution of the exam paper for teachers [30]. 
+
+2.2. Parallel Paper Generation 
+
+A task closely related to EPG is proposed: parallel paper generation (PPG), which involves creating multiple papers with equivalent assessment effectiveness [30, 24]. This is typically applied in large-scale exams to prevent cheating and ensure fairness. Nevertheless, to the best of our knowl-edge, there are only two works consider this task. Wu et al. [30] designed Twin-ExamGAN, which consists of two GAN generator, to generate a pair of parallel papers. Shang et al. [24] used their MOEPG method to directly generate multi similar optimal exam papers. Thus, deep learning-based study in EPG and PPG is still in the early stage, and existing methods only partially model three-layer structure of student-question-knowledge, failing to fully leverage the rich inter-layer interactions and intra-layer structural infor-mation, and depend on manually dividing question subsets to enhance efficiency [24]. Additionally, they only consider overall equivalence of parallel papers for entire student group, which does not necessarily imply equivalence at the individual student, knowledge, or question level. These are motivations of our study. 
+
+2.3. Student Performance Prediction 
+
+Predicting student performance on generated exam pa-per has become a key prerequisite for EPG tasks. Exten-sive research has explored performance prediction from two perspectives: knowledge tracing and cognitive diagnosis [25, 15]. While the former focuses on tracking changes in students’ knowledge states, the latter emphasizes diagnos-ing learning outcomes at a given stage [27, 32, 22]. Both approaches previously have relied on analyzing learning sequences [28]. Recently, researchers have increasingly rec-ognized that graph-based methods, which integrate student-question-knowledge triad into a unified framework [9], can extract richer internal features, capture deeper inter-layer interactions and intra-layer structural relations, and uncover the flow and transfer of information between entities, thereby offering more accurate representation of student ability and performance prediction [9]. Then, it turns out that by linking knowledge across different parts within a subject, ques-tion banks, students’ learning records, and individual ca-pabilities, knowledge graphs effectively organize and inte-grate large-scale educational resources and students infor-mation [4, 35]. This provides a solid foundation for down-stream tasks like student performance prediction. As a result, knowledge graphs and related graph structures play a central role in intelligent education [21]. Thus, generating exam papers based on knowledge graph aligns better with real-world teaching practices, being a more natural choice [29]. 
+
+## 3. Problem Definition 
+
+Suppose there is a set of students participating in a course, a set of knowledge points covered by course content, and a set of questions in the learning system called a question bank, each of them examines one or multiple knowledge points. Each student has own learning records. The com-prehensive specification of exam paper can be expressed as 
+
+ = { 𝑛, 𝑦, 𝑟 1, 𝑟 2, 𝑟 3, 𝑟 4}, where 𝑛 denotes the number of questions in the exam paper, 𝑦 represents the total score of the exam paper, 𝑟 1, 𝑟 2, 𝑟 3 and 𝑟 4 respectively denotes the four predefined attributes: difficulty, validity (knowl-edge coverage), rationality (students’ score distribution), and discrimination (distinguish students with varying levels of proficiency). The question-knowledge matrix of the paper 
+
+ is as follows: 
+
+ =
+
+⎡⎢⎢⎢⎣
+
+𝑞 1(𝑘 1) 𝑞 1(𝑘 2) ⋯ 𝑞 1(𝑘 𝐶 )
+
+𝑞 2(𝑘 1) 𝑞 2(𝑘 2) ⋯ 𝑞 2(𝑘 𝐶 )
+
+⋮ ⋮ ⋱ ⋮
+
+𝑞 𝑛 (𝑘 1) 𝑞 𝑛 (𝑘 2) ⋯ 𝑞 𝑛 (𝑘 𝐶 )
+
+⎤⎥⎥⎥⎦
+
+, (1) where each element is 0 or 1, if 𝑐 -th knowledge is included in 
+
+𝑗 -th question, the value of 𝑞 𝑗 (𝑘 𝑐 ) = 1 , otherwise 𝑞 𝑗 (𝑘 𝑐 ) = 0 .In this field, the goal of EPG task is to select a given number 𝑛 of questions from question bank , generating a exam paper with total score 𝑦 that meets four predefined attributes based on students’ current learning records. The goal of PPG task is to efficiently generate multiple parallel exam papers that not only achieve similar predefined multi-objective optimization in assessment quality but also main-tain hierarchical equivalence across four levels: individual student, students groups, question, and knowledge, where the questions should be not entirely identical. 
+
+## 4. Methodology 
+
+In this section, we will present the each component of our proposed GRL-EPG framework with overall overview shown in Fig. 2. The first component is the construction of student-question-knowledge heterogeneous graph, in-cluding: (1) the initialization graph consisting of student-question interactions based on learning records, question-knowledge relations from Equation. 1, and knowledge re-lations based on automatic knowledge graph construction technology as shown in Fig. 2.(c), (2) graph cognitive diag-nosis consisting of embedding layer, fusion layer, and output   
+
+> First Author et al.: Preprint submitted to Elsevier Page 3 of 15
+
+Generating Multi-level Equivalent Parallel Exam Papers 
+
+Figure 2: The overall overview of GRL-EPG: (a) The model input: knowledge (green), question (yellow), and student (blue); (b) The initialization of student-question-knowledge graph based on learning records, question-knowledge relations, and knowledge relations; (c) Construction of knowledge graph via SentenceTransformers; (d) The embedding layer and fusion layer for iteration via hierarchical attention mechanism; (e) Student-question-knowledge three-layer heterogeneous graph via Graph Cognitive Diagnosis; (f) Reinforcement learning-based exam paper generation framework via multi-objective optimization: difficulty, validity, rationality, and discrimination. 
+
+Table 1 
+
+The notations and descriptions in two components: construc-tion of student-question-knowledge heterogeneous graph, and exam paper update framework. Notations Descriptions 
+
+𝑠 , 𝑆 ,  Individual, trainable matrix, and set of students 
+
+𝑞 , 𝑄 ,  question, trainable matrix, and set of questions 
+
+𝑘 , 𝐾 ,  knowledge, trainable matrix, and set of knowledge 
+
+ Graph 
+
+ Nodes set of Graph 
+
+𝑟 (),  Relation, relation set of Graph 
+
+𝑦 Score on exam paper 
+
+𝐻 Vector representations of heterogeneous graph 
+
+𝑟𝑟 Response results 
+
+𝐹 Score distribution of student sets on exam 
+
+𝑆𝑇 State of exam paper 
+
+𝐴 Actions of replacing a question in paper 
+
+𝑅 𝑡 , 𝑅 Reward value, reward function 
+
+𝜋 ∗ Policy: action selection 
+
+𝑄 𝜋 State-action value function 
+
+𝛾 Discount Factor 
+
+𝑇 Transition of exam paper 
+
+𝑟 1 Difficulty of exam paper 
+
+𝑟 2 Validity of exam paper 
+
+𝑟 3 Rationality of exam paper 
+
+𝑟 4 Discrimination of exam paper 
+
+layer, to jointly learn the relation representations of student-question-knowledge graph and infer students’ performance on questions without answer records (red lines in Fig. 2.(e)). The second component is a paper update framework based on the three-layer heterogeneous graph and four-objective guided reinforcement learning to generate optimal exam paper. The third component is a parallel paper generation algorithm based on the constructed graph. Notations and descriptions in our method are shown in Table. 1. 
+
+4.1. Student-Question-Knowledge Graph 
+
+The foundation of GRL-EPG is to construct the three-layer student-question-knowledge heterogeneous graph. This graph is divided into three parts: student-question interaction graph, question-knowledge relation graph, and knowledge graph. The followings are respective introductions of them. 
+
+4.1.1. Student-Question Interaction Graph 
+
+This graph, consisting of students’ learning response sequences from training data as illustrated in Fig. 2.(a), can be expressed as 𝑠𝑞 = {  ∪  ∶ 𝑟 (𝑠,𝑞 )}. If student 𝑠 𝑖 has a record of answering question 𝑞 𝑗 , the interaction 𝑟 (𝑠 𝑖 ,𝑞 𝑗 ) = 1 .During the initialization of this graph as shown in Fig. 2.(b), the response results (correct or not) are not included. 
+
+4.1.2. Question-Knowledge Relation Graph 
+
+This graph, composed of the relations between questions and knowledge from training data as shown in Fig. 2.(a), can be expressed as 𝑞𝑘 = {  ∪  ∶ 𝑟 (𝑞,𝑘 )}. The initialization of this graph is constructed based on question bank  and cov-ered knowledge set  as shown in Fig. 2.(b). If knowledge 
+
+𝑘 𝑐 is examined in question 𝑞 𝑗 , relation 𝑟 (𝑞 𝑗 ,𝑘 𝑐 ) = 1 . 𝑟 (𝑞,𝑘 ) is the set of all 𝑟 (𝑞 𝑗 ,𝑘 𝑐 ). Each question examines one or multiple knowledge. 
+
+4.1.3. Knowledge Graph 
+
+This graph, consisting of knowledge set , relations between questions and knowledge 𝑞𝑘 , and texts  from training data, can be express as 𝑘 (, (𝑞𝑘 , )).  consti-tutes each knowledge node in this graph 𝑘 . (𝑞𝑘 , ) ={𝑟 (𝑘 𝑖 , 𝑘 𝑗 ) ∶ 0, 1} denotes the set of relations between knowledge nodes. If knowledge 𝑘 𝑖 and 𝑘 𝑗 are considered to be related, 𝑟 (𝑘 𝑖 , 𝑘 𝑗 ) = 1, the mastery on them will influence each other. In this paper, we use undirected graph, i.e bidirectional relations, to simplify the problem: there is 
+
+𝑟 (𝑘 𝑗 , 𝑘 𝑖 ) = 1 if 𝑟 (𝑘 𝑖 , 𝑘 𝑗 ) = 1 .
+
+First Author et al.: Preprint submitted to Elsevier Page 4 of 15 Generating Multi-level Equivalent Parallel Exam Papers 
+
+However, most datasets lack explicit relations among knowledge points. Manual annotation by experts is time-consuming and prone to bias [9]. Current exam paper gen-eration methods have not effectively leveraged the potential of knowledge graphs. To address this, we extract and uti-lize existing information from publicly available datasets: (1) knowledge has not only numerical IDs but also their corresponding textual names, which explicitly describe the underlying concepts. For example, in the ASSISTments0910 dataset, knowledge points include meaningful labels such as 
+
+Percents , Proportion , and Volume Sphere . To compute sim-ilarity between knowledge, we obtain similarity relations; (2) the associations between knowledge and questions come directly from the knowledge-question annotations provided in the datasets, specifying which knowledge each question assesses. When two knowledge appear together in the anno-tation set of the same question, we treat them as having a collaboration relation. Specifically, as shown in Fig. 2.(c), we firstly employ the SentenceTransformer model [6] to get relations from the textual information of knowledge. SentenceTransformer is a pre-trained sentence embedding model based on BERT, which can generate embedding representations for input sentence texts and has shown to outperform on common related tasks [26]. In our framework, we adopt it to gener-ate semantic embeddings 𝐸 𝑘 𝑖 of knowledge 𝑘 𝑖 ’s text, and use Cosine similarity to compute the semantic similarity between different knowledge embeddings. This process is the computation of similarity relation. On the other hand, if knowledge 𝑘 𝑖 and 𝑘 𝑗 are simultaneously examined in the same question 𝑞 , there will be a collaboration relation between them. Thus, we extract co-occurrence information 𝑐𝑜 by iden-tifying knowledge that appear together in the same question based on their association with questions. The union of these two factors determines relations between knowledge, resulting in the relation set of knowledge nodes (𝑞𝑘 , ),
+
+𝑟 (𝑘 𝑖 , 𝑘 𝑗 ) = 𝑓 𝑟 (𝐶𝑜𝑠𝑖𝑛𝑒 (𝐸 𝑘 𝑖 , 𝐸 𝑘 𝑗 ), 𝑐𝑜 (𝑞𝑘 𝑖 , 𝑞𝑘 𝑗 )) , (2) where 𝑓 𝑟 is an indicator function. 
+
+4.1.4. Graph Cognitive Diagnosis 
+
+In this subsection, the graph cognitive diagnosis model based on RCD [9] jointly learn the relation representations of students, questions, and knowledge as shown in Fig. 2.(d), constructing the three-layer heterogeneous graph and infer-ring students’ mastery levels on knowledge and responses results of questions without answer records which are red lines as shown in Fig. 2.(e). 
+
+Embedding Layer: We first encode students, questions, and knowledge with d-dimension embedding matrix, i.e, 
+
+𝑆 ∈ ℝ𝑁 ×𝑑 , 𝑄 ∈ ℝ𝑀 ×𝑑 , 𝐾 ∈ ℝ𝐶 ×𝑑 . Then, for each student 
+
+𝑖 , question 𝑗 , and knowledge 𝑐 , we obtain their representation using one-hot vector, i.e, 𝑥 𝑖 ∈ {0 , 1} 𝑁 , 𝑥 𝑗 ∈ {0 , 1} 𝑀 ,
+
+𝑥 𝑐 ∈ {0 , 1} 𝐶 . Then, embedding layer can be expressed as, 
+
+𝑠 0 
+
+> 𝑖
+
+= 𝑥 𝑇 𝑖 𝑆, 𝑞 0 
+
+> 𝑗
+
+= 𝑥 𝑇 𝑗 𝑄, 𝑘 0 
+
+> 𝑐
+
+= 𝑥 𝑇 𝑐 𝐾. (3) 
+
+Fusion Layer: The core goal of this layer is to unify the modeling of inter-layer interactions and intra-layer structures in the heterogeneous student-question-knowledge graph via iterative multi-layer fusion. Through this process, the em-beddings of all three node types (students, questions, and knowledge) are progressively refined, providing accurate relational features for subsequent score prediction and exam paper generation. The fusion mechanism proceeds in three node-specific sub-processes: Knowledge-node fusion. Each knowledge node integrates three sources of information: (1) its em-bedding from the previous iteration, (2) aggregated re-lational signals from neighboring knowledge nodes, and (3) aggregated signals from associated problems. Node-level attention weights quantify the contribution of each neighboring knowledge and problem node, while graph-level attention weights balance the relative contributions between knowledge and problem aggregations, yielding a refined embedding. Problem-node fusion: each problem node likewise inte-grates (1) its previous embedding, (2) aggregated relational features from linked knowledge concepts, and (3) aggre-gated interaction features from engaged students. Similar to knowledge nodes, node-level and graph-level attention weights jointly regulate the importance of heterogeneous information sources during embedding refinement. Student-node fusion. This process is slightly simpler: each student node integrates its previous embedding with aggregated interaction signals from solved problems. Only node-level attention is required here, because this subgraph involves a single student–problem interaction type. Across all three cases, the key mechanism is the multi-granularity attention design (node-level and graph-level), which dynamically balances signals of different types and different relational strengths, ensuring that the resulting node embeddings faithfully capture the rich structural de-pendencies and multi-type interactions embedded in the heterogeneous graph. More details of fusion layer are in supplementary materials. 
+
+Output Layer: After iterating to obtain the final fused embedding vectors , , and , fully connected networks is used to integrate the knowledge embeddings into student and question embeddings respectively, refining graph structure and establishing the final three-layer heterogeneous graph of student-question-knowledge as illustrated in Fig. 2. (e), i.e, 
+
+𝐻 () 
+
+> 
+
+= 𝜎 (𝑓 𝑠𝑘 ( ⊕ )) , (4) 
+
+𝐻 () 
+
+> 
+
+= 𝜎 (𝑓 𝑞𝑘 ( ⊕ )) , (5) where 𝑓 𝑠𝑘 , 𝑓 𝑞𝑘 denote the fully connected networks. From this relation-aware representation, the response result 𝑟𝑟 𝑖𝑗 of student 𝑖 on question 𝑗 can be inferred by 
+
+𝑟𝑟 𝑖𝑗 = 1
+
+|𝑗 |∑
+
+> 𝑘 ∈𝑗
+
+𝜎 (𝐹 (ℎ(𝑘 ) 
+
+> 𝑖
+
+− ℎ(𝑘 ) 
+
+> 𝑗
+
+)) , (6)   
+
+> First Author et al.: Preprint submitted to Elsevier Page 5 of 15 Generating Multi-level Equivalent Parallel Exam Papers
+
+where ℎ(𝑘 ) 
+
+> 𝑖
+
+∈ 𝐻 () 
+
+> 
+
+, ℎ(𝑘 ) 
+
+> 𝑗
+
+∈ 𝐻 () 
+
+> 
+
+, 𝐹 is the fully connected layers. The training loss function utilizes binary cross en-tropy: 
+
+𝐿𝑜𝑠𝑠 = − ∑
+
+> 𝑖
+
+(𝑢 𝑖 log 𝑟𝑟 𝑖𝑗 + (1 − 𝑢 𝑖 ) log (1 − 𝑟𝑟 𝑖𝑗 )) , (7) where 𝑢 𝑖 is the corresponding ground truth. For the exam paper with 𝑛 questions, the predicted total score of the exam paper for student 𝑖 can be expressed as: 
+
+𝑦 𝑖 =
+
+> 𝑛
+
+∑
+
+> 𝑗 =1
+
+𝑟𝑟 𝑖𝑗 ⋅ 𝑠𝑐 𝑗 , (8) where 𝑠𝑐 𝑗 denotes the score of question 𝑗 .Finally, the exam score of student sets  is {𝑦 1, 𝑦 2, ..., 𝑦 𝑁 },their overall score distribution on this exam paper as 𝐹 𝑝 .
+
+4.2. Exam Paper Update 
+
+In this part, we design a exam paper update framework based on the Rainbow reinforcement learning [10], using a Double Deep Q-Network (DDQN) for parameter updates which consists of online network and target network. The former selects actions based on the current policy, and the latter computes target Q-values for stable reward estimation during training. Thus, the agent selects a sequence of actions across different states of the exam paper to optimize multiple predefined objectives. This process can be formalized as a Markov Decision Process (MDP) which is a tuple <𝑆𝑇 , 𝐴, 𝑅, 𝜋 ∗, 𝛾, 𝑇 >, simulating and analyzing decision-making problems through the interaction of state 𝑆𝑇 , action 
+
+𝐴 , rewards 𝑅 and so on. 
+
+State 𝑆𝑇 : 𝑆𝑇 𝑡 ∈ 𝑆𝑇 denotes the state of present exam paper at step 𝑡 .
+
+Action 𝐴 : 𝐴 𝑡 ∈ 𝐴 denotes the action will be taken at step 𝑡 based on state 𝑆𝑇 𝑡 . Here, action is defined as replacing a question in current exam paper with a non-repeating new question 𝑞 ′ 
+
+> 𝑗
+
+from the question bank based on the question drawing strategy. 
+
+Reward 𝑅 : the defined reward function, 𝑅 𝑡 ∈ 𝑅 denotes the reward value at step 𝑡 . After selecting an action 𝐴 𝑡 , the agent will get the next reward 𝑅 𝑡 +1 .
+
+Policy 𝜋 ∗: action selection, which defines the state-action value function 𝑄 𝜋 (𝑆𝑇 , 𝐴 ). This function denotes the probability distribution over actions for each state. 
+
+Discount Factor 𝛾 : 𝛾 ∈ [0 , 1] , it determines the present value of future rewards, helping control the balance between short-term gains and long-term goals. 
+
+Transition 𝑇 : After replacing 𝑞 𝑗 with a new question 𝑞 ′ 
+
+> 𝑗
+
+,the state of exam paper will update to 𝑆𝑇 𝑡 +1 from 𝑆𝑇 𝑡 .The exam paper generation problem is formulated as a decision-making task within a reinforcement learning (RL) framework, where each question selection corresponds to an action taken by the agent in the environment. The update flow of exam paper is defined as follows: at step 𝑡 , the agent acquires state of current exam paper and utilizes double deep Q-Network to calculate which question should be replaced based on state-action value function. Then, the agent selects a question from the question bank using 𝜖 -greedy and multi-step learning strategy. Thus, exam paper is updated to state 
+
+𝑆𝑇 𝑡 +1 . After simulating students’ performance on the up-dated exam paper, the agent obtain reward 𝑅 𝑡 +1 , and this transition will be stored into the experience memory based on prioritized replay [10], as illustrated in the Fig. 2. (f). The detailed training procedure is structured as follows: – Network initialization. Initialize the experience replay buffer with a predefined capacity (memory size). Ran-domly initialize the parameters 𝜃 of online network and 𝜃 − of target network. – Exam paper initialization. Randomly selecting 𝑛 dis-tinct questions from the question bank non-repetitively generates the initial state of the exam paper, and precompute the reward (aggregate attribute values). – Optimal position selection. At each time step 𝑡 , for every question in the paper, sequentially mask it and compute the reward of the remaining 𝑛 − 1 questions. Then, among the 𝑛 reward values, identify the position 
+
+𝑗 where masking the 𝑗 -th question yields the maxi-mum, and remove this question from current exam. – Question selection. The agent follows the 𝜖 -greedy policy to select substitute question, which is a classic method to balance the exploitation and exploration of reinforcement learning through parameter 𝜖 dy-namically adjusting action selection, i.e., following 
+
+𝜋 ∗(𝑆𝑇 𝑡 ) with 1− 𝜖 , otherwise randomly selection from 
+
+𝐴 with 𝜖 .– Update paper. Add the selected question 𝑞 ′ 
+
+> 𝑗
+
+to the exam paper, updating its state, then put 𝑇 into the experience replay buffer. – Experience replay. The agent employs the experience replay mechanism to randomly sample a mini-batch of transitions from the experience replay buffer, which could mitigate temporal correlations in sequential data and enhances the stability of the learning algorithm by utilizing uncorrelated training samples. – Update target 𝑄 value 𝑄 ′
+
+.– In the training process, stochastic gradient descent is used to minimize mean square error loss. – Update network parameters. To stabilize Q-value es-timation, we implement a delayed update mechanism for the Target Network, which synchronize the Target Network parameter 𝜃 − with the Online Network pa-rameter 𝜃 every 𝑚 steps. More details can be found in supplementary materials. 
+
+Multi-Objective Rewards. Based on the expected goals of teachers when generating exam papers in practical teach-ing scenarios [34, 30], four specific objectives: difficulty, validity, rationality, and discrimination, are employed in this paper to form the reward function.   
+
+> First Author et al.: Preprint submitted to Elsevier Page 6 of 15 Generating Multi-level Equivalent Parallel Exam Papers
+
+• Difficulty: This attribute should align with the level pre-specified by the teacher. However, since the actual difficulty of the exam paper cannot be obtained, we use the average performance of student groups on the exam paper as a substitute. Thus, 𝑟 1 denotes the distance between students’ average score on exam 𝜇 
+
+and desirable difficulty level 𝑑 ,̂𝑜 is the total score, 
+
+𝑟 1 =̂ 𝑜 − | 𝜇 − 𝑑 |̂𝑜 . (9) • Validity: Knowledge coverage, the proportion of each knowledge examined in the exam paper 𝑝 should align with the counterparts in this course  [24]. Thus, 
+
+𝑟 2 measures the similarity between 𝑝 and  using Cosine similarity, i.e, 
+
+𝑟 2 = 𝐶𝑜𝑠𝑖𝑛𝑒 (𝑝 , ) = 
+
+> 𝐶
+
+∑
+
+> 𝑖 =1
+
+𝑣 𝑝 𝑖 ⋅ 𝑣 𝑖 
+
+|| 𝑣 𝑝 𝑖 |||| 𝑣 𝑖 || , (10) where 𝑣 𝑝 𝑖 denotes the proportion of 𝑖 -th knowledge examined in the exam paper, i.e, 
+
+𝑣 𝑝 𝑖 =
+
+∑𝑛 𝑗 =1 𝑞 𝑗 (𝑘 𝑖 )
+
+∑𝐶 𝑖 =1 
+
+∑𝑛 𝑗 =1 𝑞 𝑗 (𝑘 𝑖 ) , (11) and 𝑣 𝑖 denotes the proportion of 𝑖 -th knowledge in the course, their occurrence in the whole question bank is used as a substitute. In experiments, knowledge cover-age is computed under entire question bank to ensure consistent model training and fair algorithmic com-parison. In practical instructional scenarios, teachers can restrict input pool to questions associated with specific chapters, topics, or courses. Under such topic-filtered question bank, it naturally generates exam papers that align with actual teaching intentions and curriculum goals. • Rationality: The overall students’ performance 𝐹 𝑝 
+
+should approximate the distribution 𝐹 pre-specified by teachers. Thus, 𝑟 3 denotes the distance between 𝐹 𝑝 
+
+and 𝐹 using 𝑊 𝑎𝑠𝑠𝑒𝑟𝑠𝑡𝑒𝑖𝑛 distance function [24], i.e, 
+
+𝑟 3 = 𝑊 𝑎𝑠𝑠𝑒𝑟𝑠𝑡𝑒𝑖𝑛 (𝐹 𝑝 , 𝐹 )= 1 − 𝑖𝑛𝑓   
+
+> 𝛾 ∼∏(𝐹 𝑝 ,𝐹 )
+
+𝐸 (𝑥,𝑦 )∼ 𝛾 [|| 𝑥 − 𝑦 || ], (12) where 𝛾 ∼ ∏ (𝐹 𝑝 , 𝐹 ) denotes the set of joint distribu-tion 𝛾 (𝑥, 𝑦 ) whose marginals are respectively 𝐹 𝑝 and 
+
+𝐹 [24]. • Discrimination: This attribute refers to the ability of the exam paper to distinguish between students with varying levels of proficiency [34, 30], i.e, 
+
+𝑟 4 = 𝑃 𝑇 − 𝑃 𝐵 ̂𝑜 , (13) where 𝑃 𝑇 represents the average score of the top 27% of students and 𝑃 𝐵 represents the average score of the bottom 27%, based on their performance on exam paper.  
+
+> Figure 3: Toy examples of sub question bank included in each knowledge point (node) colored in green. Green lines connect-ing two knowledge points indicate a correlation between them. Purple nodes is the questions in sub question bank with purple lines linking them to each knowledge they examine.
+
+Finally, we design a reward function to simultaneously optimize four objectives in exam paper, defined as: 
+
+𝑅 = 𝑟 1 + 𝑟 2 + 𝑟 3 + 𝑟 4. (14) From a measurement perspective, the four reward compo-nents can be viewed as operationalized proxies of well-established assessment constructs. The difficulty reward approximates test-level difficulty and targeting, commonly used in CTT and IRT-based test assembly. The discrimina-tion reward, computed via performance differences between high- and low-performing groups, is conceptually aligned with classical discrimination indices such as the point-biserial correlation. The validity reward reflects content validity by measuring the alignment between the generated paper’s knowledge distribution and the predefined curricu-lum structure. The rationality reward enforces score distribu-tion targeting, which is conceptually related to maximizing test information around an instructor-specified ability range. This interpretation connects the reward design to classical educational measurement principles while retaining compu-tational tractability [16, 24, 12]. 
+
+4.3. Parallel Paper Generation Algorithm 
+
+The parallel paper refers to the design of multiple exam versions with almost identical attributes during a test. While the questions are not exactly the same, multiple examined objectives remain consistent, ensuring that no examinees gain an unfair advantage or disadvantage based on the paper selected. Parallel papers are commonly used in large-scale assessments to prevent cheating and ensure fairness, while maintaining equivalence of exam scores [30, 24]. Unlike previous methods that manually divided the sub-question space using clustering algorithm to generate parallel exam papers [24], our method leverages the student-question-knowledge heterogeneous graph constructed be-fore, which already encompasses a natural sub question bank, i.e, the question sets linked to each knowledge node with its adjacent nodes, as illustrated in the Fig. 3. Green   
+
+> First Author et al.: Preprint submitted to Elsevier Page 7 of 15
+
+Generating Multi-level Equivalent Parallel Exam Papers 
+
+nodes represent different knowledge points defined in the course, with the green lines connecting two knowledge points indicating a correlation between them. This pair of knowledge are considered adjacent ones, such as knowledge 
+
+𝑘 1 and 𝑘 2 connecting with each other. Some knowledge points are not connected to any other knowledge and are considered isolated, like knowledge 𝑘 6 and 𝑘 7. Furthermore, purple nodes denote different questions in the question bank  with purple lines linking them to each knowledge they examine. Among them, some questions assess only a single knowledge point, such as questions 𝑞 1 and 𝑞 2
+
+examining knowledge 𝑘 1, while others connect to multiple knowledge points simultaneously, such as question 𝑞 3 and 
+
+𝑞 4 both connecting with knowledge 𝑘 1 and 𝑘 2, with up to nine knowledge points being examined (among all datasets used in this study), as seen in question 𝑞 5 connecting with knowledge 𝑘 1, 𝑘 2, 𝑘 4, and 𝑘 5.We use this natural sub question bank as the action space in reinforcement learning framework for question sub-stitution, constrained by the four previous indicators and reliability to evaluate equivalence between papers. In fact, to maximize multi-objective equivalence, selecting substitute questions from the same knowledge point or adjacent ones is a natural choice [29]. Specifically, once a question 𝑞 𝑗 is selected for replacement, the algorithm first searches the set of questions linked to the target knowledge examined in 
+
+𝑞 𝑗 and randomly selects a substitute question from this set, followed by equivalence evaluation. If no suitable questions are found, the search expands to the adjacent knowledge’ s question sets to broaden the candidate action space. For example, as shown in Fig. 3, if no alternative questions are found under knowledge node 𝑘 2 that maintain multi-objective equivalence, the candidate action space will ex-pand to include the sub-question sets of knowledge nodes 
+
+𝑘 1 and 𝑘 5, which are adjacent to 𝑘 2. If there are still no suitable questions, this question will be remained, not be replaced. For isolated knowledge node 𝑘 7, its question set contains only one question 𝑞 14 . Thus, if this question is selected in a exam paper, the parallel paper will not replace it to maintain the maximum equivalence on the dimension of knowledge coverage. The specific process of our parallel paper generation method is shown in Algorithm 1. 
+
+## 5. Experiments 
+
+5.1. Datasets 
+
+We used three real-world datasets, ASSISTments0910, Statics2011, Junyi, which are all widely-used educational datasets, to evaluate the effectiveness of GRL-EPG. • ASSISTments0910: a benchmark educational dataset for student modeling from ASSISTments online learn-ing platform for middle school mathematics [25]. • Statics2011: an engineering statics course from Carnegie Mellon University learning platform [25]. • Junyi: a mathematics dataset derived from Junyi plat-form, covering primary to high school [25]. 
+
+Algorithm 1: Parallel Paper Generation 
+
+Input: Exam paper 𝐸 , knowledge graph 𝑘 ,question-knowledge relation graph 𝑞𝑘 
+
+Output: Parallel paper of 𝐸 
+
+n ← total number of questions in 𝐸 , 𝑞 𝑗 ← 𝑗 -th question in 𝐸 
+
+for j in n do 
+
+𝑗 ← knowledge set relating with 𝑞 𝑗 from 𝑞𝑘 
+
+𝑄 (𝑖 ) 
+
+> 𝑗
+
+← question set relating with 𝑖 -th knowledge in 𝑗 
+
+𝑞𝑘 (𝑗 ) = { 𝑄 (1)  
+
+> 𝑗
+
+, 𝑄 (2)  
+
+> 𝑗
+
+, ..., 𝑄 (|𝑗 |) 
+
+> 𝑗
+
+}
+
+ ← ⋂|𝑗 | 
+
+> 𝑖 =1
+
+(𝑄 (𝑖 ) 
+
+> 𝑗
+
+), ′ ← ⋃|𝑗 | 
+
+> 𝑖 =1
+
+(𝑄 (𝑖 ) 
+
+> 𝑗
+
+)
+
+′ 
+
+> 𝑗
+
+← knowledge set relating with 𝑗 from 𝑘 
+
+′′ ← ⋃|𝑗 | 
+
+> 𝑖 =1
+
+(𝑄 (𝑖 )
+
+> ′
+> 𝑗
+
+)
+
+𝜙  = { 𝑞 ∈ , 𝑞 ∉ 𝐸 }
+
+if |𝜙 | > 0 then 
+
+𝑞 ′ 
+
+> 𝑗
+
+← select ( 𝜙 ): randomly select question from 𝜙 
+
+else if |𝜙 ′ | > 0 then 
+
+𝑞 ′ 
+
+> 𝑗
+
+← select ( 𝜙 ′ )
+
+else if |𝜙 ′′ | > 0 then 
+
+𝑞 ′ 
+
+> 𝑗
+
+← select ( 𝜙 ′′ )
+
+else 
+
+𝑞 ′ 
+
+> 𝑗
+
+← 𝑁𝑈 𝐿𝐿 
+
+if 𝑞 ′ 
+
+> 𝑗
+
+not 𝑁𝑈 𝐿𝐿 then 
+
+𝑞 𝑗 ← 𝑞 ′ 
+
+> 𝑗
+
+, replace 𝑞 𝑗 with 𝑞 ′
+
+> 𝑗
+
+Table 2 
+
+The statistics of three datasets. ASSISTments0910 Statics2011 Junyi Students 2627 317 5000 Questions 15161 154 683 Knowledge 116 80 40 Response records 269663 105872 1049003 Response per students 102.65 333.98 209.8 Relations among knowledge 802 774 124 
+
+To ensure sufficient data for modeling each layer, we removed students with fewer than 15 responses, questions answered fewer than 3 times. Additionally, records missing student IDs, question IDs, or knowledge annotations were also excluded. Then, processed datasets was reordered, or-ganized, and mapped to prepare for experiments. Our pre-processing procedures are similar to prior studies [24, 9]. Basic information of three datasets are shown in Table 2. The supplementary materials include detailed examples of relations and graph. 
+
+First Author et al.: Preprint submitted to Elsevier Page 8 of 15 Generating Multi-level Equivalent Parallel Exam Papers 
+
+5.2. Baselines 
+
+GRL-EPG model is compared with six representative baselines: two non-deep learning methods as representatives of random generation algorithms (RS [5]) and meta-heuristic algorithms (MMGA [19]), two hybrid methods integrat-ing deep learning and meta-heuristic algorithms (PDP-EG, PGA-EG [31]), and two deep learning models (ExamGAN [30] and MOEPG[24]). Among the baselines, random gen-eration and meta-heuristic algorithms represent classic rule-based and optimization-based automated methods widely used in educational assessment. The details of them are described as follows: • RS[5]: a representative of random generation algo-rithms using parametric randomization, and the best version are chosen to conduct comparison. • MMGA [19]: a representative of meta-heuristic algo-rithms which has been selected as a classic baseline method [24], improves genetic algorithm by parallel migration strategies with Pareto optimums on multi objectives. • PDP-EG [31]: utilizes DKT model to trace students’ mastery on knowledge, then adopts dynamic program-ming to optimize exam paper. • PGA-EG [31]: combines DKT model and improved genetic algorithm, transforming the problem of EPG into a chromosome coding sequence problem. • ExamGAN [30]: applies DKT to model students’ knowledge states, as input with question bank to a 
+
+generative adversarial networks (GAN) for multi-objective EPG. • MOEPG [24]: uses DKT to track students’ knowl-edge proficiency, then employs reinforcement learn-ing to update exam paper. 
+
+5.3. Implementation Details 
+
+We implement all models in Python 3.8.0 with Pytorch 2.3.0, and conduct all experiments on a Linux server with Intel Core i7-12700 and RTX 4080 GPU devices. During the construction of multi-layer heterogeneous graph, we set learning rate to 0.0001, training epochs to 20, batch size to 128, and hidden layer size to 64. We used the gradi-ent descent algorithm as the optimizer. Following previous work, we randomly select 50 students from each dataset to form a class for 100 times and evaluate their performance on the generated exam papers. Each paper consisted of 100 questions, with a uniform score of 1 point per question. We set question embedding size to 30, exam paper status dimension to 30 ∗ 100 , hidden layer size to 128, batch size to 128, learning rate to 0.01, replay memory size to 2000, n step to 3, discount rate to 0.99, target update to 100, greedy parameter gradually decay from 1 to 0.01 in each train step with 0.001 decay rate. Our code, model details, and processed datasets are available at https://github.com/ Gzzz2022/GRL-EPG .
+
+5.4. Evaluation Indicators 
+
+Four indicators with average are used to evaluate perfor-mance of GRL-EPG and the others on exam paper genera-tion: • Difficulty: desirable difficulty level is that the average score of student groups locates around 70 [34, 31]. The value of difficulty closer to 1 indicates better alignment with the target difficulty level, which is set at 0.7. • Validity: higher validity indicates more closely aligns with required knowledge distribution [24]. • Rationality: higher rationality indicates score distri-bution closer to ideal distribution 𝐹 ∼ 𝑁 (70 , 15 2)
+
+[24]. • Discrimination: A higher discrimination level indi-cates better differentiation between students. Gener-ally, a value greater than 0.39 is considered excellent [34, 30]. When evaluating PPG task, above four indicators assess quality at the overall group level. It also need to evaluate equivalence across parallel papers at individual, knowledge, and question levels with generation efficiency. To address this, we introduce reliability to assess individual-level equiv-alence. Furthermore, based on definition of parallel pa-per and constructed heterogeneous graph, we propose three novel metrics to evaluate equivalence at the knowledge and question levels. Finally, non-repetition and time taken to assess generation efficiency: • Reliability: the consistency of obtained scores across different forms of the same exam should be main-tained, i.e, when students take two parallel papers, their scores should be comparable. Cronbach’s 𝛼 co-efficient is used to assess the consistency of student performance: 
+
+𝛼 = 𝑛 𝑛 − 1 (1 − 
+
+∑𝑛 𝑖 =1 𝜎 2
+
+> 𝑦 𝑖
+
+̂𝜎 2 ), (15) where 𝑛 is number of students, 𝜎 2 
+
+> 𝑦 𝑖
+
+refers to variance of all parallel papers of student 𝑖 ,̂𝜎 2 denotes total vari-ance. Higher reliability indicates better consistency. • Knowledge Distribution Entropy (KDE): The dis-tribution of assessed knowledge across parallel papers is ideally expected to be uniform. Therefore, we pro-pose Knowledge Distribution Entropy to evaluate the consistency of this distribution: 
+
+𝐾𝐷𝐸 = ∑
+
+> 𝑖
+
+∑
+
+> 𝑗
+
+(− 𝑓 (𝑝 𝑗 ) 
+
+> 𝑘 𝑖
+
+log( 𝑓 (𝑝 𝑗 ) 
+
+> 𝑘 𝑖
+
+)) , (16) where 𝑓 (𝑝 𝑗 ) 
+
+> 𝑘 𝑖
+
+is proportion of knowledge 𝑘 𝑖 in paper 𝑝 𝑗 .  
+
+> First Author et al.: Preprint submitted to Elsevier Page 9 of 15
+
+Generating Multi-level Equivalent Parallel Exam Papers 
+
+Table 3 
+
+Experimental results of four evaluation indicators with average of all methods on three datasets. Bold represents the best performance, while the underline represents the performance of the best baseline model. “–” indicates the method is inapplicable for certain indicator on that dataset. Dataset Evaluation RS MMGA PDP-EG PGA-EG ExamGAN MOEPG GRL-EPG 
+
+ASSISTments0910 Difficulty 67.32 ±2.76 70.00 ±0.06 91.92 ±2.00 70.16 ±9.62 88.13 ±2.15 92.23 ±2.19 96.25 ±0.15 *
+
+Validity 83.25 ±2.83 83.52 ±2.84 83.55 ±2.83 92.22 ±3.13 80.29 ±0.88 91.63 ±1.00 98.20 ±0.10 *
+
+Rationality – – 93.49 ±1.86 72.03 ±9.61 89.91 ±2.08 93.40 ±2.10 91.64 ±0.12 
+
+Discrimination – – 33.97 ±3.20 31.04 ±4.62 35.74 ±4.06 41.04 ±3.90 60.21 ±0.24 *
+
+Average – – 75.73 ±1.41 66.36 ±5.09 73.52 ±1.29 79.58 ±1.10 86.57 ±0.04 *
+
+Statics2011 Difficulty 75.70 ±0.90 70.26 ±0.69 84.07 ±2.00 48.49 ±4.03 90.91 ±1.20 99.56 ±0.41 99.61 ±0.09 
+
+Validity 96.41 ±0.99 93.51 ±1.80 92.15 ±2.45 98.06 ±0.50 96.25 ±0.10 82.33 ±0.75 99.26 ±0.08 *
+
+Rationality – – 85.39 ±1.92 50.38 ±4.03 91.72 ±1.11 89.76 ±0.54 93.70 ±0.05 *
+
+Discrimination – – 24.39 ±2.48 11.90 ±3.01 23.86 ±2.23 6.12 ±2.18 18.19 ±0.11 
+
+Average – – 71.50 ±1.16 52.21 ±2.58 75.69 ±0.95 69.44 ±0.53 77.69 ±0.05 *
+
+Junyi Difficulty 66.91 ±2.40 70.01 ±0.08 93.22 ±1.33 72.60 ±0.09 85.87 ±1.07 95.14 ±0.69 98.82 ±0.15 *
+
+Validity 90.54 ±1.82 90.42 ±2.18 93.13 ±2.36 95.78 ±0.17 84.36 ±0.57 95.81 ±0.80 99.47 ±0.04 *
+
+Rationality – – 93.61 ±0.89 74.34 ±0.09 87.08 ±1.01 93.60 ±0.69 97.07 ±0.06 *
+
+Discrimination – – 22.95 ±2.00 20.22 ±0.36 20.27 ±1.94 20.28 ±2.24 39.56 ±0.13 *
+
+Average – – 75.73 ±0.85 65.74 ±0.05 69.40 ±0.71 76.21 ±0.67 83.73 ±0.02 *
+
+* indicates statistical significance over the best baseline, measured by t-test with 𝑝 -value ≤ 0.01. 
+
+• Knowledge Frequency Quotient (KFQ): ideally, for knowledge 𝑘 𝑖 , parallel papers should contain same number of examined questions; therefore, total num-ber 𝑞 𝑘 𝑖 should be divisible by number of parallel pa-pers 𝑛 𝑝 . Therefore, we propose Knowledge Frequency Quotient to evaluate the consistency of assessment frequency across knowledge: 
+
+𝐾𝐹 𝑄 = ∑
+
+> 𝑘 𝑖
+
+𝑚𝑖𝑛 (𝑞 𝑘 𝑖 mod 𝑛 𝑝 , 𝑛 𝑝 −𝑞 𝑘 𝑖 mod 𝑛 𝑝 ), (17) where mod computes the remainder. • Connected Components Entropy (CCE): there are some connected components in knowledge graph, each forming a locally independent subgraph of knowl-edge with internal relations and no external connec-tions. Parallel papers should assess identical number of questions within each connected component. Thus, we propose Connected Component Entropy to evalu-ate this consistency: 
+
+𝐶𝐶𝐸 = ∑
+
+> 𝑔 𝑖 ∈𝑐𝑐
+
+∑
+
+> 𝑝 𝑖 ∈
+
+(− 𝑄 𝑔 𝑖 (𝑝 𝑖 ) log( 𝑄 𝑔 𝑖 (𝑝 𝑖 ))) , (18) where 𝑐𝑐 is the set of connected components in knowledge graph, 𝑔 𝑖 is 𝑖 -th one;  is the set of parallel papers, 𝑝 𝑖 is 𝑖 -th one; 𝑄 𝑔 𝑖 (𝑝 𝑖 ) is the proportion of questions related to 𝑔 𝑖 , which are examined in 𝑝 𝑖 .These metrics are normalized, with higher values indi-cating a closer alignment with the ideal condition. Please note that, only two existing studies took considerations into the PPG task: ExamGAN [30] and MOEPG [24]. Thus, comparative experiments are only conducted among them and GRL-EPG. 
+
+5.5. Results 
+
+5.5.1. Overall Performance Comparison 
+
+For RQ1, Table 3 showed the experimental results of the proposed GRL-EPG on four evaluation indicators of exam paper compared with baselines. The “Average” row demonstrated that our proposed GRL-EPG framework sig-nificantly outperformed all baseline models under the aver-age optimization of the four indicators. Regarding individual indicator, GRL-EPG achieved the best performance in most cases with significant differences (except discrimination on Statics2011, which is without significance), indicating that GRL-EPG offered a comprehensive optimization approach with robust domain-targeted performance guarantees. Fur-thermore, the fluctuations of results on all indicators were the lowest, suggesting most stable performance. These improve-ments stemmed from GRL-EPG’s holistic modeling of the student-question-knowledge relations through the construc-tion of three-layer heterogeneous graph, which fully lever-aged both inter-layer interactions and intra-layer structural information. It was noted that GRL-EPG’s performance on rationality in ASSISTments0910 and discrimination on Statics2011 were not the best. We conducted an in-depth analysis and visualized generated exam paper results, as presented in the supplementary materials. They indicate that non-optimal performance in rationality stems from GRL-EPG’s strong discrimination ability, which more accurately distinguishes high- and low-performing students. This leads to a wider score distribution and, consequently, a lower similarity be-tween the predicted and target distributions, causing some degradation in fitting quality. This finding suggests that GRL-EPG captures richer and more precise information. Additionally, on Statics2011, the non-optimal discrimina-tion performance is mainly due to the small size of question 
+
+First Author et al.: Preprint submitted to Elsevier Page 10 of 15 Generating Multi-level Equivalent Parallel Exam Papers 
+
+Table 4 
+
+Ablation studies of GRL-EPG and its variant methods. w −𝑟 𝑖 means that GRL-EPG only remain 𝑟 𝑖 and remove others. Dataset Model Difficulty Validity Rationality Discrimination Average ASSISTments0910 w−𝑟 1 99.93 ±0.03 82.70 ±2.99 92.46 ±0.41 49.01 ±1.28 81.03 ±0.79 
+
+w−𝑟 2 93.50 ±1.81 98.47 ±0.06 94.37 ±0.95 49.83 ±1.28 74.84 ±0.63 
+
+w−𝑟 3 97.34 ±0.08 65.96 ±2.47 97.83 ±0.05 38.23 ±0.22 76.39 ±0.32 
+
+w−𝑟 4 83.64 ±0.34 70.22 ±1.00 85.42 ±0.32 66.29 ±0.10 84.04 ±0.63 
+
+GRL-EPG 96.25 ±0.15 98.20 ±0.10 91.64 ±0.12 60.21 ±0.24 86.57 ±0.04 
+
+Statics2011 w−𝑟 1 99.63 ±0.07 95.68 ±0.77 93.67 ±0.04 18.16 ±0.12 76.76 ±0.21 
+
+w−𝑟 2 95.61 ±0.68 99.49 ±0.07 91.56 ±0.40 15.89 ±0.33 76.69 ±0.18 
+
+w−𝑟 3 98.18 ±0.01 93.66 ±0.68 94.60 ±0.00 20.31 ±0.01 75.94 ±0.00 
+
+w−𝑟 4 95.21 ±0.00 93.50 ±0.00 94.01 ±0.00 21.06 ±0.00 75.64 ±0.35 
+
+GRL-EPG 99.61 ±0.09 99.26 ±0.08 93.70 ±0.05 18.19 ±0.11 77.69 ±0.05 
+
+Junyi w−𝑟 1 99.98 ±0.01 89.08 ±2.18 96.83 ±0.07 35.33 ±0.58 80.30 ±0.59 
+
+w−𝑟 2 88.35 ±1.40 99.58 ±0.00 90.24 ±1.40 36.93 ±0.88 75.27 ±0.54 
+
+w−𝑟 3 98.14 ±0.05 69.90 ±2.20 98.27 ±0.01 34.77 ±0.19 68.55 ±0.25 
+
+w−𝑟 4 79.05 ±0.28 64.91 ±0.82 80.94 ±0.28 49.31 ±0.11 78.77 ±0.73 
+
+GRL-EPG 98.82 ±0.15 99.47 ±0.04 97.07 ±0.06 39.56 ±0.13 83.73 ±0.02 
+
+bank (154 questions), which limits the range of viable selec-tions aligned with discrimination optimization. Moreover, frequent repeated attempts on the same questions result in more homogeneous student modeling, making it harder to distinguish differences. Notably, while prior methods achieve optimal performance among all baseline models on at most three or two indicators within a single dataset, our GRL-EPG framework consistently attains state-of-the-art results across nearly all indicators on all three datasets. This remarkable performance underscores GRL-EPG’s ability to holistically integrate student-question interactions, question-knowledge relations, and knowledge text semantics, while effectively coordinating the optimization of all four objec-tives (difficulty, validity, rationality, and discrimination). 
+
+5.5.2. Ablation Studies 
+
+For RQ2, to investigate whether GRL-EPG can effec-tively integrate and optimize four distinct and potentially conflicting objectives ( 𝑟 1 difficulty, 𝑟 2 validity, 𝑟 3 rationality, and 𝑟 4 discrimination), and to analyze the impact of each optimization metric on overall performance, we conduct the comprehensive ablation studies of GRL-EPG. Table 4 details the experimental results of all variants. As evident from diagonal entries which are all optimal perfor-mance for individual objectives or the average, GRL-EPG’s ablated variants achieve superior performance on their re-spective isolated objectives but underperform on others. In contrast, the full GRL-EPG framework, while not attaining peak performance on any single objective, achieves the best overall balance across all four objectives (average). This trend holds consistently across all three datasets, these four distinct objectives are beneficial for exam paper generation. Therefore, the GRL-EPG method effectively considers all four objectives simultaneously to find the optimal paper, strongly demonstrating GRL-EPG’s capability to effectively harmonize divergent objectives with potential conflicts and addressing the critical challenge in multi-objective optimiza-tion for automated exam paper generation. Experimental results across three datasets reveal that when models prioritize optimizing the discrimination of papers (denoted as w −𝑟 4), performance on other objec-tives significantly deteriorates, indicating substantial con-flicts between discrimination and other objectives. This phe-nomenon arises probably because high discrimination of-ten necessitates including numerous challenging questions concentrated on complex or niche knowledge points. Con-sequently, many students may fail to get high scores and underperform, where a bimodal or long-tailed score distri-bution emerges (rationality), excessively difficult questions cause the overall exam difficulty to deviate from expected levels, and knowledge coverage (validity) drifts away from core curricular requirements. In fact, overly simplistic papers bring high average scores, reducing score variability and flattening discrimination, and excessively difficult papers bring low average scores, compressing variability and un-dermining discrimination. This underscores necessity of bal-ancing difficulty and discrimination with respect to student ability distributions, question bank, and knowledge graph, a strength of our GRL-EPG’s multi-objective comprehensive framework. Additionally, we observe that when the model prioritizes optimizing validity (w −𝑟 2), performance on rationality ( 𝑟 3)does not decline much compared to other models. Con-versely, when the model focused on optimizing rationality (w −𝑟 3), validity ( 𝑟 2) exhibits a significant decline compared to others. This phenomenon can be attributed to the fol-lowing mechanisms: the high knowledge coverage (valid-ity) ensures that the exam paper comprehensively assesses students’ mastery across diverse knowledge points, thereby students’ varying proficiency levels across different topics naturally leading to a diverse score distribution, which is more likely to approximate the expected normal distribution. 
+
+First Author et al.: Preprint submitted to Elsevier Page 11 of 15 Generating Multi-level Equivalent Parallel Exam Papers  
+
+> Figure 4: Comparisons of three models on runtime, memory, and sample efficiency.
+
+Contrarily, low knowledge coverage often results in papers that emphasize specific topics, students familiar with them achieve high scores, while those unfamiliar perform poorly, probably creating extreme score distributions: a bimodal or skewed distribution. On the other hand, models opti-mizing for rationality may prioritize question-level diver-sity (e.g., selecting those questions with diverse response results, not predominant correctness or incorrectness), rather than ensuring broad knowledge coverage. These findings underscore need for a balanced multi-objective approach to generate exam papers. 
+
+5.5.3. Parallel Paper Performance 
+
+For RQ3, only ExamGAN and MOEPG took PPG task into account, so we compared GRL-EPG with them. Given that the question banks of the Statics2011 and Junyi datasets were relatively small, we conducted experiments on AS-SISTments0910 dataset to generate 20 parallel papers, main-taining consistent with prior research. The learning curves (Loss) of three models were illustrated in supplementary materials. Fig. 4 reports runtime, peak memory, and sample efficiency comparisons among three models. On runtime GRL-EPG requires 373.02s, which is two orders of magni-tude faster than MOEPG (23887.44s) while not much slower than ExamGAN (5.55s). On memory GRL-EPG also has the smallest footprint (348.44) compared with ExamGAN (746.60) and MOEPG (826.55). The lower panel shows sample-efficiency (average of difficulty, validity, rational-ity, and discrimination) as training sample (question bank) percentage varies from 10% to 100%. GRL-EPG attains substantially higher performance at all sample rates, whereas ExamGAN and MOEPG remain near 0.749 and 0.725 re-spectively. This mild variation across sample percentage is likely because even a small subset of the question bank already provides sufficient coverage and redundancy of core knowledge and questions. Taken together, these results show that GRL-EPG provides the best overall balance for practical deployment: it preserves a small memory footprint, avoids the prohibitive runtimes observed in MOEPG, and critically delivers markedly higher and more sample-efficient exam-generation performance than both baselines. In particular, with only 10% of training data GRL-EPG already out-performs the baselines, demonstrating substantially better sample efficiency and more stable gains as more data are added. The results on PPG task were shown in Fig. 5. 
+
+(a) Equivalence on the levels of overall student group and individual: For the first four evaluation indicators with average, parallel papers generated by GRL-EPG demon-strated optimal overall performance. While there was a slight decrease in accuracy regarding difficulty and rationality, they still remained close to the best baseline. GRL-EPG significantly outperformed on validity and discrimination. The error bars, as long as overall distribution of papers in supplementary materials, all illustrated that parallel papers generated by each method showed minimal differences over-all, maintaining consistency. The reliability results indicated that both GRL-EPG and ExamGAN exhibited nearly perfect internal consistency for each individual, reflecting strong equivalence. Notably, while MOEPG performed best on difficulty and rationality from the two group-level indicators, it showed considerable weaknesses in reliability from the student-level indicator compared to GRL-EPG and ExamGAN. It means that when students face parallel papers generated by MOEPG, they may obtain significantly different scores, which actually violate the original intention of PPG task. For ExamGAN, it employed two generators [30], producing only one parallel paper at a time (i.e a single pair). When examining papers across different pairs, the repetition was extremely high due to mode collapse, which is a prevalent challenge in the practical deployment of GAN [23] (with the lowest value at 94.17%, making them nearly identical). This high repetition was a key factor enabling second high reliability (98.06%) and the most rapid generation (100.14s). In conclusion, while MOEPG and ExamGAN demon-strate good performance in specific indicators (MOEPG excels in difficulty and rationality, whereas ExamGAN achieves highest time efficiency), both methods exhibit critical limitations that even contravene the foundational requirements of the PPG task. These inherent shortcomings starkly highlight GRL-EPG’s superiority, as it uniquely harmonizes all four objectives while adhering to the core constraints of the PPG task, especially the equivalence of group and individual levels. 
+
+(b) Equivalence on knowledge level: The results of KDE and KFQ demonstrate superiority of GRL-EPG in maintaining equivalence on knowledge level. As illustrated in Fig. 6, in GRL-EPG, most knowledge frequencies are multiples of 20 (e.g., 20, 40, 60, 80, 160). Due to the presence of questions covering multiple knowledge, some       
+
+> First Author et al.: Preprint submitted to Elsevier Page 12 of 15 Generating Multi-level Equivalent Parallel Exam Papers
+> Figure 5: Experimental results of parallel paper generation. * indicates statistical significance, measured by t-test with 𝑝 -value ≤
+> 0.01.
+> Figure 6: Total frequency of knowledge points examined across all parallel exam papers. The order of knowledge id were reordered from 0 facilitating presentation.
+
+frequency counts deviated from exact multiples of 20. No-tably, the first knowledge showed extremely high frequency in GRL-EPG and MOEPG, likely reflecting its role as a core concept of the course. Meanwhile, ExamGAN and MOEPG examined a wider range of knowledge compared to GRL-EPG, but the examined frequencies exhibited greater fluctuations without clear patterns. Specifically, there were other three knowledge with exceptionally high frequencies in ExamGAN, diverging from focus on the first knowledge, suggesting a potential shift in examined emphasis of Exam-GAN’s generated papers. Additionally, MOEPG exhibited a severe long-tail distribution, indicating a dispersion in knowledge coverage across the generated papers and a lack of consistency. Thus, this highlighted clear advantage of GRL-EPG on the knowledge-level consistency and strong interpretability with clear correspondence between ques-tions across different papers. 
+
+(c) Equivalence on question level: The CCE results show best consistency on examined questions. Fig. 7 presents examples to illustrate differences among parallel papers. The orange nodes and red ones denote questions from two different parallel papers, and the blue nodes denote knowl-edge which are examined in all parallel papers generated by three methods. In GRL-EPG, the number of questions under each knowledge was nearly identical. For few cases where variations existed (such as knowledge 1 or 2), this was due to GRL-EPG expanding the question bank to related knowl-edge during parallel generation. Thus, within the connected component of knowledge 1 and 2, the number of examined questions remained consistent. In contrast, the other two methods exhibited uneven question distributions, with sig-nificant differences in the same connected component. This visualization highlighted GRL-EPG’s superior performance in maintaining question-level equivalence across papers. Fig. 6 and 7 likely contributed to their significantly poorer performance in validity of Fig. 5. 
+
+5.6. Limitations 
+
+This study has some limitations. Firstly, based on the results of Statics2011 in Table 3 and corresponding dis-cussions, GRL-EPG may degenerate on the discrimination of exam paper based on small question bank due to the insufficient student-question-knowledge graph, which make students more likely to be homogeneous and impair the ability to distinguish different students. However, the overall   
+
+> First Author et al.: Preprint submitted to Elsevier Page 13 of 15
+
+Generating Multi-level Equivalent Parallel Exam Papers 
+
+Figure 7: Toy examples of examined questions linking with five specific knowledge points colored blue across two parallel papers colored red and orange. 
+
+performance of GRL-EPG is still outperforming. Address-ing robustness under small item bank conditions, potentially through constraint relaxation or teacher-guided item selec-tion, remains an important direction for future work. Secondly, we just consider the response results of student-question interaction during the process of paper generation, ignoring the potential of situations caused by students’ oversight or guessing. Thirdly, we just focus on four main attributes of exam paper in our methods, in the future studies we will deeply consider the others. Fourthly, the experimental evaluation is primarily con-ducted using historical response and behavior data, without direct involvement of teachers or students in live classroom settings. Consequently, the current results do not capture po-tential instructional factors in authentic educational environ-ments. Future work will further examine practical usability and instructional effectiveness. Finally, an inherent concern of automatically generated papers is the potential introduction or amplification of bi-ases, which may affect educational fairness. Such biases can originate from the underlying question bank (e.g., uneven content coverage or historical performance disparities) or from optimization objectives that unintentionally favor cer-tain learner profiles. In this study, GRL-EPG focuses on measurement-oriented criteria such as difficulty, discrimi-nation, and content validity, but it does not explicitly model demographic or contextual fairness constraints. Therefore, the generated exam papers should be viewed as decision-support artifacts rather than fully autonomous assessment instruments. In practical use, human oversight, particularly by instructors, is essential to review, contextualize, and ap-prove generated assessments. Incorporating fairness-aware constraints and ethical auditing mechanisms into automated test generation remains an important direction for future work. 
+
+## 6. Conclusion 
+
+This paper proposed a general graph-based framework for parallel paper generation. Extensive experiments on mul-tiple real-world datasets clearly demonstrated the superior performance, outperforming existing SOTA methods. It en-sured parallel papers maintained equivalence across the lev-els of question, knowledge, individual, and group. 
+
+## Supplementary Materials 
+
+The mentioned supplementary tables and figures are included in the attachment to manuscript. 
+
+## CRediT authorship contribution statement 
+
+Zhizezhang Gao: Conceptualization of this study, Method-ology, Literature Review, Formal analysis, Software, Figure, Writing – original draft, Writing – review and editing. 
+
+Jiaqi Liu: Conceptualization of this study, Methodology, Software, Figure,Writing – original draft, Writing – review and editing. Kaixuan Li: Conceptualization of this study, Investigation, Methodology, Literature Review, Software, Figure, Writing – original draft, Writing – review and editing. Mohammed Saqr: Writing - review and editing. 
+
+Xia Sun: Conceptualization of this study, Methodology, Writing – review and editing. Jun Feng: Conceptualization of this study, Methodology, Funding acquisition, Project administration, Writing – original draft, Writing – review and editing. 
+
+## References            
+
+> [1] Abd El-Rahman, S., Zolait, A.H., 2019. Automated test paper generation using utility based agent and shuffling algorithm. Inter-national Journal of Web-Based Learning and Teaching Technologies (IJWLTT) 14, 69–83. [2] Ahmed, H.M., Sorour, S.E., 2024. Classification-driven intelligent system for automated evaluation of higher education exam paper quality. Education and Information Technologies 29, 19835–19861. [3] Bang, M.H., Lee, Y.M., 2024. Pilot study on the digitalization of the national qualification exam for korean engineers. Education and Information Technologies 29, 21–50. [4] Chen, X., Jia, S., Xiang, Y., 2020. A review: Knowledge reasoning over knowledge graph. Expert systems with applications 141, 112948. [5] Chim, M., Kale, G., 2019. Automatic question paper generation using parametric randomization. J. Gujarat Res. Soc 21, 444–451. [6] Choi, H., Kim, J., Joe, S., Gwon, Y., 2021. Evaluation of bert and albert sentence embedding performance on downstream nlp tasks, in: 2020 25th International conference on pattern recognition (ICPR), IEEE. pp. 5482–5487.
+
+First Author et al.: Preprint submitted to Elsevier Page 14 of 15 Generating Multi-level Equivalent Parallel Exam Papers 
+
+[7] Felsinger, D., Halloluwa, T., Fonseka, I., 2024. Video based action detection for online exam proctoring in resource-constrained settings. Education and Information Technologies 29, 12077–12091. [8] Gan, X., Wang, S., Ge, Y., Kong, X., 2025. Design and application of an automated exam paper generation system based on genetic algo-rithm, in: 2025 IEEE 12th Joint International Information Technology and Artificial Intelligence Conference (ITAIC), IEEE. pp. 684–689. [9] Gao, W., Liu, Q., Huang, Z., Yin, Y., Bi, H., Wang, M.C., Ma, J., Wang, S., Su, Y., 2021. Rcd: Relation map driven cognitive diag-nosis for intelligent education systems, in: Proceedings of the 44th international ACM SIGIR conference on research and development in information retrieval, pp. 501–510. [10] Hessel, M., Modayil, J., van Hasselt, H., Schaul, T., Ostrovski, G., Dabney, W., Horgan, D., Piot, B., Azar, M., Silver, D., 2018. Rainbow: Combining improvements in deep reinforcement learning. Proceed-ings of the AAAI Conference on Artificial Intelligence 32. [11] Khairy, D., Alharbi, N., Amasha, M.A., Areed, M.F., Alkhalaf, S., Abougalala, R.A., 2024. Prediction of student exam performance us-ing data mining classification algorithms. Education and Information Technologies 29, 21621–21645. [12] Kubiszyn, T., Borich, G.D., 2024. Educational testing and measure-ment. John Wiley & Sons. [13] Li, M., Tong, J., Huang, Y., Ding, Y., Qian, H., Zhou, A., 2025a. Level computerized adaptive testing for high-stakes examination via multi-objective optimization, in: Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining V. 2, pp. 1435–1446. [14] Li, Q., Chan, K.K., 2024. Test takers’ attitudes of using exam-oriented mobile application as a tool to adapt in a high-stakes speaking test. Education and Information Technologies 29, 219–237. [15] Li, X., Luo, F., Ouyang, J., Pino, L.R., Li, W., Ding, W., Gu, C., 2025b. A novel deep knowledge tracing model with problem complexity and state stability. International Journal of Artificial Intelligence in Education , 1–24. [16] Lord, F.M., Novick, M.R., 2008. Statistical theories of mental test scores. IAP. [17] Lu, Y., Wang, D., Chen, P., Meng, Q., Yu, S., 2023. Interpreting deep learning models for knowledge tracing. International Journal of Artificial Intelligence in Education 33, 519–542. [18] Nguyen, M.L., Hui, S.C., Fong, A.C., 2012. Large-scale multi-objective static test generation for web-based testing with integer programming. IEEE Transactions on Learning Technologies 6, 46– 59. [19] Nguyen, T., Bui, T., Fujita, H., Hong, T.P., Loc, H.D., Snasel, V., Vo, B., 2021. Multiple-objective optimization applied in extracting multiple-choice tests. Engineering Applications of Artificial Intelli-gence 105, 104439. [20] Nguyen, T., Bui, T., Vo, B., 2019. Multi-swarm single-objective particle swarm optimization to extract multiple-choice tests. Vietnam Journal of Computer Science 6, 147–161. [21] Peng, C., Xia, F., Naseriparsa, M., Osborne, F., 2023. Knowledge graphs: Opportunities and challenges. Artificial Intelligence Review 56, 13071–13102. [22] Pradeesh, N., Gopakumar, G., Pathinarupothi, R.K., Krishnamoorthy, S., 2026. Outcome-based knowledge tracing with affinity mapping and memory augmented outcome impact. International Journal of Artificial Intelligence in Education , 100006. [23] Saxena, D., Cao, J., 2021. Generative adversarial networks (gans) challenges, solutions, and future directions. ACM Computing Surveys (CSUR) 54, 1–42. [24] Shang, Y., Luo, X., Wang, L., Peng, H., Zhang, X., Ren, Y., Liang, K., 2023. Reinforcement learning guided multi-objective exam paper generation, in: Proceedings of the 2023 SIAM International Conference on Data Mining (SDM), SIAM. pp. 829–837. [25] Shen, S., Liu, Q., Huang, Z., Zheng, Y., Yin, M., Wang, M., Chen, E., 2024. A survey of knowledge tracing: Models, variants, and applications. IEEE Transactions on Learning Technologies . [26] Su, Z., Wang, D., Miao, C., Cui, L., 2023. Multi-aspect explainable inductive relation prediction by sentence transformer, in: Proceedings of the AAAI Conference on Artificial Intelligence, pp. 6533–6540. [27] Sun, X., Li, B., Sutcliffe, R., Gao, Z., Kang, W., Feng, J., 2023. Wse-mf: A weighting-based student exercise matrix factorization model. Pattern Recognition 138, 109285. [28] Sun, X., Zhang, K., Liu, Q., Shen, S., Wang, F., Guo, Y., Chen, E., 2025. Daskt: A dynamic affect simulation method for knowledge tracing. IEEE Transactions on Knowledge and Data Engineering . [29] Tomasevic, N., Gvozdenovic, N., Vranes, S., 2020. An overview and comparison of supervised data mining techniques for student exam performance prediction. Computers & education 143, 103676. [30] Wu, Z., Deng, K., Qiu, J., Tang, Y., 2022. Examgan and twin-examgan for exam script generation. IEEE Transactions on Knowledge and Data Engineering 35, 11354–11367. [31] Wu, Z., He, T., Mao, C., Huang, C., 2020. Exam paper generation based on performance prediction of student group. Information Sciences 532, 72–90. [32] Xu, L., Wang, Z., Zhang, S., Yuan, X., Wang, M., Chen, E., 2024. Modeling student performance using feature crosses information for knowledge tracing. IEEE Transactions on Learning Technologies 17, 1364–1377. [33] Yang, J., 2015. Design on generating test paper based on simulated annealing algorithm, in: 2nd International Conference on Civil, Ma-terials and Environmental Sciences, Atlantis Press. pp. 689–693. [34] Yuan, W., Deng, C., Zhu, H., Li, J., et al., 2013. The statistical analysis and evaluation of examination results of materials research methods course. Creative Education 3. [35] Zhu, J., Ma, X., Huang, C., 2023. Stable knowledge tracing using causal inference. IEEE Transactions on Learning Technologies 17, 124–134. 
+
+First Author et al.: Preprint submitted to Elsevier Page 15 of 15

@@ -1,0 +1,94 @@
+Title: Behavior-Informed Student Modeling in Programming Practice
+
+URL Source: https://arxiv.org/pdf/2612.12297v1
+
+Published Time: Wed, 09 Dec 2026 01:52:09 GMT
+
+Number of Pages: 2
+
+Markdown Content:
+# Behavior-Informed Student Modeling in Programming Practice 
+
+## Griffin Pitts 
+
+wgpitts@ncsu.edu North Carolina State University Raleigh, North Carolina, USA 
+
+## Arjun Mamidala 
+
+amamida@ncsu.edu North Carolina State University Raleigh, North Carolina, USA 
+
+## Aum Pandya 
+
+apandya4@ncsu.edu North Carolina State University Raleigh, North Carolina, USA 
+
+## Bita Akram 
+
+bakram@ncsu.edu North Carolina State University Raleigh, North Carolina, USA 
+
+Abstract 
+
+Knowledge tracing typically models student learning from sequences of problems and correctness outcomes. In programming practice, these interaction sequences can be supplemented with behavioral information such as submission timing and compile errors. We investigate whether incorporating behavioral information can im-prove Deep Knowledge Tracing (DKT) models. We compare two representations of programming behavior: Attempt-Level Signals ,which summarize students’ progress on the current problem and recent activity, and Sequential Behavior Patterns , which capture recurring within-problem behaviors across multiple submissions. Using data from 912 CS1 students across two semesters, we eval-uate how each representation affects DKT performance. Attempt-Level Signals produced the largest improvement in next-attempt prediction and generalized across semesters. Sequential Behavior Patterns produced smaller overall gains but were more informative for predicting students’ first compilable problem submission, while Attempt-Level Signals were more useful for subsequent submis-sions. These findings suggest that behavioral representations are useful at distinct points in students’ problem-solving, motivating further study of behavioral signals for modeling and support. 
+
+ACM Reference Format: 
+
+Griffin Pitts, Arjun Mamidala, Aum Pandya, and Bita Akram. 2027. Behavior-Informed Student Modeling in Programming Practice. In Proceedings of the 58th ACM Technical Symposium on Computer Science Education V.2 (SIGCSE TS 2027), February 17–20, 2027, Sacramento, CA, USA. ACM, New York, NY, USA, 2 pages. https://doi.org/10.1145/3857223.3863170 
+
+1 Introduction 
+
+Knowledge tracing (KT) models students’ knowledge over time to predict future performance and support adaptive decisions such as problem selection and targeted help [5]. These predictions de-pend in part on the evidence available about the student’s learning process. Prior work outside programming has extended KT with be-havioral information such as response time, repeated attempts, and hint use, showing that behavioral signals can improve prediction and provide additional evidence about student learning [6]. 
+
+> This work is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License.
+> SIGCSE TS 2027, February 17–20, 2027, Sacramento, CA, USA
+> © 2027 Copyright held by the owner/author(s). ACM ISBN 979-8-4007-3076-4/2027/02 https://doi.org/10.1145/3857223.3863170
+
+Programming environments provide a set of behavioral signals through students’ repeated submissions, compilation errors, tim-ing, and code revisions. These traces can describe both a student’s immediate state, such as recent errors or progress on the current problem, and behaviors that unfold across a sequence of attempts. Prior work has incorporated information beyond binary correctness into programming KT (e.g. [3]) and used sequential pattern mining to identify recurring behaviors in interaction traces [4]. These lines of work motivate examining how different representations of pro-gramming behavior contribute to KT prediction and whether their contributions vary across points in students’ submission sequences. We define two behavioral representations: Attempt-Level Signals (A-LS), which summarize students’ progress on the current prob-lem and recent activity, and Sequential Behavior Patterns (SBP), which capture recurring behavior across submissions. Using Deep Knowledge Tracing (DKT), we evaluate their effects on KT perfor-mance and cross-semester transfer (RQ1), then examine how their contributions differ for first versus subsequent submissions (RQ2). 
+
+2 Methodology 2.1 Dataset 
+
+We use a public dataset collected from the CodeWorkout plat-form [2]. The dataset contains 195 ,205 submissions from 919 stu-dents completing auto-graded Java exercises across the Spring and Fall 2019 semesters. All submissions, including those with compila-tion errors, were used to derive the behavioral features described in Section 2.2. DKT prediction targets were restricted to compil-able submissions, as in [3]. After filtering for students with at least two compilable submissions, the analytic sample included 912 (406 Spring; 506 Fall) students and 116 ,030 prediction targets. 
+
+2.2 Evaluation 
+
+Deep Knowledge Tracing (DKT). DKT predicts correctness on the next compilable submission from sequences of attempted problems and binary correctness outcomes. We use a single-layer LSTM with 512 hidden units and 0.1 dropout. 1 To incorporate behavioral infor-mation, we concatenate the behavioral features with the standard DKT input at each step: ˜𝑥 𝑡 = [𝑥 𝐷𝐾𝑇 𝑡 ∥ 𝑥 𝑏𝑒ℎ𝑎𝑣𝑖𝑜𝑟 𝑡 ], 
+
+> 1Models used Adam (lr = 0.003, batch = 64) with early stopping on validation AUC (patience = 4). arXiv:2612.12297v1 [cs.AI] 8 Dec 2026 SIGCSE TS 2027, February 17–20, 2027, Sacramento, CA, USA Griffin Pitts et al.
+
+where 𝑥 𝑏𝑒ℎ𝑎𝑣𝑖𝑜𝑟 𝑡 contains the behavioral features for that at-tempt. The model architecture and prediction procedure remain unchanged across conditions. 
+
+Attempt-Level Signals (A-LS). A-LS characterize the student’s pro-gramming state at each submission using seven features: time since the previous submission, recent and total compile errors, fraction of unit tests passed, attempts on the current problem, code line edits, and compile errors on the previous problem. These features capture current and recent activity, use only information available by the current attempt, and are retained as separate inputs to DKT. 
+
+Sequential Behavior Patterns (SBP). SBP capture recurring within-problem behavior across all attempts characterized by outcome, time between attempts, code changes, and changes in test perfor-mance. We use SPAM [1] to mine recurring patterns spanning up to four attempts, following prior work [4]. Patterns required 5% sup-port, with up to 50 retained per training split. For example, (C-Err, ReSub<30s) represents a compile error followed by a resubmission within 30 seconds. Mining was performed independently within each training split, and each submission was represented by binary indicators of patterns observed on the current problem. 
+
+Cross-Validation and Transfer. We used student-disjoint five-fold cross-validation, stratified by semester, with approximately 70/10/20% of students used for training/validation/testing. Cross-validation was repeated with two seeded partitions (seeds: 0 and 42); pre-dictions for each held-out target were averaged across repetitions before computing AUC over all out-of-fold predictions. We also evaluated Spring →Fall and Fall →Spring transfer, with the test se-mester excluded from training, early stopping, and pattern mining. Model differences were evaluated using paired student-level boot-strap tests with 2,000 resamples and 95% confidence intervals. 
+
+3 Results 
+
+RQ1: Behavioral Signals and DKT Prediction. A-LS produced the largest improvement over baseline DKT across semesters and gen-eralized in both transfer directions (see Table 1). SBP produced a smaller gain in cross-validation, while the combined model im-proved over the baseline but remained 0.28 AUC points below inclusion of A-LS alone [0.18, 0.38] ( 𝑝 < .05). 
+
+Table 1: AUC (%) across evaluation settings. Model Across Semesters Spring →Fall Fall →Spring 
+
+DKT 82.14 80.46 82.60 + SBP 82.29 ∗ 80.48 82.76 ∗
+
++ A-LS 83.51 ∗ 81.34 ∗ 83.72 ∗
+
++ SBP + A-LS 83.23 ∗ 81.29 ∗ 83.45 ∗   
+
+> ∗𝑝 <.05 versus DKT baseline.
+
+RQ2: How Do Their Contributions Differ Across Prediction Contexts? 
+
+We separated predictions based on whether DKT was predicting a student’s first compilable submission on a problem or a later submission to the same problem (see Table 2). On first submissions, SBP outperformed A-LS by 0.27 AUC points [0.12, 0.43] ( 𝑝 < .05), and adding SBP to A-LS improved prediction by 0.40 points [0.26, 0.54] ( 𝑝 < .05). For subsequent submissions, A-LS outperformed SBP by 2.70 points [2.43, 2.96] ( 𝑝 < .05), while adding SBP reduced performance by 0.76 points [0.55, 0.95] ( 𝑝 < .05). 
+
+Table 2: AUC (%) by DKT prediction target in cross-validation. Model First Submission Subsequent Submission 
+
+(𝑁 = 39 ,129) (𝑁 = 76 ,901) DKT 83.11 75.26 + SBP 83.72 ∗ 75.44 + A-LS 83.44 ∗ 78.14 ∗
+
++ SBP + A-LS 83.84 ∗ 77.39 ∗   
+
+> ∗𝑝 <.05 versus DKT baseline.
+
+4 Discussion & Future Work 
+
+Our findings show that behavioral information can improve pro-gramming knowledge tracing, but the gains depend on how behav-ior is represented and when prediction occurs. A-LS produced the largest overall gains and was most effective for subsequent submis-sions, while SBP contributed more to predicting a student’s first compilable submission on a problem. This suggests that different behavioral representations may be informative at different points in students’ submission sequences. Before a student produces a compilable solution, the model has limited evidence about progress on the current problem, which may make recurring behavioral history more informative. Once the student is revising a solution, code changes and compile errors may more directly indicate their state. The lower combined-model performance on subsequent sub-missions also suggests that behavioral information needs to be incorporated selectively to avoid redundant or noisy information. Future work could identify which behavioral signals account for specific model gains, which warrant more detailed logging, and whether their contributions generalize across programming contexts. This also opens questions about behavioral evidence in interactions with AI tools or peers, where help-seeking and dialogue may provide additional information about learning. Another next step is to develop KT models that adapt how behavioral information is incorporated as students progress through programming tasks. 
+
+References
