@@ -1,0 +1,665 @@
+Title: Beyond Closed Vocabularies:A Benchmark for Continual Knowledge Tracing
+
+URL Source: https://arxiv.org/pdf/2612.14457v1
+
+Published Time: Thu, 10 Dec 2026 02:20:33 GMT
+
+Number of Pages: 17
+
+Markdown Content:
+# Beyond Closed Vocabularies: A Benchmark for Continual Knowledge Tracing 
+
+# Chaofan Pan 1, Yifei Wen 2, Xiangkun Wang 1, Xuemei Cao 1, Xin Yang 1*
+
+> 1
+
+Southwestern University of Finance and Economics 2Sichuan University, China pan.chaofan@foxmail.com, backywen@163.com, xiangkunwang18@gmail.com, caoxuemei.qpz@gmail.com, yangxin@swufe.edu.cn 
+
+## Abstract 
+
+Knowledge tracing estimates learner knowledge from educational interaction sequences. Online platforms continually introduce new exercises, yet standard benchmarks rarely specify when an exercise identity becomes directly addressable as interactions unfold over time. Under the same chronological split, constructing a global item index in advance versus expanding the vocabulary strictly through training history alters which identities are exposed at every evalua-tion boundary. In this paper, we formalize this distinction through a dynamic item-incremental benchmark that expands the visible item vocabulary exclusively through permitted training history and audits old, newly visible, and unseen target items at each task bound-ary. Controlled comparisons that hold item inputs, model capacity, and training schedules fixed show near-zero aggregate differences between global and shared Out-Of-Vocabulary (OOV) policies, es-tablishing that item-identity visibility is a protocol contract that must be declared explicitly rather than inferred from aggregate score gaps. Under this strict boundary-visible protocol, sequential fine-tuning leaves a cumulative-support gap relative to retraining on all permitted historical data. We examine Student-State Trajec-tory Distillation (STTD), which matches recurrent hidden states across valid timesteps on historical probe sequences, to test whether preserving state trajectories recovers this support. Across matched five-seed boundary evaluations, STTD shows strong stream and scoring-unit dependence: it improves ranking on the multi-skill ex-panded Assist2009 stream, yields no confirmed gain on Assist2012, and reverses sign on Assist2009 under single-row item-log dedupli-cation. Mechanism diagnostics further show that reducing hidden-state drift does not guarantee improved historical prediction. To-gether, the protocol, matched controls, and diagnostic boundaries provide an auditable foundation for studying continual knowledge tracing under expanding item spaces. 
+
+## Keywords 
+
+knowledge tracing, continual learning, dynamic vocabulary, tem-poral evaluation, knowledge distillation 
+
+## 1 Introduction 
+
+Knowledge tracing (KT) estimates the evolving knowledge state of a learner from a sequence of educational interactions [8, 14, 23, 30]. These estimates guide response prediction, practice recommenda-tion, and instructional intervention. Most benchmarks assume that the exercise catalog is fixed before training begins [1, 19, 25, 31], yet online learning platforms continually author and release new exercises [7]. A deployed model must therefore update learner state estimates while the item space itself grows over time. A chronological data split alone does not specify how this grow-ing item space is handled. Consider a new exercise that first ap-pears on a platform during the second quarter of a school year. A benchmark can withhold all second-quarter interactions from first-quarter training while still building a single item index from the full-year log. Under that closed-vocabulary index, the new exercise already occupies a distinct, stable input code before any training interaction ever mentions it. Under a stricter deployment rule, the identity of that exercise remains unaddressable until it enters the training history, and every earlier occurrence falls back to a shared unknown code. Prior benchmark analyses confirm that preprocess-ing and protocol choices materially change reported conclusions [3, 19]. Evaluating continual knowledge tracing therefore requires specifying two independent protocol axes: when an interaction occurs in time and when its item identity becomes separately ad-dressable. In this paper, we formalize this distinction through a dynamic item-incremental benchmark (Figure 1). Here, a protocol specifies four joint rules: chronological task partitioning, task-dependent vocabulary mapping, permitted historical data access, and visibility-stratified evaluation. In our strict protocol, the visible item vocabu-lary grows exclusively through permitted training history, while validation and test interactions cannot introduce trainable iden-tities. At every task boundary, each scored target is audited as old, newly visible, or unseen. To separate identity visibility from representation capacity, we compare global and strict policies un-der matched item-level models and further vary how unavailable items are encoded at fixed capacity. Across both Assist2009 and Assist2012, these matched controls yield near-zero aggregate differ-ences. This result establishes a sharp methodological conclusion: identity visibility must be declared as an explicit evaluation contract because aggregate accuracy alone cannot reveal whether unseen items were silently absorbed into a global index. Closest prior work studies cold-start or incremental adaptation after new items arrive [12, 15, 36, 37], whereas we isolate the earlier protocol question of when identities first become addressable and how boundary evaluation slices should be audited. Fixing the visibility contract exposes a second question: how much historical predictive support is lost when a model updates se-quentially rather than retraining on all permitted past interactions? We refer to the boundary-visible AUC difference between cumula-tive retraining and sequential fine-tuning as the cumulative-support gap . Continual learning methods mitigate forgetting through pa-rameter regularization, experience replay, and distillation [16–18, 26, 35], yet classification benchmarks evaluate isolated inputs rather 
+
+> 1arXiv:2612.14457v1 [cs.AI] 9 Dec 2026 Chaofan Pan 1, Yifei Wen 2, Xiangkun Wang 1, Xuemei Cao 1, Xin Yang 1*
+
+than sequence-conditioned learner trajectories. In recurrent knowl-edge tracing, updating parameters on recent interactions can alter how past responses map to intermediate hidden states. We investigate whether preserving recurrent hidden-state tra-jectories recovers this historical support. Student-State Trajectory Distillation (STTD) freezes the model from the previous task as a teacher and matches student and teacher hidden states across valid non-padding timesteps on historical probe sequences [5, 13, 18, 28]. Rather than presenting STTD as a universal gain across datasets, our matched boundary-visible experiments and diagnostic audits characterize where trajectory matching helps and where it breaks down. On the standard multi-skill expanded Assist2009 stream, per-timestep trajectory matching outperforms sequential fine-tuning, output-logit distillation, and matched historical-label supervision, and can be implemented without online teacher passes via boundary hidden-state caching. On Assist2012, however, the paired boundary-visible gain is indistinguishable from zero, and reducing hidden-state drift does not improve historical prediction loss. Furthermore, a scoring-unit audit on Assist2009 reveals that deduplicating multi-skill expanded rows to one test target per item log reverses the positive difference. This work makes three contributions: 
+
+• We define an auditable dynamic item-incremental KT bench-mark that separates temporal interaction availability from item-identity visibility, enforcing split-before-sequencing construction, causal within-test evaluation, and boundary-level old, new, and unseen reporting. 
+
+• We evaluate global versus strict vocabulary policies and unavailable-item encodings under matched item-level ca-pacity, showing near-zero aggregate differences on both Assist2009 and Assist2012 and establishing identity visi-bility as a declarative measurement contract rather than a single-factor explanation for large endpoint gaps. 
+
+• We formulate and empirically bound STTD under matched boundary evaluations, objective controls, cached-target alternatives, hidden-drift diagnostics, and a scoring-unit deduplication audit, demonstrating both the exact condi-tions under which trajectory preservation helps and the empirical limits of hidden-state regularization in continual KT. 
+
+## 2 Related Work 
+
+Knowledge tracing estimates the latent knowledge state of a learner from a temporally ordered sequence of interactions. Early approaches modeled learning through probabilistic state transitions and in-terpretable performance features [8, 14, 23, 30]. Deep Knowledge Tracing [25] introduced recurrent neural networks to capture se-quential dependencies across interactions, establishing the hidden state as a central representation of evolving student knowledge. Sub-sequent studies [10, 21, 22, 32, 38–40, 42] developed memory-based, attention-based, relation-aware, transformer, diagnostic, item-response, and prediction-consistent formulations that improve predictive per-formance, stability, and interpretability. Although these advances strengthen student-state modeling, evaluations are commonly con-ducted within a predefined item space where identities are indexed before temporal training begins [1, 19, 31]. Such a setting suits closed-catalog prediction, but it leaves unspecified when an exer-cise introduced later in a stream becomes separately addressable. When the exercise space evolves over time, studies of cold-start, incremental, and dynamic knowledge tracing [12, 15, 36, 37] repre-sent the closest lines of research. These methods investigate how a model produces accurate predictions for newly introduced or sparsely observed items by transferring information from concept annotations, item attributes, pretrained representations, related questions, or modular components. Recent work [6, 9] further exam-ines low-resource incremental knowledge tracing through hierar-chical concept priors and dynamic interaction graphs. The primary focus of these studies is adaptation after a new entity arrives with limited observations or side information. That adaptation problem is distinct from the protocol question of when an item identity first becomes directly addressable from training history alone. Under a globally constructed vocabulary, future interactions can be tem-porally withheld while their item identities still receive dedicated input indices. Temporal interaction availability and item-identity visibility are therefore independent dimensions, and benchmark studies [3, 19] confirm that protocol and preprocessing choices materially shape evaluation conclusions. Measuring historical retention after item visibility is fixed con-nects dynamic knowledge tracing to continual learning. Continual learning methods [2, 5, 16, 18, 20, 27, 29, 33, 41] address forgetting through parameter regularization, architectural expansion, knowl-edge distillation, supervised replay, or generative replay. Standard taxonomies [17, 24, 34, 35] distinguish task-incremental, domain-incremental, and class-incremental settings by how tasks, input distributions, and output labels evolve. In our setting, the expanding entity is an input-side item identity rather than an output class, and predictions depend on ordered learner histories rather than isolated examples. Updating a recurrent KT model on new interactions can shift how earlier responses evolve into subsequent hidden states. Knowledge distillation provides a natural tool for examining this state-drift mechanism. Conventional distillation [13] matches output probabilities of a frozen teacher, and Learning without For-getting [18] applies output preservation across sequential tasks. Later approaches [5, 28] extend preservation to intermediate fea-tures or stored historical logits. Building on these ideas, STTD tests whether matching full recurrent hidden-state trajectories on his-torical probe sequences recovers the cumulative-support gap in continual knowledge tracing, and our controlled diagnostics de-lineate both the settings where trajectory preservation improves ranking and the data regimes where reducing state drift does not improve prediction. 
+
+## 3 Benchmark and Problem Setup 
+
+In this paper, an evaluation protocol specifies four joint rules: tem-poral interaction availability, item-identity visibility, historical data access during updates, and the evaluation clock used to aggregate test metrics. Separating these rules clarifies which assumptions hold at every task boundary. 
+
+## 3.1 Temporal Interaction Availability 
+
+We consider a temporally ordered interaction stream in which each record contains a learner, an item, an optional concept annotation,                
+
+> 2Beyond Closed Vocabularies: A Benchmark for Continual Knowledge Tracing (a) Global closed vocabulary (even under temporal split) training time
+> all item identities have distinct codes
+> future items pre-assigned distinct IDs
+> =>unseen targets not audited withhold future-item addressability (b) Dynamic item-incremental benchmark
+> T1 T2 T3 T4 T5
+> visible item vocabulary (grows over time)
+> T1 T2 T3 T4 T5
+> old newly visible unseen
+> performance
+> T1 T2 T3 T4 T5
+> cumulative retraining sequential fine-tuning support gap
+> probe trajectory retention in recurrent KT
+> (c) STTD: preserve student-state trajectories historical probe-sequence interactions
+
+⋮     
+
+> teacher f ₜ₋₁
+> (frozen) student f ₜ
+> (training)
+> h₁h₂h₃
+> ⋯
+> h₁h₂h₃
+> ⋯
+> match trajectories not just output logits matches hidden-state trajectories; no supervised loss on old labels ( ≠replay)
+> item ID rows (all items pre-indexed)
+
+Figure 1: Overview of the dynamic item-incremental protocol and STTD. (a) A global closed vocabulary assigns every item a distinct code prior to sequential training, even under a temporal split. (b) Our strict benchmark expands direct item addressability exclusively through training history, audits old, newly visible, and unseen targets at each task boundary, and measures the cumulative-support gap between sequential fine-tuning and cumulative retraining. (c) STTD preserves recurrent hidden-state trajectories across valid timesteps on historical probe sequences without optimizing a historical response-label loss. 
+
+a binary response, and a timestamp [1, 19]. To represent a learning platform that evolves over time, we partition the global timestamp range into 𝑇 consecutive equal-time tasks T1, . . . , T𝑇 (𝑇 = 5 in our experiments). Because platform activity varies across calendar periods, consecutive equal-time blocks contain unequal numbers of interactions. Within each task T𝑡 , records are sorted chronologically and parti-tioned by a fixed tail-slice policy: the earliest 80% form the training split Dtr  
+
+> 𝑡
+
+, the next 10% form the validation split Dval  
+
+> 𝑡
+
+, and the final 10% form the test split Dte  
+
+> 𝑡
+
+. Validation and test records are never added to training history, and past training splits are revisited only when an update strategy explicitly permits historical access. Partitioning precedes sequence construction. Each task and split is independently grouped by learner, sorted by timestamp, and seg-mented into chunks of at most 200 interactions. No sequence there-fore crosses a task or split boundary. During evaluation, a model predicts each valid position using only earlier positions within the same chunk. Within a test chunk, earlier test responses act as past context while current and future responses remain hidden. This causal within-test teacher-forcing protocol resets the recurrent state at every chunk boundary and prevents learner histories from leaking across splits. 
+
+## 3.2 Dynamic Item Visibility and Mapping 
+
+Temporal splitting alone does not determine when an exercise be-comes individually addressable. A global closed vocabulary assigns every item in the complete dataset a dedicated row index 𝜌 (𝑞 ) be-fore training starts, so an item appearing only in a later task already occupies a distinct code during earlier tasks. Our strict dynamic item-incremental setting instead expands the visible vocabulary V𝑡 
+
+exclusively through permitted training history up to task 𝑡 :
+
+V𝑡 = Items (︄ 
+
+> 𝑡
+
+⋃︂ 
+
+> 𝑠 =1
+
+Dtr 
+
+> 𝑠
+
+)︄ , 𝜙 𝑡 (𝑞 ) ={︄ 𝜌 (𝑞 ), 𝑞 ∈ V 𝑡 ,
+
+0, 𝑞 ∉ V𝑡 , (1) 
+
+Table 1: Protocol requirements across common knowledge tracing evaluation settings and our benchmark.                     
+
+> Setting Temporal order No future ID Visible vocab Visibility audit
+> Static KT split partial no no no Cold-start KT partial mixed no no Standard CL for KT yes mixed mixed no
+> Ours yes yes yes yes
+
+with V0 = ∅, where index 0 is the shared Out-Of-Vocabulary (OOV) code. Validation and test splits use the same mapping 𝜙 𝑡 and cannot enlarge V𝑡 .Both the input context and the prediction head obey 𝜙 𝑡 . At timestep 𝜏 within a learner chunk, the input interaction pair (𝑞 𝜏 , 𝑟 𝜏 )
+
+is mapped to (𝜙 𝑡 (𝑞 𝜏 ), 𝑟 𝜏 ) before indexing the interaction embed-ding table, and the predicted probability for the next exercise 𝑞 𝜏 +1
+
+reads the output logit row at index 𝜙 𝑡 (𝑞 𝜏 +1). Whenever a context item or target item lies outside V𝑡 , its input embedding and output logit route to the shared OOV index 0. Under the global closed-vocabulary comparator, both input and target items map directly through 𝜌 (𝑞 ) at every task. Table 1 positions this protocol relative to static, cold-start, and continual KT setups. In our matched implementation, strict and global arms allocate the same fixed parameter capacity so that model size is held constant; in the strict arm, however, preallocated rows for unavailable items cannot be addressed and receive zero identity-specific gradient prior to entering V𝑡 . Dynamic remapping applies solely to item identifiers. The primary DKT input path consumes item-response pairs without concept features, so the benchmark isolates dynamic item-identity visibility under an item-only input regime rather than a fully open item-and-concept setting. At each task boundary 𝑡 , every scored test target 𝑞 is audited into one of three disjoint slices: old if 𝑞 ∈ V 𝑡 −1, new if 𝑞 ∈ V 𝑡 \V 𝑡 −1, and 
+
+unseen if 𝑞 ∉ V𝑡 . For task 1, all visible items are newly visible be-cause V0 = ∅. The visible (or seen) slice is the union of old and new                
+
+> 3Chaofan Pan 1, Yifei Wen 2, Xiangkun Wang 1, Xuemei Cao 1, Xin Yang 1*12345
+> Task
+> 10 15
+> Visible items  1e3 Assist2009
+> 12345
+> Task
+> 30 40 50
+> 1e3 Assist2012
+> 12345
+> Task
+> 11 12
+> 1e3 EdNet
+
+(a) Visible item vocabulary growth 1 2 3 4 5          
+
+> Task
+> 0.0 0.2 0.4 0.6 0.8 1.0
+> Boundary test-slice share  Assist2009
+> 12345
+> Task
+> Assist2012
+> 12345
+> Task
+> EdNet
+> Old New Unseen
+
+(b) Boundary test-slice composition 
+
+Figure 2: Dynamic item visibility across tasks. The visible vocabulary grows strictly through training history, and the task-boundary test audit partitions targets into old, newly visible, and unseen slices. 
+
+targets ( V𝑡 ). To inspect early versus repeated exposure in auxiliary panel analyses, the new slice can be further split chronologically per item into New-early@ 𝑘 (the first 𝑘 test occurrences, 𝑘 = 3) and New-warm@ 𝑘 (subsequent occurrences). Figure 2 displays cu-mulative vocabulary growth alongside the boundary old, new, and unseen test composition across all five tasks. Appendix Algorithm 1 summarizes the complete lifecycle. 
+
+## 3.3 Update Strategies and Evaluation Clocks 
+
+Once temporal availability and item visibility are fixed, the update strategy specifies which past training interactions can be revisited. We consider three reference strategies under the identical strict mapping. Only-current training fits a fresh model on Dtr  
+
+> 𝑡
+
+at each task without inheriting previous parameters or past interactions. 
+
+Sequential fine-tuning initializes task 𝑡 from the parameters obtained after task 𝑡 − 1 and updates using only Dtr  
+
+> 𝑡
+
+, serving as the lightweight incremental reference. Cumulative retraining 
+
+trains on all permitted training data ⋃︁ 𝑡 𝑠 =1 Dtr  
+
+> 𝑠
+
+, serving as a data-rich empirical reference rather than a lightweight deployment baseline or theoretical upper bound. A critical distinction in continual evaluation is the evaluation clock. Our primary boundary-visible metric (AUC vis ) evaluates the boundary last-epoch checkpoint 𝜃 𝑡 obtained after training on task 𝑡 strictly on the training-visible test targets ( 𝑞 ∈ V 𝑡 ) of Dte  
+
+> 𝑡
+
+,and averages the resulting task AUCs with equal weight across 
+
+𝑡 = 1, . . . ,𝑇 . Evaluating at the task boundary prevents later vocabu-laries from retroactively turning unseen targets into visible ones. Alongside AUC vis , we report the corresponding boundary Old, New, and Unseen slice AUCs and visible Negative Log-Likelihood (NLL) in the primary table. We define the cumulative-support gap between cumulative re-training and sequential fine-tuning as AUC vis (cum ) − AUC vis (seq ).When this gap is positive, gap closure for an incremental method 
+
+𝑚 is defined as closure (𝑚 ) = AUC (𝑚 ) − AUC (seq )
+
+AUC (cum ) − AUC (seq ) , (2) which equals 0 for sequential fine-tuning, 1 when matching cumu-lative retraining, and exceeds 1 if 𝑚 outperforms the cumulative reference. In auxiliary cross-stream, backbone, continual-learning base-line, and sensitivity families, we also report final-model task-macro AUC (evaluating the final checkpoint 𝜃 𝑇 across all five test tasks with equal task weight) and sample-weighted overall AUC , together with NLL, Brier score, and 15-bin Expected Calibration Error (ECE) [4, 11]. Because boundary-visible evaluation and final-model eval-uation answer different questions, every table explicitly declares its evaluation clock and training family, and values are never sub-tracted across clocks or families. 
+
+## 4 Student-State Trajectory Distillation 
+
+Sequential fine-tuning updates model parameters solely on current-task interactions, which can alter how earlier learner histories map to recurrent hidden states. Student-State Trajectory Distilla-tion (STTD) probes whether constraining this hidden-state drift recovers historical predictive support [13, 18, 28]. After task 𝑡 − 1completes, the boundary model is frozen as a teacher 𝑓 tea  
+
+> 𝑡 −1
+
+. A de-terministic probe pool P𝑡 −1 is sampled without replacement from permitted historical training sequences through task 𝑡 − 1. During each optimizer step on task 𝑡 , the student 𝑓 stu  
+
+> 𝑡
+
+processes a current-task training batch together with one cyclic auxiliary probe batch 
+
+B ⊆ P 𝑡 −1. Before both teacher and student forward passes, every probe sequence is remapped through the vocabulary 𝜙 𝑡 visible at task 𝑡 .Let ℎtea  
+
+> 𝜏
+
+(𝑥 ), ℎ stu  
+
+> 𝜏
+
+(𝑥 ) ∈ R𝑑 denote the 𝑑 -dimensional recurrent hidden representations after valid timestep 𝜏 of probe sequence 𝑥 
+
+(taken after output dropout in the student path), and let 𝑚 𝜏 (𝑥 ) ∈ {0, 1} indicate a valid non-padding output position. Matching the actual implementation, the hidden-state trajectory loss averages the squared coordinate discrepancy globally across all valid timesteps and hidden coordinates in the probe batch: 
+
+Ltraj (B) = 1
+
+𝑑 ∑︁ 𝑥 ∈ B ∑︁ 𝜏 𝑚 𝜏 (𝑥 )∑︁ 𝑥 ∈ B ∑︁ 𝜏 
+
+𝑚 𝜏 (𝑥 ) ℎstu  
+
+> 𝜏
+
+(𝑥 ) − ℎtea  
+
+> 𝜏
+
+(𝑥 ) 22 .
+
+(3) Global token-and-coordinate averaging weights valid timesteps uni-formly across sequences of varying length. This objective matches absolute hidden states at observed positions; it does not directly match state increments ℎ𝜏 − ℎ𝜏 −1, the recurrent transition map, or its Jacobian. For optional output distillation, the student matches temperature-scaled teacher probabilities on the same valid probe positions. Let 
+
+𝑝 stu and 𝑝 tea denote predicted response probabilities, let 𝑇 > 0 be a temperature, and define ˜ 𝑝 = 𝜎 (logit (𝑝 )/ 𝑇 ). The valid-position logit distillation loss is 
+
+Llogit (B) =
+
+𝑇 2∑︁  
+
+> 𝑥 ∈ B
+
+∑︁ 𝜏 𝑚 𝜏 (𝑥 )∑︁ 𝑥 ∈ B ∑︁ 𝜏 
+
+𝑚 𝜏 (𝑥 )BCE (︁ ˜𝑝 stu  
+
+> 𝜏
+
+(𝑥 ), ˜𝑝 tea  
+
+> 𝜏
+
+(𝑥 ))︁ . (4) 
+
+> 4Beyond Closed Vocabularies: A Benchmark for Continual Knowledge Tracing
+
+The full training objective on task 𝑡 combines supervised current-task prediction with the auxiliary probe losses: 
+
+L𝑡 = Lsup (D tr  
+
+> 𝑡
+
+) + 𝜆 traj Ltraj (B) + 𝜆 logit Llogit (B) . (5) Our primary hidden-only configuration fixes 𝜆 traj = 0.5 and 𝜆 logit =
+
+0 in advance, without tuning against sensitivity sweeps. Although probe sequences contain historical item-response inputs, hidden-only STTD does not optimize a supervised loss on historical re-sponse labels. Because the teacher 𝑓 tea   
+
+> 𝑡 −1
+
+is frozen throughout task 𝑡 and every probe in P𝑡 −1 is remapped once under 𝜙 𝑡 , the teacher hidden tra-jectories can also be precomputed once at each task boundary and read from a working cache during task-𝑡 training. This boundary hidden-state caching produces exact mathematical equivalence to online teacher evaluation while eliminating repeated online teacher forward passes. Note that both online STTD and its cached form retain historical probe sequences and auxiliary teacher outputs, so neither variant is replay-free. To isolate which component of Equation (3) drives observed dif-ferences, we evaluate a family of controlled objectives sharing the identical probe pool, cyclic schedule, valid-token budget, and opti-mizer opportunities: final-state matching (last valid timestep only), sparse matching (every fourth valid timestep), state-delta matching (adjacent hidden increments without crossing padding or chunk boundaries), state-plus-delta matching, and matched historical-label supervision (replacing trajectory matching with supervised binary cross-entropy on probe responses). STTD targets architectures that maintain an explicit single-vector recurrent state. In addition to DKT [25], we evaluate DKT+ [39] (same recurrent state with prediction-consistency regulariz-ers) and qDKT (a single-layer DKT reimplementation with a wider hidden state used as an implementation and capacity check). Non-recurrent memory and attention architectures (DeepIRT, DKVMN, and DTransformer) serve as architectural boundary studies rather than targets for direct hidden-vector matching. 
+
+## 5 Experiments 
+
+We evaluate the dynamic item-incremental benchmark and STTD on Assist2009, Assist2012, and EdNet [7, 19, 23]. Unless noted other-wise, all comparisons use five paired optimization seeds on a fixed chronological split, Adam with learning rate 3 × 10 −4, gradient clipping 1 .0, five epochs per task, maximum sequence length 200, and boundary last-epoch checkpoints. Because memory footprints and historical control suites differ across experiments, distinct train-ing families are reported separately and never pooled: the primary boundary-visible family uses batch size 64 on both Assist2009 and Assist2012; the policy-bridge and fixed-capacity identity controls use batch size 128 on Assist2009 and batch size 8 on Assist2012; aux-iliary final-model comparisons cover Assist2012 continual-learning baselines (batch size 16), Assist2012 low-memory replay (batch size 8), Assist2009 objective and sensitivity sweeps (batch size 128), and the controlled EdNet suite (batch size 128). Appendix Table 14 lists the complete settings. 
+
+## 5.1 Auditable Protocol Choice 
+
+Matched item-level controls show that switching between a global closed vocabulary and a strict Shared-OOV mapping produces near-zero aggregate AUC differences when input features, model ca-pacity, and training schedules are held fixed. Table 2 reports the five-seed policy bridge under the identical item-level DKT archi-tecture and boundary-visible evaluation clock. The paired strict-minus-global visible-AUC difference is −0.00031 (95% CI [− 0.00145 ,
+
++0.00084 ]) on Assist2009 and −0.00010 (95% CI [− 0.00080 , +0.00060 ])on Assist2012, with both intervals crossing zero. All-target bound-ary differences likewise cross zero on both streams. Varying how unavailable items are encoded at fixed parameter capacity yields the same pattern. Figure 3 and Appendix Table 13 compare Shared OOV against deterministic hash buckets, unique frozen codes, visibility-time initialization, and globally addressable frozen rows under identical temporal splits and optimization seeds. Every paired overall-AUC difference relative to Shared OOV re-mains within 0 .0024 on Assist2009 and within 0 .0008 on Assist2012. Together, Table 2 and Figure 3 establish the exact role of item-identity visibility. Although aggregate accuracy barely moves in an item-only recurrent model, the two evaluation clocks measure fun-damentally different item populations: Appendix Table 12 shows that 3 ,086 of 44 ,620 scored targets (6 .92%) on Assist2009 and 30 ,318 of 249 ,035 targets (12 .17%) on Assist2012 are genuinely unseen at their task boundaries, whereas retroactive final-vocabulary evalua-tion shrinks those counts to 225 (0 .50%) and 10 ,385 (4 .17%). Identity visibility must therefore be declared explicitly as an auditable pro-tocol contract rather than inferred from aggregate score gaps. 
+
+## 5.2 Boundary-Visible Support Gap and STTD 
+
+Table 3 presents the primary five-seed boundary-visible comparison under the strict dynamic item-incremental protocol with unified batch size 64. Automated sequence audits confirm zero cross-split raw-record overlap and zero within-learner temporal-order viola-tions on both datasets (Appendix Table 11). Under this boundary-visible contract, sequential fine-tuning leaves a measurable cumulative-support gap on both streams, while the effectiveness of STTD is strongly stream-dependent. On the standard multi-skill Assist2009 interaction stream, cumulative re-training exceeds sequential fine-tuning by +0.01633 Visible AUC (95% CI [+ 0.01280 , +0.01987 ]), and Hidden-only STTD reaches 0.68910 ( +0.02036 over sequential fine-tuning, 95% CI [+ 0.01782 ,
+
++0.02291 ]), improving both Old (0 .67800 to 0 .70323) and New (0 .67480 to 0 .70363) slices while lowering Visible NLL (0 .61365 to 0 .59888). On Assist2012, cumulative retraining still outperforms sequential fine-tuning by +0.00515 (95% CI [+ 0.00476 , +0.00554 ]), driven pri-marily by Old-item retention (0 .65876 to 0 .66592), whereas Hidden-only STTD shows no confirmed gain ( −0.00075, 95% CI [− 0.00167 ,
+
++0.00018 ]) and increases Visible NLL from 0 .61527 to 0 .61938. Reporting the Unseen slice directly in Table 3 clarifies why unseen items must remain separate from visible-item adaptation. Across all three strategies on both datasets, Unseen AUC remains near chance (0 .5125 to 0 .5469) with wide confidence intervals, re-flecting the absence of item-specific training representations or content features for identities mapped to the shared OOV code. 
+
+> 5Chaofan Pan 1, Yifei Wen 2, Xiangkun Wang 1, Xuemei Cao 1, Xin Yang 1*
+
+Table 2: Matched item-level policy bridge between global closed-vocabulary and strict dynamic shared-OOV evaluation for sequential fine-tuning (five paired seeds, boundary last-epoch checkpoint). Both arms share the same item-identifier input space, model capacity, temporal split, and optimizer budget within each dataset. Paired strict-minus-global 95% 𝑡 -intervals cross zero on both streams.                 
+
+> Dataset (family) Global visible AUC [95% CI] Strict visible AUC [95% CI] Paired Δvisible AUC [95% CI] Paired Δall-target AUC [95% CI]
+> Assist2009 (batch 128) 0.64179 [0.63835, 0.64523] 0.64148 [0.63833, 0.64463] -0.00031 [-0.00145, +0.00084] -0.00012 [-0.01915, +0.01892] Assist2012 (batch 8) 0.64919 [0.64855, 0.64982] 0.64909 [0.64850, 0.64967] -0.00010 [-0.00080, +0.00060] -0.00103 [-0.00585, +0.00379] Shared OOV 8 hash buckets 64 hash buckets 256 hash buckets Unique frozen codes Visibility-time initialization Global frozen rows
+> Unavailable-item representation
+> 0.005
+> 0.000 0.005
+> Paired  overall AUC
+> vs. Shared OOV
+
+Assist2009 
+
+> Shared OOV Unique frozen codes Visibility-time initialization Global frozen rows
+> Unavailable-item representation
+
+Assist2012 
+
+Figure 3: Fixed-capacity identity controls for sequential fine-tuning (final-model evaluation; Assist2009 uses batch size 128 and Assist2012 uses batch size 8). Points show paired overall-AUC differences relative to Shared OOV, and error bars show standard deviation over five paired seeds. Hash and unique-code conditions use unavailable raw identities for diagnosis and are not strict no-future-identity protocols. Table 3: Primary boundary-visible DKT evaluation under the strict dynamic item-incremental protocol (batch size 64, five tasks, five epochs per task, boundary last-epoch checkpoint, five paired seeds). Visible AUC averages task-boundary AUC over training-visible targets ( V𝑡 ) with equal task weight; Old, New, and Unseen report the corresponding boundary slices. Paired 
+
+ΔSeq reports the seed-wise difference in Visible AUC relative to sequential fine-tuning with a 95% 𝑡 -interval. Assist2009 uses the standard multi-skill interaction table here; Table 4 audits single-row item-log deduplication. Bold marks the highest Visible AUC per dataset.                                             
+
+> Dataset Method Visible AUC [95% CI] Old AUC New AUC Unseen AUC [95% CI] Visible NLL Paired ΔSeq [95% CI] Assist2009
+> Sequential FT 0.66874 [0.66437, 0.67310] 0.67800 0.67480 0.5176 [0.4102, 0.6251] 0.61365 –Hidden-only STTD 0.68910 [0.68495, 0.69325] 0.70323 0.70363 0.5389 [0.4500, 0.6277] 0.59888 +0.02036 [+0.01782, +0.02291] Cumulative 0.68507 [0.68037, 0.68977] 0.69913 0.67063 0.5469 [0.5012, 0.5925] 0.59606 +0.01633 [+0.01280, +0.01987]
+> Assist2012
+> Sequential FT 0.65233 [0.65174, 0.65292] 0.65876 0.63050 0.5125 [0.4294, 0.5956] 0.61527 –Hidden-only STTD 0.65158 [0.65024, 0.65293] 0.65780 0.63076 0.5158 [0.4399, 0.5917] 0.61938 -0.00075 [-0.00167, +0.00018] Cumulative 0.65748 [0.65720, 0.65776] 0.66592 0.62852 0.5253 [0.5013, 0.5493] 0.60648 +0.00515 [+0.00476, +0.00554]
+
+## 5.3 Scoring-Unit Sensitivity, Mechanism Diagnostics, and Objective Controls 
+
+Scoring-unit sensitivity on Assist2009. To understand why STTD succeeds strongly on Assist2009 but not on Assist2012, we audited the underlying event structure of both datasets. The stan-dard Assist2009 continuous interaction table contains 459 ,208 rows generated from 283 ,105 original item logs because multi-skill exer-cises are expanded into multiple rows sharing an order identifier; Assist2012 (2 ,658 ,403 rows) contains no corresponding multi-skill key duplication. Table 4 evaluates the saved primary batch-64 pre-dictions on Assist2009 after masking test targets to retain only the earliest row per learner, item, and order identifier (reducing visible targets from 41 ,534 to 25 ,868 without retraining). Under this single-row item-log mask, Visible AUC drops across all three arms (0 .60427 for sequential fine-tuning, 0 .60208 for STTD, and 0 .60722 for cumu-lative retraining), and the paired STTD-minus-sequential difference reverses from +0.02036 to −0.00219 (95% CI [− 0.00421 , −0.00017 ]), turning negative in all five seeds. Because training splits still contain expanded rows, this audit is a post-hoc test-side sensitivity check rather than a fully deduplicated re-split and retrain. Nevertheless, it demonstrates that the positive Assist2009 STTD gain in Table 3 depends on the multi-skill row-expanded scoring unit and does not establish a general gain on independent item-attempt events. 
+
+> 6Beyond Closed Vocabularies: A Benchmark for Continual Knowledge Tracing
+
+Table 4: Scoring-unit sensitivity audit on Assist2009 using saved predictions from the primary batch-64 five-seed runs (no retraining). The standard Assist2009 interaction table expands multi-skill items across multiple rows sharing an order identifier (459,208 rows from 283,105 item logs). Retaining only the earliest test row per (learner, item, order) reverses the boundary-visible STTD-minus-sequential difference in all five seeds.                  
+
+> Evaluation target mask Targets Sequential FT [95% CI] Hidden-only STTD [95% CI] Cumulative [95% CI] Paired STTD −Seq [95% CI]
+> Full expanded test rows 41,534 0.66874 [0.66437, 0.67310] 0.68910 [0.68495, 0.69325] 0.68507 [0.68037, 0.68977] +0.02036 [+0.01782, +0.02291]
+> First-row item-log mask 25,868 0.60427 [0.59909, 0.60946] 0.60208 [0.59693, 0.60724] 0.60722 [0.60283, 0.61160] -0.00219 [-0.00421, -0.00017]
+
+Table 5: Mechanism and probability-quality diagnostics for Hidden-only STTD minus sequential fine-tuning (batch size 64, five paired seeds, 95% 𝑡 -intervals). Historical audit sequences are excluded from the auxiliary probe pool while belonging to permitted training history. Negative values favor STTD. On Assist2012 (highlighted), STTD reduces hidden-state drift and output probability shift without improving historical or boundary-visible NLL.                
+
+> Dataset ΔHidden drift ΔProb. MSE ΔHistorical NLL shift ΔVisible raw NLL ΔVisible cal. NLL Assist2009 -2.3050 [-2.8956, -1.7144] -0.0120 [-0.0132, -0.0107] -0.0310 [-0.0331, -0.0289] -0.0148 [-0.0178, -0.0117] -0.0202 [-0.0227, -0.0177]
+> Assist2012 -0.4166 [-0.4499, -0.3832] -0.0021 [-0.0028, -0.0013] +0.0021 [+0.0010, +0.0031] +0.0041 [+0.0026, +0.0056] +0.0014 [+0.0007, +0.0021]
+
+Hidden-state drift and historical-access diagnostics. Table 5 probes whether reducing hidden-state drift suffices to preserve historical prediction quality, using historical training sequences excluded from every auxiliary probe pool. On Assist2009, STTD re-duces both hidden-state drift ( −2.3050) and output probability MSE (−0.0120), accompanied by lower historical NLL shift ( −0.0310) and lower visible NLL before and after validation temperature scaling (−0.0148 raw, −0.0202 calibrated). On Assist2012, STTD likewise reduces hidden-state drift ( −0.4166) and probability MSE ( −0.0021), yet historical NLL shift worsens ( +0.0021) and both raw ( +0.0041) and calibrated ( +0.0014) visible NLL degrade. Reducing hidden-state distance is therefore a mechanism-consistent effect of trajectory matching, but not a sufficient condition for better historical predic-tions. Appendix Table 15 further isolates whether historical-access gains stem merely from extra optimization steps. Starting from iden-tical sequential fine-tuning anchors with fresh optimizer state at boundaries 2 and 4 on Assist2009, taking additional optimizer steps on current-task data alone degrades Visible AUC by −0.01230 (95% CI [− 0.01588 , −0.00873 ]) and worsens NLL by +0.03207, whereas revisiting permitted historical interactions improves Visible AUC by +0.01711 (95% CI [+ 0.01502 , +0.01919 ]) under the short budget and +0.05496 under the longer budget. 
+
+Matched boundary comparators and objective controls. On the expanded Assist2009 stream where trajectory matching pro-duces a clear signal, Table 6 compares STTD against fixed-recipe alternatives under identical batch-64 boundary-visible evaluation. First, precomputing teacher hidden states at each task boundary (boundary hidden cache) reproduces online STTD exactly ( ΔAUC =
+
+0.00000, ΔNLL = 0.0000), replacing 445 online teacher forwards per run with 32 capture passes and a 75 .91 MiB working target cache. Second, using the identical probe pool, boundary logit caching (−0.01080) and matched historical-label supervision ( −0.00830) trail hidden-state matching in Visible AUC and in both raw and cali-brated NLL. Third, reservoir-based historical DER trails by −0.01047, whereas historical feature replay remains competitive on Visible AUC ( −0.00267, 95% CI [− 0.00557 , +0.00022 ] crossing zero) while incurring worse raw ( +0.0016) and calibrated ( +0.0029) NLL and a larger target cache (82 .93 MiB). Note that reservoir arms draw from a distinct historical pool, so these numbers characterize a fixed-recipe system trade-off rather than a single-factor objective ablation. To isolate the loss target itself under an identical probe sched-ule, valid-token budget, and update schedule, Table 7 reports the five-seed Assist2009 objective-family control (batch size 128, final-model evaluation). All-step trajectory matching improves overall AUC by 0 .036 over sequential fine-tuning. Sparse matching is sta-tistically close ( +0.00055 ± 0.00443), whereas final-state matching (−0.00477), state-delta matching ( −0.01739), and state-plus-delta matching ( −0.00781) all drop lower. Matched historical-label su-pervision remains 0 .01579 below all-step trajectory matching on overall AUC while achieving lower ECE (0 .08505 vs. 0 .11882), sepa-rating ranking preservation from probability calibration. Appendix Table 24 verifies that adding an unused frozen-teacher forward pass equalizes forward counts without altering predictions. 
+
+## 5.4 Cross-Stream, Backbone, and Continual-Learning Baselines 
+
+Table 8 places STTD alongside established continual-learning base-lines on Assist2012 under final-model task-macro evaluation, strictly separating training families by batch size. Within the batch-16 baseline family, EWC [16] ( −0.00117) and LwF [18] ( −0.00130) fall slightly below sequential fine-tuning, SI [41] ( +0.00022) and MAS [2] ( +0.00001) remain near zero, and Hidden-only STTD yields only a tiny positive shift ( +0.00179) compared with cumulative retraining ( +0.00965). Within the separate low-memory batch-8 family, injecting eight reservoir replay slots per batch reduces final-model AUC by −0.00545 (95% CI [− 0.00780 , −0.00310 ]) relative to batch-8 sequential fine-tuning while increasing NLL, wall time, and memory (Appendix Tables 28 and 29). None of the lightweight continual-learning baselines yields a strong, consistent improve-ment on Assist2012. 
+
+> 7
+
+Chaofan Pan 1, Yifei Wen 2, Xiangkun Wang 1, Xuemei Cao 1, Xin Yang 1*
+
+Table 6: Fixed-recipe boundary-visible comparison on Assist2009 (batch size 64, boundary last-epoch checkpoint, five paired seeds). Differences are reported as method minus online Hidden-only STTD with 95% 𝑡 -intervals. Calibrated NLL fits a scalar temperature on current-task validation targets at each boundary. Teacher forwards list online auxiliary passes and boundary capture passes; target cache lists peak working cache or reservoir target bytes (excluding stored raw sequences and model weights).                                                 
+
+> Method Visible AUC [95% CI] ΔAUC vs. STTD ΔRaw NLL ΔCal. NLL Teacher fwd (on / cap) Target cache (MiB)
+> Hidden-only STTD (online teacher) 0.68910 [0.68495, 0.69325] reference reference reference 445 / 0 0.00 Boundary hidden cache (same probes) 0.68910 [0.68495, 0.69325] +0.00000 [+0.00000, +0.00000] +0.0000 [+0.0000, +0.0000] +0.0000 [+0.0000, +0.0000] 0 / 32 75.91 Boundary logit cache (same probes) 0.67829 [0.67382, 0.68277] -0.01080 [-0.01211, -0.00949] +0.0077 [+0.0063, +0.0092] +0.0118 [+0.0094, +0.0142] 0 / 32 0.10 Matched historical labels (same probes) 0.68079 [0.67828, 0.68331] -0.00830 [-0.01140, -0.00521] +0.0036 [+0.0007, +0.0065] +0.0089 [+0.0056, +0.0122] 0 / 0 0.00 Historical feature replay (reservoir) 0.68643 [0.68135, 0.69150] -0.00267 [-0.00557, +0.00022] +0.0016 [+0.0002, +0.0030] +0.0029 [+0.0002, +0.0056] 0 / 105 82.93 Historical DER (reservoir) 0.67862 [0.67522, 0.68202] -0.01047 [-0.01135, -0.00960] +0.0078 [+0.0066, +0.0089] +0.0108 [+0.0084, +0.0133] 0 / 105 7.40 Sequential FT 0.66874 [0.66437, 0.67310] -0.02036 [-0.02291, -0.01782] +0.0148 [+0.0117, +0.0178] +0.0202 [+0.0177, +0.0227] 0 / 0 0.00
+
+Table 7: Assist2009 objective-family control under the strict Shared-OOV protocol (batch size 128, final-model evaluation over five paired seeds). Each auxiliary objective uses the same historical probe schedule and valid-token budget. Paired differences are relative to all-step hidden-state trajectory matching. Bold identifies this reference target, and underline marks the highest observed Overall and Final-model macro AUC. 
+
+Objective Overall AUC Final-model macro AUC NLL ECE ΔOverall Probe tokens Student/teacher forwards 
+
+Sequential FT 0.73377 ± 0.00366 0.70284 ± 0.00306 0.55131 0.09115 -0.03596 ± 0.00637 0 0/0 All-step trajectory 0.76973 ± 0.00399 0.73406 ± 0.00421 0.53155 0.11882 +0.00000 ± 0.00000 617,498 225/225 Final state only 0.76496 ± 0.00444 0.72966 ± 0.00477 0.53087 0.11203 -0.00477 ± 0.00304 617,498 225/225 Sparse trajectory 0.77027 ± 0.00280 0.73449 ± 0.00241 0.53143 0.11951 +0.00055 ± 0.00443 617,498 225/225 State delta only 0.75233 ± 0.00224 0.71792 ± 0.00257 0.53359 0.09797 -0.01739 ± 0.00422 617,498 225/225 State + delta 0.76192 ± 0.00326 0.72697 ± 0.00386 0.52887 0.10527 -0.00781 ± 0.00376 617,498 225/225 Matched historical labels 0.75394 ± 0.00354 0.72117 ± 0.00293 0.53224 0.08505 -0.01579 ± 0.00332 617,498 225/0 
+
+Table 8: Assist2012 continual-learning baselines under the strict protocol, evaluated with final-model task-macro AUC over all test targets (five paired seeds). Training families are reported in separate panels so that each paired difference ΔAUC compares methods sharing the same batch size and optimization schedule. Top panel: batch-16 baseline family (bootstrap 95% interval for ΔAUC vs. batch-16 sequential fine-tuning). Bottom panel: low-memory batch-8 family ( 𝑡 -based 95% interval vs. batch-8 sequential fine-tuning). Bold marks the highest AUC within each panel. 
+
+Method Final-model AUC Overall NLL Paired ΔAUC vs. same-family Seq 
+
+Batch-16 baseline family 
+
+Sequential FT 0.66453 0.61660 –EWC 0.66336 0.61752 -0.00117 [-0.00239, +0.00020] LwF 0.66323 0.59531 -0.00130 [-0.00232, -0.00019] SI 0.66475 0.60376 +0.00022 [-0.00155, +0.00185] MAS 0.66454 0.61397 +0.00001 [-0.00143, +0.00146] Hidden-only STTD 0.66632 0.62236 +0.00179 [+0.00087, +0.00262] Cumulative 0.67418 0.61062 +0.00965 [+0.00826, +0.01103] 
+
+Low-memory batch-8 family (500-sequence buffer, 8 replay slots/batch) 
+
+Sequential FT (batch 8) 0.65746 0.63478 –Reservoir replay (batch 8) 0.65201 0.68362 -0.00545 [-0.00780, -0.00310] 
+
+Additional architectural and stream boundaries are summarized in Table 9 and the appendix. On Assist2009 under final-model eval-uation over three seeds, Hidden-only STTD exceeds cumulative retraining on DKT+ (closure 1 .35) and closes 91% of the gap on wider-state qDKT. Because cumulative retraining is an empirical data-rich reference rather than a theoretical upper bound and this check uses three seeds on the expanded Assist2009 stream, clo-sure above 1 is arithmetically valid but does not establish broad cross-backbone generalization. Across non-recurrent architectures (Appendix Table 10), the sequential-versus-cumulative direction itself varies by backbone and dataset: DKVMN retains a positive cumulative gap on all three streams, DeepIRT reverses on EdNet, 
+
+8Beyond Closed Vocabularies: A Benchmark for Continual Knowledge Tracing 
+
+Table 9: Assist2009 recurrent-state scope under the strict protocol (final-model evaluation over three seeds). Values are final-model task-macro AUC ± sample standard deviation over three seeds. Bold indicates the best value and underline marks the second best per configuration. Closure is defined in §3.                         
+
+> Recurrent configuration Sequential FT Cumulative Hidden-only STTD Closure
+> DKT+ 0.7137 ±0.0030 0.7393 ±0.0019 0.7483 ±0.0006 1.35
+> qDKT †0.7269 ±0.0033 0.7593 ±0.0025 0.7562 ±0.0013 0.91
+> †qDKT uses the same DKT transition structure with a wider hidden state.
+
+and DTransformer reverses on Assist2009. On DKVMN (Appendix Table 30), a replay-like comparator outperforms hidden-only STTD on ranking while degrading calibration. On the controlled five-seed EdNet stream (batch size 128, final-model evaluation, Appendix Table 16), the cumulative-support gap is narrow (0 .74550 to 0 .75028), Hidden-only STTD recovers most of that small margin (0 .74895), and reservoir replay lowers over-all ranking (0 .74080) while attaining the strongest New-early@3 value (0 .78487). Complementary appendix tables verify that the expanded Assist2009 trajectory ranking direction persists across task-macro, interaction-micro, and learner-macro aggregations (Ap-pendix Table 25), separate schedule, token, and cached-target replay dimensions (Appendix Tables 21, 22, and 23), and characterize cali-bration temperature scaling and descriptive stream conditionality (Appendix Tables 26 and 27). 
+
+## 6 Discussion and Conclusion 
+
+Our findings establish item-identity visibility as a protocol contract that a chronological split alone does not specify. Under matched item-level capacity and training schedules, global closed-vocabulary indexing and strict Shared-OOV mapping produce near-zero ag-gregate AUC differences across both Assist2009 and Assist2012, and alternative fixed-capacity unavailable-item encodings remain within narrow margins. Yet the boundary audit shows that 6 .92% of Assist2009 test targets and 12 .17% of Assist2012 test targets are genuinely unseen at their task boundaries, and predictions on those unseen items remain near chance. The benchmark therefore makes its primary contribution through auditability rather than by attributing large aggregate gaps to vocabulary indexing alone: it enforces training-history-only addressability and keeps historical retention, newly visible adaptation, and unseen-item prediction cleanly separated. Once this boundary contract is fixed, evaluating STTD alongside matched comparators and mechanism diagnostics delineates sharp empirical boundaries for hidden-state regularization in continual knowledge tracing. On the standard multi-skill expanded Assist2009 stream, per-timestep hidden-state trajectory matching outperforms sequential fine-tuning, output-logit distillation, state-increment matching, and matched historical-label supervision, and bound-ary hidden-state caching achieves exact numerical equivalence without online teacher passes. At the same time, three boundary results constrain any claim of universal effectiveness. First, STTD shows no confirmed boundary-visible gain on Assist2012, where standard continual-learning baselines (EWC, LwF, SI, MAS, and low-memory replay) also fail to improve meaningfully over sequen-tial fine-tuning. Second, reducing hidden-state drift on held-out historical sequences does not guarantee lower historical predic-tion loss, as demonstrated directly on Assist2012. Third, masking Assist2009 test targets to one row per item attempt reverses the STTD-minus-sequential difference across all five seeds, showing that the positive Assist2009 effect depends on the row-expanded multi-skill scoring unit. Two additional patterns point toward promising directions for continual KT beyond single-vector recurrent state matching. First, because memory-augmented and attention-based KT models do not summarize learner history in a single recurrent vector, hidden-state MSE does not transfer directly to architectures such as DKVMN or Transformers; extending continual regularization to modern back-bones will likely require preserving key-value memory profiles or layer-wise attention representations alongside side information (such as item text, knowledge components, or online difficulty esti-mates) for unseen items. Second, in the descriptive conditionality analysis across Assist2009, Assist2012, and EdNet (Appendix Ta-ble 27), probe repetition exhibits a direction-consistent negative correlation with STTD gain across all three streams, suggesting that diverse historical probe coverage is more informative than repeatedly cycling through a narrow subset of stored sequences. 
+
+Limitations. Several boundaries govern the scope of these find-ings. First, equal probe or buffer capacity does not imply a single unified compute budget: online teacher passes, boundary cache cap-ture, wall-clock time, and peak memory remain distinct resource axes reported side by side rather than collapsed into one cost curve. Second, the primary protocol operates under an item-only input regime; dynamic concept vocabularies, item text, and cross-learner graph channels introduce separate visibility contracts that remain outside the present scope. Third, our Assist2009 scoring-unit audit masks saved test predictions without re-splitting and retraining on deduplicated item logs, and our experiments focus on Assist2009, Assist2012, and EdNet primarily with recurrent backbones. Fully deduplicated retraining, stronger modern KT architectures, and newer large-scale educational streams are natural priorities for subsequent benchmark extensions. 
+
+Conclusion. Continual knowledge tracing under expanding exercise spaces requires declaring item-identity visibility alongside temporal interaction splits. We formalize this requirement through a strict dynamic item-incremental benchmark that expands direct item addressability solely through training history and audits old, newly visible, and unseen targets at every task boundary. Matched item-level controls show that visibility policy must be stated as an explicit measurement contract even when aggregate accuracy changes little. Under this strict boundary-visible protocol, our eval-uation of STTD, cached-target controls, hidden-drift diagnostics, and scoring-unit audits demonstrates both when per-timestep tra-jectory matching recovers historical support and why event-unit definitions and stream structure strictly bound hidden-state regular-ization. Together, the protocol and diagnostic controls establish an auditable baseline for future continual knowledge tracing research. 
+
+## References    
+
+> [1] Ghodai Abdelrahman, Qing Wang, and Bernardo Pereira Nunes. 2023. Knowledge Tracing: A Survey. Comput. Surveys 55, 11 (2023), 1–37. 9
+
+Chaofan Pan 1, Yifei Wen 2, Xiangkun Wang 1, Xuemei Cao 1, Xin Yang 1*
+
+[2] Rahaf Aljundi, Francesca Babiloni, Mohamed Elhoseiny, Marcus Rohrbach, and Tinne Tuytelaars. 2018. Memory Aware Synapses: Learning What (not) to Forget. In ECCV , Vol. 11207. 144–161. [3] Yahya Badran and Christine Preisach. 2025. Addressing Label Leakage in Knowl-edge Tracing Models. In CSEDU , Vol. 2. 85–95. [4] Glenn W. Brier. 1950. Verification of Forecasts Expressed in Terms of Probability. 
+
+Monthly Weather Review 78, 1 (1950), 1–3. [5] Pietro Buzzega, Matteo Boschini, Angelo Porrello, Davide Abati, and Simone Calderara. 2020. Dark Experience for General Continual Learning: A Strong, Simple Baseline. In NeurIPS .[6] Ke Cheng, Linzhi Peng, Pengyang Wang, Junchen Ye, Leilei Sun, and Bowen Du. 2024. DyGKT: Dynamic Graph Learning for Knowledge Tracing. In KDD .409–420. [7] Youngduck Choi, Youngnam Lee, Dongmin Shin, Junghyun Cho, Seoyon Park, Seewoo Lee, Jineon Baek, Chan Bae, Byungsoo Kim, and Jaewe Heo. 2020. EdNet: A Large-Scale Hierarchical Dataset in Education. In AIED , Vol. 12164. 69–73. [8] Albert T. Corbett and John R. Anderson. 1994. Knowledge Tracing: Modeling the Acquisition of Procedural Knowledge. User Modeling and User-Adapted Interaction 4, 4 (1994), 253–278. [9] Xiang-Dong Gao, Qiucheng Wu, Yang Zhang, Xuechen Liu, Kaizhi Qian, Ying Xu, and Shiyu Chang. 2025. A Hierarchical Probabilistic Framework for Incremental Knowledge Tracing in Classroom Settings. arXiv abs/2506.09393 (2025). [10] Aritra Ghosh, Neil T. Heffernan, and Andrew S. Lan. 2020. Context-Aware Attentive Knowledge Tracing. In KDD . 2330–2339. [11] Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger. 2017. On Calibration of Modern Neural Networks. In ICML , Vol. 70. 1321–1330. [12] Yuxiang Guo, Shuanghong Shen, Qi Liu, Zhenya Huang, Linbo Zhu, Yu Su, and Enhong Chen. 2024. Mitigating Cold-Start Problems in Knowledge Tracing with Large Language Models: An Attribute-Aware Approach. In CIKM . 727–736. [13] Geoffrey E. Hinton, Oriol Vinyals, and Jeffrey Dean. 2015. Distilling the Knowl-edge in a Neural Network. CoRR abs/1503.02531 (2015). [14] Philip I. Pavlik Jr., Hao Cen, and Kenneth R. Koedinger. 2009. Performance Factors Analysis: A New Alternative to Knowledge Tracing. In AIED . 531–538. [15] Heeseok Jung, Jaesang Yoo, Yohaan Yoon, and Yeonju Jang. 2024. CLST: Cold-Start Mitigation in Knowledge Tracing by Aligning a Generative Language Model as a Student Knowledge Tracer. arXiv abs/2406.10296 (2024). [16] James Kirkpatrick, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume Desjardins, Andrei A. Rusu, Kieran Milan, John Quan, Tiago Ramalho, Agnieszka Grabska-Barwinska, Demis Hassabis, Claudia Clopath, Dharshan Kumaran, and Raia Hadsell. 2017. Overcoming catastrophic forgetting in neural networks. 
+
+Proceedings of the National Academy of Sciences 114, 13 (2017), 3521–3526. [17] Matthias De Lange, Rahaf Aljundi, Marc Masana, Sarah Parisot, Xu Jia, Ales Leonardis, Gregory Slabaugh, and Tinne Tuytelaars. 2021. A Continual Learning Survey: Defying Forgetting in Classification Tasks. IEEE Transactions on Pattern Analysis and Machine Intelligence 44, 7 (2021), 3366–3385. [18] Zhizhong Li and Derek Hoiem. 2016. Learning Without Forgetting. In ECCV ,Vol. 9908. 614–629. [19] Zitao Liu, Qiongqiong Liu, Jiahao Chen, Shuyan Huang, Jiliang Tang, and Weiqi Luo. 2022. pyKT: A Python Library to Benchmark Deep Learning based Knowl-edge Tracing Models. In NeurIPS .[20] David Lopez-Paz and Marc’Aurelio Ranzato. 2017. Gradient Episodic Memory for Continual Learning. In NeurIPS . 6467–6476. [21] Shalini Pandey and George Karypis. 2019. A Self-Attentive Model for Knowledge Tracing. In EDM . 384–389. [22] Shalini Pandey and Jaideep Srivastava. 2020. RKT: Relation-Aware Self-Attention for Knowledge Tracing. In CIKM . 1205–1214. [23] Zachary A. Pardos and Neil T. Heffernan. 2010. ACM UMAP. In User Modeling, Adaptation, and Personalization . 255–266. [24] German I. Parisi, Ronald Kemker, Jose L. Part, Christopher Kanan, and Stefan Wermter. 2019. Continual Lifelong Learning with Neural Networks: A Review. 
+
+Neural Networks 113 (2019), 54–71. [25] Chris Piech, Jonathan Bassen, Jonathan Huang, Surya Ganguli, Mehran Sahami, Leonidas J. Guibas, and Jascha Sohl-Dickstein. 2015. Deep Knowledge Tracing. In NeurIPS . 505–513. [26] Sylvestre-Alvise Rebuffi, Alexander Kolesnikov, Georg Sperl, and Christoph H. Lampert. 2017. iCaRL: Incremental Classifier and Representation Learning. In 
+
+CVPR . 5533–5542. [27] David Rolnick, Arun Ahuja, Jonathan Schwarz, Timothy Lillicrap, and Greg Wayne. 2019. Experience Replay for Continual Learning. arXiv abs/1811.11682 (2019). [28] Adriana Romero, Nicolas Ballas, Samira Ebrahimi Kahou, Antoine Chassang, Carlo Gatta, and Yoshua Bengio. 2015. FitNets: Hints for Thin Deep Nets. In 
+
+ICLR .[29] Andrei A. Rusu, Neil C. Rabinowitz, Guillaume Desjardins, Hubert Soyer, James Kirkpatrick, Koray Kavukcuoglu, Razvan Pascanu, and Raia Hadsell. 2016. Pro-gressive Neural Networks. arXiv abs/1606.04671 (2016). [30] I. Saric-Grgic, A. Grubisic, and A. Gaspar. 2024. Twenty-five years of Bayesian knowledge tracing: a systematic review. User Modeling and User-Adapted Inter-action 34 (2024), 1127–1173. [31] Shuanghong Shen, Qi Liu, Zhenya Huang, Yonghe Zheng, Minghao Yin, Minjuan Wang, and Enhong Chen. 2024. A Survey of Knowledge Tracing: Models, Variants, and Applications. IEEE Transactions on Learning Technologies 17 (2024), 1898– 1919. [32] Dongmin Shin, Yugeun Shim, Hangyeol Yu, Seewoo Lee, Byungsoo Kim, and Youngduck Choi. 2020. Towards an Appropriate Query, Key, and Value Compu-tation for Knowledge Tracing. arXiv abs/2002.07033 (2020). [33] Hanul Shin, Jung Kwon Lee, Jaehong Kim, and Jiwon Kim. 2017. Continual Learning with Deep Generative Replay. In NeurIPS . 2990–2999. [34] Gido M. van de Ven and Andreas S. Tolias. 2019. Three Scenarios for Continual Learning. arXiv abs/1904.07734 (2019). [35] Liyuan Wang, Xingxing Zhang, Hang Su, and Jun Zhu. 2024. A Comprehensive Survey of Continual Learning: Theory, Method and Application. IEEE Transac-tions on Pattern Analysis and Machine Intelligence 46, 8 (2024), 5362–5383. [36] Cheryl Sze Yin Wong and Savitha Ramasamy. 2024. Architectural Adaptation and Regularization of Attention Networks for Incremental Knowledge Tracing. In LAK . 757–762. [37] Cheryl Sze Yin Wong, Yang Yang, Nancy F. Chen, and Savitha Ramasamy. 2022. Incremental Context Aware Attentive Knowledge Tracing. In ICASSP . IEEE, 3993–3997. [38] Chun-Kit Yeung. 2019. Deep-IRT: Make Deep Learning Based Knowledge Tracing Explainable Using Item Response Theory. In EDM .[39] Chun-Kit Yeung and Dit-Yan Yeung. 2018. Addressing Two Problems in Deep Knowledge Tracing via Prediction-Consistent Regularization. In L@S . ACM, 5:1–5:10. [40] Yu Yin, Le Dai, Zhenya Huang, Shuanghong Shen, Fei Wang, Qi Liu, Enhong Chen, and Xin Li. 2023. Tracing Knowledge Instead of Patterns: Stable Knowledge Tracing with Diagnostic Transformer. In WWW . 855–864. [41] Friedemann Zenke, Ben Poole, and Surya Ganguli. 2017. Continual Learning Through Synaptic Intelligence. In ICML , Vol. 70. 3987–3995. [42] Jiani Zhang, Xingjian Shi, Irwin King, and Dit-Yan Yeung. 2017. Dynamic Key-Value Memory Networks for Knowledge Tracing. In WWW . 765–774. 10 Beyond Closed Vocabularies: A Benchmark for Continual Knowledge Tracing 
+
+## A Appendix 
+
+This appendix provides the protocol lifecycle, automated causality and visibility audits, full configuration tables, and complementary cross-stream, backbone, replay, and calibration studies supporting the main text. Each table explicitly specifies its evaluation clock (boundary-visible versus final-model task-macro evaluation) and training family so that distinct experimental regimes remain cleanly separated. 
+
+## A.1 Additional Backbone Results 
+
+Table 10 reports a three-seed exploratory comparison of sequential fine-tuning and cumulative retraining on DeepIRT [38], DKVMN [42], and DTransformer [40] under final-model task-macro evaluation. The table examines only the sequential-versus-cumulative direc-tion under the strict dynamic item mapping and does not evaluate STTD. That direction varies across both architectures and streams: DeepIRT exhibits a positive cumulative gap on Assist2009 and As-sist2012 but reverses on EdNet; DKVMN retains a cumulative advan-tage across all three streams; DTransformer reverses on Assist2009, ties closely on Assist2012, and recovers a modest cumulative mar-gin on EdNet. The cumulative-support gap is therefore backbone-and stream-dependent under the strict item-only protocol. 
+
+## A.2 Protocol Lifecycle and Audits 
+
+Algorithm 1 Strict dynamic item-incremental lifecycle                                
+
+> 1: Partition the interaction stream into five equal-time tasks.
+> 2: for task 𝑡 =1, . . . , 5do
+> 3: Split task 𝑡 into train, validation, and test tail slices with ratios 80/10/10.
+> 4: Build the visible item vocabulary V𝑡 from training history through task 𝑡 .
+> 5: Expose direct item identities only for items in V𝑡 ; map items outside
+> V𝑡 to shared OOV index 0 for both inputs and targets.
+> 6: Train the selected strategy on task 𝑡 , revisiting prior training data only when explicitly permitted.
+> 7: Retain the boundary last-epoch checkpoint 𝜃 𝑡 without expanding
+> V𝑡 .
+> 8: Evaluate 𝜃 𝑡 on Dte
+> 𝑡 and audit old, newly visible, and unseen target slices.
+> 9: end for
+
+Algorithm 1 summarizes the task-wise benchmark lifecycle. Equal-time partitioning divides the global timestamp range into five chronological blocks, and each block is partitioned into 80/10/10 train, validation, and test tail slices before sequence construction. Only training history expands V𝑡 . Automated audits verify four invariants: dynamic remapping under 𝜙 𝑡 , past-only addressability of item-specific rows, training-history-only construction of V𝑡 , and zero future-item placeholders. Table 11 summarizes the automated sequence-causality audit. Because task and split boundaries are fixed before grouping by learner and chunking to length 200, no sequence crosses a split or task boundary, and test predictions condition only on earlier re-sponses within the same test chunk. Both Assist2009 and Assist2012 exhibit zero cross-split raw-record overlap and zero within-learner temporal-order violations. For Assist2009, the five equal-time blocks contain 49 ,237, 52 ,604, 72 ,078, 149 ,928, and 135 ,361 interaction rows, while the visible vo-cabulary grows from 7 ,666 to 17 ,323 items. For Assist2012, the five blocks contain 770 ,562, 640 ,303, 558 ,043, 420 ,066, and 269 ,429 rows, with the visible vocabulary expanding from 29 ,821 to 50 ,996 items. Table 12 reports the exact unseen test-target counts at each task boundary alongside the final-vocabulary totals, showing how eval-uating retroactively with the final vocabulary hides a large fraction of targets that were unavailable at earlier boundaries. Table 13 provides the complete numeric counterpart to Figure 3. Holding model capacity, temporal splits, optimization, and seeds fixed, varying the representation of unavailable items across Shared OOV, deterministic hash buckets, unique frozen codes, visibility-time initialization, and globally addressable frozen rows changes overall AUC by less than 0 .0024 on Assist2009 and less than 0 .0008 on Assist2012. These controls align with the matched boundary-visible policy bridge in Table 2. 
+
+## A.3 Evaluation Slice Definitions 
+
+At task boundary 𝑡 , with cumulative training vocabulary V𝑡 and shared OOV index 0, a test target 𝑞 is labeled old if 𝑞 ∈ V 𝑡 −1, new if 
+
+𝑞 ∈ V 𝑡 \ V 𝑡 −1, and unseen if 𝑞 ∉ V𝑡 . Visible-target evaluation aggre-gates all targets in V𝑡 (old union new) separately at each boundary 
+
+𝑡 and averages across tasks with equal weight. In auxiliary panel analyses, newly visible targets are further split chronologically per item into New-early@ 𝑘 (first 𝑘 = 3 test interactions) and New-warm@ 𝑘 (remaining test interactions; empty if an item has fewer than 𝑘 test interactions). 
+
+## A.4 Configuration and STTD Implementation 
+
+Table 14 documents the recurrent architecture, optimization rules, training families, and STTD implementation. Declaring each train-ing family explicitly prevents pooling results across incompatible batch sizes or evaluation clocks. 
+
+## A.5 Historical-Access Fork Control 
+
+Table 15 details the Assist2009 single-task fork diagnostics summa-rized in Section 5.3. Starting from identical sequential fine-tuning anchors at boundaries 2 and 4 with fresh Adam state, adding extra current-task optimizer steps alone reduces Visible AUC ( −0.01230) and worsens Visible NLL ( +0.03207). Revisiting permitted histori-cal sequences improves both metrics under short ( +0.01711 AUC, 
+
+−0.01757 NLL) and longer ( +0.05496 AUC, −0.07481 NLL) update budgets. Applying STTD for a single isolated task from the sequen-tial anchor yields a near-zero immediate shift ( −0.00067), indicating that the cumulative Assist2009 trajectory effect builds across se-quential task transitions rather than from a single isolated update step. 
+
+## A.6 EdNet Boundary and Storage Sensitivity 
+
+Table 16 reports the controlled five-seed EdNet comparison under batch size 128 and final-model evaluation. Only-current training remains below sequential fine-tuning (0 .74081 vs. 0 .74550), while cumulative retraining achieves 0 .75028. Hidden-only STTD recov-ers most of this narrow gap (0 .74895) and lowers NLL (0 .56138 
+
+> 11 Chaofan Pan 1, Yifei Wen 2, Xiangkun Wang 1, Xuemei Cao 1, Xin Yang 1*
+
+Table 10: Exploratory backbone boundary under the strict dynamic item-incremental protocol. Values are final-model task-macro AUC with 𝑡 -based 95% confidence intervals over seeds 42–44. Direction uses the point-estimate difference and is not a significance claim. Bold marks the better final-model macro AUC per backbone-dataset pair. 
+
+Backbone Dataset Sequential AUC [95% CI] Cumulative AUC [95% CI] Direction 
+
+DeepIRT Assist2009 0.68098 [0.67026, 0.69170] 0.70551 [0.70028, 0.71073] Cum > Seq Assist2012 0.66889 [0.65577, 0.68202] 0.68093 [0.66930, 0.69256] Cum > Seq EdNet 0.72958 [0.72655, 0.73261] 0.72608 [0.72530, 0.72687] Seq > Cum DKVMN Assist2009 0.69095 [0.68890, 0.69299] 0.72504 [0.71379, 0.73629] Cum > Seq Assist2012 0.67347 [0.65661, 0.69033] 0.68322 [0.66855, 0.69788] Cum > Seq EdNet 0.74092 [0.73733, 0.74450] 0.74426 [0.74270, 0.74582] Cum > Seq DTransformer Assist2009 0.68063 [0.67721, 0.68406] 0.67593 [0.66919, 0.68267] Seq > Cum Assist2012 0.69372 [0.68704, 0.70040] 0.69498 [0.69122, 0.69873] Tie/mixed EdNet 0.74907 [0.74687, 0.75126] 0.75195 [0.75083, 0.75307] Cum > Seq 
+
+Table 11: Automated sequence-causality audit. Sequences are constructed independently after the task and split partitions are fixed. Evaluation uses only earlier responses in the same test chunk.             
+
+> Dataset Test chunks Scored targets Cross-split duplicates Order violations
+> Assist2009 1,303 44,620 00Assist2012 16,808 249,035 00
+
+to 0 .55490). Reservoir replay (500-sequence buffer, 64 replay se-quences per batch) lowers final-model macro AUC (0 .74080) while attaining the strongest New-early@3 score (0 .78487), highlight-ing the trade-off between aggregate ranking and early new-item adaptation. Tables 17 and 18 record the EdNet objective budget and measured resource telemetry for online STTD, showing why equal storage capacity does not equalize forward counts or supervision type. Table 19 further isolates configured reservoir capacity on EdNet: raising configured capacity from 100 to 500 sequences at a fixed replay rate slightly decreases both overall AUC ( −0.00254) and final-model macro AUC ( −0.00285) while raising NLL and ECE, showing that larger configured buffers do not automatically improve replay under a fixed injection rate. 
+
+## A.7 Sensitivity and Resource-Matched Replay Controls 
+
+Table 20 characterizes hyperparameter sensitivity on Assist2009 un-der a separate three-seed batch-128 family (final-model evaluation). Raising 𝜆 traj from 0 .1 to 2 .0 increases AUC while steadily raising ECE from 0 .094 to 0 .161, exposing a ranking-calibration trade-off. Varying probe capacity across 100, 500, and 2 ,000 sequences shows no monotonic ordering in AUC and nearly constant peak mem-ory. The primary configuration ( 𝜆 traj = 0.5, 500 probes) is fixed independently of these sweeps. Tables 21, 22, and 23 report complementary final-model replay controls on Assist2009 that successively constrain current-task schedules, matched historical tokens and optimizer steps, and fixed 500-sequence cached targets. Across these controls, matched historical-label replay and DER remain below hidden-only STTD on ranking, 0.000 0.005 0.010 0.015 0.020 0.025 
+
+## Cumulative-sequential seen AUC gap 
+
+0.000 0.005 0.010 0.015 0.020 0.025 0.030 
+
+> STTD-sequential seen AUC gain
+
+Assist2009 Assist2012 EdNet 
+
+Figure 4: Descriptive conditionality scatter over the four post-initial tasks ( 𝑛 = 12 points). Each point is a dataset-task five-seed mean under final-model evaluation. The horizontal axis is the cumulative-sequential AUC gap and the vertical axis is the STTD-versus-sequential AUC gain. The pattern reflects retrospective headroom rather than a deployment-time pre-dictor. 
+
+whereas feature replay achieves competitive or slightly higher AUC at the expense of worse NLL and a larger state buffer, matching the boundary-visible trade-off documented in Table 6. 
+
+## A.8 Statistical, Calibration, and Conditionality Audits 
+
+Table 24 verifies that adding an unused frozen-teacher forward pass equalizes forward counts with STTD without altering pre-dictions. Table 25 confirms that the Assist2009 expanded-stream STTD advantage holds across task-macro, interaction-micro, and learner-macro aggregations, with negative seed-wise conditional learner-cluster bootstrap intervals for sequential minus STTD in every seed, while Shared-OOV versus Global-frozen differences remain small and inconsistent across aggregations. Table 26 shows 
+
+> 12 Beyond Closed Vocabularies: A Benchmark for Continual Knowledge Tracing
+
+Table 12: Unseen test-target counts under the strict dynamic item vocabulary at each task boundary, alongside the boundary-clock and final-vocabulary totals (over 44,620 scored targets on Assist2009 and 249,035 on Assist2012). Evaluating with the final vocabulary retroactively exposes items that were unavailable at earlier boundaries. 
+
+Dataset Task 1 Task 2 Task 3 Task 4 Task 5 Boundary unseen total Final-vocab unseen total Assist2009 2,202 287 511 24 62 3,086 (6.92%) 225 (0.50%) 
+
+Assist2012 11,881 4,248 10,641 2,822 726 30,318 (12.17%) 10,385 (4.17%) 
+
+Table 13: Fixed-capacity identity controls for sequential fine-tuning (final-model evaluation; Assist2009 uses batch size 128 and Assist2012 uses batch size 8). All rows within a dataset use the same temporal split, optimization, model capacity, and reserved code layout. Hash and unique-code rows are diagnostics that use unavailable raw identity and are not strict no-future-identity protocols. Paired differences are relative to Shared OOV. Bold identifies the Shared-OOV reference values rather than a performance ranking.                                                                                                        
+
+> Dataset Unavailable-item representation Overall AUC Final-model macro AUC ΔOverall vs. Shared
+> Assist2009 Shared OOV 0.73377 ±0.00366 0.70284 ±0.00306 +0.00000 ±0.00000
+> 8 hash buckets 0.73351 ±0.00394 0.70249 ±0.00347 -0.00026 ±0.00037 64 hash buckets 0.73367 ±0.00368 0.70278 ±0.00305 -0.00009 ±0.00008 256 hash buckets 0.73351 ±0.00363 0.70251 ±0.00299 -0.00026 ±0.00043 Unique frozen codes 0.73281 ±0.00425 0.70238 ±0.00393 -0.00095 ±0.00236 Visibility-time initialization 0.73142 ±0.00190 0.70106 ±0.00227 -0.00234 ±0.00304 Global frozen rows 0.73359 ±0.00367 0.70260 ±0.00316 -0.00017 ±0.00030 Assist2012 Shared OOV 0.65729 ±0.00311 0.65755 ±0.00325 +0.00000 ±0.00000
+> Unique frozen codes 0.65804 ±0.00118 0.65852 ±0.00114 +0.00076 ±0.00393 Visibility-time initialization 0.65722 ±0.00164 0.65781 ±0.00184 -0.00006 ±0.00330 Global frozen rows 0.65760 ±0.00198 0.65783 ±0.00210 +0.00032 ±0.00152
+
+that scalar validation temperature scaling improves NLL and Brier score for STTD at 𝜆 traj ∈ { 1.0, 2.0} while leaving a positive ECE gap relative to sequential fine-tuning, ruling out uniform logit rescaling as the sole calibration difference. Table 27 and Figure 4 summarize descriptive stream correlations across 15 dataset-task points ( 𝑛 = 12 post-initial transitions): probe repetition correlates negatively with STTD gain across all three datasets, whereas the cumulative-sequential gap correlates positively as a retrospective measure of headroom. 
+
+## A.9 Low-Memory Assist2012 Replay and DKVMN Boundary 
+
+Tables 28 and 29 provide the full slice and resource breakdown for the Assist2012 batch-8 low-memory replay pair included in Table 8. Injecting eight historical replay sequences per batch lowers final-model macro AUC ( −0.00545) and overall AUC ( −0.00586), degrades Old and New-warm@3 slices, worsens NLL, Brier score, and ECE, adds roughly 332 seconds of wall time, injects over 7 .6million replay tokens, and raises peak allocated memory from 1 .30 to 2 .25 GiB. Table 30 documents the three-seed Assist2009 DKVMN comparison, where a configured replay-like comparator attains higher ranking AUC than hidden-only STTD (0 .703 vs. 0 .666) at the cost of worse NLL, Brier score, and ECE. 
+
+## A.10 Code and Reproducibility 
+
+To support transparent evaluation and reproducibility, the bench-mark protocol implementation, dynamic vocabulary mapping, se-quence causality and visibility audit utilities, and model training scripts will be made publicly available upon completion of the code-base release. The released package covers the protocol specification, audit verification pipeline, and continual training wrappers; raw third-party educational datasets remain subject to their original distribution terms. 
+
+> 13 Chaofan Pan 1, Yifei Wen 2, Xiangkun Wang 1, Xuemei Cao 1, Xin Yang 1*
+
+Table 14: Detailed configuration for the recurrent experiments. Distinct training families are declared explicitly and never pooled. 
+
+Component Configuration DKT backbone Interaction embedding dimension 200; one-layer LSTM with hidden dimension 200; dropout 0.1; item-logit output layer. 
+
+Recurrent scope DKT+ uses the same 200-dimensional recurrent state with prediction-consistency regularizers. qDKT uses a 300-dimensional hidden state and dropout 0.2 as an implementation and capacity check. Both scope studies use three seeds under final-model evaluation. 
+
+Optimization Adam, learning rate 3 × 10 −4, gradient clipping 1.0, five epochs per task, maximum sequence length 200. Boundary last-epoch checkpoints are evaluated and inherited across tasks. Automatic mixed precision is disabled. 
+
+Training families Primary boundary-visible Assist2009 and Assist2012 runs use batch size 64. Assist2012 continual-learning baselines use batch size 16. Assist2009 policy-bridge, fixed-capacity identity, objective-family, and sensitivity runs use batch size 128. Assist2012 policy-bridge, fixed-capacity identity, and low-memory replay runs use batch size 8. Controlled EdNet uses batch size 128. 
+
+Hardware Single NVIDIA GeForce RTX 4070 Ti SUPER GPU (16 GB memory). 
+
+Strict mapping Training-history dynamic item vocabulary V𝑡 ; shared OOV index 0 applied to both input interaction items and output target rows; zero future-item placeholders. Concept sequences are not consumed by the primary item-only DKT path. 
+
+Parameter layout Preallocated fixed-capacity item tables keep parameter counts constant between strict and global arms; rows outside V𝑡 cannot be addressed and receive zero identity-specific gradient prior to exposure. 
+
+STTD teacher Deep copy of the previous-task boundary model in evaluation mode with frozen parameters and no-gradient forward pass (or mathematically equivalent boundary-cached hidden targets). Probes are remapped under 𝜙 𝑡 
+
+prior to evaluation. 
+
+Probe sampling Deterministic sampling without replacement from prior training sequences through task 𝑡 − 1, capped at 500 sequences in the primary setting; one cyclic probe batch (size 64) per current optimizer batch. 
+
+STTD objective Primary hidden-only setting fixes 𝜆 traj = 0.5 and 𝜆 logit = 0 in advance; masked squared error averaged globally over all valid non-padding timesteps and hidden coordinates in the probe batch (Equation (3)). No supervised historical-label loss. When 𝜆 logit > 0, probabilities are temperature-scaled ( 𝑇 = 2) under BCE weighted by 𝑇 2.
+
+Replay unit Reservoir sampling stores complete historical sequences rather than isolated interactions and persists across tasks. 
+
+Calibration Expected calibration error (ECE) uses 15 equal-width probability bins on [0, 1]. Validation temperature scaling fits a scalar temperature on current-task validation targets at each boundary. 
+
+Table 15: Single-task fork diagnostics on Assist2009 starting from identical sequential fine-tuning anchors with fresh Adam state, averaged across task boundaries 2 and 4 over five paired seeds (95% 𝑡 -intervals). Adding current-task optimizer steps alone degrades Visible AUC and NLL, whereas revisiting permitted historical data improves both metrics under the specified sampler. 
+
+Fork contrast Paired ΔVisible AUC [95% CI] Paired ΔVisible NLL [95% CI] 
+
+Short-budget historical access (C − A) +0.01711 [+0.01502, +0.01919] -0.01757 [-0.01941, -0.01572] Long-budget historical access (F − B) +0.05496 [+0.05194, +0.05797] -0.07481 [-0.07852, -0.07109] Extra current-task optimizer steps only (B − A) -0.01230 [-0.01588, -0.00873] +0.03207 [+0.02897, +0.03517] Single-task STTD from sequential anchor (T − A) -0.00067 [-0.00197, +0.00062] +0.00073 [-0.00045, +0.00192] 
+
+Table 16: Controlled five-seed EdNet comparison (final-model evaluation). All methods use the same data split and training configuration, batch size 128, and five epochs. AUC entries report mean with 95% confidence intervals. Bold marks the best value per metric. 
+
+Method Overall AUC Final-model macro AUC Old New-early@3 NLL 
+
+Only current 0.74011 [0.73937, 0.74085] 0.74081 [0.74006, 0.74156] 0.73650 0.77427 0.56052 Sequential FT 0.74463 [0.74404, 0.74523] 0.74550 [0.74490, 0.74610] 0.74081 0.77838 0.56138 Cumulative 0.74930 [0.74883, 0.74976] 0.75028 [0.74982, 0.75075] 0.74534 0.78374 0.55427 
+
+Hidden-only STTD 0.74810 [0.74777, 0.74843] 0.74895 [0.74861, 0.74930] 0.74429 0.78292 0.55490 Reservoir replay (64/batch) 0.74139 [0.74073, 0.74205] 0.74080 [0.74011, 0.74148] 0.74109 0.78487 0.57448 
+
+> 14 Beyond Closed Vocabularies: A Benchmark for Continual Knowledge Tracing
+
+Table 17: Storage and objective accounting for the controlled EdNet comparison. 
+
+Method Stored histories Old supervised loss Extra forwards Batch policy 
+
+Sequential FT 0 no none 128 current Hidden-only STTD 500 no student + teacher 128 current + probe 64 Reservoir replay 500 yes none 128 current + 64 replay Cumulative all history yes none 128 cumulative 
+
+Table 18: Measured online STTD resource summary for the controlled EdNet comparison. Totals aggregate five seeds and the four post-initial-task updates; peak memory is the maximum across these runs. 
+
+Processed probe sequences Valid probe tokens Student/teacher forwards Peak allocated/reserved 
+
+9,162,620 820,852,330 146,600 / 146,600 3.85 / 5.03 GiB 
+
+Table 19: Five-seed controlled EdNet replay sensitivity to configured reservoir capacity. Both arms use batch size 128, 64 replay sequences per batch, and five epochs. Bold marks the better value per metric.         
+
+> Capacity Final-model macro AUC Overall AUC Old New-warm@3 NLL ECE
+> 100 sequences 0.74364
+
+± 0.00061 0.74393 ± 0.00044 0.74296 ± 0.00039 0.74368 ± 0.00286 0.56805 ± 0.00219 0.02684 ± 0.00062   
+
+> 500 sequences 0.74080
+
+± 0.00055 0.74139 ± 0.00053 0.74109 ± 0.00052 0.73800 ± 0.00110 0.57448 ± 0.00082 0.02881 ± 0.00127 500 − 100 -0.00285 ± 0.00054 -0.00254 ± 0.00044 -0.00187 ± 0.00050 -0.00568 ± 0.00240 0.00644 ± 0.00170 0.00197 ± 0.00186 
+
+Table 20: Three-seed Assist2009 STTD sensitivity under the strict protocol with batch size 128. These runs characterize sensitivity and resource cost under a training family that differs from the primary five-seed Assist2009 setting (batch size 64); they are not used to select or redefine the primary configuration. Bold marks the best Overall AUC and Final-model macro AUC per sweep. 
+
+Sweep Setting Overall AUC Final-model macro AUC ECE Peak alloc. Peak reserved 
+
+Loss weight 
+
+𝜆 traj = 0.1 0.74559 ± 0.00045 0.71275 ± 0.00134 0.09318 5.44 GiB 7.08 GiB 
+
+𝜆 traj = 0.5 0.77015 ± 0.00394 0.73520 ± 0.00264 0.11901 5.44 GiB 7.08 GiB 
+
+𝜆 traj = 1.0 0.77786 ± 0.00370 0.74251 ± 0.00265 0.14586 5.44 GiB 7.08 GiB 
+
+𝜆 traj = 2.0 0.78008 ± 0.00222 0.74420 ± 0.00313 0.16160 5.44 GiB 7.08 GiB Probe budget 100 probes 0.75357 ± 0.00637 0.72003 ± 0.00554 0.10245 5.44 GiB 7.08 GiB 500 probes 0.77015 ± 0.00394 0.73520 ± 0.00264 0.11901 5.44 GiB 7.08 GiB 2000 probes 0.76728 ± 0.00830 0.73279 ± 0.00675 0.11514 5.44 GiB 7.08 GiB 
+
+Table 21: Schedule-matched Assist2009 DKT resource accounting over five seeds. All arms share the same split, capacity, optimizer, and current-task update schedule. STTD and matched-label BCE attach one 64-sequence historical probe batch per current update; reservoir replay attaches 64 historical sequences per current update. Values are means over seeds 42–46. Bold and underline mark the best and second-best values for Final-model macro AUC (higher) and NLL (lower). This table does not claim a fully token- or compute-matched replay curve. 
+
+Method Final-model macro AUC NLL Train tokens Hist. tokens Stud./Teach. fwd Seconds Peak MB 
+
+Sequential FT 0.70284 0.55131 1803855 0 0/0 104.7 5541 Hidden-only STTD 0.73406 0.53155 1803855 617498 225/225 161.7 5648 Matched-label BCE 0.72117 0.53224 1803855 617498 225/225 133.8 5662 Reservoir replay 0.71433 0.53852 2442472 638617 0/0 91.2 8244 
+
+> 15 Chaofan Pan 1, Yifei Wen 2, Xiangkun Wang 1, Xuemei Cao 1, Xin Yang 1*
+
+Table 22: Token/step-matched historical-replay curve on Assist2009 DKT over five seeds. All arms share the same split, capacity, optimizer, and current-task update count. Full-token matched replay reuses the deterministic STTD historical-probe schedule and matches historical valid tokens and optimizer steps seed by seed; half-token matched replay injects on every second update. Bold and underline mark the best and second-best values for Final-model macro AUC (higher) and NLL (lower). Student/teacher forward counts remain unmatched because direct replay has no teacher. 
+
+Method Final-model macro AUC NLL Current tokens Hist. tokens Stud./Teach. fwd Seconds Peak MB 
+
+Sequential FT 0.70284 0.55131 1803855 0 0/0 104.7 5541 Half-token matched replay 0.71737 0.53592 1803855 316613 0/0 91.5 8244 Full-token matched replay 0.71976 0.53308 1803855 617498 0/0 64.7 8244 Hidden-only STTD 0.73406 0.53155 1803855 617498 225/225 161.7 5648 
+
+Table 23: Cached-target continual-learning controls on Assist2009 DKT over five seeds. DER stores frozen scalar logits and feature replay stores recurrent hidden states for 500 historical sequences after each task, then applies one 64-sequence auxiliary batch per current update. Hist. tokens count replayed learning tokens for replay arms and probe tokens for STTD. Capture/teacher forwards are listed in the last forward column for cached arms and STTD, respectively. Bold and underline mark the best and second-best values for Final-model macro AUC (higher) and NLL (lower). 
+
+Method Final-model macro AUC NLL Hist. tokens Student fwd Capt./Teach. fwd Seconds Peak/Buf. MB 
+
+Sequential FT 0.70284 0.55131 0 0 0 104.7 5541/– Reservoir replay 0.71433 0.53852 638617 0 0 91.2 8244/– Full-token matched replay 0.71976 0.53308 617498 0 0 64.7 8244/– DER (logit cache) 0.71690 0.54650 635658 225 105 103.8 5584/7.4 Feature replay 0.73650 0.53802 635658 225 105 88.5 5569/82.9 Hidden-only STTD 0.73406 0.53155 617498 225 225 161.7 5648/– 
+
+Table 24: Probe-schedule and forward-pass accounting on Assist2009. Bold marks the highest Overall AUC. The unused teacher pass matches forward counts but supplies no learning signal, so it is an accounting control rather than a natural replay baseline. 
+
+Objective Overall AUC Probe tokens Student/teacher Wall time (s) 
+
+Trajectory matching 0.76973 ± 0.00399 617,498 225/225 36.80 ± 0.79 Matched historical labels 0.75394 ± 0.00354 617,498 225/0 44.51 ± 0.89 Labels + unused teacher pass 0.75394 ± 0.00354 617,498 225/225 46.24 ± 0.89 
+
+Table 25: AUC under task-macro, interaction-micro, and learner-macro aggregation. Values are five-seed mean ± standard deviation. Bold marks the higher AUC within each two-arm comparison. The final column gives the envelope of seed-wise paired learner-cluster bootstrap 95% intervals for the interaction-micro AUC difference of the first arm minus the second arm. Bootstrap uncertainty is conditional on fixed predictions and is not combined with optimization-seed variation.                                                                        
+
+> Comparison Arm Task macro Interaction micro Learner macro Bootstrap 95% CI (first −second)
+> Assist2009: Shared OOV / Global frozen Shared OOV 0.64339 ±0.00777 0.71266 ±0.00626 0.57601 ±0.01126 –Global frozen 0.65226 ±0.00368 0.71458 ±0.00424 0.57509 ±0.00816 Assist2012: Shared OOV / Global frozen Shared OOV 0.64248 ±0.00350 0.63901 ±0.00354 0.61794 ±0.00420 –Global frozen 0.64302 ±0.00125 0.63946 ±0.00083 0.62029 ±0.00102
+> Assist2009: Sequential FT / STTD Sequential FT 0.62491 ±0.00824 0.67229 ±0.00305 0.57754 ±0.01002 all five <0; [− 0.0557 ,−0.0243 ]
+> All-step STTD 0.64741 ±0.00774 0.71227 ±0.00354 0.58839 ±0.00950
+> 16 Beyond Closed Vocabularies: A Benchmark for Continual Knowledge Tracing
+
+Table 26: Three-seed scalar-temperature audit on Assist2009. A positive temperature is fitted on the current-task validation split and applied unchanged to seen-task test predictions. Reported differences are temperature-scaled STTD minus temperature-scaled sequential fine-tuning. Bold marks the more favorable difference per column. 
+
+Setting Raw ΔAUC TS ΔNLL TS ΔBrier TS ΔECE 
+
+𝜆 traj = 1 +0.02910 -0.03226 -0.00953 +0.00711 
+
+𝜆 traj = 2 +0.03133 -0.03316 -0.00869 +0.01572 
+
+Table 27: Descriptive conditionality screen over 15 dataset-task points formed from five-seed means on Assist2009, Assist2012, and EdNet. Transition tasks are the four post-initial tasks in each five-task stream ( 𝑛 = 12 ). Spearman correlations relate stream statistics to the STTD-versus-sequential final-model macro-AUC gain. Direction-consistent means that the three dataset-level transition-task correlations share the same sign. Bold marks the highest absolute transition-task 𝜌 .
+
+Predictor All-task 𝜌 Transition-task 𝜌 Direction-consistent 
+
+Past-item interaction ratio 0.266 -0.427 no Past-item unique ratio 0.230 -0.497 no Past-item interaction count 0.104 -0.741 no Probe repetition 0.115 -0.720 yes Cumulative-sequential seen gap 0.791 0.594 yes 
+
+Table 28: Assist2012 low-memory replay under the strict protocol. Both arms use a 500-sequence reservoir, eight replay slots per batch, batch size 8, and five epochs. Only replay injects historical samples. Values are mean ± standard deviation. Bold marks the better value per metric.                                                                         
+
+> Method Final-model macro AUC Overall AUC Old New-warm@3 NLL Brier ECE
+> Sequential FT 0.65746 ±0.00105 0.65731 ±0.00113 0.65979 ±0.00145 0.65465 ±0.00070 0.63478 ±0.00231 0.21389 ±0.00093 0.10266 ±0.00223
+> Storage-matched replay 0.65201 ±0.00164 0.65145 ±0.00174 0.65571 ±0.00109 0.64333 ±0.00179 0.68362 ±0.00376 0.22277 ±0.00188 0.12678 ±0.00324 Replay −sequential -0.00545 ±0.00189 -0.00586 ±0.00179 -0.00408 ±0.00089 -0.01132 ±0.00195 0.04884 ±0.00391 0.00888 ±0.00180 0.02412 ±0.00238
+
+Table 29: Resource accounting for the Assist2012 storage-matched low-memory replay comparison. Memory values are converted from peak CUDA bytes. 
+
+Method Wall time (s) Train seq. Replay tokens Replay/current Peak alloc. Peak reserved 
+
+Sequential FT 1835 ± 111 254,935 0 0.00 1.30 ± 0.00 1.53 Storage-matched replay 2168 ± 77 436,855 7,626,133 1.03 ± 0.04 2.25 ± 0.00 2.47 Replay − sequential 332 ± 56 181,920 7,626,133 1.03 ± 0.04 0.95 ± 0.00 0.94 
+
+Table 30: Three-seed Assist2009 DKVMN boundary comparison between hidden-only STTD and a configured replay-like comparator. The comparison changes objective, historical storage, and step budget together, so it is an empirical boundary rather than a single-factor causal control. Bold marks the better value per metric. 
+
+Method Final-model macro AUC Overall AUC NLL Brier ECE 
+
+Hidden-only STTD 0.66607 0.69543 0.56551 0.18726 0.06364 
+
+Configured replay-like 0.70296 0.72881 0.81210 0.22034 0.18212

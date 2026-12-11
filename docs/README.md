@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-10</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-11</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 10 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 1 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
     <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>6</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>4</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>1</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>0</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-10 08:52:00 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-11 09:36:30 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,9 +69,9 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今日完成 10 篇文献筛选（6 篇精读、4 篇速读），主题集中在 AI 支持的学习分析与 LLM 教学优化。</p>
-<p>最值得关注两个方向：一是家庭可见的学习分析如何平衡“可见性”与“学生自主”（9.0），二是 LLM 导师在维持学生参与度的同时优化教学法（9.0）。</p>
-<p>普通读者建议先读这两篇 9 分精读，若关注编程教育可再延伸速读中的学生建模与 LLM 技能画像稳定性研究。</p>
+<p>今日精读 1 篇，聚焦持续知识追踪新基准《Beyond Closed Vocabularies》，综合评分 8.0/10。</p>
+<p>最值得看的是“突破封闭词表”的基准设计思路，以及持续知识追踪在开放词表场景下如何评估。</p>
+<p>普通读者可先读摘要和实验设置，重点关注新知识、新词表出现时模型表现是否稳定。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -80,12 +80,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">6 篇</strong>
+    <strong class="dpr-home-dashboard-count">1 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Family-Facing Learning Analytics in AI-Supported Math Homework: Between Visibility and Agency">Family-Facing Learning Analytics in AI-Supported Math Homework: Between Visibility and Agency</span></li><li><span class="dpr-home-dashboard-paper-title" title="Optimizing Tutor LLMs for Pedagogy While Maintaining Student Engagement">Optimizing Tutor LLMs for Pedagogy While Maintaining Student Engagement</span></li><li><span class="dpr-home-dashboard-paper-title" title="DGTune: Dynamic Hierarchical Gradient Aggregation for Multi-Dimensional Tutor Model Optimization">DGTune: Dynamic Hierarchical Gradient Aggregation for Multi-Dimensional Tutor Model Optimization</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Beyond Closed Vocabularies:A Benchmark for Continual Knowledge Tracing">Beyond Closed Vocabularies:A Benchmark for Continual Knowledge Tracing</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>6</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -93,12 +93,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">4 篇</strong>
+    <strong class="dpr-home-dashboard-count">0 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Behavior-Informed Student Modeling in Programming Practice">Behavior-Informed Student Modeling in Programming Practice</span></li><li><span class="dpr-home-dashboard-paper-title" title="Mechanism-Aware Cognitive Recalibration for Cold-Start Cognitive Diagnosis">Mechanism-Aware Cognitive Recalibration for Cold-Start Cognitive Diagnosis</span></li><li><span class="dpr-home-dashboard-paper-title" title="Agreement and Run-to-Run Stability of LLM-Generated Programming Skill Profiles: An Exploratory Study">Agreement and Run-to-Run Stability of LLM-Generated Programming Skill Profiles: An Exploratory Study</span></li></ul>
+<p class="dpr-home-dashboard-empty">今日暂无推荐。</p>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>4</strong></span></div>
+
 </section>
 </div>
 

@@ -1,6 +1,9 @@
 * <a class="dpr-sidebar-root-link" href="#/">首页</a>
 * <a class="dpr-sidebar-root-link dpr-sidebar-noactive-link" href="javascript:void(0)" data-dpr-hash="#/tutorial/README">使用教程</a>
 * Daily Papers
+  * 2026-12-11 <!--dpr-date:20261211-->
+    * 精读区
+      * <a class="dpr-sidebar-item-link dpr-sidebar-item-structured" href="#/202612/11/2612.14457v1-beyond-closed-vocabulariesa-benchmark-for-continual-knowledge-tracing" data-sidebar-item="{&quot;title&quot;: &quot;Beyond Closed Vocabularies:A Benchmark for Continual Knowledge Tracing&quot;, &quot;link&quot;: &quot;https://arxiv.org/abs/2612.14457v1-beyond-closed-vocabulariesa-benchmark-for-continual-knowledge-tracing&quot;, &quot;score&quot;: &quot;8.0&quot;, &quot;tags&quot;: [{&quot;kind&quot;: &quot;query&quot;, &quot;label&quot;: &quot;aied-oer&quot;}], &quot;evidence&quot;: &quot;面向自适应学习分析的知识追踪基准&quot;}">Beyond Closed Vocabularies:A Benchmark for Continual Knowledge Tracing</a>
   * 2026-12-10 <!--dpr-date:20261210-->
     * 精读区
       * <a class="dpr-sidebar-item-link dpr-sidebar-item-structured" href="#/202612/10/2612.14109v1-family-facing-learning-analytics-in-ai-supported-math-homework-between-visibility-and-agency" data-sidebar-item="{&quot;title&quot;: &quot;Family-Facing Learning Analytics in AI-Supported Math Homework: Between Visibility and Agency&quot;, &quot;link&quot;: &quot;https://arxiv.org/abs/2612.14109v1-family-facing-learning-analytics-in-ai-supported-math-homework-between-visibility-and-agency&quot;, &quot;score&quot;: &quot;9.0&quot;, &quot;tags&quot;: [{&quot;kind&quot;: &quot;query&quot;, &quot;label&quot;: &quot;aied-oer&quot;}], &quot;evidence&quot;: &quot;AI支持作业中辅导系统数据的学习分析与学习者中心设计&quot;}">Family-Facing Learning Analytics in AI-Supported Math Homework: Between Visibility and Agency</a>
