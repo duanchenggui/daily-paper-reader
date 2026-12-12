@@ -1,0 +1,164 @@
+Title: Finding Your Mastery Frontier: Prerequisite Graphs for Shorter Cold-Start Placement on Generated Course Ontologies
+
+URL Source: https://arxiv.org/pdf/2612.15994v1
+
+Published Time: Fri, 11 Dec 2026 01:45:51 GMT
+
+Number of Pages: 11
+
+Markdown Content:
+# Finding Your Mastery Frontier: Prerequisite Graphs for Shorter Cold-Start Placement on Generated Course Ontologies 
+
+Cheng Arn David Goh 1
+
+Department of Computer Science, University of Toronto 
+
+daveed@cs.toronto.edu 
+
+Abstract. Adaptive learning systems need to place learners at useful starting points without making them repeat material they already know or advancing them beyond unmet prerequisites. We study cold-start placement on generated prerequisite graphs, where the goal is to iden-tify the set of skills currently available for study—the learner’s mastery frontier—and estimate it without prior response history. Our uncertainty-minimization question selection (UMQS) method selects each question according to its expected effect on uncertainty over this entire set, al-lowing one answer to clarify several possible next skills. In paired simu-lations on three course graphs containing 25, 72, and 34 skills, UMQS reduced average questions by 35.3%, 24.1%, and 29.1% relative to select-ing among skills independently, with changes below 0.1 percentage point in prerequisite-valid release precision and frontier recall. The accompany-ing course-generation protocol uses a bounded evidence-driven navigator that maintains revisable structural hypotheses over source documents, chooses low-cost inspections, and supports map-reduce ontology gener-ation for corpora beyond a single model context. Verification combines programmatic structural checks with human review. The results support UMQS as a promising operating point for efficient initial placement, though our diagnostic findings are synthetic and corpus-dependent. The prototype, source, and walkthrough are available at https://quizvid. vercel.app , https://github.com/davidcagoh/adaptive-learner , and 
+
+https://youtu.be/F2JhBMiRQqU .
+
+Keywords: cold-start placement · adaptive testing · mastery frontier · course ontologies · human review 
+
+## 1 Introduction 
+
+Adaptive instruction should let learners begin with material they are ready to learn and practice each concept after its foundations are in place [4]. To support this, a course needs three connected pieces: a set of assessable skills, a way to represent which concepts learners need to understand before others, and questions that provide evidence about those skills. The dependency structure matters because it determines what a learner is ready to study next. It must arXiv:2612.15994v1 [cs.AI] 10 Dec 2026 2 C. A. D. Goh 
+
+also remain reviewable: an incorrect dependency can send a learner to the wrong part of the course. These structures are straightforward to describe for a hand-authored course but harder to create and check when the source material consists of lecture notes, slides, or textbooks. A new learner adds a further problem: where should the system begin when it has no response history? Response-history models estimate evolving mastery after learners begin prac-ticing [6,10]. Prerequisite-aware systems use graph structure to sequence instruc-tional items [14], while recent generation systems construct course resources or curriculum graphs from source material [15,8]. Cold-start placement connects these areas by using a reviewed course graph to decide where a new learner can begin. Naive diagnostics face two opposing problems as courses grow. Testing skills one by one makes the number of questions grow with the number of assessable skills. A diagnostic that evaluates each skill in isolation can spend questions resolving uncertainties that do not change the learner’s next available work. Releasing skills from sparse or guessed evidence creates the opposite failure: a learner may appear to know many downstream topics while an unmet prerequi-site remains unverified. The result is both a long diagnostic and an unreliable placement decision. We address these problems through adaptive placement assessment, treating placement as graph-structured set identification. Item responses estimate an initial course-level starting position. The later practice loop updates mastery during instruction and lies outside the diagnostic evaluation. In a prerequisite-structured course, the actionable output is the set of skills the learner is ready to study next. We call this set the learner’s mastery frontier : the skills whose prerequisites appear mastered and whose instruction can therefore begin. In a cold-start diagnostic, questions should be selected for their expected effect on this entire set of next-available skills. Evidence about one prerequisite can affect several downstream skills, while evidence about a skill that is not yet reachable may have no immediate effect on placement. Our Uncertainty Minimization Question Selection (UMQS) method chooses each question according to its expected reduction in uncertainty over the complete set of frontier-eligible skills. It uses the prerequisite graph to connect evidence about one skill to the downstream skills whose availability depends on it. In paired simulations on three course graphs containing 25, 72, and 34 skills, UMQS reduced average questions by 35.3%, 24.1%, and 29.1% relative to a baseline that selected among eligible skills independently. Prerequisite-valid release precision and frontier recall changed by less than 0.1 percentage point in the intended response regime. These results identify UMQS as a promising operating point for efficient initial placement. Real-learner and arbitrary-course performance remain untested. The placement method depends on having a usable course structure and question bank. Our accompanying course-generation protocol takes selected lecture notes, slides, or textbook material and produces an ontology of assessable skills, prerequisite relations, and source-linked questions. It uses a bounded Finding Your Mastery Frontier 3course documents text + page-linked evidence ontology generation prerequisite graph + question bank structural + coverage checks instructor review 
+
+> POMDP-inspired bounded corpus navigation
+> approved course package
+
+Fig. 1. Course generation and instructor review. Source documents become page-linked evidence, an ontology with a prerequisite graph and question bank, and an approved course package for the learner-facing application. 
+
+evidence-driven navigator to inspect long or structurally irregular documents, retains page-linked evidence, and applies programmatic checks before instructor review. This demonstration paper connects generated course structure to learner-facing placement while keeping semantic decisions with the instructor. We make three contributions: 1. an uncertainty-minimization question-selection method for cold-start place-ment on prerequisite graphs, evaluated against an independent-node baseline; 2. a source-linked ontology-generation protocol with bounded corpus navigation, structural checks, and an explicit instructor-review boundary; and 3. an integrated browser artifact connecting authoring, review, placement, and offline mastery practice. The remainder of the paper positions the method relative to adaptive placement, knowledge tracing, prerequisite-aware sequencing, and generated course structure. Section 2 describes the course-generation pipeline, navigator, frontier representa-tion, and selector. Section 3 reports the paired simulations and ontology audit. Section 6 discusses the interpretation of these results, their limits, and deployment to new courses. 
+
+## 2 System and Method 
+
+Figure 1 summarizes course generation and review; Figure 2 summarizes the learner-facing placement and practice loop. 
+
+2.1 Corpus Navigation 
+
+The authoring pipeline begins with a bounded collection of lecture notes, slides, or textbook pages. It extracts text, tables of contents, headings, page locations, and other document metadata. For long or structurally irregular documents, the navigator then decides which evidence windows to inspect and how extracted text maps to source pages. It can inspect the document type, a declared table of 4 C. A. D. Goh 
+
+contents, tables-of- contents pages in the body text, heading locations, candidate page offsets, and embedded PDF bookmarks. Each inspection is recorded with its document and page location. Conceptually, navigation is a partially observable Markov decision process (POMDP). The hidden state S describes the document’s structural organization and page mapping. An action a ∈ A inspects a bounded region or tests a struc-tural route; the resulting observation o ∈ O contains headings, contents entries, offsets, or bookmark evidence; and the action cost c(a) represents extraction and model work. The navigator can therefore be described by the conceptual tuple 
+
+(S, A, O, T, Z, C ), where T describes how structural hypotheses evolve after an inspection, Z maps hidden structure and actions to observations, and C assigns inspection costs. Its objective is to gather enough evidence to select a supported section-to-page route within a finite budget. The navigator maintains two kinds of state. Observations are immutable records of what an inspection found. Structural hypotheses are revisable inter-pretations of those observations, such as the document’s section layout or the offset between textbook page numbers and PDF pages. Routes that assign source pages to sections remain linked to the hypotheses that support them. When later evidence conflicts with a hypothesis, the hypothesis can be revised while the earlier observation is preserved. The current implementation is a deterministic, bounded approximation to this formulation. It uses a fixed action budget, keeps the action history replayable, and stops when a structural route has enough support or when it reaches an explicit fallback. The implementation uses no learned policy or full POMDP solver. When a route is supported, it can divide a long corpus into document-level extraction tasks and reduce the resulting candidates into one course ontology. When the evidence is insufficient, the pipeline falls back to heading-bounded extraction. Embedded PDF bookmarks are used only when they provide a usable deterministic route [11]. The efficiency of this corpus-routing step is evaluated in Section 3.1. 
+
+2.2 Course Package Generation and Human Review 
+
+The extracted and navigator-approved evidence is passed to the course-generation stages. The pipeline produces three linked artifacts: an ontology describing the course skills and their prerequisite relationships, a question bank for assessing those skills, and the source evidence supporting each generated item. Here, an ontology is a structured course map whose nodes are assessable skills and whose directed edges indicate which concepts learners need to understand before others. Language-model stages propose and consolidate skill descriptions and infer prerequisite edges supported by the source material. For assessment, the pipeline first extracts usable questions already present in the source corpus and preserves their source references. It generates additional questions only when the available material does not provide sufficient coverage for an assessable skill. Each question is linked to its intended skill and supporting evidence, so an author can inspect the material behind a proposed course structure or assessment item. Finding Your Mastery Frontier 5LEARNER EXPERIENCE   
+
+> prerequisite graph + learner state
+> COLD-START PLACEMENT
+> initial belief UMQS question answer + state update confirm frontier support initial placement
+> AFTER PLACEMENT
+> study available skill practice response mastery + frontier update next available skill
+> initial placement →ongoing study
+
+Fig. 2. Learner experience as two connected loops. Cold-start placement uses UMQS questions and response updates to produce an initial placement. After placement, the learner studies available skills, practice responses update the mastery state, and the frontier is recomputed for the next recommendation. Both loops use the prerequisite graph and learner state. 
+
+Before final human review, programmatic checks test the package’s struc-tural and coverage requirements. They verify the file formats, ensure that the prerequisite graph has no cycles, check that skills can be ordered after their prerequisites, confirm that generated claims point to source material, and measure representation of major source sections. This is followed by a human review stage in which the course instructor decides whether each skill belongs in the course, verifies the prerequisite relationships, and checks question clarity, answer correctness, skill alignment, and source support before the package is used for learner placement. The skill identities belong to this course package and do not transfer mastery across courses. A shared-concept layer could assign canonical identifiers and instructor-reviewed equivalence, broader, or narrower relations while local skills retain their source and assessment links. Section 3.1 reports the edge and question audits conducted for this study. 
+
+2.3 Mastery Frontier and Baseline 
+
+Figure 2 shows the learner-facing placement and practice loop. Let G = ( V, E ) be a prerequisite DAG, with one node in V for each skill and an edge in E from a prerequisite to the skill it supports. A learner state is a mastered set M ⊆ V . A node i is frontier-eligible when i / ∈ M and every prerequisite of i belongs to M :
+
+F (M ) = {i ∈ V \ M : pre( i) ⊆ M }. (1) Nodes outside M ∪ F (M ) are not yet reachable. The diagnostic seeks enough evidence to identify F (M ) and avoid releasing a skill whose prerequisites remain unmastered. The baseline selects the currently eligible skill with the greatest individual uncertainty and applies the same prerequisite rules, question pool, response model, and placement-release rules as UMQS. 6 C. A. D. Goh 
+
+2.4 Uncertainty Minimization Question Selection 
+
+The idealized UMQS objective maintains a belief over prerequisite-consistent learner states. Let Z = ( Zi)i∈V be the binary mastery state, let Dt be the responses observed so far, and let bt(z) = P (Z = z | Dt) be the current belief. The prerequisite graph maps each state to a mastery frontier: 
+
+F (z) = {i ∈ V : zi = 0 , z j = 1 for every prerequisite j of i}. (2) For a candidate question q and possible response y, the belief update is 
+
+bt+1 (z) ∝ P (Yq = y | z)bt(z), (3) where the response likelihood may include question-specific slip and guess proba-bilities. UMQS selects the question with the largest expected information gain about the frontier: 
+
+q∗ 
+
+> t
+
+= arg max 
+
+> q
+
+[︁ H(F (Z) | Dt) − EYq H(F (Z) | Dt, Y q )]︁ . (4) This conceptual objective values evidence that distinguishes possible sets of next-available skills. The current implementation uses a Gaussian belief over one latent mastery dimension per skill as an approximation to this objective. In this approximation, 
+
+μ is the current average mastery estimate, Σ records uncertainty and relationships among estimates, w identifies the skill tested, y encodes the response, and σ2
+
+represents response noise. For question vector w and response y, the single-skill update is 
+
+K = Σw w⊤Σw + σ2 , μ′ = μ + K(y − w⊤μ), Σ′ = Σ − Kw ⊤Σ. (5) In the selected configuration, the prior gives every skill the same independent starting uncertainty. For each candidate question, we estimate its expected reduction in uncertainty over the probability that each skill is unmastered and ready to begin, and select the largest reduction. The selector values a question when its answer can change which next skills are available, including the effect on several downstream frontier candidates. The selector comparison in Section 3.2 isolates the effect of evaluating the frontier as a set from the independent-node baseline. 
+
+## 3 Evaluation 
+
+Because no learner response dataset with known mastery is available, we use paired simulations on three evaluation graphs: Introduction to Mathematical Finance (MAT1856) and Introduction to Machine Learning (CSC2515) at the University of Toronto, and Computer Architecture (CG3207) at the National University of Singapore, containing 25, 72, and 34 skills. Learner states are prerequisite-consistent, and paired conditions share states and simulated answers. The intended Finding Your Mastery Frontier 7
+
+regime has p(correct | mastered) = 0 .90 and p(correct | unmastered) = 0 .25 . Each skill has at most four eligible questions. The navigation comparison measures pipeline efficiency and structural validity, the author audit records observed editing, and the selector comparison measures simulated placement burden and prerequisite-valid release under this response model. We report average and median questions; the average captures total question cost and the median the typical burden. These counts describe simulated place-ment burden; psychometric item validity and mastery inference with real learners remain unevaluated. For each released skill, we check whether all true prereq-uisites were mastered. Prerequisite-valid release precision is the share passing this check, and frontier recall is the share of truly next-available skills released. We also report the fraction of learners receiving at least one release with an unmastered prerequisite. 
+
+3.1 Efficiency Gain from Corpus Navigation 
+
+We evaluate the generation pipeline separately from placement. On one prob-abilistic machine-learning textbook, using the PDF’s section outline to select pages reduced measured extraction-plus-edge model time from 619.5 to 431.4 seconds, a 30.4% reduction relative to heading-bounded extraction. Both arms had zero schema failures. A single-author audit recorded the semantic edits: of 50 generated prerequisite edges, the author kept 23, revised 11, and rejected 16. Of 40 questions, 35 were retained unchanged and five were revised for missing context or source dependence. 
+
+3.2 Controlled Selector Comparison 
+
+The selector comparison compares independent-node selection with UMQS. UMQS reduces average questions by 35.3%, 24.1%, and 29.1% on MAT1856, CSC2515, and CG3207, respectively, while prerequisite-valid release precision and frontier recall change by less than 0.1 percentage point. Table 1 reports the course-wise averages and medians.                   
+
+> Table 1. Independent-node and UMQS selection in the intended response regime. Cells report average / median questions; each course has 1,200 paired learners.
+> Independent, skill by skill UMQS Course Mean Median Mean Median MAT1856 37.05 34 23.98 20 CSC2515 113.20 109 85.96 80 CG3207 50.49 49 35.78 32 8C. A. D. Goh
+
+## 4 Integrated Artifact 
+
+The public prototype connects the generated ontology, question bank, browser diagnostic, and mastery loop. For an instructor or teaching assistant, a successful interaction produces source-linked skills, prerequisite edges, and questions that can be inspected and revised before approval. For a learner, it produces a mastery frontier and a next-available skill after the placement questions. For a course author, it reports estimated input tokens, generation strategy, and cost before returning a package for review. These criteria concern inspectable system outputs; usability and placement accuracy with real users remain unevaluated. Gallery courses require no author API key, learner state remains on the learner’s device, and the diagnostic runs in the browser. Custom generation requires a provider key, sends it to the generation endpoint for the request, and discards it afterward. Obtaining a key and paying model costs remain adoption barriers. The demonstration at https://quizvid.vercel.app includes the three evaluation courses—MAT1856, CSC2515, and CG3207—and exposes the skill tree and frontier move. Source and a walkthrough are available at https://github. com/davidcagoh/adaptive-learner and https://youtu.be/F2JhBMiRQqU .
+
+## 5 Related Work 
+
+Our work connects learner-state estimation, prerequisite-aware learning paths, adaptive assessment, and automated construction of course resources. Table 2 compares representative systems using capabilities documented in their primary reports. “NR” means that the cited report does not describe the capability. 
+
+Learner-state estimation and cold-start methods. Bayesian Knowledge Tracing and SPARFA-Trace estimate evolving knowledge from response histories and optimize learner-state estimation or response prediction after data accumulate [6,10]. Cold-start knowledge-tracing methods use learned initialization, transfer, or concept representations: MAML-KT uses few-shot initialization, csKT uses kernel bias and cone attention, and TechCD transfers concept-graph embeddings [3,2,9]. Our task uses direct responses to identify an initial frontier from a reviewed prerequisite graph; it does not compare predictive performance with these learned models. 
+
+Prerequisite structures and adaptive sequencing. Knowledge Space Theory rep-resents feasible combinations of mastered concepts and transitions between knowledge states [7]; Chahine and Grinshpon use it to identify calculus learning paths [5]. Matsui represents learner and teacher knowledge structures as graphs, while CSEAL and recent target-oriented work use prerequisite structure for adaptive learning-path recommendation [16,14,12]. These systems use prerequisites for sequencing and recommendation. UMQS uses the graph to define the complete set of currently supported skills and values a question when its answer can change several possible next skills. Finding Your Mastery Frontier 9
+
+Table 2. Capabilities reported by representative related systems. Construction covers course input, graph and question generation, prerequisite validation, and human approval. Learner use covers cold-start placement, historical-data requirements, mastery updating, and interfaces. NR means not reported.       
+
+> Work Course construction and approval Placement and learner use Validation BKT [6] Course construction and approval NR History-based mastery updates; cold-start placement and learner interface NR Learner responses CSEAL [14] Uses learner/item structure; generation and approval NR History-based adaptive paths; cold-start placement and interface NR Real datasets Annabi–Nguyen [1] Learns a prerequisite graph from learner histories; questions and approval NR History-based recommendation; cold-start placement and interface NR Simulated students Lohr et al. [15] Course material to generated questions and semantic annotations; human validation required Placement, mastery loop, and learner interface NR Artifact ratings Gacek–Adrian [8] Syllabi to a Wikidata-linked curriculum graph; questions and approval NR Placement, mastery loop, and learner interface NR Curriculum case study This work Course documents to a skill graph and extracted or generated questions; structural checks and instructor approval Cold-start frontier placement without learner history; browser mastery loop and interface Paired simulation and author audit
+
+Adaptive assessment. Computerized adaptive testing provides methods for item calibration, selection, and stopping under uncertainty [13]. Our diagnostic applies adaptive selection to a course graph and stops when it has enough evidence to determine currently available skills; the controlled comparison tests this frontier-level objective against independent skill-by-skill selection. Item calibration remains outside the present evaluation. 
+
+Automated course and prerequisite construction. Annabi and Nguyen learn prerequisite structure within a knowledge-tracing model and evaluate it through simulated recommendation [1]. Lohr et al. generate course-specific annotated learning objects with retrieval augmentation and report stronger structural and semantic than relational annotations, with continued human validation required [15]. Gacek and Adrian extract concepts and prerequisites from syllabi, link them to Wikidata, and construct a curriculum graph [8]. Our bounded evidence-driven navigator produces a source-linked artifact from supplied documents. Programmatic checks verify structure and coverage, and an instructor reviews meanings, prerequisite directions, and question quality before placement. The contribution connects this reviewed structure to cold-start frontier identification through uncertainty minimization. 10 C. A. D. Goh 
+
+## 6 Discussion 
+
+Across three course graphs, UMQS reduced average simulated questions by 24.1– 35.3% relative to independent selection, with changes below 0.1 percentage point in prerequisite-valid release precision and frontier recall. The result supports ac-counting for shared prerequisite structure during question selection; its magnitude varies with the course structure and question bank. On one probabilistic-machine-learning textbook corpus, section-guided navi-gation reduced extraction-plus-edge model time by 30.4% with no schema failures. The audit revised or rejected a substantial portion of proposed prerequisite edges and retained most sampled questions. Automated processing organizes candidates and checks; the instructor remains responsible for the package’s meaning and pedagogical quality. Learner states and responses were simulated, so the question counts do not establish real learner burden, fatigue, disengagement, or response dependence. The experiments used prerequisite-consistent states, one response model and stopping policy, and at most four eligible questions per skill; results may change with noisy learners, incomplete banks, alternative mastery definitions, or weak or ambiguous graphs. One author conducted the ontology review, so expert agreement, semantic correctness, psychometric item validity, and learning gains remain unestablished. The representation is subject-agnostic in design, but controlled evaluation covered only three courses. Deployment requires instructor review of skills, prerequisite directions, source evidence, and questions. Skills remain local to each course; cross-course use would require a shared concept layer with reviewed mappings to local evidence. Image-only documents require preprocessing, and custom authoring requires provider-key setup and model costs; the curated gallery avoids those requirements. Real learners, psychometric item review, and independent reviewers are needed to test placement accuracy, question burden, adoption, and downstream learning. Within these boundaries, the results identify prerequisite-aware uncertainty minimization as a promising connection between generated course structure and efficient initial placement. 
+
+## References    
+
+> 1. Annabi, L., Nguyen, S.M.: Prerequisite structure discovery in intelligent tutoring sys-tems. In: 2023 IEEE International Conference on Development and Learning (ICDL) (2023). https://doi.org/10.1109/icdl55364.2023.10364416 , arXiv:2402.01672 2. Bai, Y., Li, X., Liu, Z., Huang, Y., Guo, T., Hou, M., Xia, F., Luo, W.: csKT: Addressing cold-start problem in knowledge tracing via kernel bias and cone at-tention. Expert Systems with Applications (2025). https://doi.org/10.1016/j. eswa.2024.125988
+> 3. Bhattacharjee, I., Wayllace, C.: MAML-KT: Addressing cold start problem in knowl-edge tracing for new students via few-shot model-agnostic meta learning. In: Artifi-cial Intelligence in Education (AIED 2026), Part III. Lecture Notes in Computer Science, Springer (2026). https://doi.org/10.1007/978-3-032-29760-0_16
+
+Finding Your Mastery Frontier 11 4. Bloom, B.S.: The 2 sigma problem: The search for methods of group instruction as effective as one-to-one tutoring. Educational Researcher 13 (6), 4–16 (1984). 
+
+https://doi.org/10.3102/0013189X013006004 
+
+5. Chahine, I.C., Grinshpon, M.: Using knowledge space theory to delineate criti-cal learning paths in calculus. International Journal of Learning, Teaching and Educational Research 19 (3) (2020). https://doi.org/10.26803/ijlter.19.3.8 
+
+6. Corbett, A.T., Anderson, J.R.: Knowledge tracing: Modeling the acquisition of procedural knowledge. User Modeling and User-Adapted Interaction 4(4), 253–278 (1995). https://doi.org/10.1007/BF01099821 
+
+7. Falmagne, J.C., Koppen, M., Villano, M., Doignon, J.P., Johannesen, L.: Intro-duction to knowledge spaces: How to build, test, and search them. Psychological Review 97 (2), 201–224 (1990). https://doi.org/10.1037/0033-295X.97.2.201 
+
+8. Gacek, P., Adrian, W.T.: Automated curriculum analysis using large language models and knowledge graphs. Intelligenza Artificiale 19 (2), 116–126 (2025). https: //doi.org/10.1177/17248035251360196 
+
+9. Gao, W., Wang, H., Liu, Q., Wang, F., Lin, X., Yue, L., Zhang, Z., Lv, R., Wang, S.: Leveraging transferable knowledge concept graph embedding for cold-start cognitive diagnosis. In: Proceedings of the 46th International ACM SIGIR Conference on Research and Development in Information Retrieval (2023). https: //doi.org/10.1145/3539618.3591774 
+
+10. Lan, A.S., Studer, C., Baraniuk, R.G.: Time-varying learning and content analytics via sparse factor analysis. In: Proceedings of the 19th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD 2013) (2013). https: //doi.org/10.1145/2623330.2623631 , arXiv:1312.5734 11. Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W.t., Rocktäschel, T., Riedel, S., Kiela, D.: Retrieval-augmented generation for knowledge-intensive NLP tasks. In: Advances in Neural Information Processing Systems 33 (NeurIPS 2020). pp. 9459–9474 (2020). https://doi.org/ 10.48550/arXiv.2005.11401 
+
+12. Li, B., Guo, H., Hao, J., Jiang, X., Niu, H.: A knowledge–scenario–learner framework for target-oriented adaptive sequencing: A simulation-based proof-of-concept study. Education Sciences 16 (8), 1344 (2026). https://doi.org/10.3390/ educsci16081344 
+
+13. van der Linden, W.J., Glas, C.A.W. (eds.): Elements of Adaptive Testing. Statistics for Social and Behavioral Sciences, Springer, New York (2010). https://doi.org/ 10.1007/978-0-387-85461-8 
+
+14. Liu, Q., Tong, S., Liu, C., Zhao, H., Chen, E., Ma, H., Wang, S.: Exploiting cognitive structure for adaptive learning. In: Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining. pp. 627–635 (2019). https://doi.org/10.1145/3292500.3330922 
+
+15. Lohr, D., Berges, M., Chugh, A., Kohlhase, M., Müller, D.: Leveraging large language models to generate course-specific semantically annotated learning objects. Journal of Computer Assisted Learning 41 (1), e13101 (2025). https://doi.org/ 10.1111/jcal.13101 
+
+16. Matsui, T.: Optimization method for selecting problems using the learner’s model in intelligent adaptive instruction system. IEICE Transactions on Information and Systems E80-D (5), 547–555 (1997)

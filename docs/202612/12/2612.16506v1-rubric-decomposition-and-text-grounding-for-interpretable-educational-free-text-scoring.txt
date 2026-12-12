@@ -1,0 +1,287 @@
+Title: Rubric Decomposition and Text Grounding for Interpretable Educational Free-Text Scoring
+
+URL Source: https://arxiv.org/pdf/2612.16506v1
+
+Published Time: Fri, 11 Dec 2026 02:41:25 GMT
+
+Number of Pages: 14
+
+Markdown Content:
+# Rubric Decomposition and Text Grounding for Interpretable Educational Free-Text Scoring 
+
+Daniel Mora 1,2 , Julian F. Lohmann 1, Andrea Horbach 1,2 
+
+> 1
+
+Leibniz Institute for Science and Mathematics Education, Kiel, Germany 
+
+> 2
+
+Kiel University, Germany 
+
+> mora@leibniz-ipn.de
+
+Abstract 
+
+Interpretability is of paramount importance when it comes to models deployed for free-text scoring in educational contexts. Previous research has used LLMs as feature extractors to generate rubric-based feature representations that are later used for training more transpar-ent models. This approach, however, lacks the connection between the LLM-generated fea-ture and the student text, and heavily relies on how the evaluation rubric is constructed. We address both issues by making two major con-tributions. First, we introduce a text-grounding step during the feature extraction process that increases the interpretability of the approach and enhances the pedagogical value of the feed-back. Second, we increase its robustness by decomposing rubrics into a set of evidence-based features regardless of how they are ini-tially constructed. We automatically assess the relevance of the extracted features, as well as manually evaluate their correctness for a sub-sample. Experiments show that LLM-extracted features combined with linguistic features im-prove the performance of interpretable models on free-text scoring tasks, and that the extracted features are usually correct, though its degree varies per model and task. These results sup-port the use of LLMs while keeping the scoring pipeline interpretable. 
+
+1 Introduction 
+
+Free-text scoring models deployed in educational contexts must not only achieve high performance, but also remain interpretable (Parliament and Coun-cil, 2024). However, the exact degree and form of interpretability varies according to the final audi-ence (Khosravi et al., 2022). For non-technical users (e.g. students and teachers), the use of gen-erative LLMs has the benefit of providing an ex-planation in natural language, though it imposes a high degree of opacity. Common explanation techniques, such as Chain-of-Thought and self-explanations, have been questioned in terms of their validity (Turpin et al., 2023; Parcalabescu and Frank, 2024; Arcuschin et al., 2025). One effective way to overcome this opacity while retaining the capabilities of LLMs is to lever-age them as feature extractors (Malberg et al., 2024; Balek et al., 2025; Eltanbouly et al., 2025), thus placing them as a component of a larger pipeline, instead of completely relying on an end-to-end scor-ing process (e.g. zero-shot prompting). The main intuition is that the LLM generates a set of low-level questions based on the rubric criteria. Then, the model answers each one of those questions for each input text, which is converted into a fea-ture vector. Lastly, these interpretable features are used to train an inherently interpretable model (e.g. linear regressor). This design allows the system to benefit from the higher-level capabilities of the LLM without sacrificing interpretability. Although promising, this approach has two main issues. Firstly, it compromises its interpretability because it lacks a connection between the extracted features and the student text. Secondly, it is highly dependent on how the evaluation rubric is con-structed, particularly whether it contains content-based statements or latent evaluation criteria. We address both issues through two complementary improvements: 
+
+Text Grounding: We introduce a text-grounding step that prompts the LLM to identify supporting evidence from the student text. This increases the explainability of the model, and is also pedagogi-cally valuable, as such evidence supports meaning-ful feedback. 
+
+Evidence-based Rubric Operationalization: 
+
+We operationalize the rubric into a set of features that can be supported by textual evidence from the student answer. This improvement makes the rubric-based feature extraction process more ro-bust against different rubric constructions, either content-based that measure factual coverage (e.g. 1arXiv:2612.16506v1 [cs.CL] 10 Dec 2026 The answer specifies the amount of vinegar used in the experiment ) or holistic rubrics that target at latent components (e.g., The answer is awkward and fragmented ). We evaluate the proposed approach at its differ-ent steps across two tasks, Automated Essay Scor-ing and Short-Answer Scoring, on their respective ASAP datasets, using LLMs as feature extractors. We automatically evaluate the specificity of the model by measuring its textual faithfulness and consistency, and the effectiveness of the extracted features. Additionally, we carry out a manual eval-uation regarding the correctness of the extracted features. 
+
+2 Related Work 
+
+Free-Text Scoring: Free-text scoring is the task of assigning a score to a student’s written response, typically in the form of either Short-Answer Scor-ing (SAS) or automated Essay Scoring (AES). LLMs have been widely adopted as judges for these tasks due to their flexibility (Mizumoto and Eguchi, 2023; Mansour et al., 2024; Stahl et al., 2024; Chamieh et al., 2024; Frederick Eneye et al., 2025). The integration of evaluation rubrics into LLM-based scoring has also been explored as a way of making the scoring prediction more explicit and tailored to valid pedagogical constructs (Kumar and Boulanger, 2021; Yoo et al., 2024; Yoshida, 2025; Kucia et al., 2026). 
+
+LLM as Feature Extractor: In order to increase the interpretability of the scoring pipeline while re-taining the LLM capabilities, using them as feature extractors has been beneficial for text-based tasks compared to traditional and embeddings-based fea-tures (Malberg et al., 2024; Balek et al., 2025). In this approach, the LLM represents unstructured text into a small set of interpretable features that are subsequently used by a more transparent down-stream model. Within free-text scoring, Urrutia et al. (2025) propose a weakly supervised approach in which a linear regressor is trained on a small set of inter-pretable features. These features are formulated as binary questions, which are automatically gen-erated (Urrutia et al., 2023) based on a subset of training samples and specified by domain experts. Similarly, Eltanbouly et al. (2025) use LLMs as feature extractors for cross-prompt, trait-level essay scoring. In their approach, trait-specific rubrics are decomposed into assessment questions that are answered by an LLM using three ordinal closed categories ( high , medium , low ) rather than binary answers. Their results show that combining LLM-derived features with traditional linguistic features (e.g. surface-level statistics) yield the strongest cross-prompt scoring performance. Closely related, Bruno and Becker (2025) de-rive construct-relevant subtrait features for narra-tive writing from subtraits defined in the Common Core standards. For each subtrait, an LLM con-structs a five-point scoring rubric that is then used to score each essay. These LLM-generated sub-trait scores are then used as features to train an interpretable downstream model. These approaches demonstrate that the use of LLMs as feature extractors has the potential to in-crease the interpretability of the scoring pipeline while achieving high performance. However, the extracted features are not explicitly linked to the student text, and the set of features remains depen-dent on how the rubric is constructed. Our research extends this feature-based approach by grounding the extracted features in the student text and by de-composing the rubric into evidence-based features. 
+
+3 Methodology 
+
+Our approach combines the capabilities of LLMs with the transparency of interpretable models for free-text scoring. As in previous work (Eltanbouly et al., 2025; Bruno and Becker, 2025; Urrutia et al., 2025), the pipeline consists of four main steps: feature generation, feature extraction, training, and explanation. We keep the same structure and overall pipeline, but improve the approach in two dimensions, as shown in Figure 1. In the second step, we introduce a text grounding step that prompts the model to extract supporting evidence (e.g., text spans) in order to directly link the extracted feature and the answer. Adding text grounding, however, requires rubric-based questions to be operationalized in terms of explicit evidence, which mainly depends on how the rubric is constructed. We propose a rubric prompting strategy that decomposes each rubric cri-terion into a concrete set of evidence which, when grouped together, assesses the criterion as a whole, regardless of how it is initially constructed. 2Figure 1: Overview of the interpretable rubric-based feature extraction pipeline. (1) The evaluation rubric is decomposed into a set of evidence-based questions. (2) The model extracts the features and grounds them in the student text. (3) The extracted features are used to train an interpretable downstream scoring model. (4) The predicted score is accompanied with an explanation composed of low-level grounded rubric-derived questions. Our main contributions focus on the first two stages: rubric decomposition and text-grounding feature extraction. 
+
+3.1 LLM as Feature Extractor Step 1 – Rubric-Derived Feature Generation: 
+
+The first step consists of disaggregating the rubric into low-level binary questions, based on the intu-ition that concrete and specific questions are easier to evaluate and interpret than using the LLM as a judge. The LLM is given the original rubric as is and instructed to generate as many questions as necessary to cover the evaluation criteria. Given that we later ground the features in the text, they need to target observable evidence. This poses a challenge for holistic rubrics that distin-guish scoring levels through qualitative descriptors. For example, the aspect audience awareness in Prompt 1 of the AES dataset is evaluated across levels using no, little, some, adequate, consistent, heightened . Such distinctions cannot be directly grounded in text spans, as they require a holistic interpretation of the response. To address this limitation, we propose a prompt-ing strategy that decomposes holistic rubric aspects into concrete, text-grounded evidence types. The LLM first identifies the aspects evaluated across scoring levels and determines whether each aspect can be evaluated locally from a text span or re-quires a global interpretation. For global aspects, the LLM further derives observable evidence types, each formulated as a binary question. This inter-mediate step thus translates latent aspects into a set of concrete evidence that collectively determines if the aspect is met. Following with audience awareness , that means replacing the holistic question (e.g. Does the an-swer show some awareness of the audience? ) with a set of more concrete evidence (e.g., Does the an-swer include a formal salutation to the readers of the local newspaper? ). 
+
+Step 2 – Text-Grounded Feature Extraction: 
+
+In the second step, the LLM answers each one of the questions previously generated, and provides any supporting evidence from the student answer. This process generates feature representations that are both pedagogically aligned as they are based on the evaluation rubric, interpretable as they are written in human language, and grounded to the student text as any relevant evidence is also ex-tracted. Each input text, therefore, is represented as a sequence of binary answers (yes/no) and a sequence of supporting evidence for each answer when appropriate. 
+
+Step 3 – Training Interpretable Model: The ex-tracted features are then used to train interpretable scoring models. The main benefit is that simpler models are easier to explain and interpret, while using features formulated in human language that are directly related to the evaluation rubric. 
+
+Step 4 – Explanation: Lastly, new predictions can be provided with an explanation of the model. The appropriate level and form of explanation will depend on the intended user. For instance, low-level questions along with specific text spans may be useful for providing feedback to individual stu-dents, while model-level explanations can be useful for teachers identify patterns across the class. 
+
+3.2 Datasets 
+
+We run our experiments on the two publicly avail-able ASAP datasets: ASAP-AES (Hamner et al., 2012) for essay scoring, and ASAP-SAS (Barbara et al., 2012) for short-answer scoring. Both datasets are composed of texts written by students (7th to 310th grade) that answer various task prompts. In our evaluation, we use the holistic scores. The AES dataset consists of eight task prompts assessing students’ argumentative, narrative, and expository writing skills. The SAS dataset consists of ten task prompts assessing the knowledge ac-quired by the student on specific subjects, namely science and language arts. Appendix A summa-rizes core dataset statistics. Each task prompt includes an evaluation rubric that can be categorized as content-based or holis-tic depending on the target criteria and evaluation scheme. Rubrics from SAS tend to contain a pre-defined set of statements to be verified against the student’s answer, providing an exhaustive list of valid content. In contrast, rubrics from AES focus on latent aspects that are difficult to assess based on individual statements and instead require a more holistic approach. 
+
+3.3 Large Language Models Models: We focus on publicly available LLMs as they are more accessible for practical deployment and reproducible experimentation. Specifically, we use Qwen3-14B , Gemma3-12B , and Llama3.1-8B ,accessed through the Hugging Face library 1 (Wolf et al., 2020) and deployed using the vLLM frame-work (Kwon et al., 2023). Model hyperparameters are detailed in Appendix B. We also report on in-ference cost in Appendix C. 
+
+Prompting: We make use of LLMs at three steps in the scoring process: feature generation, feature extraction, and zero-shot. The latter is not used in the pipeline from Figure 1, but as a baseline comparison. Each of them is addressed through an individual prompt that is built based on previous research (Stahl et al., 2024; Mansour et al., 2024; Harada et al., 2025) and adjusted based on prelim-inary results obtained using a stratified subset of 500 samples following two criteria: does the model follow the main instructions, and does it provide an answer in the required format. The prompt is structured into the following sections: role and task definition, evaluation framework, procedure, re-quired output format, and assignment. All prompts are in Appendix E. 
+
+4 Experimental Methodology 
+
+We evaluate the feature extraction process (step 2 from Figure 1) considering the specificity when 
+
+> 1Qwen3-14B, Gemma-3-12b-it, Llama-3.1-8B-Instruct
+
+referring to the student text and effectiveness for training scoring models. In order to select a model for generating the set of questions (step 1 from Figure 1), we qualitatively compare the generated questions using all models for four distinct task prompts (1 and 3 from AES and 5 and 8 from SAS) as they cover different tasks and rubric types. We manually screen the sets that are faithful to the rubric, cover all evaluated aspects, and evaluate if the answers to the generated questions can be supported by text spans. The model Qwen3 performs best according to these criteria. A sample and total number of generated questions per prompt are shown in Appendix D. 
+
+4.1 Specificity 
+
+We evaluate the specificity of the features extracted by the model by assessing its textual faithfulness and consistency across independent feature extrac-tion runs. 
+
+Textual Faithfulness: We measure whether each extracted evidence provided by the LLM corre-sponds to the student text. For each evidence, we compute the proportion of the longest contiguous matching span contained in the student answer, after normalizing and tokenizing both texts with Stanza 2 (Qi et al., 2020). This measure assesses whether the model is actually copying from the source text rather than paraphrasing or hallucinat-ing supporting evidence. 
+
+Consistency: We additionally evaluate whether the model is consistent during the feature extrac-tion process across three independent runs. For the binary answers, we measure Krippendorff’s α
+
+value. For the supporting evidence, we measure both exact agreement and pairwise overlap using token-level F1. For each question, the extracted ev-idence is represented as the set of tokens matching the student text, regardless of whether the evidence comes from a single or multiple spans. We compute pairwise F1 scores between runs and average them across the entire dataset, considering only pairs in which at least one run extracts supporting evidence. These measures assess how consistently the model assigns the same feature values and identifies the same evidence spans as supporting evidence. 
+
+4.2 Relevance 
+
+In order to automatically evaluate the relevance of the extracted features, we compare the performance 
+
+> 2v1.10.1, using the pretrained English combined models.
+
+4of different scoring models using QWK (Cohen, 1968) as the primary evaluation metric on a 5-fold stratified cross validation setup. During training, target scores are normalized within the range [0-1] and restored to their original scale when computing the evaluation metrics. Any failed feature extrac-tion is imputed during training. 
+
+Relevance of Feature Representations: We measure the relevance of the extracted binary fea-tures by comparing the performance of six inter-pretable models on short-answer and essay scoring using three sets of text representations: (1) baseline linguistic features, (2) the LLM-extracted features, (3) and their combination. We also compare per-formance against that of LLMs used in a zero-shot setting. For short-answer scoring, the baseline linguistic features consist of ngrams computed using Scik-itLearn (Pedregosa et al., 2011). For essay scoring, we use a collection of 220 handcrafted linguistic features that capture grammatical, semantic, error-and length-based properties of the text (Lohmann et al., 2025). Handcrafted features are scaled and features with a correlation above 0.9 are removed. Model hyperparameter tuning is done per feature set, based on the best results across prompts using a stratified subsample of 100 instances per prompt. This subsample is later excluded during the eval-uation. Specific hyperparameters per model are detailed in Appendix F. 
+
+Relevance of Text Grounding: We use atransformer-based model 3 in a perturbation-based setup to assess whether the extracted text spans capture information relevant for automated scor-ing. We expect this approach to be more effective on SAS, where the main content can be preserved, than for AES, where truncating longer essays may substantially alter their discourse structure. For that reason, it is worth noting that relevance in this context does not equal usefulness for human raters. The perturbation-based setup compares the model’s performance when provided with the full student response, only the extracted relevant frag-ments, and only the non-relevant fragments. We freeze the encoder and train a regression head com-posed of four linear layers with ReLU activations and dropout (0.2), using a learning rate of 2e-3 and mean squared error (MSE) as the loss function. 
+
+> 3distilbert-base-uncased
+
+Dataset Overlap G3 Q3 L3 AES 
+
+[0 .95 , 1.00] 93.9 92.7 76.7 
+
+[0 .50 , 0.95) 4.8 5.6 14.6 
+
+[0 .00 , 0.50) 1.3 1.7 8.7 SAS 
+
+[0 .95 , 1.00] 89.8 90.7 78.6 
+
+[0 .50 , 0.95) 5.6 7.9 16.0 
+
+[0 .00 , 0.50) 4.6 1.4 5.4 
+
+> Table 1: Percentage distribution of the longest contigu-ous overlap between extracted evidence and the student text per model and dataset. G3: Gemma3, Q3: Qwen3, L3: Llama3.1
+
+5 Results of the Experimental Study 
+
+This section presents the results of the automatic evaluation of the extracted features in terms of their specificity and relevance. 
+
+5.1 Specificity Results Textual Faithfulness: Table 1 summarizes how faithfull LLMs are when extracting evidence from the student text as the percentage distribution of the longest contiguous span. Percentages are cal-culated relative to the total number of evidence extracted by each model. An overlap score of 1.0 indicates that the complete evidence occurs in the student text, while lower values indicate that only part of the evidence can be matched. Gemma3 and Qwen3 models extract evidence with at least 0.95 contiguous overlap with the stu-dent text in more than 90% of the cases. Evidence with less than 0.50 overlap is rare for both models, accounting for roughly 2% of all extracted evidence on average. In contrast, Llama3.1 does not reach an overlap score higher than 0.80, particularly on AES dataset, where almost 9% of the extracted evidence has an overlap score of less than 0.50. 
+
+Consistency: Table 2 shows how consistent mod-els are when extracting features considering three independent runs averaged per dataset. Regarding binary answers, Krippendorff’s α shows that none of the models is perfectly consistent across inde-pendent runs. Gemma3 and Qwen3 are the most consistent overall, reaching an average α score of 0.89 on AES and 0.96 on SAS. Llama3.1 is the least consistent, with an average α of 0.77 and 0.84, respectively. Regarding evidence extraction, Gemma3 and Qwen3 show high consistency across runs. On AES, Gemma3 and Qwen3 achieve a token-level 5Dataset Dimension G3 Q3 L3 AES Binary ( α) 0.89 0.89 0.77 Evidence (F1) 0.91 0.88 0.73 Evidence (Ex.) 0.61 0.44 0.38 SAS Binary ( α) 0.96 0.96 0.84 Evidence (F1) 0.96 0.96 0.85 Evidence (Ex.) 0.77 0.82 0.58   
+
+> Table 2: Consistency across three independent runs. Binary feature consistency is measured using Krip-pendorff’s α.Evidence consistency is measured us-ing token-level pairwise F1 and exact agreement. G3: Gemma3, Q3: Qwen3, L3: Llama3.1.
+
+pairwise F1 of 0.91 and 0.88, respectively, with exact agreement rates of 0.61 and 0.44. On SAS, both models achieve an F1 of 0.96 and exact agree-ment rates of 0.77 and 0.82, respectively. Llama3.1 shows the lowest evidence consistency, particularly on AES, where it achieves an average F1 score of 0.73. Its exact agreement is also lower, reaching 0.38 on AES and 0.58 on SAS. 
+
+5.2 Relevance Results Feature Representations: Table 3 depicts the av-eraged results of six interpretable models per task prompt using three feature sets: baseline linguistic features, LLM-extracted features, and their combi-nation. It also reports the results obtained by using the LLM as a judge in a zero-shot prompting setup. Results show modest but consistent gains in per-formance when combining baseline linguistic fea-tures and LLM-extracted features for almost all prompts, although there is a difference between datasets. For AES, the average improvement in QWK ranges from 0.018 for Llama3.1 to 0.023 for Qwen3. For SAS, the improvement is larger, rang-ing from 0.033 for Llama3.1 to 0.059 for Gemma3. Across prompts and trained models, the average im-provements are statistically significant for all three LLMs on both datasets (95% confidence intervals from paired bootstrap resampling). Figure 2 presents the difference between the con-fusion matrices of a particular model trained using the combination of LLM-extracted and baseline linguistic features, and baseline linguistic features only, for AES Prompt 6. The gain in performance comes from a more balanced prediction of almost all scores, with the largest improvement for the lowest one. In the zero-shot prompting setup, the LLM 
+
+> Figure 2: Difference between the normalized confusion matrices of the Gradient Boosting model trained with (Gemma3-extracted + Baseline) and with Baseline fea-tures only for AES Prompt 6.
+
+achieves average QWK scores 0.32 and 0.06 be-low the baseline for AES and SAS, respectively. Compared to the combined features set, this differ-ence increases to 0.34 for AES and 0.11 for SAS across models. This suggests that using the LLM as feature extractor can improve the performance of the model while retaining the interpretability of the scoring pipeline, and that it is more effective for short-answer scoring than for essay scoring. Regarding the shallow models trained, all of them exhibit the same pattern across the different feature sets, although the difference compared to the baseline varies slightly. Gradient Boosting and Ridge Regressor achieve the highest and similar average performance for AES and SAS, with an averaged QWK of 0.74 and 0.62, respectively. 
+
+Text Grounding: Table 4 shows the results when training a regression head on top of a transformer-based model on a perturbation-based setup using all input text, only the relevant or only the irrelevant text spans provided by the LLM. As expected, the use of the entire input text is more beneficial in terms of performance than using isolated fragments, given that truncating the input text alters the meaning and syntactic structure. This is more notorious for AES, in which the decrease compared to the baseline is of 0.14 QWK on aver-age, regardless of training on relevant or irrelevant text spans. For short-answer scoring, however, training us-ing only relevant text yields higher performance 6Dataset B. G3+B G3 G3-zs Q3+B Q3 Q3-zs L3+B L3 L3-zs AES-1 0.72 0.72 0.18 0.19 0.72 0.32 0.33 0.73 0.33 0.26 AES-2 0.69 0.69 0.43 0.44 0.70 0.48 0.35 0.69 0.50 0.50 AES-3 0.59 0.57 0.34 0.33 0.58 0.27 0.40 0.58 0.37 0.34 AES-4 0.68 0.74 0.67 0.50 0.74 0.62 0.39 0.72 0.59 0.55 AES-5 0.77 0.78 0.58 0.51 0.78 0.56 0.43 0.78 0.57 0.53 AES-6 0.67 0.76 0.69 0.56 0.75 0.70 0.47 0.75 0.68 0.64 AES-7 0.76 0.77 0.53 0.23 0.78 0.57 0.20 0.77 0.40 0.11 AES-8 0.70 0.70 0.52 0.13 0.71 0.52 0.30 0.70 0.39 0.28 SAS-1 0.65 0.73 0.68 0.58 0.73 0.71 0.67 0.73 0.69 0.46 SAS-2 0.45 0.59 0.60 0.54 0.66 0.70 0.52 0.50 0.47 0.34 SAS-3 0.07 0.05 0.00 0.16 0.06 0.00 0.12 0.05 0.01 0.13 SAS-4 0.45 0.53 0.44 0.36 0.47 0.29 0.33 0.53 0.42 0.45 SAS-5 0.66 0.70 0.70 0.66 0.67 0.63 0.70 0.67 0.49 0.64 SAS-6 0.74 0.75 0.64 0.59 0.76 0.69 0.68 0.72 0.58 0.65 SAS-7 0.47 0.49 0.24 0.10 0.52 0.34 0.18 0.48 0.24 0.28 SAS-8 0.42 0.50 0.25 0.50 0.46 0.42 0.31 0.42 0.19 0.34 SAS-9 0.59 0.65 0.56 0.60 0.56 0.42 0.41 0.66 0.52 0.55 SAS-10 0.56 0.66 0.64 0.39 0.72 0.72 0.54 0.63 0.23 0.54 
+
+Table 3: Performance (5-fold cv) in terms of QWK per task prompt averaged across trained models when using baseline features (B), LLM-extracted features, or their combination (+B). Highlighted in bold the best result over the baseline per model. G3: Gemma3, Q3: Qwen3, L3: Llama3.1, zs: zero-shot. 
+
+than using the non-relevant text by an average of 0.22 QWK, which suggests that the most rel-evant content is preserved while noise is removed. This gain may be explained by the fact that these prompts focus on content that is often contained within specific statements, which are extracted by the LLM. At the same time, irrelevant text spans omit much of this task-specific content and therefore yield the lowest performance across all prompts and LLMs. Considering each LLM independently, the rel-evant text spans extracted by Gemma3 achieve higher performance compared to its irrelevant coun-terpart for both scoring tasks. Relevant spans of Qwen3 and Llama3.1, on the contrary, only show higher performance on SAS, but not on AES, in which training using irrelevant text spans was higher than relevant-only by 0.02. Llama3.1 shows the smallest gain, likely due to the factor that dur-ing the extraction process less evidence is extracted and part of it is discarded due to not corresponding to the actual student text, as seen in Table 1. 
+
+6 Human Evaluation 
+
+Three student annotators 4 with high proficiency in English as a second language manually evaluate the extracted features by Qwen3 checking both the correctness of the answers and the supporting evidence. We consider a total of 400 instances, 
+
+> 4Compensated in accordance with their institution’s stan-dard rates.
+
+obtained by randomly sampling 100 instances from four different prompts (1 and 3 from AES, and 5 and 8 from SAS) as they vary in the task and rubric type. Each instance corresponds to the features extracted from a single essay: the answer to the low-level question and supporting evidence, if available. Out of the 400 samples, 106 contain evidence. Each annotator independently evaluates the ex-tracted features by addressing two sequential ques-tions: (1) is the answer correct, and (2) if sup-porting evidence is provided, is it correct? Both responses are rated on a four-point Likert scale, detailed in Appendix G. 
+
+7 Results of the Human Evaluation 
+
+Figure 3 shows the results of the human evaluation as the aggregation of the annotators’ ratings at the instance level for both criteria: answer and sup-porting evidence correctness. We also report the IAA in Table 5 using exact and adjacent agreement (±1), and Spearman’s rank correlation. Regarding the correctness of the binary answer, annotators found that the model provides a correct answer in almost 80% of instances, while approx-imately 8% were rated as almost correct. Inter-annotator agreement is also high, with a mean pair-wise exact agreement of 0.75 and a mean adjacent agreement of 0.89. Considering the extracted evidence, annotators rated on average 53.1% of the extracted evidence as correct and 28.6% as mostly correct. In this 7Gemma3 Qwen3 Llama3.1 Dataset Base Relevant Irrelevant Relevant Irrelevant Relevant Irrelevant AES 0.70 0.58 0.57 0.55 0.56 0.54 0.59 
+
+SAS 0.52 0.49 0.24 0.49 0.26 0.44 0.26 
+
+> Table 4: Performance (5-fold cv) in terms of QWK averaged across task prompts when training a transformer-based model in a perturbation-based setup. Base uses all the input text. Relevant uses the extracted text spans by the LLM. Irrelevant uses the non-selected text spans. Highlighted in bold the best ablated setup per model.
+
+case, however, the lower 0.52 mean pairwise ex-act agreement indicates greater variability between annotators in how the relevance of the extracted evidence is assessed. Adjacent agreement reaches 0.87, which suggests that the disagreement is be-tween neighbouring ratings. Further disagreement occurs 4.4% on average across annotator pairs. The mean Spearman correlation of 0.41 indicates a mod-erate consistency in how annotators rank the in-stances. The lower human agreement when assessing the extracted evidence aligns with the lower consis-tency of the models across independent feature ex-traction runs, suggesting that the assessment and ex-traction of supporting evidence are generally more variable. Even though most of the extracted fea-tures are correct, roughly 20% of both the answers and evidence are incorrect. Therefore, they should be validated before being incorporated into any form of feedback. 
+
+Metric A E
+
+Exact agreement 0.75 0.52 Adjacent agreement 0.89 0.87 Spearman ρ 0.41 0.41 
+
+> Table 5: Mean pairwise inter-annotator agreement for answer correctness (A) and supporting evidence correct-ness (E).
+
+8 Conclusion 
+
+This research addresses two main issues when us-ing LLMs as rubric-based feature extractors for free-text scoring. First, we ground extracted fea-tures in the student text, increasing the interpretabil-ity of the approach and enhancing the pedagogical value of the resulting feedback. Second, we in-crease the robustness by introducing a prompting strategy that decomposes the rubric into a set of evidence-based features regardless of how it is con-structed. 
+
+> Figure 3: Distribution of annotation across ratings per annotator for the correctness of the answer (left) and the evidence (right).
+
+Specificity results indicate models achieve higher faithfulness and consistency when extract-ing features from shorter and more content-focused answers (SAS), than from longer and more subtle responses (AES), which result in greater variation. Regarding specific models, Gemma3 and Qwen3 show similar and best results, correctly referring to the student text, and consistent across independent runs. Relevance results show that shallow inter-pretable models achieve higher performance when combining linguistic features with LLM-extracted features, suggesting that they complement each other for both short-answer as well as essay scor-ing. Regarding transformer-based models trained on extracted text spans, results show that mainly for short-answer scoring the evidence extracted pre-serves the main content while removing noise. The human evaluation results indicate that Qwen3 is more accurate in answering the low-level binary question than in identifying the correspond-ing supporting evidence. Despite its high correct-ness rate, almost one fifth of extracted features are incorrect, therefore they need to be validated before using them in an educational setting. 8Limitations 
+
+Inference Cost: Using LLMs as feature extrac-tors is computationally expensive. The inference cost (see Appendix C) shows that the approach re-quires a high-end GPU, making it less viable if computational resources are limited. 
+
+Output Errors: A small proportion of samples are imputed during training because their extrac-tion fails due to unrecoverable output format or the model not following instructions. On average across prompts, Gemma3 and Qwen3 present fewer than 0.05% of failed samples, whereas Llama3.1 presents 3.5%. 
+
+Models and Feature Representations: Another limitation is that our results are based on three small to medium-size LLMs, and architectures used to evaluate the extracted features should be consid-ered as baseline models for free-text scoring. Addi-tionally, the extracted features are derived from a single set of questions. Using different models or generation runs to construct this question set could produce different feature representations, thus dif-ferent downstream results. 
+
+Ethical Consideration 
+
+This study uses publicly available datasets and mod-els that adhere to established ethical guidelines. Although our experimental design and evaluation procedure do not intentionally introduce additional bias or fairness risks, we acknowledge that the re-sults may still reflect biases inherent in the underly-ing data or models. We highlight the need for more transparent scoring pipeline, and we hope that our findings contribute to developing more transparent and reliable free-text scoring systems. 
+
+Declaration on Generative AI 
+
+During the preparation of this work, the authors used Generative AI in order to check grammar and spelling, formatting LaTex tables, and debugging the code. After using these tools, the authors re-viewed and edited the content as needed and take full responsibility for the publication’s content. 
+
+References 
+
+Iván Arcuschin, Jett Janiak, Robert Krzyzanowski, Senthooran Rajamanoharan, Neel Nanda, and Arthur Conmy. 2025. Chain-of-Thought Reasoning In The Wild Is Not Always Faithful. arXiv preprint .ArXiv:2503.08679 [cs]. Vojtˇ ech Balek, Lukáš Sýkora, Vilém Sklenák, and Tomáš Kliegr. 2025. LLM-based feature generation from text for interpretable machine learning. Ma-chine Learning , 114(11):241. ArXiv:2409.07132 [cs]. Barbara, Ben Hamner, Jaison Morgan, lynnvandev, and Mark Shermis. 2012. The hewlett foundation: Short answer scoring. https://www.kaggle.com/ competitions/asap-sas . Kaggle. James V Bruno and Lee Becker. 2025. Explainable Writing Scores via Fine-grained, LLM-Generated Features. In Proceedings of the Artificial Intelligence in Measurement and Education Conference (AIME-Con): Works in Progress , pages 155–165, Wyndham Grand Pittsburgh, Downtown, Pittsburgh, Pennsylva-nia, United States. National Council on Measurement in Education (NCME). Imran Chamieh, Torsten Zesch, and Klaus Giebermann. 2024. LLMs in Short Answer Scoring: Limitations and Promise of Zero-Shot and Few-Shot Approaches. In Proceedings of the 19th Workshop on Innovative Use of NLP for Building Educational Applications (BEA 2024) , pages 309–315, Mexico City, Mexico. Association for Computational Linguistics. Jacob Cohen. 1968. Weighted kappa: Nominal scale agreement provision for scaled disagreement or par-tial credit. Psychological Bulletin , 70(4):213–220. Sohaila Eltanbouly, Salam Albatarni, and Tamer El-sayed. 2025. TRATES: Trait-Specific Rubric-Assisted Cross-Prompt Essay Scoring. In Findings of the Association for Computational Linguistics: ACL 2025 , pages 20528–20543, Vienna, Austria. Associa-tion for Computational Linguistics. Tania Amanda Nkoyo Frederick Eneye, Chukwue-buka Fortunate Ijezue, Ahmad Imam Amjad, Maaz Amjad, Sabur Butt, and Gerardo Castañeda-Garza. 2025. Advances in Auto-Grading with Large Lan-guage Models: A Cross-Disciplinary Survey. In 
+
+Proceedings of the 20th Workshop on Innovative Use of NLP for Building Educational Applications (BEA 2025) , pages 477–498, Vienna, Austria. Association for Computational Linguistics. Ben Hamner, Jaison Morgan, lynnvandev, Mark Sher-mis, and Tom Vander Ark. 2012. The hewlett foun-dation: Automated essay scoring. https://www. kaggle.com/competitions/asap-aes . Kaggle. Keno Harada, Lui Yoshida, Takeshi Kojima, Yusuke Iwasawa, and Yutaka Matsuo. 2025. Automated Re-finement of Essay Scoring Rubrics for Language Models via Reflect-and-Revise. arXiv preprint .ArXiv:2510.09030 [cs]. Hassan Khosravi, Simon Buckingham Shum, Guanliang Chen, Cristina Conati, Yi-Shan Tsai, Judy Kay, Si-mon Knight, Roberto Martinez-Maldonado, Shazia Sadiq, and Dragan Gaševi´ c. 2022. Explainable Ar-tificial Intelligence in education. Computers and Education: Artificial Intelligence , 3:100074. 
+
+9Filip J. Kucia, Anirban Chakraborty, and Anna Wróblewska. 2026. LLM Essay Scoring Under Holis-tic and Analytic Rubrics: Prompt Effects and Bias. In Computational Science – ICCS 2026 Workshops ,pages 531–546, Cham. Springer Nature Switzerland. Vivekanandan S. Kumar and David Boulanger. 2021. Automated Essay Scoring and the Deep Learning Black Box: How Are Rubric Scores Determined? 
+
+International Journal of Artificial Intelligence in Ed-ucation , 31(3):538–584. Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, and Ion Stoica. 2023. Effi-cient memory management for large language model serving with pagedattention. In Proceedings of the ACM SIGOPS 29th Symposium on Operating Systems Principles .Julian F. Lohmann, Fynn Junge, Jens Möller, Jo-hanna Fleckenstein, Ruth Trüb, Stefan Keller, Thor-ben Jansen, and Andrea Horbach. 2025. Neural Networks or Linguistic Features? - Comparing Different Machine-Learning Approaches for Auto-mated Assessment of Text Quality Traits Among L1-and L2-Learners’ Argumentative Essays. Interna-tional Journal of Artificial Intelligence in Education ,35(3):1178–1217. Simon Malberg, Edoardo Mosca, and Georg Groh. 2024. FELIX: Automatic and Interpretable Feature Engi-neering Using LLMs. In Machine Learning and Knowledge Discovery in Databases. Research Track: European Conference, ECML PKDD 2024, Vilnius, Lithuania, September 9–13, 2024, Proceedings, Part IV , pages 230–246, Berlin, Heidelberg. Springer-Verlag. Watheq Ahmad Mansour, Salam Albatarni, Sohaila Eltanbouly, and Tamer Elsayed. 2024. Can Large Language Models Automatically Score Proficiency of Written Essays? In Proceedings of the 2024 Joint International Conference on Computational Linguis-tics, Language Resources and Evaluation (LREC-COLING 2024) , pages 2777–2786, Torino, Italia. ELRA and ICCL. Atsushi Mizumoto and Masaki Eguchi. 2023. Exploring the potential of using an AI language model for auto-mated essay scoring. Research Methods in Applied Linguistics , 2(2):100050. Letitia Parcalabescu and Anette Frank. 2024. On Mea-suring Faithfulness or Self-consistency of Natural Language Explanations. In Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 6048– 6089, Bangkok, Thailand. Association for Computa-tional Linguistics. European Parliament and European Council. 2024. Reg-ulation (eu) 2024/1689 laying down harmonised rules on artificial intelligence. Official Journal L 2024/1689 (12 July 2024). Fabian Pedregosa, Gaël Varoquaux, Alexandre Gram-fort, Vincent Michel, Bertrand Thirion, Olivier Grisel, Mathieu Blondel, Peter Prettenhofer, Ron Weiss, Vin-cent Dubourg, Jake Vanderplas, Alexandre Passos, David Cournapeau, Matthieu Brucher, Matthieu Per-rot, and Édouard Duchesnay. 2011. Scikit-learn: Ma-chine Learning in Python. J. Mach. Learn. Res. ,12(null):2825–2830. Peng Qi, Yuhao Zhang, Yuhui Zhang, Jason Bolton, and Christopher D. Manning. 2020. Stanza: A Python Natural Language Processing Toolkit for Many Hu-man Languages. In Proceedings of the 58th Annual Meeting of the Association for Computational Lin-guistics: System Demonstrations , pages 101–108, Online. Association for Computational Linguistics. Maja Stahl, Leon Biermann, Andreas Nehring, and Hen-ning Wachsmuth. 2024. Exploring LLM Prompting Strategies for Joint Essay Scoring and Feedback Gen-eration. In Proceedings of the 19th Workshop on Innovative Use of NLP for Building Educational Ap-plications (BEA 2024) , pages 283–298, Mexico City, Mexico. Association for Computational Linguistics. Miles Turpin, Julian Michael, Ethan Perez, and Samuel R. Bowman. 2023. Language Models Don’t Always Say What They Think: Unfaithful Explana-tions in Chain-of-Thought Prompting. arXiv preprint .ArXiv:2305.04388 [cs]. Felipe Urrutia, Cristian Buc, Roberto Araya, and Valentin Barriere. 2025. Unsupervised Automatic Short Answer Grading and Essay Scoring: A Weakly Supervised Explainable Approach. In Proceedings of the 20th Workshop on Innovative Use of NLP for Building Educational Applications (BEA 2025) ,pages 38–54, Vienna, Austria. Association for Com-putational Linguistics. Felipe Urrutia, Cristian Calderon, and Valentin Barriere. 2023. Deep Natural Language Feature Learning for Interpretable Prediction. In Proceedings of the 2023 Conference on Empirical Methods in Natural Lan-guage Processing , pages 3736–3763, Singapore. As-sociation for Computational Linguistics. Thomas Wolf, Lysandre Debut, Victor Sanh, Julien Chaumond, Clement Delangue, Anthony Moi, Pier-ric Cistac, Tim Rault, Rémi Louf, Morgan Funtowicz, Joe Davison, Sam Shleifer, Patrick von Platen, Clara Ma, Yacine Jernite, Julien Plu, Canwen Xu, Teven Le Scao, Sylvain Gugger, and 3 others. 2020. Hugging-face’s transformers: State-of-the-art natural language processing. Preprint , arXiv:1910.03771. Haneul Yoo, Jieun Han, So-Yeon Ahn, and Alice Oh. 2024. DREsS: Dataset for Rubric-based Es-say Scoring on EFL Writing. arXiv preprint .ArXiv:2402.16733 [cs]. Lui Yoshida. 2025. Do We Need a Detailed Rubric for Automated Essay Scoring Using Large Language Models? In Artificial Intelligence in Education ,pages 60–67, Cham. Springer Nature Switzerland. 
+
+10 Set N Min Max Mean (SD) Length                                         
+
+> 11783 212 8.53 (1.54) 366 21800 163.42 (0.77) 381 31726 031.85 (0.82) 109 41770 031.43 (0.94) 95 51805 042.41 (0.97) 122 61800 042.72 (0.97) 153 71569 224 16.06 (4.59) 168 8723 10 60 36.95 (5.75) 605
+
+Table 6: Descriptive statistics of the AES dataset by task prompt. N is the total number of texts. Min and max scores, with their mean and standard deviation. Length is the average number of words per answer.                                                        
+
+> Set NMin Max Mean (SD) Length
+> 11672 031.49 (1.05) 47 21278 031.73 (0.98) 59 31891 020.99 (0.69) 48 41738 020.69 (0.60) 40 51795 030.29 (0.60) 25 61797 030.25 (0.66) 23 71799 020.71 (0.82) 41 81799 021.13 (0.85) 53 91798 021.10 (0.76) 50 10 1640 021.18 (0.71) 41
+
+Table 7: Descriptive statistics of the SAS dataset by task prompt. N is the total number of texts. Min and max scores, with their mean and standard deviation. Length is the average number of words per answer. 
+
+A ASAP Datasets 
+
+Table 6 and 7 summarizes the datasets core statis-tics per prompt. 
+
+B LLM Hyperparameters 
+
+Table 8 shows the generation parameters used for each model. These are selected based on the ones provided in their respective documentation, when available. 
+
+C Inference cost 
+
+Table 9 depicts the inference cost per LLM on av-erage across task prompts using an NVIDIA H100 and vLLM 0.9.2 framework. Gemma3, Qwen3, and Llama3.1 took 5.7, 4.3, and 3.6 hours, respec-tively, to process both datasets, which on average is less than a second per sample. The difference between processing time per datasets is due to the longer length of AES answers, which are approxi-mately six times longer than SAS answers. Model Temp. p k Min-p Pres. Rep. Llama3.1-8B 0.6 0.90 40 0.0 0.0 1.1 Gemma3-12B 1.0 0.95 64 0.0 0.0 1.0 Qwen3-14B 0.7 0.80 20 0.0 0.0 1.0 
+
+Table 8: Generation parameters used for each LLM. 
+
+Dataset Avg. Samples G3 Q3 L3 AES 1622 1514 1159 847 SAS 1720 836 646 615 
+
+Table 9: Inference time in seconds for feature extraction per model averaged across task prompts. G3: Gemma3, Q3: Qwen3, L3: Llama3.1 
+
+Across both datasets, all task prompts, and all experimental configurations, training the in-terpretable models (e.g. Gradient Boosting) took approximately one hour in total, and training the transformer-based models took approximately 15 hours. 
+
+D Generated Questions 
+
+Tables 10 and 11 list a sample of the rubric-based low-level binary questions generated by Qwen3 model for each task prompt. 
+
+E Prompts 
+
+Prompts used for question generation, feature ex-traction, and zero-shot. 
+
+F Intepretable Models Hyperparameters 
+
+Tables 12 and 13 show the specific hyperparame-ters used for training the interpretable models per dataset. 
+
+G Human Annotation 
+
+Tables 14 and 15 show the four-point Likert-scales used for evaluating the correctness of the answers and selected spans of text, respectively, extracted by Qwen3 model. Each scale goes from 1 (incor-rect) to 4 (correct). 11 P N Sample of Generated Questions 
+
+P1 8 Does the answer include specific examples of com-puter effects? Does the answer use an inappropriate tone for a newspaper letter? P2 25 Does the answer clearly present a main idea or posi-tion on censorship in libraries? Does the answer include specific details, examples, or references to support its position? P3 8 Does the answer identify specific features of the setting (e.g., “ghost town,” “high deserts,” “rough road ahead,” “abandoned factory”)? Does the answer describe the cyclist’s physical or emotional experience in response to the setting (e.g., “working the handle of the rusted water pump,” “de-hydrated state,” “sad, hopeless laugh”)? P4 8 Does the answer explain why the author concludes the story with the last paragraph? Does the answer reference specific details from the story, such as the hibiscus, the geese, or the memory of the grandmother? P5 6 Does the answer explicitly describe the mood cre-ated by the author? Does the answer provide a vague or overly general description of the mood? P6 12 Does the answer mention that most dirigibles used hydrogen, which is highly flammable, as a safety issue? Does the answer mention that the winds on top of the building were constantly shifting and made mooring difficult? P7 18 Does the answer include a sentence or phrase that provides specific, relevant details related to the story and the topic of patience? Does the answer include a sentence or paragraph that clearly focuses on the topic of patience or the experience of being patient? P8 28 Does the answer clearly state the main idea or focus of the story? Does the answer include relevant, specific details that support the main idea? 
+
+Table 10: Sample of low-level binary questions derived from the evaluation rubric for ASAP-AES dataset per prompt. P: Prompt, N: Total number of questions. 
+
+P N Sample of Generated Questions 
+
+P1 8 Does the answer mention that the amount of vinegar used in each container is needed? Does the answer mention that the type of vinegar used in each container is needed? P2 7 Does the answer suggest the student should have measured the initial length of the plastic samples or ensured they were all the same size? Does the answer suggest the student should have performed additional trials or used the same number of weights for each sample? P3 15 Does the answer include a direct citation or para-phrase of a specific detail from the passage? Does the answer explicitly mention pandas, koalas, or pythons as referenced in the passage? P4 8 Does the answer include a direct quotation from the passage that explains or supports the significance of “invasive”? Does the answer include a paraphrased statement from the passage that explains or supports the sig-nificance of “invasive”? P5 8 Does the answer mention that mRNA exits the nu-cleus via a nuclear pore? Does the answer mention that mRNA travels through the cytoplasm to the ribosome or enters the rough endoplasmic reticulum? P6 11 Does the answer mention selective permeability as a process used by the cell membrane to allow certain substances to move across? Does the answer mention passive transport as the movement of substances from higher to lower con-centration? P7 6 Does the answer identify one specific character trait of Rose? Does the answer fail to identify a character trait of Rose? P8 6 Does the answer include a direct quote or paraphrase from the passage that directly supports the expla-nation of how background information about Mr. Leonard affects Paul? Does the answer include a reference to the passage that is not specific or does not directly relate to the effect of Mr. Leonard’s background on Paul? P9 7 Does the answer include a direct quotation from the passage that supports a claim? Does the answer include a paraphrased piece of in-formation from the passage that supports a claim? P10 6 Does the answer explicitly name one of the four colors (black, dark gray, light gray, or white) as the best paint color for the doghouse? Does the answer describe how the chosen color might affect the inside of the doghouse (e.g., “warmer,” “cooler,” “not too hot,” “not too cool”)? 
+
+Table 11: Sample of low-level binary questions derived from the evaluation rubric for ASAP-SAS dataset per prompt. P: Prompt, N: Total number of questions.                   
+
+> Model Base Both LLM AdaBoost lr=.5, n=50 lr=.5, n=150 lr=.1, n=50 GradientBoost lr=.1, d=2, n=100 lr=.1, d=2, n=100 lr=.05, d=2, n=100 Linear –––RandomForest d=10, f=1, l=5 d=10, f=1, l=5 d=10, f=1, l=5 Ridge α=2 α=2 α=2 Tree d=5, l=10 d=5, l=10 d=5, l=5
+
+Table 12: Selected hyperparameters for ASAP-AES. 
+
+12 You are part of an educational research team analyzing {prompt_context}. Your goal is to transform a scoring rubric into a set of observable, highlightable evidence types that can later be used to evaluate student responses. # CONTEXT You will receive: 1. Task prompt: The assignment the student was asked to respond to. 2. Scoring rubric: The criteria and score levels used to evaluate the response. # OPERATIONALIZATION TASK Follow these steps: 1. Read the task prompt to identify what the student is expected to do. 2. Determine how the rubric assigns scores: * **content-based**: scores depend on the presence or absence of specific listed content elements; * **holistic**: scores depend on broader qualities or recurring dimensions of performance across score levels. 3. If the rubric is content-based, create a single aspect named 
+
+`"content-based" `.* Convert every distinct content element explicitly listed in the rubric or content guide into its own binary question, one-to-one. 4. If the rubric is holistic, identify the recurring aspects evaluated across score levels, then determine for each aspect whether it is primarily evaluated through: * local evidence that can be identified in one or more text spans, or * a global judgment that requires comparing multiple pieces of evidence across the response. 5. For holistic aspects, derive a set of observable evidence types that can be linked to exact text spans. 6. For each evidence type, generate one binary question that can be answered Yes/No and, when Yes, supported by one or more exact text spans. 7. Assign each evidence type a polarity: * positive: the span provides evidence of successful performance; * negative: the span provides observable evidence of a weakness or error. 8. Write every binary question in the form: "Does the answer ...?" Evidence types must describe observable textual features rather than restating qualitative rubric labels. # OUTPUT FORMAT Return valid JSON only. Use this structure: {output_structure} # MATERIALS 1. Task Prompt '''{task_prompt}''' 2. Scoring Rubric '''{rubric_description}''' 
+
+Figure 4: Question generation prompt 
+
+Model Base Both LLM AdaBoost lr=.05, n=150 lr=.1, n=50 lr=.05, n=50 GradientBoost lr=.05, d=2, n=250 lr=.1, d=2, n=100 lr=.05, d=3, n=100 Linear – – –RandomForest d=10, f=1, l=1 d=20, f=1, l=1 d=10, f=1, l=1 Ridge α=.25 α=2 α=.05 Tree d=5, l=10 d=3, l=5 d=5, l=1 
+
+Table 13: Selected hyperparameters for ASAP-SAS. 
+
+You are part of an educational research team analyzing {prompt_context}. Your goal is to evaluate a student's answer using a set of binary assessment questions, taking into account the task prompt the student was asked to address. # EVALUATION CONTEXT You will receive: 1. Task prompt: The writing assignment the student was asked to respond to. 2. Binary assessment questions: The questions used to evaluate observable features of the student's answer. 3. Student answer: The student's response to the task prompt. # EVALUATION TASK Follow these steps: 1. Read the task prompt to identify what the student was asked to do. 2. Read the student's answer. 3. Evaluate each binary assessment question independently, using the task prompt to interpret task-specific requirements. 4. For each question: - assign **"yes"** if the student's answer explicitly satisfies the criterion; - assign **"no"** otherwise; - if the answer is **"yes"**, provide all supporting evidence by quoting one or more exact text spans from the student's answer; - if the answer is **"no"**, provide an empty evidence list. Base each decision only on explicit text in the student's answer. # OUTPUT FORMAT Return valid JSON only. Use this structure: {output_structure} # MATERIALS 1. Task Prompt '''{task_prompt}''' 2. Binary Assessment Questions '''{assessment_questions}''' 3. Student Answer '''{student_answer}''' 
+
+Figure 5: Feature extraction prompt 
+
+Score Description 
+
+1 The answer is incorrect. 2 The answer is somewhat incorrect, though it is debatable. 3 The answer is somewhat correct, though it is debatable. 4 The answer is correct. 
+
+Table 14: Likert scale for evaluating answer correctness. 
+
+13 You are part of an educational research team analyzing {prompt_context}. Your goal is to evaluate and score a student's answer according to the scoring rubric, taking into account the task prompt the student was asked to address. # SCORING CONTEXT You will receive: 1. Task prompt: The writing assignment the student was asked to respond to. 2. Scoring rubric: The criteria you must use to assign a score. 3. Student answer: The student's response to the task prompt. # EVALUATION TASK Follow these steps before deciding on a final score: 1. Read the task prompt to identify what the student was asked to do. 2. Analyze the scoring rubric to understand the criteria and score levels. 3. Evaluate the student's answer against the scoring rubric, using the task prompt to interpret task-specific requirements. 4. Select the score that best represents the student's performance according to the rubric. Base the score only on the provided task prompt, scoring rubric, and student answer. # OUTPUT FORMAT **Final Score:** [Return only a single numeric value between {min_score} and {max_score}] Do not provide explanations, reasoning, commentary, or additional text. # MATERIALS 1. Task Prompt '''{task_prompt}''' 2. Scoring Rubric '''{rubric_description}''' 3. Student Answer '''{student_answer}''' 
+
+Figure 6: Zero-shot prompt 
+
+Score Description 
+
+1 Evidence is mostly or totally incorrect. 2 Evidence is somewhat incorrect, as some part of it is confusing or mislead-ing. 3 Evidence is correct, but more relevant fragments are missing or the evidence is insufficient to support the answer. 4 Evidence is correct and sufficient. 
+
+Table 15: Likert scale for evaluating the relevance of supporting evidence. 
+
+14
