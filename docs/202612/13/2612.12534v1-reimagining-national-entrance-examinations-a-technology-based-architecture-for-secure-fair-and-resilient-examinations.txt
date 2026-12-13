@@ -1,0 +1,3152 @@
+1
+Reimagining National Entrance Examinations: A Technology-Based Architecture for Secure, 
+Fair and Resilient Examinations
+Bijendra Nath Jain
+Department of Computer Science and Engineering
+Indraprastha Institute of Information Technology Delhi, India
+bnjain@iiitd.ac.in 
+Abstract: Large-scale national entrance examinations face two fundamental challenges: preventing 
+advance leakage of examination papers and ensuring fairness across multiple examination sessions. 
+This paper proposes a technology-based architecture that addresses these challenges through a 
+fundamental departure from conventional secrecy-based examination systems.
+The proposed near-zero-secrecy architecture relies on a large, academically reviewed and 
+psychometrically calibrated Question Bank, whose contents progressively become publicly 
+accessible through regular practice examinations. AI-assisted question generation, verification and 
+multilingual translation facilitate the creation and maintenance of the Question Bank. Controlled 
+pilot examinations provide empirical response data for estimating question parameters using Item 
+Response Theory (IRT).
+The paper develops a mathematical framework and algorithms for automated, randomised, just-in-
+time assembly of examination papers that satisfy prescribed academic requirements and exhibit 
+comparable psychometric characteristics across sessions. Cryptographic safeguards and a 
+distributed examination infrastructure support secure and resilient examination administration.
+Computational illustrations demonstrate the underlying mathematical framework and paper-
+assembly algorithms. The proposed architecture offers a means of substantially reducing 
+dependence on secrecy while improving transparency and supporting fairness. Its adoption, 
+however, requires extensive psychometric, computational, security and operational validation.
+Keywords: National entrance examinations; Near-zero-secrecy architecture; Public Question Bank; 
+Item Response Theory; Psychometric comparability; Just-in-time paper assembly; AI-assisted 
+question generation; Examination security.
+1. Introduction
+The official JEE Main and NEET (UG) information bulletins provide the examination-specific context 
+for this paper [21, 22]. National entrance examinations play a critical role in determining access to 
+higher education and professional opportunities. In India, examinations taken by hundreds of 
+thousands or millions of candidates must be conducted across geographically dispersed examination 
+centres, frequently in multiple sessions and sometimes in several languages. Their credibility 
+depends on the academic quality of the questions, the security of examination administration and 
+parity between question papers used for different sessions.
+Two particularly important challenges arise in conducting such examinations.
+A. Vulnerability of examination papers to advance leakage: Conventional examination 
+systems address this risk primarily through secrecy. Examination questions are prepared and 
+reviewed under restricted conditions, assembled into papers, and protected through successive 
+stages of storage, transportation and distribution. These arrangements may involve numerous 
+individuals and organisations over extended periods. A compromise at any stage can undermine 
+the examination, potentially requiring its cancellation or re-administration.
+B. Ensuring fairness of examinations conducted in multiple sessions using different 
+question papers: Even when papers satisfy identical syllabus requirements, they may differ in 
+difficulty and in their ability to distinguish among candidates with different levels of 
+proficiency. Consequently, candidates appearing in different sessions may not be assessed under 
+
+
+2
+psychometrically comparable conditions. Ensuring such comparability is therefore an essential 
+requirement of a fair examination system.
+Computer-based testing provides opportunities to address these challenges, but merely replacing 
+printed examinations with computer-based examinations is insufficient. A computer-based 
+examination may still rely on questions and completed papers prepared well in advance, while 
+differences in the psychometric characteristics of papers administered across sessions may remain 
+unresolved. A more fundamental redesign of the examination architecture is required.
+1.1 The Proposed Architectural Approach
+This paper proposes a technology-based architecture that addresses examination security and 
+fairness through a combination of mutually supporting mechanisms.
+To reduce opportunities for advance leakage, the completed examination paper would be assembled 
+automatically shortly before its scheduled administration. This just-in-time assembly would 
+substantially reduce both (i) the period during which the completed paper must remain 
+confidential, and (ii) the opportunities for human access to it.
+Such an approach requires a sufficiently large digital question bank whose questions have been 
+prepared, academically reviewed and approved well in advance. The bank must contain questions 
+covering the prescribed syllabus and a suitable range of difficulty and discrimination characteristics, 
+enabling the automated construction of different examination papers.
+AI-assisted question generation and quality assurance can facilitate creation and maintenance of 
+such a bank at the scale required for national examinations, subject to appropriate verification and 
+expert approval.
+To address fairness across multiple sessions, questions in the bank must also be psychometrically 
+calibrated using empirical response data. The proposed architecture envisages controlled pilot 
+examinations for estimating the parameters of questions under Item Response Theory (IRT) [1]. 
+These parameters would enable an automated assembly system to construct papers satisfying 
+prescribed academic requirements while approximating common targets for their Test 
+Characteristic Curves (TCCs) and Test Information Functions (TIFs), drawing on established IRT 
+and constrained test-assembly methods [1, 6].
+The architecture makes a further departure from conventional examination practice. Its security 
+does not depend on maintaining the secrecy of individual questions in the bank. The 
+examination authority may make substantial portions of the bank publicly accessible through 
+regular practice examinations, while retaining control over the repository and the operational 
+eligibility of questions.
+The critical information requiring confidentiality is the particular selection and arrangement of 
+questions constituting an operational examination paper. Since this selection is made only shortly 
+before administration, the duration for which the completed paper must remain confidential is 
+substantially reduced.
+This approach is termed a near-zero-secrecy architecture. The term does not imply the 
+elimination of secrecy or security controls. Rather, it reflects a deliberate reduction in the extent and 
+duration of confidentiality requirements.
+1.2 Security and Psychometric Comparability
+The two principal objectives of the architecture are closely related but distinct.
+A.
+Automated, just-in-time assembly primarily addresses the security problem. It reduces 
+opportunities for advance leakage by minimising the time during which a completed paper 
+exists and limiting the number of individuals who can access it.
+B.
+Psychometric calibration and target-based automated assembly primarily address the fairness 
+problem. They permit different papers to be constructed with comparable expected numbers of 
+correct answers and measurement precision across the relevant range of candidate proficiency.
+
+
+3
+The architecture therefore integrates question-bank development, controlled pilot testing, public 
+practice examinations, psychometric calibration, automated paper assembly and secure electronic 
+delivery into a single system.
+The resulting examination papers must satisfy both academic requirements, such as syllabus 
+coverage and distribution of questions across topics, and psychometric requirements governing their 
+overall measurement characteristics.
+Matching prescribed psychometric targets does not, by itself, guarantee fairness. Differences in prior 
+exposure to questions, unreliable calibration or other differences among candidate populations may 
+affect examination outcomes. These limitations must be investigated through controlled 
+experiments and operational validation.
+1.3 Scope of the Paper
+The proposed architecture is intended primarily for large-scale, computer-based examinations 
+comprising objective questions, particularly multiple-choice questions (MCQs).
+The central architectural idea of combining a large, publicly accessible Question Bank with 
+automated, just-in-time assembly and secure electronic distribution of examination papers was 
+outlined by the author in June 2025 [2]. The approach was subsequently discussed in the context of 
+reforming national entrance examinations in June 2026 [3] and developed further in a detailed 
+proposal submitted to the Empowered Committee on Examination Reforms in 2026 [4]. The present 
+paper extends these earlier proposals by developing a mathematical framework for educational 
+eligibility and psychometric comparability, a more detailed security and examination-
+administration architecture, and procedures for simulation, validation and phased implementation.
+The paper develops the principal components of the architecture, including (i) creation and 
+maintenance of a quality-assured bank of questions in multiple languages, (ii) controlled pilot 
+testing and psychometric calibration, (iii) automated just-in-time assembly of comparable 
+examination papers, and (iv) cryptographic protection during transmission to examination centres 
+and secure administration.
+The paper also examines the principal security threats, psychometric limitations and experimental 
+validation requirements associated with the proposed architecture.
+The contribution lies not in the invention of question banking, IRT, automated test assembly or 
+cryptographic protection individually, but in their integration into an examination architecture 
+designed to reduce dependence on prolonged secrecy while supporting fairness across multiple 
+sessions.
+2. Design Objectives and Architectural Requirements
+The proposed architecture seeks to achieve three overarching objectives:
+A. Security: Reduce opportunities for advance leakage of examination papers by minimising the 
+duration for which completed papers must remain confidential and limiting access to them.
+B. Fairness: Enable the construction of examination papers that satisfy common academic 
+requirements and exhibit comparable psychometric characteristics across multiple examination 
+sessions.
+C.
+Resilience: Support reliable, scalable and secure examination administration across numerous 
+centres and sessions, including the ability to withstand or recover from operational disruptions.
+Achieving these objectives requires several mutually dependent architectural components.
+2.1 Automated, Just-in-Time Assembly
+The completed operational examination paper should be assembled automatically as close as 
+operationally feasible to its scheduled administration. The assembly process should require minimal 
+
+
+4
+human intervention and should not depend on subject experts reviewing or approving the 
+completed paper immediately before the examination.
+Academic review, question approval and specification of examination requirements must therefore 
+be completed well in advance.
+Once assembled, the paper must be protected against unauthorised access or modification until its 
+authorised release.
+2.2 A Large, Quality-Assured and Psychometrically Calibrated Question Bank
+Automated assembly requires a sufficiently large and diverse collection of questions that have 
+undergone rigorous academic review and approval.
+The bank must provide adequate coverage of the prescribed syllabus, topics and intended learning 
+outcomes, together with questions spanning an appropriate range of difficulty and discrimination.
+Question development and quality assurance may employ AI-assisted methods to generate candidate 
+questions, produce controlled variants, identify potential errors and support expert review. Only 
+questions satisfying prescribed academic approval and psychometric calibration requirements 
+would become eligible for operational use.
+Each question must be associated with metadata to support automated selection, including its 
+academic classification, operational eligibility and psychometric parameters.
+The question bank must be maintained continuously through the introduction, review, revision, 
+recalibration and retirement of questions.
+2.3 Psychometrically Comparable Examination Papers
+Questions must undergo controlled pilot testing to obtain empirical response data for psychometric 
+calibration. The estimated parameters must be expressed on a common proficiency scale so that 
+questions can be combined meaningfully in different examination papers.
+The examination authority would specify academic constraints and target psychometric 
+characteristics for operational papers. An automated assembly algorithm would then select eligible 
+questions to construct papers whose TCCs and TIFs approximate the prescribed targets within 
+specified tolerances, using established principles of IRT and automated test assembly [1, 6].
+The resulting papers will have undergone automated verification of their academic and 
+psychometric requirements before administration.
+2.4 Public Practice Examinations and Controlled Pilots
+The proposed architecture does not depend on maintaining the secrecy of individual questions in 
+the bank. The examination authority may therefore make substantial portions of the bank accessible 
+through regularly administered public practice examinations, while retaining control over 
+operational eligibility of questions in a repository.
+Public practice examinations would provide candidates with an authoritative source of preparation 
+material and opportunities for self-assessment. Public scrutiny could also help identify errors, 
+ambiguities and other deficiencies in questions, complementing formal academic quality assurance.
+Controlled pilot examinations would serve a different purpose. They would provide empirical 
+response data required for psychometric calibration and periodic recalibration of questions. Since 
+questions administered during pilots will necessarily have been exposed to participating candidates, 
+the architecture must tolerate such exposure without depending on their continued confidentiality.
+Nevertheless, prior exposure may affect the psychometric characteristics of questions and create 
+unequal advantages among candidates. The extent of these effects, and measures required to address 
+them, must be investigated through empirical studies.
+2.5 Multilingual Examination Requirements
+
+
+5
+National entrance examinations in India are often administered in several languages. The question 
+bank must therefore support the preparation and maintenance of academically equivalent versions 
+of questions in the languages prescribed by the examination authority.
+AI-assisted translation may be used to prepare question versions in prescribed Indian languages. 
+Such translations must undergo verification by qualified subject and language experts to ensure 
+preservation of intended meaning, technical terminology, numerical information, answer options 
+and cognitive requirements.
+The possibility that corresponding language versions may exhibit different psychometric 
+characteristics must also be investigated. Linguistic equivalence alone cannot establish that 
+questions translated into different languages function identically across candidate populations.
+The architecture must consequently support version control, multilingual quality assurance and, 
+where feasible, language-specific psychometric analysis.
+2.6 Secure and Resilient Examination Administration
+The architecture must provide secure assembly, transmission and administration of operational 
+examination papers across geographically distributed examination centres. The assembled paper 
+must be protected cryptographically against unauthorised disclosure or modification. Access to the 
+paper by authenticated examination centres must also be controlled until its release is authorised.
+Just-in-time assembly and delivery must be completed reliably within a prescribed time interval. 
+The architecture must therefore provide mechanisms to address failures or delays in assembly, 
+verification or delivery without compromising examination security, and for examinations to be 
+conducted across numerous centres and sessions without requiring prolonged storage of 
+examination papers.
+3. The Proposed Near-Zero-Secrecy Architecture
+The proposed architecture separates preparation and psychometric calibration of individual 
+questions in the bank from construction of operational examination papers. Questions are 
+developed, reviewed, calibrated and maintained well in advance, whereas a particular operational 
+paper is assembled algorithmically shortly before its scheduled administration.
+The architecture comprises two interconnected processes: (i) a continuing process for developing 
+and maintaining a bank of eligible questions, and (ii) a time-constrained process for assembling and 
+securely delivering operational examination papers.
+3.1 Preparation and Maintenance of the Question Bank
+The first process establishes a repository of questions suitable for automated assembly.
+Questions may be developed by subject experts or generated with assistance from AI-based systems. 
+AI may also be employed to produce controlled variants of existing questions, prepare solutions and 
+explanations, and perform preliminary checks for correctness, ambiguity, duplication and syllabus 
+conformity.
+AI-generated questions and variants must undergo prescribed verification procedures and review by 
+qualified subject experts before receiving academic approval. Automated checks can assist this 
+process but cannot substitute for verification and approval by subject experts.
+For multilingual examinations, corresponding versions of approved questions shall be prepared and 
+verified in accordance with the procedures described in Section 8.
+Approved questions are organised in a structured digital repository. Each question is assigned a 
+unique identifier and metadata describing its academic classification, language versions, review 
+status and other attributes relevant to examination assembly.
+Academic approval is followed by psychometric calibration using empirical student responses to 
+controlled pilot examinations. Calibration applies to individual questions rather than to templates 
+
+
+6
+from which questions may have been generated. Each generated variant is therefore treated as a 
+distinct question for purposes of establishing its psychometric characteristics.
+Item parameters estimated under an appropriate IRT model [1] are recorded in the repository, 
+together with information about operational eligibility.
+The repository is maintained continuously through addition of new questions, revision of existing 
+questions, periodic review and updating of psychometric characteristics and withdrawal of 
+questions that no longer satisfy prescribed requirements.
+The result is a large collection of academically approved and psychometrically calibrated questions 
+from which operational papers can be constructed immediately before an examination without 
+requiring further manual review of individual questions.
+3.2 Public Practice Examinations and Question Exposure
+The architecture permits substantial public access to questions without making their continued 
+secrecy a condition of examination security.
+The examination authority may release questions through regularly administered practice 
+examinations. These provide candidates with an authoritative source of preparation material and 
+opportunities for self-assessment and guidance. Public scrutiny may also help identify errors or 
+ambiguities that warrant further expert review. The practice-paper interface may provide a separate 
+facility for students to report questions with no correct option, multiple correct options or 
+ambiguous wording. Such reports may be aggregated and referred for academic review without 
+changing the four-option examination format.
+Controlled pilot examinations have a different purpose: obtaining response data for psychometric 
+calibration of individual questions. Questions administered during pilots are necessarily exposed to 
+participating candidates. Preferably, those questions are also released through public practice 
+examinations.
+The examination authority retains control over the repository, including introduction, approval, 
+revision and withdrawal of questions. Public accessibility does not imply unrestricted access to 
+every question or require the administration to disclose every change made to the repository.
+The proposed architecture does not envisage publication of the entire Question Bank as a 
+downloadable database. Instead, questions would progressively become accessible to candidates 
+through regularly administered public practice examinations and controlled pilot examinations. 
+Nevertheless, the security of the architecture does not depend on preventing interested parties from 
+progressively reconstructing the Question Bank through these examinations. Even if the contents of 
+the entire bank become known, the composition of a particular operational examination paper remains 
+undetermined until its just-in-time assembly.
+An important distinction is therefore maintained between control over the question bank and 
+dependence on secrecy of its contents.
+The architecture must remain secure even when substantial portions of the bank become known to 
+candidates. However, prior exposure may affect candidate performance and estimated item 
+parameters. Such effects require empirical investigation and appropriate controls to preserve 
+psychometric comparability.
+3.3 Specification of Examination Requirements
+Before an operational examination, the examination authority specifies requirements that every 
+paper must satisfy. This includes total number of questions, prescribed syllabus coverage, 
+distribution across subjects and topics, and any additional constraints concerning question types or 
+intended cognitive skills.
+Psychometric requirements are expressed through target characteristics of the examination paper. 
+In particular, a target Test Characteristic Curve (TCC) specifies desired expected numbers of correct 
+answers across a relevant range of candidate proficiency, while a target Test Information Function 
+
+
+7
+(TIF) specifies desired measurement precision across that range. These targets must be defined on a 
+common proficiency scale and must be compatible with available questions and academic 
+constraints. The examination authority also establishes acceptable tolerances for deviations from 
+the targets. TCC and TIF are established IRT measures [1]. Constrained test assembly provides the 
+methodological foundation for targeting such characteristics [6, 11]. The examination authority 
+would determine the particular tolerances used here.
+Specification of these requirements is completed before operational paper assembly. The subsequent 
+automated process is responsible for selecting a combination of eligible questions resulting in an 
+assembled operational paper that meets specified targets.
+3.4 Automated Construction of Psychometrically Comparable Papers
+Given a calibrated question bank and prescribed examination requirements, construction of an 
+operational paper becomes a constrained test-assembly problem.
+The assembly system selects a specified number of eligible questions while satisfying mandatory 
+academic constraints. Among feasible combinations, it seeks a paper whose TCC and TIF 
+approximate prescribed targets within acceptable tolerances. This approach builds upon existing 
+research on IRT-based automated test assembly [5, 6, 11]; the specific acceptance tolerances are 
+defined for the proposed architecture.
+The objective is not to select questions of identical difficulty or to produce multiple question papers 
+with identical questions. Different combinations of questions may yield sufficiently comparable Test 
+Characteristic Curves (TCCs) and Test Information Functions (TIFs) across relevant proficiency 
+levels.
+The mathematical formulation of target characteristics, optimisation criteria and assembly 
+procedures is developed in Section 5.7.
+3.5 Just-in-Time Assembly and Secure Delivery
+Operational paper assembly is initiated only shortly before the scheduled examination, within a 
+secure computing environment. The assembly system selects a combination of eligible questions, 
+verifies compliance with prescribed requirements and produces the completed paper without 
+requiring subject experts or examination officials to inspect or approve it at that stage.
+The completed paper is then secured and transmitted through authenticated, secure communication 
+channels to examination centres. Receiving systems must verify origin authenticity and integrity of 
+received material. Access to paper contents remains restricted until the prescribed release time.
+These operations must be completed within a defined time interval. Accordingly, assembly, 
+verification and delivery procedures must be designed and tested for reliable operation, including 
+appropriate handling of failures.
+The security advantage derives from (i) minimising the interval between construction and 
+administration of the completed paper, and (ii) limiting opportunities for unauthorised access 
+during that interval.
+3.6 Information Requiring Protection
+The proposed architecture distinguishes among three categories of information and associated 
+security requirements:
+A. Individual questions in the bank need not remain confidential. Questions may be exposed 
+through public practice examinations or controlled pilots without becoming ineligible for 
+operational use.
+B. The particular selection and arrangement of questions constituting an operational paper must 
+remain confidential until its authorised release. Automated, just-in-time assembly substantially 
+reduces the duration of this confidentiality requirement.
+C.
+Integrity and authenticity of the question bank, academic approvals, psychometric parameters, 
+assembly software and examination-delivery mechanisms must be protected continuously. 
+
+
+8
+Unauthorised modification of any of these could compromise examination security or fairness, 
+even without disclosure of a completed paper.
+This distinction is central to the near-zero-secrecy approach. It reduces dependence on prolonged 
+confidentiality of examination material without relaxing requirements for integrity, authenticity or 
+protection of operational papers.
+4. Development, Quality Assurance and Psychometric Calibration of the Question Bank
+A central requirement of the proposed architecture is a large question bank containing academically 
+approved and psychometrically calibrated questions. Development of such a bank requires a 
+systematic process combining AI-assisted question generation, automated verification, expert review 
+and psychometric calibration using empirical data.
+The proposed process comprises three phases: (1) generation of candidate questions from prescribed 
+curriculum, (2) academic quality assurance of individual questions, and (3) psychometric 
+calibration and approval for operational use. AI-assisted methods and expert oversight play 
+complementary roles throughout these phases. Subject experts contribute to curriculum 
+interpretation, question design, academic review and investigation of anomalous question 
+performance, while psychometric specialists oversee calibration and related statistical decisions. 
+Figure 4.1 illustrates the principal activities and outputs of this three-phase process.
+4.1 Phase 1: Curriculum Analysis, Template Development and Question Generation
+Question development begins with a systematic analysis of the prescribed syllabus and the concepts, 
+principles and problem-solving skills that candidates are expected to master. For examinations such 
+as JEE and NEET, the relevant official syllabuses and NCERT textbooks provide important references 
+for this analysis [21b], [22], [24]. Where necessary, the authority shall establish the correspondence 
+between the prescribed examination syllabus and the NCERT textbooks before developing the 
+question bank.
+AI-assisted methods may be employed to analyse curriculum content and develop a structured 
+taxonomy of topics, concepts, mathematical relationships and skills to be assessed. This taxonomy 
+provides a basis for systematic curriculum coverage and subsequent generation of candidate 
+questions.
+An important element of the proposed approach is the development of question templates. A 
+template represents a general question structure from which multiple distinct questions can be 
+generated through controlled variations in numerical parameters, conditions, representations or 
+other relevant attributes. Template-based automated item generation has an established foundation 
+in assessment research [7].
+AI-assisted systems may generate candidate templates, which are reviewed by subject experts for 
+academic correctness, syllabus conformity and suitability for assessment. Approved templates are 
+maintained in a repository for subsequent question generation.
+
+
+9
+Figure 4.1 Three-phase development of a quality-assured and psychometrically calibrated question 
+bank.
+Table 4.1 illustrates template-assisted generation of candidate MCQs from two Probability templates, 
+followed by independent mathematical verification of the generated questions.
+Table 4.1. Illustrative template-assisted generation and verification of probability MCQs
+Part A. Template-Assisted Generation of Candidate MCQs
+Curriculum topic: Probability of Events (NCERT Class XI Mathematics)
+Assessment objective: Application of probability identities involving 2 or 3 events.
+Templates:
+Questions:
+Answer Options:
+1: Given probabilities involving two events, 
+determine another probability using the 
+addition theorem or a related probability 
+identity.
+Q1: Given P(A)=3/5, 
+P(B)=1/2, and P(A∩B) = 
+1/5, determine P(A∪B).
+(A) 7/10; 
+(B) 9/10; 
+(C) 4/5; 
+(D) 1/2
+Q2: Given P(A)=7/10 and 
+P(A∩B) = 1/5, determine 
+P(A∩B' ).
+(A) 1/2; 
+(B) 3/10; 
+(C) 7/10; 
+(D) 1/5
+2: Given probabilities involving three 
+events and their intersections, determine 
+Q3: Given P(A)=3/5, 
+P(B)=1/2, P(C)=2/5, 
+(A) 17/20; 
+(B) 19/20; 
+
+
+10
+the probability of their union using the 
+inclusion–exclusion principle.
+P(A∩B) = 1/5, P(B∩C) 
+=1/10, P(C∩A) = 1/10, and 
+P(A∩B∩C) = 1/20, 
+determine P(A∪B∪C).
+(C) 1; 
+(D) 23/20
+Part B. Independent Mathematical Verification of Generated MCQs
+Question:
+Verification performed:
+Verification outcome:
+Q1
+Verify consistency of the supplied 
+probabilities; apply the addition 
+theorem; check the four answer 
+options.
+Accepted. The probabilities are 
+feasible and P(A 
+ B) = 9/10.
+∪
+ 
+Correct Answer: (B).
+Q2
+Verify consistency of the supplied 
+probabilities; apply the identity P(A ∩ 
+B') = P(A) - P(A ∩ B); check the four 
+answer options.
+Accepted. The probabilities are 
+feasible and P(A ∩ B') = 1/2. 
+Correct option: (A).
+Q3
+Apply the inclusion–exclusion 
+principle; verify that the calculated 
+probability lies between 0 and 1; check 
+consistency of the supplied 
+probabilities.
+Rejected. The supplied values imply 
+P(A 
+ B 
+ C) = 23/20 > 1, which is 
+∪
+∪
+mathematically impossible.
+Part C. Verification calculations supporting Parts A and B
+Question:
+Verification calculations:
+Q1
+Addition theorem gives:
+P(A
+B) = P(A) + P(B) - P(A∩B) = 3/5+1/2-1/5 = 9/10.
+∪
+The supplied probabilities must also satisfy the feasibility condition:
+max(0, P(A)+P(B)-1) ≤ P(A∩B) ≤ min(P(A), P(B)), or 1/10≤1/5≤1/2, confirming 
+that the supplied probabilities are feasible. 
+Furthermore, exactly one answer option, (B), equals 9/10. 
+The question is therefore accepted.
+Q2
+Using the identity P(A∩B') = P(A) - P(A∩B), P(A∩B') =7/10-1/5=1/2. 
+The supplied probabilities are feasible since 0≤1/5≤7/10≤1. 
+Exactly one answer option, (A), equals 1/2. The question is therefore accepted.
+Q3
+The inclusion–exclusion principle gives:
+P(A
+B
+C) = P(A) + P(B) + P(C) - P(A∩B) - P(B∩C) - P(C∩A) + P(A∩B∩C)
+∪∪
+= 3/5+1/2+2/5-1/5-1/10-1/10+1/20 =23/20>1.
+Since a probability cannot exceed 1, the supplied values are mathematically 
+inconsistent. The question is therefore rejected, even though the calculated value 
+23/20 appears among the answer options.
+The principal approach to question generation is Template-Assisted Generation (TAG), in which 
+multiple questions are produced through controlled variations of academically approved templates 
+
+
+11
+[7]. AI-Generated Questions (AGQ), generated directly from curriculum specifications and intended 
+learning outcomes [8], may also supplement this process. However, each such question must be 
+associated with an existing academically approved template or a newly developed template that 
+subsequently receives academic approval. Regardless of the generation approach, every individual 
+question must undergo the prescribed academic quality assurance, psychometric calibration and 
+approval before becoming eligible for operational use.
+4.2 Phase 2: Academic Quality Assurance of Generated Questions
+Candidate questions undergo a sequence of automated checks and expert reviews before admission 
+to the quality-assured question bank.
+For questions involving mathematical reasoning, deterministic verification procedures may be used 
+to establish correctness of answers, validity of numerical conditions and consistency of answer 
+options. Such verification is particularly useful for detecting errors that may not be apparent from 
+inspection of an AI-generated solution.
+Automated methods may also identify duplicate or substantially equivalent questions and detect 
+inconsistencies or possible ambiguities. Independent AI-based review can provide an additional 
+assessment of correctness, clarity and conformity with prescribed requirements.
+These procedures are followed by review by qualified subject experts. Expert review establishes 
+whether each question is academically correct, unambiguous, consistent with prescribed curriculum 
+and appropriate for the intended examination.
+Approval of a question template does not imply approval of every question generated from it. Each 
+generated question must satisfy prescribed quality-assurance requirements independently. 
+Questions that fail verification or expert review are corrected and reconsidered or rejected.
+The resulting quality-assured bank contains academically approved but psychometrically 
+uncalibrated questions.
+4.3 Phase 3: Pilot Examinations and Psychometric Calibration
+Academic correctness alone does not establish how a question will perform when administered to 
+candidates. Empirical response data are therefore required to estimate its psychometric 
+characteristics.
+The proposed architecture uses controlled pilot examinations to obtain candidate responses to 
+questions admitted to the quality-assured, uncalibrated bank. Such pilots may be supplemented by 
+controlled practice sessions that provide feedback on question clarity and identify potential 
+difficulties.
+Pilot examinations must be designed to obtain response data suitable for statistical estimation. 
+Questions are administered to appropriately selected candidate groups, and the resulting responses 
+are analysed using a prescribed Item Response Theory (IRT) model [1].
+For illustration, eight pilot sessions, each involving 100,000 candidates randomly allocated to 50 
+papers of 100 questions, would provide 80 million response opportunities. Consequently, 40,000 
+distinct questions could each receive approximately 2,000 response opportunities. Actual adequacy 
+depends on participation, proficiency coverage and estimation uncertainty.
+Under the three-parameter logistic (3PL) IRT model, the probability that a candidate with 
+proficiency θ answers question i correctly is given by
+Pi (θ)=ci+
+1−ci
+1+exp{−ai(θ−bi)}    (4.1)
+where:
+
+ai is the discrimination parameter, indicating how sharply the probability of a correct 
+response changes with candidate proficiency;
+
+
+12
+
+bi is the difficulty parameter, determining the position of the response curve on the 
+proficiency scale;
+
+ci is the pseudo-guessing parameter, representing the limiting probability of a correct 
+response at very low proficiency.
+The proficiency variable θ is measured on a standardised scale, commonly chosen to have mean zero 
+and unit variance in a reference population. Negative values represent proficiency below the 
+reference mean, while positive values represent proficiency above it.
+Figure 4.2. Item Characteristic Curves (ICCs) for three hypothetical questions with different 
+discrimination, difficulty and pseudo-guessing parameters.
+The parameters used for constructing the ICC curves are:
+Question
+ai
+bi
+ci
+Q1
+0.7
+−1.0
+0.1
+Q2
+1.5
+0
+0.2
+Q3
+2.5
+1
+0.3
+Q1 is relatively easy and has comparatively low discrimination. Q2 has intermediate difficulty and 
+discrimination. Q3 is more difficult and has higher discrimination. The curves also illustrate 
+different lower-asymptote probabilities.
+The parameters are estimated from candidate responses rather than assigned. Statistical estimation 
+procedures examine the pattern of correct and incorrect responses across questions and all 
+candidates to identify parameter values that best explain the observed data.
+Methods based on marginal maximum likelihood estimation may be used for this purpose [9]. The 
+estimation process must also place the parameters on a defined proficiency scale and assess whether 
+the estimated values are sufficiently reliable.
+Calibration results are examined by psychometric specialists, with subject experts participating 
+where unexpected statistical behaviour suggests possible academic problems.
+The principal acceptance requirements include satisfactory model fit, sufficiently precise parameter 
+estimates, appropriate discrimination and absence of significant academic or statistical anomalies. 
+Questions that fail these requirements may undergo further review, revision and recalibration or 
+may be withdrawn.
+
+
+13
+The resulting bank contains academically approved English-language questions with empirically 
+estimated psychometric parameters, thus providing the basis for automated construction of 
+comparable examination papers.
+Following IRT calibration and approval by psychometric experts, only finally approved questions 
+shall be included in the Operational Question Bank. Templates for which no finally approved 
+question remains shall be excluded from the operational Template Repository. Consequently, every 
+template available to the JIT assembly process will have at least one finally approved MCQ associated 
+with it.
+4.4 Common-Scale Linking Across Pilot Examinations
+Pilot examinations shall be designed to obtain sufficiently large response datasets for reliable IRT 
+calibration. Candidates should, as far as practicable, be randomly allocated to different pilot papers, 
+with reasonably comparable proficiency distributions across participating cohorts. The estimated 
+item parameters must be demonstrably expressed on a common proficiency scale. Where necessary, 
+this may be achieved through the inclusion of common anchor questions in different pilot papers 
+and the application of established IRT linking techniques [10]. Prior exposure to questions and 
+candidate motivation should be considered when assessing the validity of calibration.
+4.5 Multilingual Questions
+The proposed architecture envisages initial psychometric calibration of English-language questions, 
+followed by translation into Hindi and other prescribed Indian languages.
+Requiring independent 3PL calibration of every translated question would create substantial 
+practical difficulties. First, sufficiently large candidate-response samples may not be available for 
+every question in every language. Second, language versions with different estimated parameter 
+values would complicate the construction of examination papers intended to have comparable 
+psychometric characteristics across multiple sessions and multiple languages.
+We therefore propose an initial approach in which the calibrated parameters of the original English-
+language question are retained for its academically validated translations.
+Thus, if an English-language question has parameters (ai,bi,ci), the same parameter values would 
+initially be assigned to its approved Hindi and other language translations for purposes of 
+examination-paper assembly. This ensures that the automated assembly process uses a common set 
+of nominal psychometric parameters, regardless of the language in which a candidate takes the 
+examination.
+AI-assisted translation may be employed to prepare these language versions. Subject and language 
+experts would verify them for accuracy of meaning, technical terminology, numerical information, 
+answer options and intended level of reasoning.
+However, retaining common parameters does not by itself establish that translated questions have 
+identical empirical difficulty or discrimination. Differences in terminology, linguistic complexity or 
+other characteristics may influence candidate responses.
+Candidate responses would therefore be monitored across languages to identify translated questions 
+exhibiting statistically significant differences in performance. Differential item functioning (DIF) 
+analysis and related statistical methods may be employed for this purpose.
+Such questions would be flagged for expert investigation and, where necessary, correction, further 
+empirical evaluation or withdrawal from multilingual operational use.
+This approach avoids requiring full independent calibration of every translated question while 
+retaining a mechanism for detecting and addressing significant language-related differences in 
+estimated IRT parameter values.
+4.6 Maintenance and Periodic Recalibration of the Question Bank
+
+
+14
+The calibrated question bank must be maintained as a continuously managed resource rather than 
+treated as a static collection of finally approved questions.
+Each question should have a unique identifier and associated metadata, including curriculum 
+classification, approved language versions, answer key, academic review status, psychometric 
+parameters and calibration history. Version control is essential to ensure that changes to a question 
+or its translation are recorded and that previously established academic and psychometric approvals 
+remain traceable.
+The bank would be expanded periodically through the three-phase development process described 
+above. New questions would become eligible for operational use only after completing prescribed 
+academic and psychometric checks.
+Existing questions would also be subject to periodic review. Changes in curriculum, examination 
+requirements or candidate performance may require modification, recalibration or withdrawal of 
+individual questions. The operational Template Repository shall be updated accordingly to ensure 
+that every retained template continues to have at least one operationally eligible MCQ associated 
+with it.
+Effects of Prior Question Exposure
+Public practice examinations and repeated pilot use may expose questions to substantial numbers of 
+candidates. Such exposure is consistent with the proposed near-zero-secrecy architecture.
+However, candidates who have previously encountered a question may answer it differently from 
+candidates encountering it for the first time. Extensive prior exposure may therefore alter the 
+effective difficulty and discrimination of individual questions.
+If such changes are substantial, the previously estimated IRT parameters may no longer be reliable 
+for constructing psychometrically comparable examination papers. Questions exhibiting significant 
+changes must therefore be reviewed and, where necessary, recalibrated or withdrawn.
+Student responses obtained during operational examinations may provide additional evidence 
+concerning question performance. Such evidence can help identify changes in psychometric 
+parameters, anomalous response patterns and questions requiring further investigation.
+Psychometric calibration shall be treated as a continuing activity. As sufficient additional student-
+response data become available through controlled pilot examinations and operational examinations, 
+the IRT parameters of individual questions should be re-estimated on a common proficiency scale and 
+compared with their previously estimated values. Significant changes in parameter estimates, taking 
+into account estimation uncertainty, shall be investigated, and the operational Question Bank updated 
+following appropriate psychometric review.
+For a national entrance examination conducted across multiple sessions, the approved set of IRT 
+parameters used for determining the TARGET and assembling comparable examination papers shall 
+ordinarily remain unchanged throughout the examination cycle. Subsequent recalibration and 
+approved revisions shall be incorporated before the commencement of a subsequent examination 
+cycle.
+The question bank must contain a sufficiently large and diverse collection of calibrated questions to 
+enable automated construction of examination papers satisfying prescribed syllabus coverage and 
+psychometric requirements.
+5. Educational Eligibility, Psychometric Comparability and Just-in-Time Assembly
+Section 4 describes development, verification and calibration of the question bank. This section 
+first establishes the educational eligibility of any assembled paper, independently of the 
+number of examination sessions. For multiple-session examinations, it then introduces the 
+additional requirement of psychometric comparability, selects a common reference paper (the 
+
+
+15
+TARGET), validates the procedure on independent samples, and describes just-in-time (JIT) 
+assembly.
+For national entrance examinations conducted across multiple sessions, candidates should, as far as 
+practicable and subject to geographical, logistical and administrative constraints, be allocated to 
+different sessions in a randomized manner so as to minimise systematic differences in the composition 
+of participating cohorts. Such allocation would complement, rather than substitute for, the 
+requirement of psychometric comparability of examination papers across sessions.
+5.1 Psychometric characterisation of an examination paper
+Let the calibrated bank contain N questions. Under the three-parameter logistic (3PL) item-response 
+model, the probability of a correct response to item i at proficiency θ is [1]
+Pi (θ)=ci+
+1−ci
+1+exp{−ai(θ−bi)}     (5.1)
+Here ai is discrimination, bi difficulty, and ci pseudo-guessing. Parameters must be calibrated and 
+linked to a common proficiency scale. For a K-item paper S, its Test Characteristic Curve (TCC) and 
+Test Information Function (TIF) are
+T S (θ)=∑
+i∈S
+Pi (θ)     (5.2)
+I S (θ)=∑
+i∈S
+ai
+2[Pi (θ)−ci]
+2
+[1−Pi (θ)]
+(1−ci)
+2 Pi (θ)
+     (5.3)
+The information sum assumes local independence: conditional on a candidate’s proficiency θ, 
+responses to different questions are treated as statistically independent. This assumption permits 
+individual item information to be added to obtain information for the complete paper. TCC describes 
+expected correct responses (0≤T S (θ)≤K); TIF describes measurement precision. Papers with 
+similar TCCs can nevertheless have different information profiles.
+The TCC represents the expected number of correct answers and not necessarily the expected marks 
+awarded under the prescribed marking scheme. Where the marking scheme distinguishes between 
+incorrect and unanswered responses, comparability of TCCs does not necessarily imply 
+comparability of expected awarded marks. The implications of such marking schemes shall be 
+examined during empirical validation.
+5.2 Reference proficiency and evaluation grid
+For a given examination, a Psychometric and Examination Experts Group (PEEG) specifies the 
+proficiency region relevant to educational suitability and, where needed, cross-session 
+comparability. To explore attainable combinations, PEEG may designate a reference proficiency θ
+¿ 
+and a grid Θ. In the illustrative experiment:
+θ
+¿=1.0;Θ={0,0.5,1.0,1.5,2.0}     (5.4)
+Thus, each paper is represented by TCC and TIF values at all five grid points. Formal eligibility and 
+comparability checks below apply at every point in Θ. Continuous-curve guarantees between grid 
+points are not asserted.
+5.3 Educational eligibility of examination papers
+PEEG specifies a TCC upper bound X jand a TIF lower bound Y j for each grid point θ j. A structurally 
+valid candidate paper S is educationally eligible precisely when all ten inequalities hold:
+T S (θ j)≤X j∧I S (θ j)≥Y j, j=1,…,5     (5.5)
+
+
+16
+This criterion is identical for single-session and multiple-session examinations. It involves no 
+TARGET and no comparison between different papers. A single upper TCC bound does not exclude 
+excessively difficult papers; PEEG may add lower TCC bounds if warranted. We retain the simpler 
+upper-bound formulation in this paper.
+5.4 Determination of the PEEG eligibility region
+The following exploratory procedure can assist PEEG in setting grid-specific eligibility limits:
+1.
+Generate M structurally valid K-question discovery papers from the calibrated question bank, 
+respecting the applicable content requirements.
+2.
+Compute each paper’s TCC and TIF at all θ j∈Θ.
+3.
+Inspect the TCC–TIF dot-plot of the M candidate papers at θ
+¿only to understand attainable 
+combinations; the dot-plot supports exploration but does not by itself establish eligibility. See 
+Figure 5.1 below, where the horizontal axis represents the TCC (expected number of correct 
+answers), and the vertical axis represents the TIF (test information), both evaluated at θ
+¿.
+4.
+Examine the corresponding distributions at the remaining grid points and specify the five X j 
+and five Y j bounds.
+5.
+Refine the bounds, if necessary, in light of educational suitability and the number of papers 
+passing all grid-point conditions.
+6.
+Identify the eligible set E among the M discovery papers and record its size M E.
+E={S∈P:T S (θ j)≤X j∧I S (θ j)≥Y j for every j}     (5.6)
+7.
+Here P denotes the collection of M structurally valid K-question papers generated for 
+discovery; each paper is a set of K distinct questions sampled from the calibrated bank under 
+the specified content constraints. The empirical eligibility fraction is M E/M. The bounds are 
+educational choices of PEEG.
+5.5 Comparability in multiple-session examinations
+If different papers are administered in multiple sessions, each paper must be eligible, but eligibility 
+alone does not guarantee comparability. Comparing every pair of n papers entails n (n−1)/2 
+comparisons, requiring O (n
+2) computation. Comparing each paper to a common reference R, called 
+the TARGET, requires n comparisons, or O (n) computation. The TARGET is an actual eligible K-item 
+paper, though it need not itself be administered. The proposed common-reference comparison and 
+TARGET-selection procedure adapts the broader idea of psychometrically constrained test assembly 
+[11].
+5.6 Distance measures and comparability tolerances
+To compare two papers S and R, define distances using their TCC and TIF over the entire grid:
+DT (S; R )=max
+θ∈Θ|T S (θ)−T R (θ)|     (5.7)
+DI (S; R )=max
+θ∈Θ
+|I S (θ)−I R (θ)|
+I R (θ)
+     (5.8)
+
+
+17
+Figure 5.1. Actual discovery-paper dot-plot at θ
+¿= 1; eligibility highlighting reflects all ten grid-point 
+inequalities.
+The information denominator is assumed positive. PEEG specifies tolerances εT and εI. An eligible 
+paper S is comparable to R if DT (S; R )≤εT and DI (S; R )≤εI. Illustrative tolerances are εT=1 
+expected correct answer and εI=0.10; these are not standards established for JEE or NEET.
+As a consequence, if eligible papers A and B both meet the TARGET tolerances, then at every grid 
+point |T A−T B|≤2εT and |I A−I B|/I R≤2εI. These are pairwise bounds relative to the common 
+reference; they do not imply identical papers.
+5.7 Selection of the TARGET by maximum eligible neighbours
+Algorithm 5.1. Selection of TARGET based on Maximum Eligible Neighbours
+1.
+For each educationally eligible reference candidate R, determine the number of other eligible 
+papers satisfying both full-grid comparability tolerances, viz.:
+N (R )=∑
+S∈E
+S≠R
+1{DT (S; R )≤εT∧DI (S; R )≤εI }     (5.9)
+2.
+Determine the eligible reference candidate R* that maximises the number of educationally 
+eligible neighbours, viz. or
+R
+¿∈argmax
+R∈E N (R )     (5.10)
+Designate this eligible candidate R* as the TARGET. If several candidates tie, any one may be 
+selected.
+The fraction, N (R
+¿)/(M E−1), represents the proportion of other educationally eligible discovery 
+papers that are comparable to the selected TARGET. Since the TARGET was selected from amongst 
+the M discovery papers specifically to maximise the number of comparable eligible papers, this 
+fraction may be different when a fresh set of papers is generated and considered. It is therefore 
+
+
+18
+necessary to independently estimate the corresponding fraction using a new set of randomly 
+generated papers. This is discussed in Section 5.9.
+5.8 Reproducible exploratory synthetic-bank simulation
+5.8.1 Experimental setup and grid-specific eligibility
+A 10,000-item synthetic bank was generated with independent 3PL parameters 
+a∼Uniform (0.6,1.8), b∼Normal (0.5,1.0), and c∼Uniform (0.12,0.25). Papers contain 
+K=100 uniformly sampled items without replacement within each paper. The random generator 
+was NumPy default_rng with seed 20261106. The experiment uses M=1000 discovery papers.
+The grid Θ is as in (5.4), with εT=1 and εI=0.10. Subject, chapter and question-exposure 
+restrictions were not modelled.
+For illustration only, at each grid point θ jwe calculated TCC and TIF values for all 1,000 discovery 
+papers. The TCC upper bound X jwas chosen as the 65th percentile of their TCC values, and the TIF 
+lower bound Y j as the 35th percentile of their TIF values. For example, at θ = 1 the bounds were X = 
+69.313 and Y = 18.305. The 65th-percentile TCC is the value at or below which approximately 65% of 
+the discovery-paper TCC values lie at that grid point; the 35th-percentile TIF is the value at or below 
+which approximately 35% of their TIF values lie. A paper was eligible only if it satisfied both bounds 
+at all five grid points. These bounds were then frozen before TARGET selection and validation. They 
+are not educationally justified PEEG recommendations.
+Table 5.1. Illustrative TCC upper bounds and TIF lower bounds at the five proficiency grid points.
+Proficiency, ϴj
+TCC upper limit, Xj
+TIF lower limit, Yj
+0
+51.118
+16.31
+0.5
+60.296
+18.354
+1
+69.313
+18.305
+1.5
+77.446
+16.196
+2
+84.138
+12.987
+Applying all ten constraints, viz. inequality (5.5), left 185 eligible discovery papers out of 1000 
+(18.50%). Figure 5.1 shows the actual discovery scatter atθ
+¿= 1, highlighting papers that pass the 
+complete grid, not merely the two displayed bounds.
+5.8.2 TARGET selection and acceptance envelopes
+Among the 185 eligible discovery papers, the maximum-neighbours algorithm selected discovery 
+paper numbered 38, with 119 other eligible papers satisfying both full-grid tolerances. The discovery 
+conditional neighbour fraction was 119/184 = 64.67%.
+Figures 5.2 and 5.3 plot the actual selected TARGET curves at the five grid points, together with their 
+TCC and TIF acceptance envelopes. Connecting lines and shaded regions aid visualisation; 
+acceptance is tested at all discrete grid points.
+5.9 Independent validation of the selected TARGET
+Fix R
+¿and the PEEG bounds before generating an independent validation sample of V structurally 
+valid papers. Let V E denote the number passing all ten eligibility constraints, viz. equation (5.5), and 
+V EC the number additionally comparable to R
+¿ at every grid point. Then
+^pE=V E
+V ; ^pC=V EC
+V E
+; ^pusable=V EC
+V =^pE ^pC     (5.11)
+
+
+19
+Here ^pC is conditional on eligibility; ^pusable is the yield of unrestricted random assembly for 
+multiple-session use. For single-session examinations, the corresponding yield is ^pE. 
+Figure 5.2. Selected TARGET TCC and ±1 expected-answer envelope.
+Figure 5.3. Selected TARGET TIF and ±10% relative-information envelope.
+Using the same fixed eligibility bounds, the TARGET and tolerances, 10,000 new papers were 
+generated independently. The observed counts and fractions are:
+Table 5.2. Independent validation results for the fixed TARGET.
+Validation measure
+Result
+Generated papers
+10,000
+PEEG-eligible papers
+1,942
+Eligible and TARGET-comparable
+1,155
+Eligibility fraction ^pE
+19.42%
+
+
+20
+Conditional comparability ^pC
+59.47%
+Overall usable yield ^pusable
+11.55%
+The independent validation exercise yielded an estimated educational eligibility probability of 
+19.42%. Among educationally eligible papers, 59.47% were comparable to the selected TARGET, 
+resulting in an overall usable yield of 11.55% for multiple-session examinations.
+For single-session examinations, the estimated usable yield is 19.42%, since TARGET comparability 
+is not required. Assuming independent assembly attempts with a stable acceptance probability, the 
+expected number of attempts to obtain a usable paper is approximately 5.15 for a single-session 
+examination and 8.66 for a multiple-session examination. These are expectations, not guarantees or 
+upper bounds.
+These are Monte Carlo results for one synthetic bank and one explicitly chosen set of illustrative 
+eligibility bounds. They do not estimate actual JEE/NEET operational acceptance rates.
+5.10 Just-in-time assembly and acceptance of operational papers
+Well before the examination, PEEG fixes the educational bounds, TARGET and comparability 
+tolerances. Shortly before each session:
+Algorithm 5.2. Just-in-Time Assembly and Acceptance of Operational Examination Papers
+1.
+Generate a structurally valid K-question paper S using the selection procedure in Steps 1–7 of 
+Algorithm 5.3, and check eligibility tests (5.5).
+2.
+If any eligibility test (5.5) fails, reject S and return to step 1 above.
+3.
+If paper S passes eligibility, check both TARGET acceptance conditions at every grid point, viz.:
+T R
+¿(θ j)−εT ≤T S (θ j)≤T R
+¿(θ j)+εT , j=1,…,5     (5.12)
+(1−εI ) I R
+¿(θ j)≤I S (θ j)≤(1+εI ) I R
+¿(θ j), j=1,…,5     (5.13)
+4.
+If either condition (5.12) or (5.13) fails at any grid point, reject paper S, and return to step 1 
+above.
+5.
+If paper S passes both TARGET comparability conditions, (5.12) and (5.13), re-confirm S satisfies 
+the required question-count and curriculum constraints. Paper S may be administered.
+Note: For a single-session examination, only educational eligibility and structural checks are 
+required; TARGET comparability conditions, (5.12) and (5.13), are not required to be checked.
+5.11 Operational preparation and limitations
+Operational implementation requires advance calibration, common-scale linking, PEEG approval of 
+the bounds, TARGET discovery and independent validation, and precomputation of item 
+probabilities and information at the grid points.
+The simulation illustrates the proposed procedures for educational eligibility, TARGET selection and 
+psychometric comparability, but does not establish operational fairness. Establishing such fairness 
+requires empirical validation using actual candidate-response data, as discussed in Section 10.2.
+5.12 Confidentiality of Psychometric Information
+Although the question bank, including the questions, answers and explanations, is publicly 
+accessible, the calibrated IRT parameters (ai,bi,ci) associated with individual questions are treated 
+as confidential operational information. Similarly, the numerical values of the educational eligibility 
+constraints, the TARGET characteristics used for multi-session comparability, and the associated 
+tolerances are protected against unauthorised access. Disclosure of these values could reveal 
+
+
+21
+information about the intended psychometric characteristics of examination papers and facilitate 
+attempts to predict or manipulate the assembly process. The mathematical methodology, including 
+the definitions of TCC, TIF and the criteria for educational eligibility and comparability, remains 
+public. The mechanisms for protecting these operational parameters, together with other long-term 
+and short-lived secrets, are discussed in Section 7.
+5.13 Randomised Assembly of Candidate Examination Papers
+The Just-in-Time (JIT) assembly process proposed here constructs a candidate examination paper by 
+randomly selecting K distinct question templates from an operational pool containing N T approved 
+templates. Each template belongs to a specified topic or chapter and forms the basis for one or more 
+approved question variants, resulting in a total of N Q approved questions. No template is selected 
+more than once, and no more than L templates are selected from any one topic. An earlier proposal 
+for JIT assembly is documented in [2, 4].
+Random selection uses a cryptographically secure deterministic random-bit generator, specifically 
+CTR_DRBG, as standardised in NIST SP 800-90A [12]. The proposed selection procedure is as follows.
+Algorithm 5.3. Randomised Selection of Templates and Questions
+Step 1 — Obtain fresh, unpredictable entropy from an approved cryptographically secure 
+randomness source. Use the entropy and all required instantiation inputs to instantiate a new 
+CTR_DRBG instance for this assembly attempt.
+Step 2 — Create two initially empty lists, ListT and ListQ, to hold the selected template IDs and 
+question IDs, respectively. Initialise Count (h)=0 for every topic h.
+Step 3 — Use the next pseudorandom output from CTR_DRBG to generate a uniformly distributed 
+index between 1 and N T, and identify the corresponding template T from the approved template 
+pool.
+Step 4 — Check whether the identified template satisfies both conditions: T ∉ListT and 
+Count (h)<L. Here h denotes the topic associated with template T. If either condition fails, reject T 
+and return to Step 3.
+Step 5 — Append T to ListT and increment Count (h) by one.
+Step 6 — Repeat Steps 3–5 until exactly K distinct templates have been accepted and appended to 
+ListT.
+Step 7 — For each template T in ListT, use the next pseudorandom output from the same 
+CTR_DRBG instance to select one of its approved question variants. Append the corresponding 
+question ID to ListQ.
+Step 8 — The resulting ListQ, consisting of K selected questions, constitutes a candidate 
+examination paper. Subject this paper to the educational eligibility and, where applicable, TARGET 
+comparability tests described earlier in Section 5.10. If the candidate paper fails either test, reject it 
+and initiate a new assembly attempt from Step 1, instantiating a new CTR_DRBG with fresh, 
+unpredictable entropy. Discard the previous generator instance.
+Step 9 — Once the candidate paper passes the applicable eligibility and TARGET comparability 
+checks, securely retain the successful attempt’s complete CTR_DRBG instantiation inputs, generator 
+configuration, algorithm version, ordered input-bank snapshot, applicable assembly criteria and 
+resulting ListT and ListQ for independent reproduction. Protection and procedural audit 
+requirements are described in Section 7.2.
+The randomised template and question selection procedure may also be used for assembling practice 
+and pilot examination papers, with appropriate modifications to maximise question-bank coverage. 
+For papers containing uncalibrated questions, the IRT-based educational eligibility and TARGET-
+comparability conditions are not applied.
+
+
+22
+For actual examinations, JIT assembly is performed with replacement across examination sessions: 
+questions used in an earlier session remain eligible for selection in subsequent sessions.
+Note: Let N h be the number of approved templates in topic h. The operational pool must satisfy 
+∑
+h
+min(N h, L)≥K. Under the stated constraints (one topic per template and a common topic cap), 
+this ensures that an eligible template remains available whenever fewer than K templates have 
+been selected. Additional structural constraints would require a separate feasibility check.
+6. Secure Distribution of Examination Papers
+Once the just-in-time (JIT) assembly described in Section 5 is complete, the Central Server must 
+deliver the examination paper to authorised examination centres in time for the scheduled session. 
+Centres can receive and verify the encrypted package in advance. They can open it only after the 
+scheduled release and then administer the examination over their local networks.
+6.1 Network Infrastructure at the Central Site and Examination Centres
+The Central Server operates within a protected local area network (LAN) and distributes the paper 
+to 1,000 or more examination centres. Each centre has a separate examination LAN with a gateway, a 
+compute server (the Edge Server) and tablets for candidates to take the examination. Figure 6.1 
+shows the links between sites. Public-facing web services and the development facility are separate 
+from the examination network.
+The central site and each examination centre should have primary and backup Internet connections 
+using independent providers. Examination centres connect during scheduled windows to receive the 
+encrypted paper and later to upload encrypted candidate response records. Once a centre has 
+received and verified the encrypted package, it can disconnect from the Internet and administer the 
+exam over its LAN, provided required resources are available locally. 
+A central disaster recovery site (DRS), maintaining synchronised operational state, takes over paper 
+assembly, distribution and collection of candidate response records if the primary central site fails. 
+Each examination centre also hosts a backup Edge Server that can take over if the primary Edge 
+Server fails and resume each candidate’s session after recovering student responses already saved.
+Each candidate uses a single-purpose touchscreen tablet that runs one application on a locked-down 
+operating system. The tablet, with no secondary storage, uses an interface, such as Wi-Fi, to 
+communicate with the designated Edge Server only. The server sends one question at a time and 
+records each response.
+
+
+23
+Figure 6.1. Network infrastructure and gateway-to-gateway IPsec tunnels.
+6.2 Secure Packaging and Scheduled Release of the Examination Paper
+After assembly, the Central Server encrypts the paper with a fresh AES key using an authenticated 
+encryption scheme such as AES-GCM (NIST SP 800-38D). It then encrypts the AES key separately for 
+each authorised Edge Server using that server’s authenticated RSA public key and RSA-OAEP (RFC 
+8017, §7.1). Each centre receives the same encrypted paper together with its own encrypted copy of 
+the AES key [13, 14].
+The Central Server digitally signs a manifest for each centre. The manifest binds the encrypted paper 
+and the wrapped AES key to the examination ID, session ID, centre ID and release date and time. The 
+Edge Server verifies the signature using a trusted copy of the Central Server’s public key and checks 
+the package against the current authorised examination, session, centre and version. If the same 
+package arrives again, the Edge Server may acknowledge receipt again while leaving the accepted 
+copy and its release status unchanged. The Central Server’s private signing key must be protected 
+against disclosure or unauthorised use. Each Edge Server must protect the Central Server’s public 
+key against substitution.
+IPsec tunnel 
+IPsec tunnel 
+IPsec tunnel 
+Back-up 
+WEB server
+Back-up 
+server
+Back-up server
+Back-up server
+Exam centre N
+Exam centre 2
+Exam centre 1
+DRS to 
+Central 
+Services
+Development 
+facility
+NTA web 
+Services
+Central 
+services
+Student
+The 
+Internet
+
+
+24
+Once the encrypted paper and all required key envelopes have been produced, the Central Server 
+clears the plaintext AES key from its working environment. The Edge Server can verify and store the 
+package before release. At the scheduled release time, the vault permits use of the Edge Server’s RSA 
+private key if the required quorum under Shamir’s secret sharing [15] is met. The vault enforces a 
+condition on time of release separately from the quorum. The vault shall enforce the release-time 
+restriction using a protected time source independent of the Edge Server's operating-system clock 
+and capable of operating without network connectivity. Unauthorised adjustment or resetting of 
+this time source should not permit premature use of the private decryption key.
+The Edge Server then recovers the AES key, decrypts the paper and makes it available to the local 
+examination service. This is illustrated in Figure 6.2.
+Figure 6.2. Encryption, authentication and controlled release of the examination paper. The central 
+“RSA Encrypt” and corresponding “RSA Decrypt” labels represent digital signing and signature 
+verification. 
+6.3 Secure Transmission Using Mutual TLS and IPsec
+The Central Server and each Edge Server use TLS 1.3 with mutual certificate authentication (mTLS). 
+This authenticates both endpoints and ensures confidentiality and integrity of data in transit that 
+includes the encrypted examination paper, delivery acknowledgements and candidate response 
+records [16].
+Meta-data 
+(exam ID, 
+centre ID, 
+Message received 
+over Internet
+Exam 
+paper, F
+AES key, KS
+KS
+AES 
+Decrypt
+RSA 
+Decrypt
+Y
+Z
+   Split 
+RSA Public-
+key, PUA
+RSA Decrypt
+RSA Private-key, PRB 
+timed-release from 
+vault
+Meta-data 
+(exam ID, 
+centre ID, …)
+A = Central server
+B = Edge server
+Message sent 
+over Internet
+RSA Private-
+key, PRA
+RSA Encrypt
+Y
+AES key, KS
+RSA Encrypt
+KS
+Z
+Exam 
+paper, F
+   ||
+AES 
+Encrypt
+RSA Public-key, 
+PUB
+
+
+25
+Traffic between the central LAN and each examination LAN must pass through a gateway-to-
+gateway IPsec tunnel. IPsec is mandatory on both primary and backup links. The gateways 
+authenticate each other using IKEv2 and use IPsec Encapsulating Security Payload (ESP) in tunnel 
+mode to protect traffic between the sites. Gateway firewall rules restrict traffic to authorised peers 
+and permitted routes and services, keeping direct Internet traffic out of the protected examination 
+LANs. IPsec terminates at the gateways, or routers, while mTLS terminates at the servers. [17, 18]
+Gateways can filter unwanted traffic and limit excessive connection attempts. IKEv2 cookies help 
+limit the resources spent on unverified tunnel requests. If an attack fills the Internet link, the 
+Internet service provider needs to filter the traffic before it reaches the site. A backup link provides 
+another delivery path. 
+Communication between candidate tablets and the designated Edge Server shall be 
+cryptographically protected against unauthorised disclosure, modification and replay. Following 
+candidate authentication, each candidate's interactions with the Edge Server shall be securely 
+associated with her authorised examination session.
+6.4 Temporary Keys for Secure Communication
+The Central Server and each Edge Server derive short-lived keys to protect their TLS connection. The 
+gateways independently derive keys to establish and operate the IPsec tunnel. Each endpoint must 
+protect its keys while they are in use and clear them when they are retired. Section 7 describes how 
+these keys, the longer-lived credentials and other examination secrets are protected.
+7. Protection and Management of Operational Secrets
+The proposed architecture makes questions, answers, templates, assembly methods and network 
+design public. A limited set of operational information nevertheless requires confidentiality and 
+protection against alteration. This section identifies that information, its required protection period 
+and the proposed safeguards. Standard cryptographic key management should follow established 
+industry practice; the examination-specific arrangements require more explicit treatment.
+7.1 Inventory, Lifetime and Protection of Operational Information
+Table 7.1 identifies the assets requiring protection, the duration and nature of protection, and the 
+proposed safeguards.
+Table 7.1: Safeguards proposed to protect long-term and short-lived assets.
+Asset
+Protection period
+Protection required
+Safeguards proposed
+IRT parameters (a, b, c), 
+eligibility limits, TARGET 
+values and tolerances
+While operational; 
+superseded versions 
+only as long as needed 
+for audit
+Confidentiality, 
+integrity (protect 
+approved versions 
+against unauthorised 
+substitution and 
+rollback), and 
+controlled access and 
+changes
+Encrypt stored values (e.g., 
+AES-GCM); keep 
+encryption key in 
+controlled vault; threshold 
+approval for exceptional 
+disclosure or recovery.
+JIT seed and 
+reproducibility record 
+(generator configuration, 
+ordered bank snapshot, 
+constraints, ListT/ListQ 
+and accepted paper)
+Throughout the 
+prescribed retention 
+period, before and 
+after examination 
+administration
+Confidentiality, 
+integrity (deletion, 
+substitution), and 
+reproducibility 
+throughout retention
+Encrypt audit record (e.g., 
+AES-GCM); protect vault-
+held key; require multi-
+person approval for 
+exceptional audit access. 
+Central Server paper-
+While credential 
+Confidentiality and 
+Vault-mediated authorised 
+
+
+26
+signing private key
+remains authorised
+control over signing 
+operations
+signing; avoid routine 
+export of private key.
+Central Server public 
+verification key held by 
+Edge Servers
+While corresponding 
+credentials remain 
+authorised
+Integrity/authenticity 
+of public verification 
+key
+Protect trusted 
+verification-key against 
+substitution.
+Edge Server private paper-
+decryption key
+While corresponding 
+credentials remain 
+authorised
+Confidentiality and 
+timed use of Edge 
+private decryption key 
+Securely store Edge private 
+decryption key and restrict 
+its use to timed release and 
+threshold authorization.
+TLS/IPsec authentication 
+private keys and 
+certificates
+While credentials 
+remain valid
+Private-key 
+confidentiality; 
+certificate and public-
+key 
+authenticity/integrity
+Established PKI and 
+industry-standard key 
+management.
+TLS 1.3 and IKEv2/IPsec 
+temporary traffic keys
+While the 
+corresponding 
+connection or security 
+association uses them
+Confidentiality and 
+restricted access
+Use standard TLS/IPsec 
+implementations to derive, 
+use and retire keys 
+automatically.
+Paper-encryption AES key 
+and per-centre encrypted 
+key envelopes
+Confidentiality 
+throughout its lifetime 
+(from generation to 
+authorised release and 
+destruction)
+Confidentiality of key  
+and integrity of 
+envelopes and 
+metadata
+Edge-server private key 
+used for decrypting AES 
+key to be held in vault, and 
+subject to timed release 
+based on multi-person 
+threshold-authorisation.
+Edge Server private 
+signing keys for SRRs 
+and centre-level result 
+files
+While credentials 
+remain valid
+Private-key 
+confidentiality; 
+certificate and public-
+key authenticity, 
+integrity
+Vault-mediated authorised 
+signing; established key-
+management practice
+Candidate responses, 
+signed SRRs and 
+consolidated result 
+records
+Throughout, from 
+initial recording post 
+examination to 
+prescribed retention 
+period
+Confidentiality, 
+integrity, authenticity 
+and controlled access
+Protected storage, 
+restricted access, digital 
+signatures and 
+authenticated encrypted 
+transmission
+7.2 Confidential Psychometric Information and JIT Audit Records
+Questions, solutions and the mathematical definitions of IRT, TCC and TIF remain public. 
+Operational item-level calibration parameters, eligibility limits, TARGET characteristics and 
+tolerances remain confidential to reduce the risk of anticipating or exploiting the selection criteria. 
+Their integrity is equally important: unauthorised changes could alter the psychometric properties 
+of an assembled paper. The current data may be encrypted using authenticated encryption such as 
+AES-GCM, with the encryption key held in an access-controlled vault. Routine access by the 
+authorised assembly software should not require repeated human intervention; exceptional 
+
+
+27
+disclosure or recovery may require approval by multiple custodians. AES-GCM and key-management 
+safeguards are described in [13, 19].
+For independent reproduction of the accepted examination paper, the system retains the complete 
+CTR_DRBG instantiation inputs associated with the successful assembly attempt, the exact generator 
+and assembly specifications, the ordered snapshot of eligible templates and question variants, topic 
+limits, applicable educational eligibility criteria, TARGET specifications and comparability 
+tolerances, and the resulting ListTand ListQ. The complete audit record must remain confidential 
+and protected against unauthorised alteration both before and after examination administration, 
+throughout the prescribed retention period. Authenticated encryption, such as AES-GCM, shall 
+provide confidentiality and integrity protection; additional safeguards shall protect against deletion, 
+substitution and rollback. Encryption keys shall be maintained under controlled access, with multi-
+person authorisation for exceptional audit access. A separate tamper-evident attempt log shall 
+record the sequence of candidate-paper assembly attempts, their outcomes, and whether rejection 
+resulted from educational eligibility failure or TARGET comparability failure. The TARGET 
+specifications, tolerances and applicable assembly criteria shall be fixed and cryptographically 
+committed to before random assembly begins. The assembly algorithm itself remains public. The 
+proposed safeguards draw upon established random-bit generation, authenticated encryption and 
+key-management mechanisms [12, 13, 19].
+7.3 Long-Term Cryptographic Keys and Vault-Based Protection
+A secure vault provides protected storage of cryptographic secrets and permits their use only under 
+defined authorisation conditions. Its implementation must protect both the secrets and the 
+mechanisms governing their use against unauthorised access, modification and circumvention, 
+including by privileged system administrators. The choice of underlying hardware and software 
+technologies is left to the implementation design [19].
+The Central Server signs the examination-paper package using its private signing key. This key must 
+be protected against both theft and unauthorised signing. Accordingly, the vault should permit 
+signing only through an authorised operation, rather than routinely releasing a reusable plaintext 
+private key. Each Edge Server verifies the signature using the Central Server’s corresponding public 
+verification key, whose authenticity and integrity must be protected against substitution. Separately, 
+each Edge Server has its own private key for decrypting the paper-encryption key envelope. That 
+decryption key requires secure storage and timed release described in Section 6 [19].
+Public verification keys and certificates need authenticity and integrity, not confidentiality. Private 
+authentication keys used by TLS and IPsec require protection against disclosure. Established public-
+key infrastructure and key-management practice are appropriate for these functions [19].
+Where several independent approvals are desired, Shamir’s Secret Sharing (SSS) [15] can require a 
+threshold of custodians to cooperate before a protected secret is recovered. SSS does not itself 
+enforce a release time; the vault must enforce that restriction separately. We need not specify the 
+vault’s internal engineering or recovery procedures in this paper.
+If trustworthy local time cannot be established, a digitally signed, examination-specific release 
+authorisation issued by the Central Server at the authorised release time may substitute for the local 
+time condition, without dispensing with the prescribed threshold authorisation. In the absence of 
+either trustworthy local time or valid central authorisation, the vault shall withhold the decryption 
+operation.
+7.4 Examination-Paper Encryption and Timed Release
+For each accepted examination paper, the Central Server generates a fresh AES key and encrypts the 
+paper. It encrypts a copy of that AES key separately for each authorised Edge Server using the 
+examination centre’s authenticated public encryption key. The encrypted paper, the relevant key 
+envelope and associated metadata are digitally signed, as described in Section 6. An Edge Server can 
+verify and store the package on receipt, but its private decryption key must not be usable to unwrap 
+
+
+28
+the AES key before the authorised release time. At that time, the local vault permits the stipulated 
+threshold-authorised decryption operation.
+The AES key should be available only when required for encryption or decryption; any retained 
+recovery copy must remain protected under appropriate key-management controls [19]. This is an 
+implementation requirement rather than a separate architectural mechanism.
+7.5 Short-Lived TLS and IPsec Secrets
+Mutually authenticated TLS 1.3 protects communication between the Central Server and each Edge 
+Server; IKEv2/IPsec protects traffic between their gateway routers. Both protocols automatically 
+derive temporary traffic-protection keys. These keys provide confidentiality of data, its origin 
+authentication and message integrity. This is distinct from authentication of the endpoints, which 
+relies on separately protected, longer-lived credentials [16–18].
+For approximately 1,000 examination centres, generation, use and retirement of temporary TLS and 
+IPsec keys should be left to standards-conformant implementations. Examination-application 
+software need not manage or archive these short-lived keys [16–19].
+7.6 Protection Against Insiders and External Attackers
+The safeguards must address threats originating with privileged insiders as well as external 
+attackers. Access to calibration information and JIT audit records should be restricted; sensitive 
+actions should require appropriate authorisation and leave tamper-evident records. Against external 
+attackers, authenticated communications, protected gateways and isolation of the examination LAN 
+reduce opportunities for interception and unauthorised access. As noted in Section 6, TLS and IPsec 
+cannot by themselves prevent denial-of-service attacks or compromise of an authorised endpoint.
+7.7 Meaning of Near-Zero-Secrecy
+Near-zero-secrecy does not mean that secrets do not exist. It means minimising the information 
+whose disclosure could compromise an examination and protecting the remainder for only as long 
+as necessary. Public questions and open algorithms eliminate the need to conceal most examination 
+content and design. Operational psychometric values, JIT seeds and cryptographic keys remain 
+protected through vault-based controls, selective threshold authorisation and established industry 
+practice.
+8. Multilingual Question Banks and Translation Quality Assurance
+8.1 Objectives and Challenges
+The proposed public bank contains questions and their approved variants in English and twelve 
+Indian languages so that candidates in a given examination session receive the same underlying 
+questions irrespective of the language selected. The primary challenge is to preserve the scientific 
+and mathematical meaning of each question, including its answer options and distractors. Literal 
+translation alone is insufficient: small changes in a condition, negation, qualifier or technical 
+expression can change the problem being posed.
+Translation is therefore integrated into question-bank development, well before the examination 
+paper is assembled. The proposed workflow combines preparation of clear English source questions, 
+automated translation with protected mathematical notation, and verification by bilingual subject 
+experts.
+8.2 Preparing Translation-Friendly English Questions
+Before translation, subject experts review the wording of each approved English question variant for 
+avoidable ambiguity, idiomatic language, complicated sentence structure and expressions likely to 
+be misunderstood when translated into other languages. The underlying question templates need 
+not undergo a second review solely for translation: their conceptual and structural correctness is 
+addressed during question-bank development. However, recurring terminology or wording 
+
+
+29
+problems discovered across variants may warrant revision of the relevant template or generation 
+rules.
+Where useful, experts redraft an English question in simpler, more explicit language while 
+preserving the quantities, assumptions, logical conditions, intended reasoning and correct answer. 
+For example, “Two balls are drawn without replacement” may be expressed as “Two balls are drawn 
+one after another. The first ball is not returned before the second is drawn.” Difficult expressions 
+identified during translation—such as “at least,” “at most,” “unless,” “without slipping” or “neglect 
+air resistance”—can similarly be clarified in the English source and translated consistently in later 
+questions. Such changes must not supply a solution clue or alter the competence being tested.
+Preferably, source wording and translations are settled before psychometric calibration. Changes 
+after calibration that could affect comprehension or solution strategy require subject review and, 
+where necessary, renewed calibration or withdrawal from operational eligibility.
+8.3 Translation, Verification and Expert Review
+For each approved question variant, a six-step, technology-assisted process is proposed. This is a 
+proposed workflow, not an established six-step standard.
+1. Parse the question and answer options to identify mathematical expressions, symbols, units, 
+chemical formulae and other elements that must remain unchanged; protect these using 
+placeholders or an equivalent structured representation.
+2. Identify scientific and technical terms and consult approved bilingual terminology, including 
+resources of the Commission for Scientific and Technical Terminology (CSTT), where applicable 
+[25].
+3. Generate draft translations using suitable neural machine-translation tools, such as BHASHINI [26] 
+or IndicTrans2 [23], guided by the approved terminology and protected tokens.
+4. Restore protected notation and check that all answer options, quantities, units, diagrams and 
+references match the English source.
+5. Run automated quality checks, including structured comparisons of numerical values, logical 
+conditions, negations and answer keys; back-translation may flag possible discrepancies but cannot 
+establish equivalence.
+6. Have bilingual subject experts familiar with the relevant school curriculum review meaning, 
+readability, distractors and rendering on the candidate interface, and approve or return the question 
+for revision.
+The following example illustrates the preservation of mathematical content and the translation of 
+scientific terminology. The answer choices are retained in the same order; the translation of 
+pedagogical distractor logic is not discussed here.
+English question: A solid sphere of mass M = 2 kg and radius R = 0.5 m rolls without slipping down 
+an inclined plane making an angle θ = 30° with the horizontal. Calculate the acceleration, a, of the 
+centre of mass of the sphere. Take acceleration due to gravity, g = 10 m/s².
+Hindi question: द्रव्यमान M = 2 kg तथा त्रिज्या R = 0.5 m का एक ठोस गोला क्षैतिज से θ = 30° का कोण 
+बनाने वाले एक आनत तल पर बिना फिसले लुढ़कता है। गोले के द्रव्यमान केंद्र के त्वरण a की गणना कीजिए। 
+(गुरुत्वीय त्वरण g = 10 m/s²)।
+The options to be selected by candidates for the question in both languages are:
+(A) (5/7) g sin θ = 3.57 m/s²
+(B) (2/5) g sin θ = 2.00 m/s²
+(C) (1/2) g sin θ = 2.50 m/s²
+(D) g sin θ = 5.00 m/s²
+
+
+30
+In this example, the phrase “rolls without slipping” must convey the physical constraint accurately; 
+symbols, values and units are preserved. The Hindi version and its display still require approval by 
+bilingual Physics experts. The example illustrates the procedure, rather than demonstrating 
+psychometric equivalence.
+When reviewers find an expression difficult to translate, they may improve the translation or 
+propose clearer English wording, with corresponding re-review of all affected versions. Only 
+questions whose required language versions have passed verification enter the operationally eligible 
+pool. Approved versions share the same question identifier and revision identifier, enabling JIT 
+assembly to select a question once and retrieve all language versions without translating on 
+examination day.
+Following JIT assembly, a small panel of subject and language experts may conduct a brief final 
+sanity check for display errors, ambiguity or mismatches. This is not a second translation exercise. A 
+substantive defect requires replacement with another previously approved, psychometrically eligible 
+question and revalidation of the assembled paper; last-minute uncalibrated rewriting is not 
+advisable.
+8.4 Psychometric Assumption and Future Evaluation
+The assembly procedure in Section 5 uses one calibrated set of item-response parameters(a,b,c) 
+for each question variant. For operational purposes, approved translations are assumed to share the 
+same item-response function P(θ). JIT assembly therefore computes a single Test Characteristic 
+Curve (TCC) and Test Information Function (TIF) for the paper, rather than separate TCC and TIF 
+curves for each examination language.
+This is a practical modelling assumption, not an empirical finding that translation leaves difficulty 
+unchanged. Content equivalence and expert approval reduce the risk of language-induced 
+differences but cannot demonstrate psychometric equivalence. Independent calibration of every 
+translated version is unlikely to be feasible initially, particularly where response counts in some 
+languages are small.
+As response data become available from subsequent examination cycles, the examination authority 
+should investigate whether candidates of comparable proficiency, answering different language 
+versions of the same question, exhibit significantly different response patterns. Where sufficient 
+data are available, Differential Item Functioning (DIF) analysis [20] may be employed to identify 
+questions for which the probability of a correct response appears to depend on the language version 
+administered, even after accounting for differences in candidate proficiency. Such findings should 
+be investigated by subject and language experts to determine whether revisions to the English 
+source question or its translations are necessary.
+Multilingual fairness is thus addressed initially through translation-friendly source questions, 
+controlled translation and expert verification, while empirical assessment of effects of residual 
+language remains an important subject for future research.
+9. Examination Administration and Evaluation
+9.1 Candidate Authentication and Examination Readiness
+The administration of an examination is the responsibility of the Edge Servers at each examination 
+centre. Before the session begins, the server identifies each candidate using her admit card with her 
+information embedded in a QR code and using the prescribed biometric-identity-verification 
+procedure. It then associates that candidate with a dedicated tablet terminal. Once the final paper 
+has been securely received and released for use, the Edge server can administer the examination. 
+9.2 Question Presentation and Response Recording
+During the examination, the Edge Server displays one question at a time on the candidate’s tablet, 
+together with its answer choices, viz. MCQ options, and controls to select an option, submit her 
+
+
+31
+response, skip a question, and return to an earlier question. A candidate may revise an answer until 
+end of the session. The Edge Server maintains the latest confirmed response for each question. 
+All candidates in a session receive the same underlying questions, although the Edge Server may 
+shuffle question order for individual candidates. The candidate’s selected response is transmitted to 
+the Edge Server, durably recorded and then acknowledged. The server—not the tablet—maintains 
+the persistent response state for each candidate. A tablet needs only enough processing and memory 
+to display the current question, accept input and communicate with its local server.
+Each Edge Server ordinarily serves approximately 200 candidate tablets. Since question delivery and 
+response recording take place locally at the examination centre, these interactions impose no 
+corresponding real-time workload on the Central Server. The performance and reliability of the Edge 
+Server and its local wireless network must nevertheless be validated under realistic examination 
+conditions.
+Connection Failure: If the wireless connection fails, the candidate’s last acknowledged responses 
+should remain available at the Edge Server. Following re-connection, the candidate should be able to 
+resume from the server-held examination state. 
+Tablet Failure and Replacement. If a candidate's tablet fails during the examination, it can be 
+replaced without loss of previously recorded responses, since the Edge Server maintains the 
+authoritative examination state. A secure session-handover protocol would reauthenticate the 
+candidate using the admit card and biometric verification; associate the replacement tablet with the 
+existing examination session; invalidate the previous tablet session so that subsequent interactions 
+from the failed tablet are rejected; and restore the candidate's examination state. The Edge Server 
+would log the interruption, replacement and resumption, including any authorised adjustment to 
+the examination time. The detailed design of the handover protocol, including rules governing 
+exceptional interruptions and compensation for lost time, is beyond the scope of this paper and 
+would require validation before operational deployment.
+9.3 Grading and Student Response Records
+At the end of the examination, the Edge Server evaluates the candidate’s answers against the 
+authoritative answer key and prescribed marking scheme. The server generates a Student Response 
+Record (SRR) for each candidate, containing the submitted responses, the marks awarded, and 
+relevant identifiers such as the examination session, centre and candidate, together with a 
+timestamp. 
+The Edge Server digitally signs each SRR. The signed SRR constitutes an authenticated record of the 
+answers and marks recorded by the examination system. It may subsequently be made available to 
+the candidate as a digital receipt. A digital signature makes subsequent alteration detectable against 
+the signed record; it does not, by itself, establish that the original input was captured without error.
+9.4 Consolidation and Candidate Access to Student Response Records
+After generating and individually signing the SRRs, the Edge Server reconciles these records against 
+the list of candidates who appeared for the examination, accounting for any exceptional or 
+incomplete examination sessions. It then collates all signed SRRs into a single examination centre-
+level file, digitally signs the file and transmits it to the Central Server. The Edge Server retains the 
+signed file until its receipt and successful verification have been acknowledged by the Central 
+Server.
+Note, the file-level signature authenticates the examination centre’s collection of SRR, while 
+individual signatures preserve the verifiability of each SRR within that collection. 
+This transfer initiated by an Edge server is a burst communication. This is consistent with the 
+proposal that communication between an edge server and the central server is on required basis.
+The Central Server receives the signed files from all examination centres, verifies the examination 
+centre-level signatures and the individual SRR signatures, and checks the completeness and 
+consistency of the received submissions. Once the required centre files have been received and 
+
+
+32
+reconciled, it collates them into an examination-wide, session-specific collection, digitally signs that 
+collection and stores it securely. The Central Server thereby authenticates the consolidated 
+examination-wide, session-specific record without replacing the signatures generated at 
+examination centres.
+The authenticated SRRs may then be forwarded to the student/public-facing Web Server, with 
+responsibility to provide each candidate access to her own record in accordance with the authority’s 
+publication schedule and access controls. Keeping this public-facing service distinct from the 
+examination and consolidation servers limits the exposure of those operational systems.
+The resulting sequence is: SRR capture at Edge Server; local grading; individual signing of SRR; 
+examination centre-level collation of SRRs and signing; transfer to and verification by the Central 
+Server; examination-wide, session-specific collation, signing and storage; and controlled access 
+through the student-facing Web Server. The operations, from signing of SRRs by Edge servers to 
+collation and signing by Central server, require secure access to public-key certificates and private-
+keys. The signing keys and associated certificates are managed using the secure key-management 
+infrastructure described in Section 7.
+10. Validation, Implementation and Governance
+10.1 Scope and Validation Objectives
+The architecture developed in the preceding sections is a proposed design, not a system whose 
+performance at national scale has yet been established. Before adopting it for a high-stakes 
+examination, the processes for developing the Question Bank, computing psychometric parameters, 
+implementing security controls and administering examinations at centres must be tested together. 
+Validation should assess not only whether individual components work, but whether the complete 
+system satisfies predefined requirements under realistic conditions.
+The principal validation questions are (i) whether a sufficiently large pool of approved and reliably 
+calibrated questions can be sustained; (ii) whether just-in-time (JIT) assembly can consistently 
+produce papers meeting specified psychometric targets; (iii) whether secure distribution and centre-
+level administration remain reliable under adverse conditions; and (iv) whether the resulting 
+candidate records can be independently verified. Acceptance criteria, tolerances and failure-
+handling rules should be fixed before operational trials.
+10.2 Question-Bank and Psychometric Validation
+Validation of the Question Bank involves two complementary activities: identifying and correcting 
+defects in questions, and estimating the psychometric parameters needed for assembling 
+comparable examination papers. Regular practice papers help identify ambiguous wording, 
+incorrect answer keys and ineffective distractors. Such findings are referred to subject experts for 
+review and correction. However, because participation and testing conditions are uncontrolled, 
+practice-paper responses cannot be relied upon for formal IRT calibration.
+Controlled pilot examinations, conducted under examination-like conditions, provide the principal 
+empirical basis for estimating the IRT parameters (a,b,c) of individual questions. Only questions 
+that have passed the required review of content and psychometric parameters become eligible for 
+operational assembly.
+Data from an initial set of six to eight controlled pilots can be used to estimate the IRT parameters 
+and assess their statistical uncertainty, including whether enough responses have been collected 
+across the relevant ability range. Stronger evidence of model fit and parameter stability requires 
+independent response data: for example, a second set of pilots during the first year, or examination 
+responses collected across multiple sessions in the first operational year. Model fit can then be 
+examined by comparing observed response patterns with probabilities predicted by the previously 
+fitted IRT model. Parameter stability can be assessed by comparing estimates obtained from 
+separate datasets after placing them on a common ability scale and allowing for sampling 
+uncertainty. Until such independent evidence is available, initial calibration should be viewed as 
+provisional rather than fully validated.
+
+
+33
+Since questions are publicly accessible, these later studies must also investigate whether prior 
+exposure or familiarity affects parameter estimates in any significant way. Public availability does 
+not necessarily imply actual prior familiarity. Similarly, the working assumption in Section 8 that 
+approved translations share the same IRT parameters should be investigated when sufficient 
+language-labelled response data become available. Questions whose estimates are too imprecise for 
+operational use should remain ineligible; questions showing poor fit or unstable parameters in later 
+validation should be reviewed, recalibrated or withdrawn.
+The JIT assembly procedure should be tested through repeated simulations using a realistically sized 
+pool of eligible questions. Each simulation should measure assembly time and determine whether 
+the selected paper’s Test Characteristic Curve (TCC) and Test Information Function (TIF) satisfy 
+prescribed eligibility conditions and comparability tolerances. Simulations should also examine 
+whether comparable papers can be assembled for several examination sessions when fewer eligible 
+questions are available or when selection constraints are changed. The results would help establish 
+the minimum size and composition of the calibrated Question Bank needed for reliable operation. 
+Psychometric comparability does not necessarily imply identical candidate performance; the need 
+for subsequent normalisation of marks across examination sessions should therefore be 
+investigated.
+10.3 Security, Reliability and Operational Testing
+An independent security review should examine the entire sequence from JIT selection and signing, 
+encrypted distribution through timed release of decryption key, administration of examination, 
+response recording and final record consolidation. The cryptographic mechanisms described in 
+Sections 6 and 7 require implementation-level testing, key-management review, access-control 
+assessment and adversarial exercises; the use of established algorithms alone does not establish end-
+to-end security.
+Operational trials should test or measure (i) capacity of each Edge Server to serve up to 300 tablets, 
+(ii) performance of the local wireless network, (iii) server acknowledgement to student responses 
+and persistence, and (iv) integrity of recovery after interrupted connections or tablet replacement. 
+Simulated failures may include power loss, server or network interruption, delayed delivery and 
+incomplete transmission of signed SRR files. The procedures for secure session handover, incident 
+logging, examination-time adjustments and exceptional sessions must be specified and tested before 
+deployment.
+The complete sequence involving (i) signing and verification of individual Student Response Records 
+(SRRs), (ii) collation, signing and verification of the SRRs of all candidates at a centre, and (iii) 
+collation, signing and verification of the signed centre files at the Central Server—should be tested 
+for completeness, reconciliation, tamper detection and recovery. Candidate access through a 
+separate public-facing Web Server should be tested without exposing examination-administration 
+systems.
+Recovery procedures, including those governing delayed commencement, interrupted examinations 
+and rescheduled sessions, must preserve examination security and fairness. Where these 
+requirements cannot be assured, the affected examination shall be suspended or rescheduled in 
+accordance with previously established contingency procedures.
+10.4 Phased Implementation and Pilots
+A phased transition to the proposed architecture over an indicative period of one to two years would 
+encompass Question Bank development, expert review, multilingual translation, practice 
+examinations, controlled pilots and validation of the examination infrastructure. The actual 
+timetable would depend on demonstrated readiness at each stage.
+Pilot examinations should reproduce the intended operational procedures as closely as feasible, 
+including candidate registration, admit cards, authentication, tablet-based delivery, JIT paper 
+assembly (without any tests for eligibility or comparability), invigilation, scoring and signed-record 
+
+
+34
+consolidation. A progression from laboratory tests to selected-centre trials and then multi-centre or 
+nationwide mock sessions would allow weaknesses to be corrected before a high-stakes launch. 
+Practice papers would continue to reveal defects in the Question Bank, while the initial six to eight 
+controlled pilots would provide data for initial IRT calibration and estimation of uncertainty. A 
+further set of controlled pilots, if feasible within the first year, could provide independent evidence 
+about model fit and parameter stability. Otherwise these questions would require follow-up analysis 
+of operational examination data after the first year.
+10.5 Governance, Independent Audit and Accountability
+The proposed reliance on automated generation, large-scale analytics and JIT assembly does not 
+eliminate the need for human responsibility. Subject specialists remain accountable for content 
+validity; bilingual experts for translation review; psychometricians for calibration and paper-
+comparability criteria; and security and systems specialists for implementation assurance. The 
+examination authority retains responsibility for operational decisions, incident response and the 
+publication of results.
+An independent audit function should review the generation and approval workflow, the origin and 
+revision history of eligible questions, calibration methodology, assembly algorithms, security 
+controls and operational test results. Audit records should support later investigation without 
+disclosing protected signing keys or other operational secrets. Governance should also specify how 
+disputed questions, candidate complaints, exceptional sessions and identified defects are adjudicated 
+and documented.
+The central claim of this paper is architectural: a public, quality-assured Question Bank combined 
+with controlled psychometric calibration, JIT assembly and cryptographically authenticated 
+administration offers a different basis for examination security and fairness. Whether the proposed 
+architecture achieves its intended benefits in practice must be established through the validation 
+and staged implementation outlined above.
+11. Conclusions
+The architecture proposed in this paper represents a fundamental departure from the secrecy-based 
+approach traditionally used for high-stakes national entrance examinations. In the traditional 
+system, advance disclosure of examination questions constitutes a serious security failure because 
+its confidentiality is central to its design. In contrast, the proposed near-zero-secrecy architecture 
+envisages a large, publicly accessible, quality-assured Question Bank from which examination 
+papers are assembled just before their administration. Advance knowledge of individual questions in 
+the bank is therefore not, by itself, a breach of examination security. Consequently, the emphasis 
+shifts from prolonged protection of the secrecy of examination material to ensuring the integrity of 
+question selection, paper assembly, secure distribution, examination administration and candidate-
+response records, while maintaining the confidentiality of the assembled paper until its authorised 
+release.
+The proposed architecture combines technology-assisted generation of questions, expert review, 
+psychometric calibration based on Item Response Theory (IRT), and just-in-time (JIT) assembly of 
+examination papers. The assembly procedure seeks to ensure that papers administered in different 
+sessions satisfy prescribed requirements for subject coverage, difficulty and measurement precision, 
+using their Test Characteristic Curves (TCCs) and Test Information Functions (TIFs). A common set 
+of approved questions and translations supports multilingual administration, while the 
+psychometric equivalence of language versions remains a working assumption requiring subsequent 
+empirical validation.
+The public Question Bank, supported by technology-assisted question generation and systematic 
+quality assurance, also reduces dependence on large, confidential question-setting committees. This 
+does not eliminate the need for subject experts, psychometricians or independent oversight; rather, 
+it shifts their responsibilities towards reviewing questions, validating psychometric properties and 
+continuously improving the Question Bank.
+
+
+35
+The examination infrastructure separates centralised paper assembly and coordination from 
+examination-centre administration. Edge Servers interact with candidate tablets, record and 
+evaluate responses, and generate digitally signed Student Response Records (SRRs). These records 
+are consolidated and authenticated at the examination-centre and subsequently at national level, 
+while a separate public-facing Web Server provides candidates with authorised access to their 
+response records. This separation of responsibilities is intended to support operational reliability, 
+scalability and accountability.
+A distinctive feature of the proposed approach is that the Question Bank is subject to continuing 
+scrutiny and improvement. Regular practice papers can help identify ambiguous or defective 
+questions, while controlled pilot examinations provide the empirical basis for estimating IRT 
+parameters. Subsequent independent validation is required to establish parameter stability, assess 
+the effects of prior familiarity with public questions and determine whether the intended 
+comparability of examination papers can be achieved consistently.
+The proposal is an architectural framework rather than a completed or experimentally validated 
+examination system. Its adoption would require rigorous psychometric studies, repeated JIT 
+assembly simulations, security assessments, operational trials and independently reviewed evidence 
+of readiness. In particular, the feasibility of sustaining a sufficiently large pool of reliably calibrated 
+public questions is central to the proposed approach.
+If these requirements can be met, the architecture offers substantially reducing dependence on the 
+secrecy of examination papers, limiting opportunities for question-paper leakage, improving 
+transparency and enabling more systematic assessment of fairness across examination sessions. 
+More broadly, it suggests that the security and credibility of high-stakes public examinations can be 
+founded on openly scrutinised questions, controlled statistical calibration, cryptographic safeguards 
+and verifiable examination procedures rather than on secrecy alone.
+Supplementary Material
+A companion document, Computational Illustrations and Algorithm Verification, provides detailed 
+mathematical and computational illustrations supporting the proposed architecture, including 
+verification of the paper-assembly algorithms, simulation results, and examples of technology-
+assisted question generation and verification. The Supplement follows the References in this 
+document.
+Note: While the author has developed and articulated the original ideas, technical 
+architecture, principal arguments and intended conclusions, ChatGPT and, to a lesser extent 
+Google Gemini, assisted in examining alternatives, identifying weaknesses, preparing or 
+editing portions of initial drafts, developing illustrative examples, and performing 
+simulations. The author has critically reviewed and evaluated all AI-assisted material, 
+including mathematical exposition and simulation results. He takes full responsibility for 
+technical content of this paper, its accuracy, interpretation of its results and its conclusions.
+References
+[1] Lord, F. M. (1980). Applications of Item Response Theory to Practical Testing Problems. Lawrence 
+Erlbaum Associates.
+[2] B. N. Jain, “A Case for Using a Publicly-available Large Question Bank to Generate Question 
+Papers for NEET(UG) or JEE(Mains),” LinkedIn, 2 June 2025. [Online]. Available: 
+https://www.linkedin.com/pulse/case-using-publicly-available-large-question-bank-generate-jain-
+nuxof/
+
+
+36
+[3] B. N. Jain, “Why NEET, JEE must shift to digital, online exams,” Financial Express, 5 June 2026. 
+[Online]. Available: https://www.financialexpress.com/opinion/why-neet-jee-must-shift-to-digital-
+online-exams/4259495/
+[4] Jain, B. N. (2026). Reimagining National Entrance Examinations: A Technology-Based 
+Architecture for Secure, Fair and Resilient National Entrance Examinations, unpublished proposal 
+submitted to the Empowered Committee on Examination Reforms, 2026.
+[5] Stocking, M. L., Swanson, L., and Pearlman, M. (1991). Automated Item Selection Using Item 
+Response Theory. ETS Research Report RR-91-09. DOI  10.1002/j.2333-8504.1991.tb01375.x
+[6] van der Linden, W. J. (2005). Linear Models for Optimal Test Design. Springer. DOI: 10.1007/0-
+387-29054-0.
+[7] Gierl, M. J., Lai, H., & Turner, S. R. (2012). Using automatic item generation to create multiple-
+choice test items. Medical Education, 46(8), 757–765. DOI: 10.1111/j.1365-2923.2012.04289.x
+[8] Law, A. K. K., So, J., Lui, C. T., Choi, Y. F., Cheung, K. H., Hung, K. K.-C., & Graham, C. A. (2025). AI 
+versus human-generated multiple-choice questions for medical education: A cohort study in a high-
+stakes examination. BMC Medical Education, 25, Article 208. DOI: 10.1186/s12909-025-06796-6
+[9] Bock, R. D., and Aitkin, M. (1981). Marginal maximum likelihood estimation of item parameters: 
+Application of an EM algorithm. Psychometrika, 46, 443–459. DOI is 10.1007/BF02293801.
+[10] Stocking, M. L., and Lord, F. M. (1983). Developing a common metric in item response theory. 
+Applied Psychological Measurement, 7(2), 201–210. DOI is 10.1177/014662168300700208.
+[11] van der Linden, W. J. (1998). Optimal assembly of psychological and educational tests. Applied 
+Psychological Measurement, 22(3), 195–211. https://doi.org/10.1177/01466216980223001.
+[12] NIST (2015). Recommendation for Random Number Generation Using Deterministic Random 
+Bit Generators. SP 800-90A Rev. 1. DOI 10.6028/NIST.SP.800-90Ar1
+[13] NIST SP 800-38D (2007). Recommendation for Block Cipher Modes of Operation: Galois/Counter 
+Mode (GCM) and GMAC. doi:10.6028/NIST.SP.800-38D.
+[14] Moriarty, K., et al. (2016). PKCS #1: RSA Cryptography Specifications Version 2.2. IETF RFC 8017.
+[15] Shamir, A. (1979). How to Share a Secret. Communications of the ACM, 22(11), 612–613. 
+doi:10.1145/359168.359176.
+[16] Rescorla, E. (2018). The Transport Layer Security (TLS) Protocol Version 1.3. IETF RFC 8446.
+[17] Kaufman, C., et al. (2014). Internet Key Exchange Protocol Version 2 (IKEv2). IETF RFC 7296.
+[18] Kent, S. (2005). IP Encapsulating Security Payload (ESP). IETF RFC 4303.
+[19] NIST (2020). Recommendation for Key Management: Part 1 – General. SP 800-57 Part 1 Rev. 5.
+[20] Holland, P. W., and Wainer, H. (eds.) (1993). Differential Item Functioning. Lawrence Erlbaum 
+Associates.
+[21] National Testing Agency (NTA), Government of India (2026). Joint Entrance Examination (JEE 
+Main) 2027. Official examination documents: (a) Information Bulletin for JEE (Main) 2027; (b) 
+Syllabus for JEE (Main) 2027, 
+https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/
+2026/10/202610241890224107.pdf.
+
+
+37
+[22] NEET(UG) 2026 Information Bulletin, 
+https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/
+2026/02/202602231394640855.pdf
+[23] Gala, J., Chitale, P. A., et al (2023) IndicTrans2: Towards High-Quality and Accessible Machine 
+Translation Models for all 22 Scheduled Indian Languages, published in Tran. on Machine Learning 
+Research via the arXiv PDF, Available https://arxiv.org/pdf/2305.16307
+[24] National Council of Educational Research and Training (NCERT), (2026) Textbooks PDF (I-XII). 
+Available https://ncert.nic.in/textbook.php.
+[25] Commission for Scientific and Technical Terminology (CSTT), Ministry of Education, 
+Government of India, Programmes and Schemes. https://www.cstt.education.gov.in/programmes-and-
+schemes. Accessed 2 December 2026.
+[26] BHASHINI, Digital India Bhashini Division, Ministry of Electronics and Information 
+Technology, Government of India, Our Services — Neural Machine Translation. 
+https://bhashini.gov.in/services. Accessed 2 December 2026.
+
+
+Supplement • 1
+Computational Illustrations and Algorithm Verification
+Supplementary material to: 
+Reimagining National Entrance Examinations: A Technology-Based Architecture for Secure, 
+Fair and Resilient Examinations
+Bijendra Nath Jain
+Department of Computer Science and Engineering
+Indraprastha Institute of Information Technology Delhi, India
+bnjain@iiitd.ac.in
+Companion Paper
+This document supplements the above paper, Reimagining National Entrance Examinations: A 
+Technology-Based Architecture for Secure, Fair and Resilient Examinations. The main paper precedes 
+this Supplement in the consolidated document.
+S1. Illustrative estimation of IRT parameters
+This example illustrates IRT parameter calibration from simulated binary responses to ten 
+questions by 50 candidates. (Note: the sample is insufficient for reliable unrestricted 3PL estimation 
+for operational use in a high-stakes examination.)
+S1.1 Generation of student response data
+Four groups of 13, 12, 13 and 12 students, respectively, were assigned probabilities of correct 
+responses for five pairs of questions. Excel RAND() was used to generate students’ binary responses. 
+These probabilities describe the simulation design, not an assumed IRT model.
+The probabilities given in Table below were used to simulate how a student will respond correctly to 
+a question.
+Group size
+Q1, Q2
+Q3, Q4
+Q5, Q6
+Q7, Q8
+Q9, Q10
+13
+0.4
+0.35
+0.3
+0.25
+0.2
+12
+0.6
+0.55
+0.5
+0.45
+0.4
+13
+0.8
+0.75
+0.7
+0.65
+0.6
+12
+0.99
+0.95
+0.9
+0.85
+0.8
+ 
+The table below gives the simulated response matrix (1 = correct; 0 = incorrect). 
+Student
+Q1
+Q2
+Q3
+Q4
+Q5
+Q6
+Q7
+Q8
+Q9
+Q10
+1
+0
+0
+0
+1
+0
+0
+0
+0
+0
+0
+2
+0
+1
+1
+1
+0
+1
+0
+0
+0
+1
+3
+1
+1
+0
+0
+0
+0
+0
+0
+0
+1
+4
+1
+0
+1
+1
+0
+1
+0
+0
+0
+0
+5
+0
+0
+0
+1
+0
+0
+0
+0
+1
+0
+6
+1
+0
+0
+1
+0
+0
+1
+0
+0
+0
+7
+0
+0
+1
+1
+0
+1
+0
+0
+0
+0
+8
+0
+0
+0
+0
+1
+0
+1
+0
+0
+0
+9
+1
+0
+0
+1
+0
+0
+0
+1
+0
+1
+10
+0
+1
+1
+1
+0
+0
+0
+0
+0
+0
+11
+0
+0
+0
+1
+1
+0
+0
+0
+0
+0
+12
+0
+1
+0
+1
+1
+0
+0
+0
+0
+0
+
+
+Supplement • 2
+Student
+Q1
+Q2
+Q3
+Q4
+Q5
+Q6
+Q7
+Q8
+Q9
+Q10
+13
+1
+1
+0
+1
+1
+0
+0
+0
+0
+0
+14
+1
+1
+1
+1
+1
+0
+0
+1
+1
+0
+15
+1
+0
+0
+1
+1
+0
+0
+0
+1
+0
+16
+0
+0
+0
+1
+1
+1
+0
+1
+0
+1
+17
+1
+1
+1
+1
+0
+1
+0
+0
+0
+0
+18
+1
+0
+1
+0
+0
+1
+0
+1
+0
+1
+19
+1
+0
+1
+1
+1
+1
+1
+1
+1
+0
+20
+1
+0
+0
+1
+0
+0
+1
+0
+0
+1
+21
+1
+1
+0
+1
+1
+0
+0
+1
+1
+1
+22
+0
+0
+0
+0
+0
+1
+0
+0
+0
+0
+23
+1
+1
+1
+0
+0
+1
+0
+0
+1
+1
+24
+1
+1
+0
+1
+1
+0
+0
+0
+0
+1
+25
+0
+1
+1
+1
+0
+0
+0
+0
+1
+0
+26
+1
+0
+1
+0
+1
+1
+0
+0
+0
+0
+27
+1
+1
+1
+1
+0
+0
+1
+0
+0
+1
+28
+1
+1
+0
+1
+1
+1
+0
+0
+0
+0
+29
+1
+1
+1
+0
+1
+1
+0
+0
+0
+0
+30
+0
+1
+1
+1
+1
+1
+1
+1
+1
+0
+31
+1
+1
+1
+1
+0
+0
+1
+0
+0
+1
+32
+0
+1
+0
+1
+0
+0
+1
+1
+0
+1
+33
+1
+0
+1
+0
+1
+1
+0
+1
+0
+0
+34
+1
+0
+0
+0
+1
+1
+0
+1
+1
+1
+35
+0
+1
+1
+0
+0
+0
+1
+1
+1
+0
+36
+1
+1
+0
+1
+0
+0
+1
+0
+1
+1
+37
+1
+0
+0
+1
+1
+1
+1
+0
+1
+1
+38
+0
+1
+0
+1
+1
+0
+1
+1
+0
+0
+39
+1
+1
+1
+0
+1
+0
+1
+1
+1
+0
+40
+1
+1
+1
+1
+1
+1
+1
+1
+0
+1
+41
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+42
+1
+1
+1
+1
+1
+0
+1
+1
+0
+1
+43
+1
+1
+1
+1
+1
+1
+1
+1
+1
+0
+44
+1
+1
+1
+1
+1
+1
+1
+1
+0
+1
+45
+1
+1
+1
+1
+1
+1
+0
+1
+1
+1
+46
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+47
+1
+1
+1
+1
+1
+1
+1
+0
+1
+1
+48
+1
+1
+1
+1
+1
+0
+1
+1
+1
+1
+49
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+50
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+Correct %
+70
+64
+58
+78
+60
+50
+46
+46
+42
+50
+S1.2 Estimation methodology
+Marginal maximum likelihood calibration uses a standard-normal latent proficiency scale. For this 
+illustration the bounds on IRT parameters are taken to be 0.05 ≤ a ≤ 5, −4 ≤ b ≤ 4 and 0 ≤ c ≤ 0.30.
+ᵢ
+ᵢ
+ᵢ
+For question i, the probability of a correct response is P ( ) = c + (1 − c )/[1 + exp(−a ( − b ))]. Let 
+ᵢθ
+ᵢ
+ᵢ
+ᵢθ
+ᵢ
+U be the binary response of a student 
+ₛᵢ
+s to question i and ( ) the standard-normal density. 
+φ θ
+Assuming local independence, the marginal log-likelihood to be maximised is [1]:
+ℓ(a, b, c) = 
+ log ∫ [∏ P ( )
+ (1 − P ( ))¹
+] ( ) d .   (S1.1)
+Σₛ
+ᵢᵢθ ᵁˢⁱ
+ᵢθ
+⁻ᵁˢⁱ φ θ
+θ
+The sum is over 50 students, the product over ten questions and the integral over the real line. 
+Established estimation methods include the EM algorithm (Bock and Aitkin, 1981). Specialised 
+
+
+Supplement • 3
+software includes the open-source R package mirt and commercial package IRTPRO. For this 
+illustration an AI-assisted Python program evaluates the integral using Gauss–Hermite quadrature 
+and maximises the marginal log-likelihood using SciPy L-BFGS-B. Twenty starting configurations 
+converged to essentially the same objective value with 61 quadrature points; the best solution was 
+refined with 121 points. The resulting log-likelihood is −301.946901. This does not establish global 
+optimality.
+S1.3 Estimated item parameters
+The table gives the newly estimated item parameters. Note: the c estimates for Q3 to Q6 reach 0.30 
+and the discrimination estimate a for Q5 reaches 5. These boundary estimates illustrate the 
+instability of small-sample calibration and are not suitable for operational use.
+Item
+Correct %
+ ai
+ bi
+ ci
+Q1
+70
+1. 222
+-0. 890
+0
+Q2
+64
+1.076
+-0.659
+0
+Q3
+58
+3.136
+0.346
+0.30
+Q4
+78
+0.431
+-1.878
+0.30
+Q5
+60
+5.00
+0.285
+0.30
+Q6
+50
+1.868
+0.801
+0.30
+Q7
+46
+2.358
+0.508
+0.181
+Q8
+46
+2.394
+0.121
+0
+Q9
+42
+1.906
+0.520
+0.109
+Q10
+50
+0.948
+0.001
+0
+Figure S1.1 displays the P ( ) functions with the above IRT parameters for the 10 questions, Q1 to 
+ᵢθ
+Q10.
+Figure S1.1: Item Response Functions for the ten questions.
+The parameter c represents the lower asymptote of the item response function as  approaches −∞. 
+ᵢ
+θ
+It does not necessarily equal the probability of a correct response at the lower end of the displayed 
+proficiency range. For example, although the estimated c for Q4 is 0.30, its relatively low 
+ᵢ
+
+
+Supplement • 4
+discrimination parameter (0.431) and negative difficulty parameter (−1.878) result in P (−3) ≈ 0.567.
+₄
+ 
+The curves for Q3, Q5 and Q6, whose estimated c values are also 0.30, nearly coincide at the lower 
+ᵢ
+end of the displayed range.
+S1.4 From item parameters to paper characteristics
+The TCC is the sum of item response probabilities; the TIF is the sum of item information under local 
+independence. These quantities are functions of proficiency, not averages of item parameters.
+T( ) = 
+ P ( )   (S1.2)
+θ
+Σᵢᵢθ
+I( ) = 
+ [P ′( )]² / [P ( )(1 − P ( ))]   (S1.3)
+θ
+Σᵢ
+ᵢθ
+ᵢθ
+ᵢθ
+The table and curves, below, use the full-precision parameter estimates.
+Proficiency θ
+3PL TCC
+3PL TIF
+-2
+2.377
+0.586
+-1
+3.229
+1.285
+0
+5.193
+5.252
+1
+8.386
+4.056
+2
+9.520
+0.826
+Figure S1.2: TCC(θ) of the question paper, or the expected number of correct responses, as a function 
+of proficiency, θ.
+
+
+Supplement • 5
+Figure S1.3: TIF(θ) of the question paper as a function of proficiency, θ.
+Operational calibration requires substantially larger response datasets, common-scale linking, 
+uncertainty assessment, model-fit checks and independent validation.
+S2. Computational reproduction of Section 5
+S2.1 Generation of the synthetic question bank and discovery of educationally eligible 
+papers
+The existing simulation program was rerun for this supplement. A synthetic bank of 10,000 
+independent 3PL items, or questions, uses a uniformly distributed discrimination parameter, ai, 
+between 0.6 and 1.8, normally distributed difficulty, bi, with mean 0.5 and standard deviation 1, and 
+a uniformly distributed lower asymptote, ci, between 0.12 and 0.25. NumPy default_rng uses seed 
+20261106. Each paper contains 100 distinct items sampled uniformly without replacement within the 
+paper.
+For each of 1,000 discovery papers generated for the purpose, compute TCC and TIF at  = 0, 0.5, 1, 
+θ
+1.5, 2. At each grid point the 65th percentile of discovery TCC values defines the upper bound X and 
+the 35th percentile of TIF values defines the lower bound Y. Freeze these bounds. A paper is 
+educationally eligible only if its TCC does not exceed X and its TIF is at least Y at every point. Of the 
+1,000 papers generated, 185 are eligible.
+θ
+TCC upper
+TIF lower
+0
+51.118
+16.31
+0.5
+60.296
+18.354
+1
+69.313
+18.305
+1.5
+77.446
+16.196
+2
+84.138
+12.987
+
+
+Supplement • 6
+S2.2 Identification of the TARGET
+For each eligible reference paper, count the other eligible papers whose TCC differs by at most one 
+expected correct answer and whose TIF differs by at most 10% of the reference TIF at every grid 
+point. Select a reference with the largest count. The simulation selects discovery paper 38, with 119 
+comparable neighbours among the other 184 eligible papers (64.67%). Figure S2.1 displays a dot-plot 
+of all 1,000 discovery papers with TCC(θ
+¿) on x-axis and TIF(θ
+¿) on the y-axis. The Target paper, R*, 
+is also identified. Any assembled paper, S, which is eligible, and satisfies conditions:
+T R
+¿(θ j)−εT ≤T S (θ j)≤T R
+¿(θ j)+εT , j=1,…,5     (S2.1)
+(1−εI ) I R
+¿(θ j)≤I S (θ j)≤(1+εI ) I R
+¿(θ j), j=1,…,5     (S2.2)
+is considered to be comparable to R*. In the above, comparability tolerances εT=1, and εI=0.10, or 
+10%.
+θ
+Target TCC, T R
+¿(θ j)
+Target TIF, I R
+¿(θ j)
+0
+49.413
+17.452
+0.5
+58.639
+19.899
+1
+67.918
+19.888
+1.5
+76.341
+17.602
+2
+83.318
+14.139
+Figure S2.1: Discovery papers, educationally eligible papers and selected TARGET.
+
+
+Supplement • 7
+Figure S2.2: TCC comparability envelopes around the TARGET.
+Figure S2.3: TIF comparability envelopes around the TARGET.
+S2.3 Independent validation of the selected TARGET
+Generate 10,000 fresh papers from the same synthetic bank, without changing the educational 
+bounds, TARGET or comparability tolerances. First test eligibility, then compare eligible papers 
+against the fixed TARGET using (S2.1) and (S2.2). This independent sample assesses acceptance yield 
+without selecting the TARGET again.
+
+
+Supplement • 8
+Measure
+Validation result
+Generated papers
+10,000
+Eligible papers
+1,942
+Eligible and comparable
+1,155
+Eligibility fraction
+19.42%
+Conditional comparability (1,155/1,942)
+59.47%
+Overall usable yield (1,155/10,000)
+11.55%
+Estimated mean attempts are 1/0.1155 = 8.66 for multiple-session assembly and 1/0.1942 = 5.15 for 
+single-session assembly, assuming independent draws with stable acceptance probability. The 
+synthetic experiment omits topic/template constraints and does not establish operational 
+acceptance rates or fairness.
+S3. Verification of the three algorithms
+A Python reference implementation was developed and executed for each algorithm. Expected 
+outcomes were determined independently from deliberately constructed inputs or structural 
+invariants and compared with the program output. The tests were rerun for this revision.
+S3.1 Algorithm 5.1 — TARGET identification (§5.7)
+The objective is to verify that the selected eligible reference has the largest number of other eligible 
+papers comparable to it. Six fabricated papers A–F are represented directly by five TCC and five TIF 
+values; these are decision-logic test inputs, not actual calibrated papers. At every grid point X = 70, Y 
+= 15, T = 1 and I = 0.10.
+ε
+ε
+Paper
+TCC (same at all five points)
+TIF (same at all five points)
+A
+65
+20
+B
+65.5
+20
+C
+66
+20
+D
+66.5
+20
+E
+69
+20
+F
+72
+20
+F is ineligible. The following manually calculated matrix records whether each other eligible paper is 
+comparable to the reference in the row. A 1 denotes comparable, 0 denotes not comparable.
+
+
+Supplement • 9
+Reference
+A
+B
+C
+D
+E
+Count
+A
+—
+1
+1
+0
+0
+2
+B
+1
+—
+1
+1
+0
+3
+C
+1
+1
+—
+1
+0
+3
+D
+0
+1
+1
+—
+0
+2
+E
+0
+0
+0
+0
+—
+0
+Either B or C is a correct TARGET. The Python program returned B and exactly the expected 
+neighbour counts. The six test cases below include variations of the original collection and two 
+direct comparability checks.
+Case
+Constructed input / change
+Expected and observed
+Tie
+TCC A to TCC F: 65, 65.5, 66, 66.5, 69, 72
+B or C; B selected
+Unique
+64.5, 65.5, 66.5, 68
+B selected
+None
+Original; upper bound 60
+No TARGET selected
+Singleton
+Original; upper bound 65
+A; zero neighbours
+One-point failure
+Change C fifth TCC to 67.1
+C not comparable to A
+Boundary
+Original A and C
+Comparable
+ 
+A Python program implementing the TARGET identification algorithm was developed and tested 
+using the fabricated discovery papers described above. For each test case, the expected outcome was 
+determined manually and compared with the output of the program. The program correctly 
+identified the five educationally eligible papers, computed the expected neighbour counts and 
+selected B as TARGET. It also produced the expected outcomes for the modified cases, including no 
+eligible paper and a single eligible paper. The comparability tests confirmed that a violation at even 
+one grid point results in non-comparability and equality with the tolerance is permitted.
+S3.2 Algorithm 5.2 — JIT acceptance (§5.10)
+The TARGET is fixed at TCC = 68 and TIF = 20 at all five grid points. Eligibility bounds are X = 70 and 
+Y = 15 at every point; comparability tolerances are T = 1 for TCC and I = 0.10 (10%) for TIF. 
+ε
+ε
+Structural validity is also required. For single-session use only structural validity and educational 
+eligibility are required.
+For example, a candidate with TCC 68.5 and TIF 19 at every point is eligible and comparable 
+(deviations 0.5 and 5%). A candidate with TCC 71 and TIF 20 fails eligibility and must be rejected in 
+both modes. A candidate with TCC 66 and TIF 20 is eligible but exceeds the TCC comparability 
+tolerance, so is accepted only in single-session mode.
+
+
+Supplement • 10
+Eight scenarios were programmed and tested in both modes. The table lists the independently 
+expected decisions; the executed program matched every entry.
+Case
+TCC / TIF
+Multiple
+Single
+Valid
+68.5 / 19
+Accept
+Accept
+TCC eligibility
+71 / 20
+Reject
+Reject
+TIF eligibility
+68 / 14
+Reject
+Reject
+TCC comparison
+66 / 20
+Reject
+Accept
+TIF comparison
+68 / 17
+Reject
+Accept
+Boundary
+69 / 22
+Accept
+Accept
+Wrong count
+68 / 20
+Reject
+Reject
+Curriculum violation
+68 / 20
+Reject
+Reject
+A ninth test changed only the fifth TCC component from 68 to 69.1 and correctly rejected the 
+multiple-session candidate. Wrong-count and curriculum-violation cases supply a false structural-
+validity flag; the program does not implement the curriculum checker itself. The tests do not 
+establish termination within a deadline.
+S3.3 Algorithm 5.3 — Randomised template and question selection (§5.13)
+The fabricated bank contains ten templates and 29 approved variants. The program must select five 
+distinct templates, at most two from each topic, and one approved variant per selected template.
+Topic
+Templates
+Variants per template
+Questions
+1
+T1, T2, T3, T4
+3
+12
+2
+T5, T6, T7
+2
+6
+3
+T8, T9
+4
+8
+4
+T10
+3
+3
+Total
+10
+—
+29
+For illustration, templates T2, T4, T6, T8 and T10 (numbered consecutively by topic) with variants 3, 
+1, 2, 4 and 2 respectively constitute a valid paper. This is an illustrative outcome, not a recorded trial. 
+The available template capacity is 2 + 2 + 2 + 1 = 7, so a request for eight templates is infeasible.
+The Python program was developed and tested using 10,000 seeds (0–9999). For each generated 
+paper the expected properties are exactly five distinct templates and questions, no topic count above 
+two, and membership of each selected variant in its template. All 10,000 trials satisfied every 
+assertion. Two further tests checked infeasibility and deterministic replay.
+
+
+Supplement • 11
+Test
+Observed result
+10,000 trials, seeds 0–9999
+All passed: count, uniqueness, cap and variant 
+membership
+K = 8, cap = 2
+Infeasible configuration rejected before 
+drawing
+Repeat seed 42 with unchanged bank
+Identical template and variant lists
+The Python program uses a deterministic pseudo-random number generator to facilitate 
+reproducibility of the verification exercise. The tests are intended to verify the correctness of the 
+template and question selection procedure, rather than the cryptographic properties of the random 
+number generator prescribed in Section 5.13.
+S4. AI-assisted development of the question bank
+This illustration demonstrates how AI can assist in developing a curriculum-aligned question bank, 
+beginning with the identification of topics and subtopics, followed by the generation of question 
+templates and individual MCQs. For this illustration, the relevant NCERT textbook [2] provides the 
+source material for identifying curriculum topics, concepts and assessable skills. The examples 
+below draw on the exercise undertaken for Chapter 14 (Probability) of the 2026–27 NCERT Class XI 
+Mathematics textbook.
+S4.1 Identification of curriculum topics
+Given the prescribed textbook, AI may be instructed to identify its topics and organise the assessable 
+content under each topic. For Class XI Mathematics, a partial illustrative list of topics is Sets, 
+Trigonometric Functions, Sequences and Series, and Probability. This list illustrates the intended 
+output; it is not a complete inventory of the prescribed textbook.
+S4.2 Identification of subtopics within Probability (Chapter 14)
+For each topic, AI identifies concepts, definitions, principles, mathematical techniques, problem-
+solving skills and applications that can be assessed. For Probability, the resulting taxonomy 
+comprises the following categories:
+Code
+Subtopic / skill category
+A
+Random Experiment & Sample Space
+B
+Event & Occurrence
+C
+Types of Events
+D
+Algebra of Events
+E
+Relationships Among Events
+F
+Axiomatic Definition of Probability
+G
+Point Probabilities & Probability of an Event
+H
+Equally Likely Outcomes & Classical Probability
+I
+Complement Theorem
+J
+Addition Theorem — Two Events
+K
+Two-Event Probability Decomposition
+L
+Consistency & Feasibility
+M
+Counting-Based Probability
+N
+Selection / Combination Probability
+O
+Ordering / Permutation Probability
+P
+Three-Event Probability & Inclusion–Exclusion
+Q
+Applied Probability & Model Translation
+
+
+Supplement • 12
+The taxonomy provides a means of organising the question bank and controlling curriculum 
+coverage. Categories may overlap where pedagogically useful.
+S4.3 Generation of question templates
+AI is instructed to propose templates that assess the concepts and skills identified in the taxonomy. 
+A template specifies the underlying mathematical or logical model, stem pattern, allowable 
+parameters, generation constraints, permitted variations, difficulty controls, distractor architecture 
+and expected solution approach. Each template has a permanent identifier and is stored as a 
+structured record, for example in JSON format.
+Three examples of mathematical structures suitable for templates are:
+Template 1: Asymmetric set difference: Given P(A), P(B) and P(A 
+ B), determine P(A ∩ 
+∪
+B′) = P(A 
+ B) − P(B), subject to feasibility of the supplied probabilities.
+∪
+Template 2: Complement of a union: Given P(A), P(B) and P(A ∩ B), determine P(A′ ∩ B′) = 
+1 − P(A) − P(B) + P(A ∩ B), subject to nonnegative probabilities for all four disjoint regions.
+Template 3: Validity of a probability assignment: Determine whether probabilities assigned 
+to the outcomes of a sample space satisfy the probability axioms.
+The following is a condensed representation of the generated template MAXI-14-T27, corresponding 
+to Template 3:
+Template ID: MAXI-14-T27
+Title: Test Validity of a Probability Assignment
+Category: F — Axiomatic Definition of Probability
+Assessable skill: Determine whether a complete assignment to sample points satisfies the 
+axioms.
+Mathematical model: Each probability lies in [0, 1] and their sum is 1.
+Stem pattern: Which of the following assignments is a valid probability assignment for the 
+stated sample space?
+Variation: Vary the number of outcomes and rational or decimal assignments; use clones, 
+state mutations or logical duals.
+Difficulty: Easy–Moderate
+Generation constraints: The correct assignment satisfies both axioms; invalid assignments 
+may be used as distractors.
+Distractors: Where possible, violate exactly one axiom.
+Solution approach: Check each entry and sum the assigned probabilities.
+S4.4 Generation of questions from templates
+AI generates individual MCQs by applying the variation mechanisms specified in a template. These 
+may include clones, mirror images, graphical inversions, state mutations and logical duals. Each 
+generated question receives a unique identifier comprising the template ID and a variation ID. Its 
+record includes the stem, four options, proposed answer, rationale and intended difficulty.
+
+
+Supplement • 13
+The following two examples illustrate questions based on template MAXI-14-T27. The first is the 
+illustrative question contained in the template record; the second is a generated MCQ record.
+MCQ ID: MAXI-14-T27-V1
+Question: A random experiment has sample space S = {
+, 
+, 
+}. Which of the following 
+ω₁ ω₂ ω₃
+assignments is valid?
+Option 1: (0.2, 0.3, 0.5)
+Option 2: (0.2, 0.3, 0.6)
+Option 3: (−0.1, 0.4, 0.7)
+Option 4: (0.2, 0.8, 0.2)
+Answer and rationale: Option 1. All entries lie in [0, 1] and 0.2 + 0.3 + 0.5 = 1.
+MCQ ID: MAXI-14-T27-V2
+Question: A random experiment has sample space S = {
+, 
+, 
+}. The assigned 
+ω₁ ω₂ ω₃
+probabilities are P(
+) = 0.25, P(
+) = 0.35, and P(
+) = 0.40. Which of these statements is 
+ω₁
+ω₂
+ω₃
+correct?
+Option 1: The assignment is valid.
+Option 2: The assignment is invalid because P(
+) > 0.35.
+ω₃
+Option 3: The assignment is invalid because the probabilities are unequal.
+Option 4: The assignment is invalid because P(
+) < 0.5.
+ω₁
+Answer and rationale: Option 1. All three probabilities lie in [0, 1] and 0.25 + 0.35 + 0.40 = 1.
+The number of questions generated from a template is not fixed; it depends on the number of valid 
+and pedagogically useful variations. Generated questions remain subject to the academic quality-
+assurance, expert review, psychometric calibration and approval procedures described in the main 
+paper before becoming eligible for operational use.
+Reproducibility and scope
+The accompanying electronic material comprises estimate_irt_parameters.py, response_matrix.csv, 
+reproduce_section5.py and verify_algorithms.py, together with numerical outputs and figures. The 
+exercises illustrate calibration, simulation and reference decision logic; they do not establish 
+production software correctness, cryptographic conformance or operational timing.
+References
+[1] Bock, R. D., and Aitkin, M. (1981). Marginal maximum likelihood estimation of item parameters: 
+Application of an EM algorithm. Psychometrika, 46, 443–459. 
+[2] National Council of Educational Research and Training (NCERT), (2026) Textbooks PDF (I-
+XII), available https://ncert.nic.in/textbook.php. 

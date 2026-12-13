@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-12</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-13</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 4 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 1 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
     <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
     <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>1</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>3</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>0</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-12 10:50:01 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-13 07:54:09 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,7 +69,9 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>2026-12-12 教育AI日报精读1篇、速读3篇，聚焦课程先修图与学习诊断。最值得看：8.0分的《Finding Your Mastery Frontier》用先修图缩短冷启动选课定位，另可关注LLM辅助代码标注判断“答对≠掌握”。建议普通读者先读精读篇，再按兴趣扫读速读中的评分与共情研究。</p>
+<p>今天精读 1 篇 8.0 分论文，聚焦如何用技术架构重塑国家入学考试的安全、公平与韧性。</p>
+<p>最值得看的是它把“安全、公平、韧性”作为整体来设计考试技术架构，而非单点修补，这种系统视角对高风险考试最有参考价值。</p>
+<p>普通读者可先读它的架构框架与公平性保障部分，再对照本地考试场景思考哪些环节最需要技术兜底。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -81,7 +83,7 @@
     <strong class="dpr-home-dashboard-count">1 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Finding Your Mastery Frontier: Prerequisite Graphs for Shorter Cold-Start Placement on Generated Course Ontologies">Finding Your Mastery Frontier: Prerequisite Graphs for Shorter Cold-Start Placement on Generated Course Ontologies</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Reimagining National Entrance Examinations: A Technology-Based Architecture for Secure, Fair and Resilient Examinations">Reimagining National Entrance Examinations: A Technology-Based Architecture for Secure, Fair and Resilient Examinations</span></li></ul>
   </div>
   <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
 </section>
@@ -91,12 +93,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">3 篇</strong>
+    <strong class="dpr-home-dashboard-count">0 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Does Answer Correctness Mean Knowledge Mastery? LLMs-Assisted Code Annotation for Knowledge Diagnosis">Does Answer Correctness Mean Knowledge Mastery? LLMs-Assisted Code Annotation for Knowledge Diagnosis</span></li><li><span class="dpr-home-dashboard-paper-title" title="Modeling the Dynamic Interplay of Students&#x27; Empathic Responses and Problem Solving During Interaction with a Role-Playing AI Agent">Modeling the Dynamic Interplay of Students&#x27; Empathic Responses and Problem Solving During Interaction with a Role-Playing AI Agent</span></li><li><span class="dpr-home-dashboard-paper-title" title="Rubric Decomposition and Text Grounding for Interpretable Educational Free-Text Scoring">Rubric Decomposition and Text Grounding for Interpretable Educational Free-Text Scoring</span></li></ul>
+<p class="dpr-home-dashboard-empty">今日暂无推荐。</p>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>3</strong></span></div>
+
 </section>
 </div>
 
