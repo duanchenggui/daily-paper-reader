@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-13</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-14</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 1 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 4 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
     <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
     <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>1</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>0</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>3</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-13 07:54:09 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-14 08:27:56 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,9 +69,7 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今天精读 1 篇 8.0 分论文，聚焦如何用技术架构重塑国家入学考试的安全、公平与韧性。</p>
-<p>最值得看的是它把“安全、公平、韧性”作为整体来设计考试技术架构，而非单点修补，这种系统视角对高风险考试最有参考价值。</p>
-<p>普通读者可先读它的架构框架与公平性保障部分，再对照本地考试场景思考哪些环节最需要技术兜底。</p>
+<p>今日精选4篇AI教育论文，精读1篇、速读3篇，聚焦LLM辅导与教学仿真。最值得看的是面向数字新手的“能力感知LLM辅导”（8.0分），以及用决策导向视频生成“可教时刻”的TeachSim（7.0分）。普通读者可优先读精读篇，再按兴趣浏览速读篇中的实操资源与教学仿真。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -83,7 +81,7 @@
     <strong class="dpr-home-dashboard-count">1 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Reimagining National Entrance Examinations: A Technology-Based Architecture for Secure, Fair and Resilient Examinations">Reimagining National Entrance Examinations: A Technology-Based Architecture for Secure, Fair and Resilient Examinations</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Meeting Learners Where They Are: Competency-Aware LLM Tutoring for Digital Newcomers">Meeting Learners Where They Are: Competency-Aware LLM Tutoring for Digital Newcomers</span></li></ul>
   </div>
   <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
 </section>
@@ -93,12 +91,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">0 篇</strong>
+    <strong class="dpr-home-dashboard-count">3 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p class="dpr-home-dashboard-empty">今日暂无推荐。</p>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Transformer-in-Paper and The Next Word Lab: An open hands-on resource for language-model literacy">Transformer-in-Paper and The Next Word Lab: An open hands-on resource for language-model literacy</span></li><li><span class="dpr-home-dashboard-paper-title" title="TeachSim: Simulating Teachable Moments for Teacher Education with Decision-Centered Video Generation">TeachSim: Simulating Teachable Moments for Teacher Education with Decision-Centered Video Generation</span></li><li><span class="dpr-home-dashboard-paper-title" title="The Fast-Fooding of Mathematics Education">The Fast-Fooding of Mathematics Education</span></li></ul>
   </div>
-
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>3</strong></span></div>
 </section>
 </div>
 

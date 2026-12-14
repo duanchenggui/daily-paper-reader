@@ -1,0 +1,290 @@
+Title: TeachSim: Simulating Teachable Moments for Teacher Education with Decision-Centered Video Generation
+
+URL Source: https://arxiv.org/pdf/2612.17713v1
+
+Published Time: Mon, 14 Dec 2026 01:28:56 GMT
+
+Number of Pages: 8
+
+Markdown Content:
+# TeachSim: Simulating Teachable Moments for Teacher Education with Decision-Centered Video Generation 
+
+# Jinhui Ouyang 
+
+School of Informatics University of Illinois Urbana-Champaign Urbana, Illinois, USA jinhuio2@illinois.edu 
+
+# Yun Huang 
+
+School of Information Sciences University of Illinois Urbana-Champaign Champaign, Illinois, USA yunhuang@illinois.edu A Elena takes the sand 28.5 s B The teacher replies 39.0 s C Elena refuses 61.0 s             
+
+> Child Adult
+> “Red line?” “I don’t care! I’m dumb anyway.”
+> four-step directions: “…gravel, not sand yet…” “…so I know you understand English.”
+> 010 20 30 40 50 60 s
+> ABC
+> Pause here, 36.5 s
+> question asked, no reply yet In the practice room, this question replays 0:21–0:37:
+
+Figure 1: Where should a supervisor pause to ask a teacher candidate how to respond? Three frames from a fictional TeachSim practice film, each keyed by letter to the transcript timeline below. At 36.5 s (dashed line), Elena has asked “Red line?” and the teacher has not yet replied (shaded interval). Pausing here allows a candidate to interpret her question as a cue; pausing at the later refusal allows the candidate only to manage it. Transcript boundaries are approximate ( ±0.3 s). 
+
+## Abstract 
+
+In special education, video of real practice is a significant way of learning: by pausing and replaying a recorded moment, teacher candidates can learn to notice what a child does, interpret what it means, and decide how to respond. Yet the classroom and clinical recordings that capture such moments are too sensitive to share across programs, because they reveal a participant’s face, voice, and diagnosis. Generative video could replace them with fictional cases, but existing video models and benchmarks emphasize visual quality and prompt alignment. For teaching, a generated film must instead preserve the evidence on which a candidate’s reasoning depends: who acted, who could perceive the cue, and what happened next. We present TeachSim, a system that carries teaching decisions from a reviewed or fictional task, through a generated film, and into a practice room where candidates pause at the decision point, mark the cue, propose a response, and replay the exchange. Rather than prompting a video model directly, TeachSim grounds each task in research findings, observations of public video, and sensitive evidence; then stages timed actions around the cue before the scene is rendered. Holding the renderer fixed, we compared TeachSim with six alternative workflows on ten classroom tasks and ten social-reasoning tasks. On the classroom scenario tasks, TeachSim increased interaction evidence over the Plain Prompt baseline on all ten tasks (mean 41.7 to 85.0 out of 100; sign test 𝑝 = .002). TeachSim achieved the highest score on both tracks. These results suggest that staging actions around a teaching decision before rendering preserves more of the evidence compared with prompting a video model directly. 
+
+## CCS Concepts 
+
+• Human-centered computing → Interactive systems and tools ; • Applied computing → Education .
+
+## Keywords 
+
+special education, professional noticing, video-generative system 
+
+## 1 Introduction 
+
+Learning to teach children with disabilities requires more than knowing which strategies to use. Teacher candidates must learn to notice, as an interaction unfolds, what a child’s action may mean and to decide how to respond—a capacity that teacher-education research calls professional noticing [11, 24]. Such judgments de-pend on short intervals of interaction: the moment a cue becomes available, who can perceive it, and what follows. In the example in Figure 1, pausing just after a pupil’s question invites a candidate to interpret it as a cue, whereas pausing at her later refusal invites only a discussion of how to manage it. The instructional value of a case therefore lies in the interval surrounding the decision. 
+
+> 1arXiv:2612.17713v1 [cs.HC] 10 Dec 2026 Ouyang and Huang
+
+In special education and pediatric speech-language pathology, however, these are precisely the moments that programs find hard-est to share. A recording preserves the timing of a pause and the direction of a glance, but it also preserves a child’s face, voice, and diagnosis. As a result, the cases a candidate encounters de-pend largely on where the candidate happens to be placed. Written cases circulate freely, but they tend to state the interpretation that the candidate is expected to reach (e.g., “the teacher missed the cue”). Classroom animations [2] and clinical video simulations [9] show that constructed cases can support discussion of alternative responses, but they are costly to produce. Generative video substantially lowers this cost, and recent tools allow educators to steer what is generated [1, 3]. A generated film, however, can contain the right people, objects, and lines and still fail the teaching question it was made to pose. If a tutor is already pointing in the first frame, for instance, a candidate cannot tell whether the pupil reached before or after the cue. Existing bench-marks for generated video assess visual quality, motion, and prompt alignment [10, 15] and, more recently, social reasoning [21]. None of them asks whether a candidate can recover the evidence for a spe-cific teaching decision—what simulation research terms functional 
+
+rather than physical fidelity [8]. We present TeachSim, a system that treats the teaching decision as the unit that review, generation, and practice must all preserve. Rather than prompting a video model with a scene description, TeachSim grounds each task description in research findings and observations of public video, stages the actions around the cue in explicit time windows, and only then renders the film. Candidates practice with the resulting film in a room that pauses at the decision point, asks them to commit to a reading of the cue, and lets them replay the evidence that supports it. In a controlled comparison with six alternative workflows that share a single renderer, Teach-Sim consistently outperformed the two prompting baselines on AI-judged interaction evidence, whereas its advantage over exist-ing planning workflows was small and sensitive to film selection. In summary, this paper makes three contributions: 
+
+• TeachSim , a system that links a private review step, a generation workflow that stages the actions around a cue before rendering, and a practice room in which candidates commit to a reading of the cue before revisiting its evidence (Section 3). 
+
+• A controlled comparison of TeachSim with six alternative generation workflows that share one renderer across 20 tasks, with an acceptance rule and a held-out test fixed in advance. TeachSim improved interaction evidence over both prompting baselines and achieved the highest mean score on generation tasks of social reasoning and classroom (Sections 4 and 5). 
+
+• A failure analysis showing that lower-scoring films lost the onset or the consequence of a cue that was itself visible. From this analysis, we derive a release criterion, bracketing the cue , together with reporting practices for generated training media (Section 6). 
+
+## 2 Related Work 
+
+Our work draws on three bodies of research: professional notic-ing and representations of practice in teacher education, AI-based practice partners and instructional media, and the planning and evaluation of generated video. 
+
+Noticing and representations of practice. Professional vision is the socially organized ability to see events in the terms of a profes-sion [6]. In teacher education, noticing is commonly characterized as attending to children’s actions, interpreting them, and deciding how to respond [11]. Video clubs help teachers ground their in-terpretations in specific moments of classroom activity [24], and novices and experts interpret the same scene differently [23, 26]. To make such moments available for study, programs rely on rep-resentations and approximations of practice [7], including guided video analysis [20, 22], 360-degree video [25], mixed-reality simula-tors [4], classroom animations [2], and clinical video simulations in speech-language pathology [9]. These approaches share a require-ment that a generated film must also satisfy: a candidate should be able to point to the event that supports a judgment, and a peer should be able to replay that event and disagree. 
+
+AI practice partners and AI-authored instructional media. HCI researchers have built a range of conversational practice part-ners, including simulated students for teaching assistants [18], expert-specified simulated patients [16], and a mentee agent that teachers instruct collaboratively [12]. Other tools enable educators and researchers to steer the scripts and visual plans of generated video [1, 3], and AI-generated vignettes have been used to prompt collaborative reflection [5]. TeachSim differs from this work in what it holds constant: an entire cohort examines the same filmed exchange, so the film itself must carry the evidence on which sub-sequent discussion depends. 
+
+Planning and evaluating generated video. Using language models to plan layouts, casts, scenes, and shots improves the consistency of generated video, as demonstrated by VideoDirectorGPT [14] and MovieAgent [27]. Evaluation suites score generated videos on visual quality and prompt alignment [10, 15], and SVBench adds social-reasoning paradigms scored by a model judge [21]. Model judges make such evaluation scalable but can be biased and inconsistent [29]. We adopt SVBench’s prompts as an external track and introduce a classroom track that assesses whether a viewer can recover who perceived a cue and how others responded to it. 
+
+## 3 TeachSim 
+
+TeachSim separates three workspaces with different access rights: a 
+
+reviewer works with a sensitive encounter, an author turns approved text or a fictional task into a film, and a candidate practices with the released film. This section describes each stage in turn. 
+
+## 3.1 From an Encounter to a Task’s Brief 
+
+When a case originates from a recording, local models first tran-scribe speech and describe actions, a second camera view is aligned when one is available, and an episode coder proposes who acted, which cue was perceptible, and what followed. The reviewer then corrects this account and can mark any claim as uncertain—for 
+
+> 2
+
+TeachSim: Simulating Teachable Moments for Teacher Education with Decision-Centered Video Generation A V2 stages the action before rendering records of one V2 run on the shared-stamp brief 
+
+Generator brief verbatim; every workflow starts here 
+
+> Two pupils reach for the only stamp on a classroom table. They face each other with raised voices, each keeping a hand beside the stamp. A tutor at the end of the table holds the turn token and looks between them.
+
+Study Child Development, 2016 
+
+> Pairs of children sharing one scarce resource o en did not take turns at once.
+> Limit: no tutor, no token, other children.
+
+Public clip seconds 2–4, watched by V2 
+
+> One child bends over a single object; the other leans in and extends an arm.
+> Limit: other seating; copy no contact.
+
+Opening image 0–2 s 2–4 s cue 4–6 s 6–8 s  
+
+> Checked by a separate model; redrawn once (a laptop, not a folder).
+> Both pupils move a hand toward the stamp, without touching it. The tutor turns from A to B and li sthe red token. Hold the view; allow stillness or a small response. Keep hands, stamp, and token in view; who gets the stamp stays open.
+> B
+
+The judge scores the take against a card the generator never sees MiniMax H3 renders one 8-s take; the judge sees its muted frames 
+
+Judge-only card: shared stamp withheld from every workflow   
+
+> Q1 Do both pupils reach for the same stamp?
+> Q2 Whom does the tutor look at while holding the token, and at which moments does someone actually get to use the stamp?
+> Missing or replaced actors or objects score 0; an unclear key relation, at most 1. Waiting or no response is allowed.
+
+Each question, 0–3            
+
+> 1a relevant detail; actor, target, or timing ambiguous
+> 2supports one plausible reading
+> 3two visible observations rule out a rival reading
+> Original take Q1 2 + Q2 3 → 83 of 100
+> Revised take Q1 3 + Q2 3 → 100 of 100
+> only these wri en notes reach the plan; no model is trained on the sources observed in the take reach, 1.2–1.8 s token li ed, 3.9–4.6 s
+> 0 s 1 s 3 s 5 s 7 s
+
+Figure 2: Generating and judging a single film, illustrated with the records of the revised TeachSim run on the shared-stamp development brief. (A) TeachSim starts from the verbatim brief, uses a research study and a public clip only as written notes with stated limitations, stages two timed actions with the cue in its own window before holding the view, and asks a separate model to describe the opening image before the shared renderer produces a single take. (B) The AI judge rates the take against a card that no workflow sees. Scores at right are for the original and revised takes of this brief (Figure 5A). 
+
+example, retaining a visible head turn while leaving its target un-specified. This distinction matters because children with autism may coordinate attention to objects with few looks to a partner’s face [28]; writing “made eye contact” into an ambiguous scene would give the candidate a cue that the source does not support. Only approved text crosses into production: generic roles, reviewed turns, facts to preserve, details to replace, and stated limitations. The source video and its link to the original encounter remain in the private workspace, and an export check blocks recognized par-ticipant names. Authors can alternatively begin from an original fictional brief, which is the route used in our study. 
+
+## 3.2 Staging the Film Around the Decision 
+
+TeachSim converts a brief into a staged plan before rendering (Fig-ure 2A). Consider a brief in which two pupils reach for the only stamp while a tutor holds a turn marker. A planner that gives each pupil a stamp would eliminate the very decision that the scene exists to pose. To prevent such errors, TeachSim first searches the research literature and records a relevant finding together with its limitations. It then searches for public video, watches at least one accessible clip, and records timed observations, such as when a movement begins, where an object is located, and what is occluded. A staging step carries only the supported relations into a single physically plausible opening and two or three timed action win-dows, specifying who can perceive the cue, which object each hand approaches, and which outcomes remain open. A shot planner then produces an opening image and a motion plan. A separate reader, given only the image, describes it; if the description contradicts the brief, TeachSim regenerates the opening image once. Finally, the renderer receives the staged plan and the opening image. Sources in-fluence the film only through these written observations; no model is trained on them. 
+
+Implementation details. In our study, the planners ran on GPT-6.1-terra, the clip and opening-image readers on GPT-6-luna, opening-image generation on GPT-image-2.6-flare, and rendering on Mini-Max H3. 
+
+## 3.3 Practicing at the Decision Point 
+
+The released showcase contains four fictional cases and ten films. Three cases are available in realistic, animated, and two-camera versions; the fourth, shown in Figures 1 and 3, has a shared opening followed by two authored endings. The practice room (Figure 3A) guides the candidate through four steps x1 : watching and marking the film, explaining the marks, writing a four-part SOAP note (sub-jective, objective, assessment, plan), and reading a session report. Below the film, an endings row x2 plays either continuation from the decision point (Figure 3C), and a turn strip x3 places child and adult turns, the candidate’s marks, and the playhead on a single timeline. Each mark records whose turn it falls in and later receives two separate explanations: what the candidate saw or heard, and what the candidate thinks it means (Figure 3B). Clicking a mark, a 
+
+3Ouyang and Huang A Watch, mark, and return to a moment     
+
+> the four steps two filmed endings turn strip: the mark at 0:34, playhead at 36.5 s each transcript line replays its turn practice questions
+> B
+
+Mark a moment, then explain it  
+
+> Mark: whose turn, then the film time
+
+→  
+
+> Explain: two separate accounts of mark 1
+> what I saw or heard
+> what I think it means
+> C
+
+One decision point, two filmed endings     
+
+> 1 · The Warning
+> “That’s a strike for a itude.”
+> 2 · One Step at a Time
+> “…too many words at once.”
+> 18 s 31 s
+> 12345
+> 12345
+
+Figure 3: The practice room for the case in Figure 1, paused at 36.5 s. (A) The numbered regions are described in Section 3.3; in the turn strip (3), teal marks Elena’s turns and gold marks the teacher’s. (B) A saved mark keeps what the candidate saw or heard separate from what the candidate thinks it means; the authors entered this example during a demonstration session. (C) Both authored endings continue from the end of the shared opening; each frame shows Elena later in that ending, above the teacher’s first words. 
+
+transcript line x4 , or a practice question x5 replays the correspond-ing interval. In this case, the first question replays 0:21–0:37 and asks what could have prompted the teacher to check the directions; the second asks what the teacher infers and how the candidate would respond at the decision point. A reference answer is revealed only after the candidate commits to a response. Separating observa-tion from interpretation mirrors the structure of noticing [11], and keeping the candidate’s response distinct from the film teacher’s avoids presenting her inference as the answer to reproduce. From the SOAP note, candidates can return to the moments that support it, a pattern that SOAP.AI explored for documenting behavior in video [30]. Two optional channels support subsequent reflection. First, af-ter a nine-point calibration, a webcam can estimate where on the screen the candidate is looking. A local vision–language model la-bels what the estimated gaze points fall on, and a supervisor can use the resulting trace to cue stimulated recall [17, 19]. Camera frames remain in the browser, and candidates’ text is processed only by local models. Second, in three of the four cases, a 4D switch on the film opens a moving point cloud reconstructed from a generated view with MoSca [13]; the fourth case offers only a scene simulated from speaker timing. By pausing and moving the viewpoint, a can-didate can follow every participant simultaneously—for example, to see who is facing whom when a pupil makes a request. Surfaces that the film never showed remain sparse, so this view supports claims about spatial arrangement but not about a fingertip or a gaze target. 
+
+## 4 Generation Study 
+
+We conducted a controlled generation study to measure how much of the decision evidence specified in a brief survives generation. The unit of analysis is one rated film per combination of brief and workflow. 
+
+Briefs. We prioritized classroom items according to their fre-quency, stakes, the gap between novice and expert interpretation, their scarcity during field placements, and whether the event can be filmed. 1 For each item, one agent specifies the targeted judgment and the evidence a viewer would need to make it, a writer describes the opening situation, and a critic removes any wording that gives away the expected response. The result is a generator brief and a judge-only card (Figure 2B). For the stamp item, for example, the card accepts a tutor-mediated handover, a peer yielding, or a visible signal that goes unanswered; all three require that the viewer can track the same stamp throughout. We used ten class-room items and, as an external track, ten hard prompts drawn from nine social-reasoning paradigms in SVBench [21]. 
+
+Workflows. We compared TeachSim with six alternative work-flows. All seven used the same renderer and settings: MiniMax H3 with int8 weight-only quantization, 1344 ×768 pixels, 24 frames/s, 12 steps, seed 0, and one take per assignment. Classroom films last 8 s and social films 5 s. The two prompting baselines are Plain Prompt, which renders the original brief, and Enriched Prompt, which adds shooting directions to it. Script + Frame, an earlier prototype of 
+
+> 1These criteria, together with a six-layer evaluation framework that ranges from technical quality to candidate response, are described in a companion manuscript in preparation; the present study covers the layers that can be judged from a film alone. 4TeachSim: Simulating Teachable Moments for Teacher Education with Decision-Centered Video Generation
+
+our own, renders from a reviewed script and an opening frame. The three planning baselines are VideoDirectorGPT [14] (layout planning) and MovieAgent [27] (hierarchical cast, scene, and shot planning), both adapted to H3, and MovieAgent + Literature, which adds a literature evidence card to MovieAgent. Script + Frame and the three planning baselines start from the enriched brief, whereas TeachSim starts from the original brief; the comparison therefore measures whole workflows, including differences in their inputs and planning effort. Four MovieAgent + Literature films, two per track, were not produced, leaving 136 of 140 assignments rated. 
+
+Judging. Independent sessions of an AI judge (GPT-6.2-astra) received muted frames in temporal order under neutral identifiers, with workflow identities withheld. Before scoring, the judge stated what visible evidence would support each judgment and then cited the relevant time windows. The classroom primary score sums five ratings on a 1–5 scale (turning point, scene fidelity, social causal-ity, communication cues, and visual readability) and multiplies the sum by four. The social primary score awards 20 points for each of SVBench’s five binary checks, using its published prompts and criteria but a different judge from the one used for its leaderboard. Our main measure, interaction evidence , poses two item-specific questions, each scored from 0 to 3: a score of 1 indicates that the film shows a relevant detail but leaves the actor, target, or timing ambiguous; 2 indicates that it supports one plausible reading; and 3 requires two visible observations that distinguish between com-peting readings. The sum is rescaled to 0–100. Because the judge saw muted frames, wording and tone were not assessed. 
+
+Preregistration and film selection. Before rating the comparison films, we fixed an acceptance rule in a hash-locked protocol file: TeachSim should achieve the strictly highest mean primary score on each track. After that run, and before any new film was rated, a second protocol fixed three unused classroom briefs involving two, three, and four people, respectively. We then revised the action timing of TeachSim on two development briefs, froze the imple-mentation, and tested it against MovieAgent on the three held-out briefs without retakes. We also regenerated Enriched Prompt on all ten social briefs with seed 1, retaining every film. Unless otherwise noted, we report the most recently rated film for each brief and workflow, so these revised TeachSim films and seed-1 films replace their first versions; Section 5.3 reports the original films, against which the acceptance rule was registered. All scores are taken from the results snapshot of 6 December 2026. Per-film scores and a script that recomputes every reported number accompany this preprint. 
+
+## 5 Findings 
+
+We first compare TeachSim with the two prompting baselines and then with the planning baselines. We next examine how sensitive these comparisons are to film selection, judge variability, and new briefs, and conclude with a qualitative analysis of where interaction evidence is lost. 
+
+## 5.1 TeachSim Outperforms Both Prompting Baselines 
+
+On the classroom track, TeachSim increased interaction evidence over Plain Prompt on all ten briefs, raising the mean from 41.7 to 0 1 2 3 4 5 6 
+
+> Interaction evidence, raw 0–6 (two ratings of 0–3)
+> Sand timer Block tower Paper bridge Picture tiles Shared stamp Craft tray Drawing and badges Recording board Exercise card Misplaced bag
+> Mean of ten
+> +6 +3 +3 +3 +3 +3 +2 +1 +1 +1
+> +2.6
+> gain
+> Plain prompt TeachSim V2
+
+Figure 4: Interaction evidence on the ten classroom briefs (latest films; raw 0–6 scale), paired by brief and sorted by gain. TeachSim scored higher than Plain Prompt on every brief, raising the mean from 2.5 to 5.1. 
+
+85.0 (mean paired difference +43 .3, 95% bootstrap CI [30 .0, 60 .0];exact two-sided sign test 𝑝 = .002; Figure 4). The classroom primary score also rose on every brief, from a mean of 56.8 to 74.8. Compared with Enriched Prompt, which adds shooting directions to the same brief, TeachSim achieved a higher classroom primary score on nine of ten briefs ( 𝑝 = .021) and higher interaction evidence on six, with four ties ( 𝑝 = .031). On the social track, TeachSim increased interaction evidence over Plain Prompt on seven briefs and tied on the remaining three (70.0 to 91.7; 𝑝 = .016). On no brief in either track did the interaction evidence of TeachSim fall below that of either prompting baseline. 
+
+## 5.2 TeachSim Holds Only a Narrow Lead over Planning Baselines 
+
+On the latest films, TeachSim achieved the highest mean pri-mary score on both tracks (Table 1): 74.8, compared with 72.4 for MovieAgent, on the classroom track, and 68.0, compared with 66.0 for VideoDirectorGPT, on the social track. Against the planning baselines, however, per-brief differences were small. On classroom interaction evidence, the win/tie/loss record of TeachSim was 2/5/3 against VideoDirectorGPT and 2/6/2 against MovieAgent (mean difference 0 .0, CI [− 6.7, 6.7]), and its classroom primary lead over MovieAgent averaged 2.4 points (CI [− 1.6, 6.8]), which is less than one rubric point. Adding a literature card did not improve MovieAgent: on the eight classroom briefs for which both films exist, MovieAgent + Literature obtained a mean primary score of 66.0, compared with 71.0 for MovieAgent. 
+
+## 5.3 The Lead Depends on Film Selection 
+
+The acceptance rule was registered for the original seed-0 films, and on those films it was not met: MovieAgent led the classroom track (72.4 vs. 71.6), and TeachSim tied Enriched Prompt on the social track (68.0). The ranking reported above therefore rests on 
+
+> 5Ouyang and Huang
+
+Table 1: Mean scores (0–100; higher is better) on the latest films, with one take per brief and ten briefs per track unless otherwise noted. Two TeachSim classroom films are revised takes, and the Enriched Prompt social films use seed 1 (Section 5.3). The rightmost columns count the briefs on which the interaction evidence of TeachSim was higher than, equal to, or lower than that of the workflow in each row (W/T/L). Bold indicates the highest mean in each column, including ties.                                                             
+
+> Classroom Social (SVBench) TeachSim vs. row, interaction (W/T/L) Workflow Input Primary Interaction Primary Interaction Classroom Social Plain Prompt brief 56.8 41.7 48.0 70.0 10/0/0 7/3/0 Enriched Prompt brief + directions 62.8 60.0 56.0 66.7 6/4/0 5/5/0 Script + Frame enriched brief 70.4 75.0 58.0 91.7 4/5/1 3/4/3 VideoDirectorGPT enriched brief 69.6 86.7 66.0 90.0 2/5/3 3/5/2 MovieAgent enriched brief 72.4 85.0 62.0 83.3 2/6/2 5/4/1 MovieAgent + Literature ( 𝑛 =8) enriched brief 66.0 79.2 62.5 89.6 4/2/2 1/7/0 TeachSim (ours) brief 74.8 85.0 68.0 91.7 ––
+
+two revised TeachSim takes (picture tiles, 76 to 84; shared stamp, 64 to 88) and on the second seed of Enriched Prompt, which lowered its social mean to 56.0. On the eight social briefs for which all seven films exist, four workflows, including TeachSim, tied at 62.5. The AI judge also introduced variability: rescoring 20 of the same film files in a second session changed 12 totals, by one rubric point (4 of 100) on seven classroom films and by one check (20 points) on five social films. Differences of this magnitude between single takes should therefore not be interpreted as rankings. 
+
+## 5.4 MovieAgent Leads on the Held-Out Briefs 
+
+On each of the three held-out briefs, the primary score of MovieAgent exceeded that of the frozen TeachSim (96 vs. 76, 68 vs. 60, and 72 vs. 60; means of 78.7 and 65.3, respectively). Its interaction evidence was equal on one brief and higher on the other two (means of 94.4 and 83.3). The gains that the revision produced on the two development briefs therefore did not transfer to new briefs. 
+
+## 5.5 Where Interaction Evidence Is Lost 
+
+Reading the AI judge’s time-stamped observations alongside the films revealed two ways in which a visible cue lost its instructional value (Figure 5). 
+
+Missing onset. In the held-out picture-book brief, a tutor taps a picture, and the pupil begins to point and then withdraws. Both films received full interaction credit, yet TeachSim scored 20 points lower on the primary rubric. Its tutor is already pointing at 0.0 s, so a candidate can identify the target but cannot replay the moment at which the cue became available; the tutor in the MovieAgent film begins to point at approximately 1.1 s. The original TeachSim stamp take failed in the same way: both pupils’ hands rested beside the stamp from the first frame, and the AI judge could not distinguish a reach from a resting hand. The revised take, which begins the reach at approximately 1.2 s and the tutor’s signal at approximately 3.9 s, rose from 64 to 88. The visible interval between the reach and the signal allows a candidate to ask whether either pupil had an opportunity to respond. 
+
+Missing consequence. In the social puddle brief, a child cannot reach a toy floating in the water. In the TeachSim film, the child looks up while the adult remains on the bank: the request and its target are clear, but the adult’s response provides little evidence of help (primary 60). By contrast, the VideoDirectorGPT film shows the adult wading in to retrieve the toy (100). 
+
+## 6 Discussion 
+
+In this work, we introduced TeachSim, a system that preserves a single teaching decision across review, generation, and practice. Our study shows that staging actions before rendering yields films with substantially more interaction evidence than prompting a video model directly, but that it does not reliably outperform existing planning baselines. Our failure analysis further shows that a cue can be visible yet unusable for teaching when the film omits its onset or its consequence. We now discuss what these findings imply for authoring and evaluating generated training media. 
+
+## 6.1 Bracketing the Cue as a Release Criterion 
+
+A storyboard can list both the pointing gesture and the reach, but only the rendered take reveals whether a viewer sees the instant before the cue and the response that follows it. We therefore pro-pose that authors bracket every cue on which a release question depends: the shot should open before the cue’s onset and hold until the response, and the author should confirm that the release ques-tion can be answered from the linked replay interval alone. The appropriate repair depends on what the interval lacks. If a hand is hidden behind the adult, the second camera of a two-camera release may reveal it; the point cloud cannot, because it is reconstructed from what a single camera captured. If the adult never acts, no viewpoint can supply the missing action, and the author needs ei-ther a new take or a question that the film does support. TeachSim already checks the opening image against the brief; extending this check to confirm that the cue has not yet begun in the opening image and that the response appears before the final frame would turn the bracket into an automated release gate. The MovieAgent + Literature result is consistent with this view: adding evidence text to a planner’s prompt did not raise its scores, whereas the stamp take improved once the order of actions was staged explicitly.  
+
+> 6TeachSim: Simulating Teachable Moments for Teacher Education with Decision-Centered Video Generation A
+
+Shared stamp: original and revised V2 takes    
+
+> 0.0 s 1.5 s 4.85 s
+> Original
+> primary 64 Q1: 2 of 3
+> Revised
+> primary 88 Q1: 3 of 3
+> B
+
+Toy in a puddle, 4.5 s      
+
+> hands at rest no reach still at rest
+> both hands reach, 1.2–1.8 s token li ed, 3.9–4.6 s
+> adult stays on the bank TeachSim V2 · primary 60
+> adult wades in for the toy VideoDirectorGPT · primary 100
+
+Figure 5: Matched frames from scored films; primary denotes the whole-film primary score. (A) The original and revised TeachSim takes of the shared-stamp brief at identical film times. In the original, both hands rest beside the stamp from the first frame and never move, so the AI judge could not distinguish a reach from a resting hand (Q1 in Figure 2B: 2 of 3). In the revision, both pupils slide their hands toward the stamp at approximately 1.2–1.8 s, before the tutor lifts the red token at approximately 3.9–4.6 s (3 of 3). (B) At 4.5 s in the social puddle brief, the adult remains on the bank in TeachSim but wades in to retrieve the toy in VideoDirectorGPT. The stills are illustrative; the AI judge scored the full frame sequence. 
+
+## 6.2 Reporting Generation Comparisons as Distributions 
+
+A single reseed or two revised takes were enough to change the apparent leader in our comparison. HCI studies that compare gen-eration workflows for training purposes should therefore report the film-selection rule, the number of seeds per brief, and the judge’s stability alongside mean scores. They should also prioritize paired per-brief outcomes and held-out briefs fixed before rating. These practices turn a ranking into a claim that others can verify, and they make a negative held-out result as informative as a positive one. 
+
+## 6.3 Limitations and Future Work 
+
+Scope of the generation study. Our study used a single renderer, short films, one take per assignment except where noted, and ten briefs per track. Social-track interaction means lay near the ceiling for five of the seven workflows (83–92), which limits that track’s ability to discriminate between workflows. Moreover, because the workflows differ in their inputs and planning effort, the observed gains cannot be attributed to any single component. 
+
+Validity of the AI judge. A single AI judge scored muted frames, so audio cues were not evaluated, and its ratings have not yet been validated against those of independent human raters. 
+
+Learning outcomes. We have not yet collected data from candi-dates and therefore cannot say whether bracketed films improve noticing. A future study could assign candidates either to decision-and-replay practice or to observation alone with the same films. Blinded experts would then assess, on a new case and without coaching, whether each candidate locates the cue, identifies who could perceive it, and justifies a next action. 
+
+Privacy and reconstruction. The private-review handoff has been exercised on only three prototype exports, each approved by a project researcher and with its protected-fact fields left empty. Its protection against the re-identification of a distinctive episode, as well as the accuracy of the 4D reconstructions, remains to be evaluated. 
+
+## 6.4 Ethical Considerations 
+
+No human participants took part in this study; all ratings were produced by an AI judge scoring fictional films. Every child depicted is generated. The benchmark films originate from fictional briefs or public prompts, and the showcase cases are recorded in TeachSim as new fictional scenarios with no linked source episode. In the practice room, each film is labeled as AI-generated, and a person approves every film before candidates see it. Candidates’ camera frames remain in the browser, and their notes are processed by local models. Generated children may nonetheless carry stereotyped portrayals, which this study did not assess. 
+
+## 7 Conclusion 
+
+Teacher candidates learn to respond to children by studying the moments in which a cue appears and an adult must decide what to do, yet the recordings that capture these moments are rarely shareable. In this paper, we introduced TeachSim, a system that treats the teaching decision as the unit that review, generation, and practice must all preserve. Staging a video model’s output around that decision made interactions more legible to an AI judge than either prompting baseline and gave TeachSim the highest mean pri-mary score on both tracks. For anyone preparing a generated case, the resulting guidance is concrete: pause where the candidate must decide, and confirm that the film shows what came immediately before and what came immediately after. 
+
+## References   
+
+> [1] Injun Baek, Yearim Kim, and Nojun Kwak. 2026. PedaCo-Gen: Scaffolding Peda-gogical Agency in Human-AI Collaborative Video Authoring. In Extended Ab-stracts of the 2026 CHI Conference on Human Factors in Computing Systems (CHI EA ’26) . ACM, New York, NY, USA, 1–11. doi:10.1145/3772363.3798741 7
+
+Ouyang and Huang 
+
+[2] Daniel Chazan and Patricio Herbst. 2012. Animations of Classroom Interaction: Expanding the Boundaries of Video Records of Practice. Teachers College Record 
+
+114, 3 (2012), 1–34. doi:10.1177/016146811211400302 [3] Meziah Ruby Cristobal, Hyeonjeong Byeon, Tze-Yu Chen, Ruoxi Shang, Donghoon Shin, Ruican Zhong, Tony Zhou, and Gary Hsieh. 2026. Paper-Tok: Exploring the Use of Generative AI for Creating Short-form Videos for Research Communication. In Proceedings of the 2026 CHI Conference on Hu-man Factors in Computing Systems (CHI ’26) . ACM, New York, NY, USA, 1–20. doi:10.1145/3772318.3790553 [4] Lisa A. Dieker, Jacqueline A. Rodriguez, Benjamin Lignugaris/Kraft, Michael C. Hynes, and Charles E. Hughes. 2014. The Potential of Simulated Environments in Teacher Education: Current and Future Possibilities. Teacher Education and Special Education 37, 1 (2014), 21–33. doi:10.1177/0888406413512683 [5] Camilla Finsterbach Kaup, Jesper Dam Larsen, Rikke Sandberg Kjær, and Susanne Dau. 2025. Artificial Intelligence-Generated Vignettes as Triggers for Collab-orative Reflection: Exploring Methodological Potentials in Higher Education. 
+
+Academic Quarter 31 (2025), 92–111. doi:10.54337/academicquarter.i31.11273 [6] Charles Goodwin. 1994. Professional Vision. American Anthropologist 96, 3 (1994), 606–633. doi:10.1525/aa.1994.96.3.02a00100 [7] Pam Grossman, Christa Compton, Danielle Igra, Matthew Ronfeldt, Emily Sha-han, and Peter W. Williamson. 2009. Teaching Practice: A Cross-Professional Perspective. Teachers College Record 111, 9 (2009), 2055–2100. doi:10.1177/ 016146810911100905 [8] Stanley J. Hamstra, Ryan Brydges, Rose Hatala, Benjamin Zendejas, and David A. Cook. 2014. Reconsidering Fidelity in Simulation-Based Training. Academic Medicine 89, 3 (2014), 387–392. doi:10.1097/ACM.0000000000000130 [9] Abby Hemmerich and Jerry Hoepner. 2022. Using Video Simulations for Assess-ing Clinical Skills in Speech-Language Pathology Students. Journal of Teaching and Learning with Technology 11, 1 (2022), 57–61. doi:10.14434/jotlt.v11i1.34352 [10] Ziqi Huang, Yinan He, Jiashuo Yu, Fan Zhang, Chenyang Si, Yuming Jiang, Yuanhan Zhang, Tianxing Wu, Qingyang Jin, Nattapol Chanpaisit, Yaohui Wang, Xinyuan Chen, Limin Wang, Dahua Lin, Yu Qiao, and Ziwei Liu. 2024. VBench: Comprehensive Benchmark Suite for Video Generative Models. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR ’24) .IEEE, Piscataway, NJ, USA, 21807–21818. doi:10.1109/cvpr52733.2024.02060 [11] Victoria R. Jacobs, Lisa L. C. Lamb, and Randolph A. Philipp. 2010. Professional Noticing of Children’s Mathematical Thinking. Journal for Research in Mathe-matics Education 41, 2 (2010), 169–202. doi:10.5951/jresematheduc.41.2.0169 [12] Jiaqi Jiang, Kexin Huang, Huan Zeng, Duo Gong, Roberto Martinez-Maldonado, and Pengcheng An. 2026. Novobo: Supporting Teachers’ Peer Learning of In-structional Gestures by Teaching a Mentee AI-Agent Together. In Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems (CHI ’26) . ACM, New York, NY, USA, 1–22. doi:10.1145/3772318.3791469 [13] Jiahui Lei, Yijia Weng, Adam W. Harley, Leonidas Guibas, and Kostas Daniilidis. 2025. MoSca: Dynamic Gaussian Fusion from Casual Videos via 4D Motion Scaffolds. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR ’25) . IEEE, Piscataway, NJ, USA, 6165–6177. https://openaccess.thecvf.com/content/CVPR2025/html/Lei_MoSca_Dynamic_ Gaussian_Fusion_from_Casual_Videos_via_4D_Motion_CVPR_2025_paper. html [14] Han Lin, Abhay Zala, Jaemin Cho, and Mohit Bansal. 2024. VideoDirectorGPT: Consistent Multi-Scene Video Generation via LLM-Guided Planning. In Proceed-ings of the First Conference on Language Modeling (COLM ’24) . OpenReview.net. https://arxiv.org/abs/2309.15091 [15] Yaofang Liu, Xiaodong Cun, Xuebo Liu, Xintao Wang, Yong Zhang, Haoxin Chen, Yang Liu, Tieyong Zeng, Raymond Chan, and Ying Shan. 2024. EvalCrafter: Benchmarking and Evaluating Large Video Generation Models. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR ’24) .IEEE, Piscataway, NJ, USA, 22139–22149. doi:10.1109/cvpr52733.2024.02090 [16] Ryan Louie, Ananjan Nandi, William Fang, Cheng Chang, Emma Brunskill, and Diyi Yang. 2024. Roleplay-doh: Enabling Domain-Experts to Create LLM-simulated Patients via Eliciting and Adhering to Principles. In Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing . Association for Computational Linguistics, Miami, FL, USA, 10570–10603. doi:10.18653/v1/ 2024.emnlp-main.591 [17] John Lyle. 2003. Stimulated Recall: A Report on Its Use in Naturalistic Re-search. British Educational Research Journal 29, 6 (2003), 861–878. doi:10.1080/ 0141192032000137349 [18] Julia M. Markel, Steven G. Opferman, James A. Landay, and Chris Piech. 2023. GPTeach: Interactive TA Training with GPT-based Students. In Proceedings of the Tenth ACM Conference on Learning @ Scale (L@S ’23) . ACM, New York, NY, USA, 226–236. doi:10.1145/3573051.3593393 [19] Nora A. McIntyre, Beth Draycott, and Charlotte E. Wolff. 2022. Keeping Track of Expert Teachers: Comparing the Affordances of Think-Aloud Elicited by Two Different Video Perspectives. Learning and Instruction 80 (2022), 101563. doi:10.1016/j.learninstruc.2021.101563 [20] Sarah A. Nagro, Laurie U. deBettencourt, Michael S. Rosenberg, Deborah T. Carran, and Margaret P. Weiss. 2017. The Effects of Guided Video Analysis on Teacher Candidates’ Reflective Ability and Instructional Skills. Teacher Education and Special Education 40, 1 (2017), 7–25. doi:10.1177/0888406416680469 [21] Wenshuo Peng, Gongxuan Wang, Tianmeng Yang, Chuanhao Li, Xi-aojie Xu, Hui He, and Kaipeng Zhang. 2026. SVBench: Evaluation of Video Generation Models on Social Reasoning. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recogni-tion (CVPR ’26) . IEEE, Piscataway, NJ, USA, 32872–32881. https: //openaccess.thecvf.com/content/CVPR2026/html/Peng_SVBench_Evaluation_ of_Video_Generation_Models_on_Social_Reasoning_CVPR_2026_paper.html [22] Tina Seidel, Geraldine Blomberg, and Alexander Renkl. 2013. Instructional Strategies for Using Video in Teacher Education. Teaching and Teacher Education 
+
+34 (2013), 56–65. doi:10.1016/j.tate.2013.03.004 [23] Tina Seidel and Kathleen Stürmer. 2014. Modeling and Measuring the Structure of Professional Vision in Preservice Teachers. American Educational Research Journal 51, 4 (2014), 739–771. doi:10.3102/0002831214531321 [24] Elizabeth A. van Es and Miriam Gamoran Sherin. 2008. Mathematics Teachers’ “Learning to Notice” in the Context of a Video Club. Teaching and Teacher Education 24, 2 (2008), 244–276. doi:10.1016/j.tate.2006.11.005 [25] Nicola Walshe and Paul Driver. 2019. Developing Reflective Trainee Teacher Practice with 360-Degree Video. Teaching and Teacher Education 78 (2019), 97–105. doi:10.1016/j.tate.2018.11.009 [26] Charlotte E. Wolff, Halszka Jarodzka, Niek van den Bogert, and Henny P. A. Boshuizen. 2016. Teacher Vision: Expert and Novice Teachers’ Perception of Problematic Classroom Management Scenes. Instructional Science 44, 3 (2016), 243–265. doi:10.1007/s11251-016-9367-z [27] Weijia Wu, Zeyu Zhu, and Mike Zheng Shou. 2025. Automated Movie Generation via Multi-Agent CoT Planning. arXiv:2503.07314 doi:10.48550/arXiv.2503.07314 [28] Julia Yurkovic-Harding, Grace Lisandrelli, Rebecca C. Shaffer, Kelli C. Dominick, Ernest V. Pedapati, Craig A. Erickson, Chen Yu, and Daniel P. Kennedy. 2022. Children with ASD Establish Joint Attention during Free-Flowing Toy Play without Face Looks. Current Biology 32, 12 (2022), 2739–2746.e4. doi:10.1016/j. cub.2022.04.044 [29] Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi Lin, Zhuohan Li, Dacheng Li, Eric P. Xing, Hao Zhang, Joseph E. Gonzalez, and Ion Stoica. 2023. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. In Advances in Neural Information Processing Systems: Datasets and Benchmarks Track (NeurIPS ’23) . Curran Associates, Inc., Red Hook, NY, USA. https://arxiv.org/abs/2306.05685 [30] Qingxiao Zheng, Parisa Rabbani, Yu-Rou Lin, Daan Mansour, and Yun Huang. 2024. SOAP.AI: A Collaborative Tool for Documenting Human Behavior in Videos through Multimodal Generative AI. In Companion Publication of the 2024 Conference on Computer-Supported Cooperative Work and Social Computing (CSCW Companion ’24) . ACM, New York, NY, USA, 87–90. doi:10.1145/3678884. 3681819 8

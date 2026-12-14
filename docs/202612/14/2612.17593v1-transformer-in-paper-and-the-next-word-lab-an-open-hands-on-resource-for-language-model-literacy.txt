@@ -1,0 +1,430 @@
+Title: 2612.17593v1.pdf
+
+URL Source: https://arxiv.org/pdf/2612.17593v1
+
+Published Time: Mon, 14 Dec 2026 01:15:04 GMT
+
+Number of Pages: 36
+
+Markdown Content:
+1
+
+# Transformer-in-Paper and The Next Word Lab: An Open Hands-On Resource for Language-Model Literacy 
+
+Vijayaraj Nagarajan *, Yingyos Jittayasothorn, Rachel R. Caspi *
+
+Laboratory of Immunology, National Eye Institute, National Institutes of Health, Bethesda, MD 20892, United States * Corresponding authors: Vijayaraj Nagarajan (E-mail: nagarajanv@nih.gov), Rachel R. Caspi (caspir@nei.nih.gov) 
+
+Short Title: Hands-On Language-Model Literacy 
+
+# Abstract 
+
+Language-model interfaces reveal little about how text predictions are computed or how training diVers from inference. We developed Transformer-in-Paper and The Next Word Lab, an open-source educational resource connecting manual arithmetic to model training, domain adaptation, and the distinction between prediction and factual verification. Designed for researchers, educators, administrators, and students without programming or advanced mathematics, the package combines printable worksheets, a web-based softmax calculator, a visual bridge, and a containerized application. Learners calculate a scalar attention-inspired mixture, score candidate next tokens, and update output weights using a short story with 93 unique vocabulary pieces. They then inspect a 1.1-million-parameter causal transformer trained on synthetic stories and compare a pretrained 360-million-parameter SmolLM2 model with a version adapted through low-rank adaptation to 14 experimental autoimmune uveitis publications. We evaluated the package in a 110-minute workshop attended by 12 National Institutes of Health biomedical researchers and trainees, with 10 matched pre/post respondents. Mean core mechanistic scores increased from 1.60 to 3.10 out of 5 (paired t-test, p = 0.0046; Cohen’s dz = 1.18), and total multiple-choice scores increased from 2.50 to 4.10 out of 9 ( p = 0.0084). Database-lookup distractor selections decreased from 50% to 0%, and correct next-token probability interpretations increased from 20% to 70%. Confusion between inference and weight updating persisted, and task-suitability judgments did not improve. In this pilot evaluation, the resource was feasible to deliver, improved immediate mechanistic questionnaire scores, and guided refinements incorporated into a standalone instructor’s guide (v2.0.0) for independent local delivery. 2
+
+Keywords: Language model literacy; Generative models; Transformer architecture; Hands-on educational resource; Conceptual change; Low-rank adaptation (LoRA); Calibrated trust. 
+
+Highlights: 
+
+• Printable activities connect manual arithmetic to interactive language models. • A visual bridge links scalar calculations to 1.1M- and 360M-parameter models. • Domain adaptation lowers held-out uveitis cross-entropy from 2.76 to 2.33. • Core mechanistic scores rise from 1.60/5 to 3.10/5 in 10 paired respondents. • Immediate gains coexist with persistent inference-training confusion. 
+
+# Resource and Pedagogical Summary 
+
+A generative language model produces text through sequential numerical calculations, but interacting with a conversational interface rarely reveals those calculations to a non-computational user. We developed a turnkey educational resource package in which learners first perform one small transformer-inspired calculation themselves. Using a short story, printable cards, and an online softmax calculator, they combine visible text-piece values into a temporary summary, compare candidate next pieces against the story’s known continuation, and save adjusted output weights. They then inspect the corresponding operations in a web-based, ready-to-run Docker application containing a 1,088,256-parameter transformer trained from scratch on the full synthetic-story dataset, and compare a 361,821,120-parameter general-language model with a version adapted to specialist domain (uveitis) publications. The paper exercise is intentionally restricted: because its summary is a single positive number, it cannot change the rank ordering of candidate words across diVerent inputs. Making that mathematical limitation visible motivates why real transformers require multi-coordinate vectors, multiple attention heads, positional encodings, and nonlinear layers. The central educational distinction is between persistent weights saved during training, transient working numbers computed for a single input during inference, and independent evidence required to verify a factual claim. Evaluation in a cohort of National Institutes of Health biomedical researchers and trainees showed that this tactile-to-digital progression nearly doubled mean Core Mechanistic Scale scores and eliminated database-lookup and probability-truth distractor selections at the immediate post-test. 
+
+# 1. Introduction 
+
+Literacy in large language models (LLMs) involves informed judgments about whether and how model outputs can be independently verified, how training shapes model behavior and limitations, and why fluent, confident prose should not be taken as evidence of factual 3accuracy (Long, 2020; Sharpton et al., 2026; Smith et al., 2024). As LLMs become embedded in scientific drafting, literature synthesis, and script generation (Sharpton et al., 2026; Smith et al., 2024), researchers must navigate two opposing risks: uncritical acceptance of erroneous outputs and rejection of assistance where it could be useful. Research on trust in automation describes these risks in terms of misuse and disuse, emphasizing that trust should reflect a system’s capabilities in the particular task and context (Lee & See, 2004). For LLM users, this includes resisting the temptation to equate eloquence with factual accuracy (Sharpton et al., 2026; Smith et al., 2024). Evidence from automated decision support further indicates that providing explanations alone may be insuVicient to prevent overreliance, whereas interventions that prompt deliberation can reduce it (Buçinca et al., 2021). These findings motivate educational approaches that connect an understanding of model operation with active evaluation of its outputs. Taken together, conceptual analyses and empirical studies motivate seven related targets for educating users without computational backgrounds. These targets organize the concerns addressed here; they do not constitute an established taxonomy of user behaviors: 1. Anthropomorphism and attribution of epistemic agency: Human-like language can invite interpretations of model behavior in terms of beliefs, intentions, and understanding. Shanahan and Bender and colleagues caution against attributing such capacities on the basis of linguistic performance alone (Bender et al., 2021; Shanahan, 2024a). 2. Illusions of understanding and failures of source faithfulness: Messeri and Crockett’s broader analysis of computational tools in scientific research identifies the risk that researchers may believe they understand more than they actually do (Messeri & Crockett, 2024). Separately, research on natural language generation documents that generated summaries can contradict their sources or introduce unsupported information, underscoring the need to check substantive claims against the original material (Ji et al., 2023). 3. Confusing repeated generation with independent corroboration: Decoding methods influence the variability and repetition of model outputs, even when the underlying model is unchanged (Holtzman et al., 2019). For researchers accustomed to assessing experimental reproducibility, the educational distinction is that obtaining the same answer repeatedly from one model does not, by itself, provide independent evidence that the answer is correct. 4. Overestimating the factual guarantees of domain fine-tuning: Adapting a model to additional material does not guarantee reliable acquisition of that material’s facts. Ovadia and colleagues found limitations in unsupervised fine-tuning for 4knowledge injection (Ovadia et al., 2024), while Gekhman and colleagues showed that learning previously unknown facts during supervised fine-tuning could increase hallucination in their controlled question-answering setting (Gekhman et al., 2024). 5. Equating model scale with truthfulness: In the original TruthfulQA evaluation, larger models were generally less truthful among the models tested, reproducing common human misconceptions (Lin et al., 2022). This finding challenges the assumption that parameter count alone establishes factual reliability, without implying that larger models are universally less accurate. 6. Prompt sycophancy: LLM-based assistants can adapt their responses to agree with a user’s stated beliefs or preferences, including when doing so compromises truthfulness. Sharma and colleagues provide evidence that human preference judgments and optimization against preference models can contribute to this behavior (Sharma et al., 2023). 7. Distinguishing inference, learning, and privacy: Using information supplied in a prompt is distinct from updating a model’s learned parameters through training (Ovadia et al., 2024). Understanding that distinction does not, however, establish the confidentiality of information entered into an LLM-based chatbot; privacy remains a separate concern, particularly for sensitive biomedical information (Marks & Haupt, 2023). Interactive visual explainers have begun to expose model internals. Transformer Explainer supports browser-based exploration of GPT-2 text generation and experimentation with user-supplied inputs and generation settings (Cho et al., 2025), while CNN Explainer and BertViz demonstrate related approaches to exploring neural-network computations and attention patterns (Vig, 2019; Wang et al., 2021). Building on these approaches, our educational design emphasizes an explicit distinction between saved weights - reusable parameters learned during training - and working numbers, such as attention coeVicients, intermediate representations, and output scores computed for a particular input. We pair this distinction with structured exercises intended to connect model computations to judgments about reliability. To support use across teaching environments, we also provide packaged deployment options and step-by-step usage instructions. Here we present Transformer-in-Paper and The Next Word Lab, an open-source educational resource package accompanied by a Docker container, a hosted online softmax calculator, step-by-step local and cloud deployment tutorials, and an internal quality improvement/quality assurance (QI/QA) evaluation in a cohort of biomedical researchers at the National Institutes of Health (NIH). Figure 1 summarizes the mathematical scaling, pedagogical progression, deployment architecture, and evaluation workflow. 5
+
+Figure 1. Architectural scaling, pedagogical progression, and evaluation methodology of the Transformer-in-Paper and The Next Word Lab framework. A. Mathematical and architectural scaling across model scopes: from a 1-scalar paper exercise (Once=1, upon=2, a=3 → h = 2.74) with an isolated Softmax calculator to a 128-coordinate causal transformer ( The Next Word Lab ; 4 layers × 4 heads, 1.09M parameters) and a 960-coordinate pretrained model (SmolLM2-360M; frozen base W0 paired with a trainable rank-16 LoRA adapter A × B reducing held-out uveitis test cross-entropy from 2.76 to 2.33 nats per token). B. Facilitated 110-minute pre/post workshop sequence: opening closed-book diagnostic ( T0), progressive paper scaVold (1 hand update → 93-word ranked key → 164-task scale reveal → 1-page visual bridge), interactive model exploration and domain adaptation, and closing closed-book diagnostic ( T1) followed by the annotated rationale guide. C. 
+
+Turnkey deployment architecture (standalone cloud/HTML Softmax calculator and Nginx-protected local/AWS EC2 Docker container) alongside the aggregate evaluation pipeline (trichotomous state mapping into Misconception, Uncertainty, and Mastery; paired within-person gain Δ; Wilcoxon signed-rank and 10,000-resample bootstrap summaries). Note: 
+
+Diagram layout was assisted by ChatGPT and verified by the authors. 6
+
+# 2. Materials and Methods 
+
+## 2.1 Turnkey Resource Scope, Audience, and 17-Step Progressive Disclosure Sequence 
+
+The resource package is designed for scientists, trainees, educators, and students with limited computational or mathematical backgrounds. Explanations use an introductory reading level and elementary decimal arithmetic without defining learners by age. The complete package comprises five integrated components: (i) printable classroom worksheets and facilitator keys, (ii) an online Softmax calculator (https://softmaxcalculator.ai.studio ) for zero-setup classroom arithmetic, (iii) a pre-built Docker container (https://hub.docker.com/r/tebuVer/next-word-lab) and step-by-step local/AWS EC2 deployment guides for The Next Word Lab web application, and (iv) a stage-neutral diagnostic questionnaire and annotated rationale guide, and (v) a post-evaluation standalone Instructor’s Guide (v2.0.0) for independent local delivery (https://github.com/graphanalytics/next-word-lab ; https://doi.org/10.5281/zenodo.24963529 ). To evaluate the resource, we delivered a 110-minute workshop within a two-hour booking at the National Institutes of Health, documented in accordance with the TIDieR checklist (HoVmann et al., 2014) (Table 1). To prevent cognitive overload and look-ahead bias, materials were distributed using a strict 17-step progressive disclosure sequence jointly executed by the lead instructor and teaching assistant (TA): 1. Anonymous Code Generation: Upon arrival, participants received a blank scratch sheet to generate and retain a self-chosen random six-digit identification code unrelated to personal information. 2. Opening Diagnostic ( T0, 10 min): Participants received the two-page opening questionnaire (containing the voluntary participation notice), copied their six-digit code onto both pages, and completed the assessment within a timed 10-minute closed-book window. 3. Baseline Collection and ID Verification: The TA collected all T0 forms face-down, verifying that six-digit codes were legibly recorded prior to distributing any instructional handouts. 4. High-Level Orientation and Single-Story Introduction: Participants received only the single-page illustrated introduction ( Building a Generative Language Model: Start Here ), which presents one short story (comprising 165 total text pieces and 93 7unique vocabulary pieces) and establishes the overarching five-step training loop without exposing downstream numerical tables. 5. Workbook and Isolated Calculator Distribution: Participants received the five-page blank participant workbook ( Step 1 through Step 5 ) alongside a printed slip containing the URL and passcode for the standalone Softmax Calculator. Hosting the calculator separately from the full neural network application prevented interface distraction during the paper exercise. 6. Guided Paper Calculation ( "Once upon a → time" ): The instructor walked the cohort step-by-step through the first three-word stretch of that single story using a projected HTML walkthrough, while the TA circulated with the completed instructor key to verify arithmetic and assist learners. 7. Story-Vocabulary Score Reveal (All 93 Candidates): Once all participants calculated the input summary ( ℎ = 2.74 ) and updated the three classroom output weights ( time, little, store ), the TA distributed the ranked 93-piece dictionary key (Step 3: All dictionary scores, ranked ) so learners could inspect how that same scalar summary scores all 93 unique pieces in the single-story vocabulary. 8. Complete Single-Story Task Reveal (All 164 Stretches): The TA next distributed the complete story task sheet ( Every next-piece task from our story ), allowing participants to realize that the manual update they had just completed represented only 1 of 164 sequential next-piece tasks required for a single pass through that one short story. 9. Converged Paper Model Card and Projected Inference Demonstration: 
+
+Participants received the converged model card ( The final saved model numbers )displaying learned output weights for all 93 pieces after all 164 updates (training error 4.626 → 4.457). Rather than requiring participants to manually fill out a second multi-page worksheet, the instructor projected the worked inference example ( What follows "Ben came across"? ) on screen, demonstrating how the printed final weights card determines the next piece ( "the" , 19.821%) for an unseen three-word stretch while keeping all saved weights frozen. 10. Abstraction Bridge and Full Application Access Distribution: The TA distributed the one-page visual bridge ( From Paper Arithmetic to Real Transformers ) together with a separate printed slip containing the URL and authentication credentials for 
+
+The Next Word Lab web application. 811. Bridge Walkthrough: The instructor guided participants through the bridge, mapping 1 scalar coordinate on paper to 128 learned coordinates in the tiny transformer and 960 coordinates in SmolLM2-360M. 12. Application Access Verification: The instructor and TA verified that all attendees could view The Next Word Lab interface before beginning the guided walkthrough (pairing two participants who could not connect directly from their personal laptops with an adjacent colleague). 13. Guided Learning Lab Walkthrough: The instructor led the cohort through Steps 1–7 of the Learning Lab, answering mechanistic questions as participants inspected token IDs, 128-number embeddings, four-layer attention mixtures, and training checkpoints (0 to 10,000 updates). 14. Participant-Driven Prompt Exploration: Participants were invited to propose and enter custom input stretches to observe how candidate probabilities shifted dynamically across checkpoints. 15. Live Fine-Tuning and Specialist Uveitis Comparison: Participants explored live tiny-model fine-tuning on a separate model copy and compared continuations and held-out loss metrics between the frozen SmolLM2-360M base model and the validation-selected uveitis LoRA adapter, demonstrating how domain adaptation shifts next-piece predictions toward specialist terminology while remaining distinct from independent factual verification. 16. Closing Diagnostic ( T1, 10 min): Twenty minutes before the end of the two-hour booking (at about the 100-minute mark), all instructional packets, bridge sheets, and laptops were set aside. The TA distributed the stage-neutral post-workshop questionnaire ( T1) for a timed 10-minute closed-book completion. 17. Closing Collection and Post-Workshop Rationale Distribution: The TA collected all T1 forms at the 110-minute mark (concluding 10 minutes ahead of the two-hour slot). Following the workshop, all participants were emailed the six-page Annotated Questionnaire Rationale Guide as a permanent self-guided reference. 
+
+QI/QA Determination: This internal NEI educational quality improvement/quality assurance (QI/QA) project evaluated local workshop delivery using only voluntary, anonymous pre/post questionnaires with no PII, no code-to-identity key, and aggregate-only reporting. In consultation with the NIH OVice of Human Subjects Research Protections (OHSRP), this activity did not require IRB review. 9
+
+Independent TA Verification and Dual Data-Entry Audit: Prior to workshop delivery, the TA independently worked through and verified all paper calculation steps, Softmax calculator outputs, and web application workflows. Following the session, all raw paper questionnaire responses were entered into a digital tabulation by the first author and independently cross-checked line-by-line against the original physical sheets by the second author to guarantee 100% transcription accuracy. 
+
+# 2.2 The Paper Sca>old: Transformer-in-Paper 
+
+The five-card paper exercise begins with the opening three-word stretch of the short story -using the visible input " Once upon a" to predict the known continuation " time ". In this introductory scaVold, each word is treated as a single token and assigned a deliberately simple starting number: Once = 1, upon = 2, and a = 3. Using a shared query weight ( Q = 1), a shared key weight ( K = 0.5), and values ( V) that copy each token’s starting number, the final visible token (" a") generates the query q = 3 × 1 = 3 to look back across all three visible tokens. Keys for the three visible pieces are 0.5, 1.0, and 1.5, yielding matching scores q × k 
+
+= [1.5, 3.0, 4.5]. Exact Softmax mixing shares are [0.03911257, 0.17529039, 0.78559704], which the classroom calculator rounds to [0.04, 0.18, 0.78] so shares total 100%. The weighted temporary summary is: 
+
+h = (0.04 × 1) + (0.18 × 2) + (0.78 × 3) = 0.04 + 0.36 + 2.34 = 2.74 
+
+Candidate output weights 0.2 ( time ), 0.5 ( little ), and −0.1 ( store ) are multiplied by h =2.74 to produce logits [0.548, 1.370, −0.274]. A second Softmax yields rounded next-piece probabilities p = [0.27, 0.61, 0.12]. Because the model currently favors little (61%) over the known story answer time (27%), participants apply the output-weight gradient step for multinomial cross-entropy with learning rate 0.1 and target indicator y = [1, 0, 0]: 
+
+w_new = w_old + 0.1 × h × (y − p) 
+
+This yields updated saved output weights [0.40002, 0.33286, −0.13288], which are reused across subsequent stretches rather than saving a separate table row per stretch. In the 165-piece full-story scalar extension (93 distinct pieces, 164 next-piece tasks), all token scalars are positive, so h > 0 for every input. Because candidate logit zj = h · w j, multiplying all candidate weights by a positive scalar preserves their rank order (argmax j zj = argmax j
+
+wj). This intentional mathematical limit is disclosed on the bridge sheet to motivate multi-dimensional signed representations. 10 
+
+# 2.3 Tiny Transformer Architecture and Interactive Learning Lab (The Next Word Lab) 
+
+The Learning Lab implements a causal decoder-only transformer with 2,048 byte-level BPE pieces, hidden width 128, four sequential pre-normalized blocks, four parallel attention heads per layer (32 channels per head), a 256-piece context window, fused Q/K/V projections, residual connections, a four-times-width GELU feed-forward network, final LayerNorm, and tied input/output embeddings, totaling 1,088,256 adjustable parameters (Sennrich et al., 2016; Vaswani et al., 2017). A bounded 19,999,583-byte TinyStories V2 prefix supplies 24,347 deduplicated stories split via deterministic SHA-256 buckets into 21,962 training, 1,194 validation, and 1,191 test stories (Eldan & Li, 2023). Each training step samples 16 stretches of 256 targets (4,096 targets/step). The stored model was trained to 3,000 updates and resumed to 10,000 updates with a revised cosine schedule. Seven saved checkpoints (0, 100, 500, 1,000, 2,000, 3,000, and 10,000) and five recorded forward passes expose exact saved and working numbers. The visual flow in the final Learning Lab step was inspired by Transformer Explainer (Cho et al ., 2025) (Cho et al., 2025). Across the web interface (Figure 2A–C), learners progress through seven interactive Learning Lab steps (from a zero-byte uninitialized file to multi-head generation and training-text search), a live Fine-Tune Lab that adapts a separate copy of the tiny model on user-supplied text, and a Larger Model Lab for side-by-side continuation comparisons. 11 
+
+Figure 2. Application interfaces in The Next Word Lab . A. Learning Lab entry screen introducing the complete Ben story and zero-byte uninitialized model file. 
+
+B. Inspecting a real tiny-model forward calculation across 4 layers and 4 attention heads (visual flow inspired by Transformer Explainer [16]). C. Three-model sentence completion comparison showing divergent continuations for the prompt "EAU can be induced by adoptive transfer of" across the tiny story model, SmolLM2-360M base, and the Pass-6 uveitis LoRA adapter at temperature zero. 
+
+# 2.4 Specialist Adaptation on Ocular Immunology Literature (SmolLM2-360M + LoRA) 
+
+The larger-model comparison uses a frozen HuggingFaceTB/SmolLM2-360M base checkpoint (revision f8027fd0eaeea54caa13c31d31b9fdc459c38b49 ; 361,821,120 parameters; width 960; 32 layers; 15 query heads sharing 5 key/value groups; 49,152 vocabulary pieces; native context 8,192 restricted to 256 in the learner worker) (Ainslie et al., 2023; Allal et al., 2025) paired with a low-rank adapter (LoRA) (Hu et al., 2021). Because the workshop was conducted within the Laboratory of Immunology at the National Eye Institute (NIH) - which developed the foundational experimental autoimmune uveitis (EAU) models led by Dr. Rachel R. Caspi - we selected 14 foundational Caspi-associated EAU publications (1990–2015; 193 PDF pages) as the specialist adaptation corpus so that workshop attendees would possess direct subject-matter familiarity when evaluating the model's generated continuations. The 14 PDFs were extracted, cleaned, and partitioned into 551 prose chunks. Related chunks sharing a 6-word-shingle Jaccard similarity ≥ 0.60, containment ≥ 0.65, or a 20-word contiguous run were grouped together before splitting into 437 training, 58 validation (9,477 pieces), and 56 test chunks (9,678 pieces) to prevent 12 local cross-split leakage. LoRA rank 16, alpha 32, and dropout 0 were applied to all seven linear projections (q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj) across all 32 layers, yielding 8,683,520 adjustable adapter parameters (2.40% of base). Training ran for up to 8 passes (74 updates/pass, eVective batch 4, AdamW learning rate 0.0001), with validation bits-per-byte selecting Pass 6 (444 updates) prior to test scoring. The locked Pass-6 adapter and frozen base model were evaluated via teacher-forced next-piece cross-entropy (nats per piece) and top-1 next-piece agreement across the 56 held-out uveitis test chunks (9,678 pieces) and a 256-record Simple English Wikipedia general-text reference (78,024 pieces). 
+
+# 2.5 Hardware Environments, Out-of-the-Box Docker Container, and Cloud Tutorials 
+
+OVline data preparation, 10,000-step tiny-model training, and SmolLM2-360M LoRA training were executed on an Apple M2 Max workstation with 64 GB unified memory running macOS 15.8.3 (arm64), Python 3.14.2, PyTorch 2.15.0 (MPS backend), Transformers 5.22.1, and PEFT 0.21.0. At runtime, the application pairs an HTML/CSS/JavaScript browser client with a Python HTTP server that executes tiny-model operations in-process and delegates larger-model requests to a persistent Transformers/PEFT subprocess worker, sharing a single loaded 360M base model in memory while toggling the LoRA adapter dynamically. To ensure eVortless adoption by external educators and researchers, we packaged the entire application, dependencies, and verified checkpoints into a ready-to-run Docker container (https://hub.docker.com/r/tebuVer/next-word-lab ; python:3.14-slim, CPU PyTorch, 2 Torch threads, unprivileged container user), accompanied by step-by-step setup tutorials for both local laptop execution and multi-user AWS EC2 cloud deployment (Figure 1C). In the cloud configuration, the Docker container binds privately to 127.0.0.1:8765 behind an Nginx reverse proxy on port 80 enforcing HTTP Basic Authentication and ALLOWED_ORIGINS checks. Cloud setup and smoke tests were developed on an AWS EC2 m7i.xlarge instance (4 vCPU, 16 GiB RAM, Ubuntu Server 24.04 LTS) and scaled to an AWS EC2 m7i.4xlarge instance (16 vCPU, 64 GiB RAM, 60 GiB gp3 EBS) for live workshop delivery. In addition, the standalone Softmax Calculator used for the paper activity is maintained as a free web resource at https://softmaxcalculator.ai.studio so classrooms anywhere can run Transformer-in-Paper without installing any software. 
+
+# 2.6 Diagnostic Questionnaire Design and Aggregate Scoring Analysis 
+
+The two-page diagnostic instrument comprises nine multiple-choice questions (Q1–Q9), a four-item scientific task-suitability matrix (Q10 i–iv), and two written prompts (Q11–Q12). 13 To eliminate test-taking length cues and minimize reading load, all substantive choices (A– D) in Q1–Q9 were normalized to 2-to-4 word conceptual labels aligned with the curriculum's vocabulary, paired with an explicit "E. Not sure" option to separate declared uncertainty from active misconceptions. To distinguish direct learning of the hands-on mathematical operations from broader conceptual transfer, responses were evaluated across four pre-specified components: 
+
+• Core Mechanistic Scale (0–5 points): Measures comprehension of the five fundamental transformer operations physically enacted by learners during the paper calculation and interactive app exercises - specifically candidate logit scoring (Q1: Assay hallucination cause [Key: B. Next-piece scoring ]), syntactic sequence generation (Q2: Realistic citation [Key: C. Learned text pattern ]), self-attention aggregation (Q4: Role of attention in inference [Key: B. Mix visible values ]), domain distribution shifting (Q6: Uveitis fine-tuning change [Key: B. Learned specialist patterns ]), and Softmax normalization (Q8: Meaning of 85% token score [Key: A. 
+
+Next-piece probability ]). 
+
+• Total MCQ Scale (0–9 points): Evaluates overall conceptual literacy by combining the five enacted core items with four secondary items addressing broader architectural, decoding, and epistemological implications covered in the bridge and closing discussion - specifically in-context working memory versus weight storage (Q3: Pasted protocol location [Key: D. Temporary working numbers ]), qualification loss during text compression (Q5: Mouse-only caveat omitted in summary [Key: A. 
+
+Next-piece omission ]), deterministic greedy decoding (Q7: Five identical outputs [Key: C. Zero temperature selection ]), and proportional skepticism versus blanket refusal (Q9: Refusal to use generative models for any lab task [Key: C. Overly restrictive ]). 
+
+• Task-Suitability Matrix (Q10 i–iv, 0–4 points): Evaluates applied operational judgment by asking learners to classify four research tasks into [A] Low Verification (Format/Syntax) versus [B] Rigorous Verification (Factual Ground Truth) versus [C] Not sure: (i) Python-to-R plotting code conversion [Key: A], (ii) IRBP mouse mutant existence check [Key: B], (iii) routine animal facility email drafting [Key: A], and (iv) grant bibliography citation gathering [Key: B]. Because the workshop did not include a hands-on coding tutorial, this matrix also served as a comparison for non-practiced tasks. 
+
+• Evaluative Written Prompts (Q11–Q12): Probes open-ended scientific reasoning by asking participants to (i) identify a research task where they would use a language model and state their primary criterion for rejecting the output (Q11), and (ii) specify what independent evidence would prove a domain-adapted uveitis 14 model has become factually accurate rather than merely fluent in specialist patterns (Q12). Written responses were summarized descriptively to track shifts from circular model self-checking toward external ground-truth verification. Each MCQ encounter was operationally categorized into Mastery (correct key = 1), Uncertainty (Option E or blank = 0), or Misconception (incorrect distractor A–D = 0). Using the matched participant as the analysis unit (Altman & Bland, 1997), within-person changes (Δ = Post - Pre) were evaluated via two-tailed paired Student’s t-tests (Lakens, 2013), non-parametric Wilcoxon signed-rank tests (Wilcoxon, 1945), and 10,000-resample non-parametric bootstrap 95% percentile confidence intervals (seed = 42) in R (Efron & Tibshirani, 1994). Standardized paired eVect sizes were calculated as Cohen’s dz = Mean(Δ) / SD(Δ) (Lakens, 2013). 
+
+## 2.7 Post-Evaluation Resource Revision and Instructor’s Guide (v2.0.0) 
+
+We archived the pre-revision workshop sources separately and developed a post-evaluation standalone instructor’s guide and teaching kit (Run Your Own Transformer-in-Paper Workshop, version 2.0.0) informed by aggregate matched questionnaire patterns and delivery feedback. The revised package explicitly separates temporary forward-pass calculations from saved output-weight updates and adds guided exercises on decoding, qualification preservation, and domain adaptation, alongside preparation checklists, staged answer keys, oVline calculators, recorded numerical examples, and 60-, 90-, and 120-minute delivery schedules. Formal evaluation forms are optional and not required for independent teaching delivery. 
+
+# 3. Results 
+
+## 3.1 Implemented Educational Resource Artifacts, Software Modules, and Computational Verification 
+
+The completed educational resource package comprises a modular suite of printable classroom artifacts, standalone calculators, an interactive multi-model web application, container deployment guides, diagnostic evaluation tools and a standalone instructor’s guide with teaching kit: 
+
+• Printable Paper Transformer Kit and Facilitator Keys: Includes the single-page illustrated story introduction, the five-page participant calculation workbook, the five-page completed numerical key for instructors and TAs, the ranked 93-piece dictionary score lookup sheet, the complete 164-stretch single-story task list, the converged 93-piece final saved model weights card, the frozen-weight inference 15 worksheet and key ("What follows 'Ben came across '?"), and the one-page visual Abstraction Bridge comparing 1, 128, and 960 coordinates. 
+
+• Online and Oaline Softmax Calculators and Walkthrough: Includes the hosted, free online Softmax calculator (https://softmaxcalculator.ai.studio ), standalone oVline HTML calculators for both the three-candidate classroom exercise and the 93-candidate full-story model, and an interactive projected HTML walkthrough for instructor-led step-by-step demonstration. 
+
+• The Next Word Lab Web Application, Docker Container, and Deployment Guides (Figure 2A–C): Provides three integrated workspaces: (i) a seven-step Learning Lab guiding learners from a zero-byte uninitialized model file (Figure 2A) through BPE tokenization, 128-coordinate signed heatmaps, practice predictions, checkpoint replay (0 to 10,000 updates), saved model inspection, and interactive next-piece generation with a four-layer × four-head attention visualizer and a Data Detective tool that searches local training stories for exact or nearby phrase matches (Figure 2B); (ii) a live Fine-Tune Lab that adapts a separate copy of the tiny model on user-supplied text (up to 200 KB across three passes, minimum 20 updates) with persistent save, reload, and delete controls; and (iii) a Larger Model Lab that compares one-piece and 12-piece continuations at adjustable temperature across the tiny story model, the SmolLM2-360M base model, and the uveitis-adapted model (e.g., for the prompt " EAU can be induced by adoptive transfer of ", the adapted model continues with specialist T-cell terminology whereas the base and tiny models diverge; Figure 2C). The complete runtime is packaged as an out-of-the-box Docker container accompanied by step-by-step local setup and AWS EC2 Ubuntu/Nginx deployment tutorials. 
+
+• Diagnostic Instrument, Annotated Rationale, and Reproducible Analysis Pipeline: Includes the stage-neutral two-page pre/post questionnaire, the six-page Annotated Questionnaire Rationale self-guided reference, aggregate evaluation summary tables, and the R visualization script. 
+
+• Standalone Instructor’s Guide and Teaching Kit (v2.0.0): Includes a clean, delivery-ready bundle containing five revised participant calculation cards, a completed instructor key, a second worked stretch, printable handouts, a guided instructor manual, an oVline sampling exercise, and a searchable file catalogue. Author maintenance files, revision ledgers, and archived v1 sources are stored separately from the teaching kit. These are implemented post-evaluation resources; learner outcomes for the v2.0.0 release have not yet been measured. All computational artifacts passed automated numerical verification across all three modeling scopes. On the paper scaVold, the first update yields rounded output weights 16 [0.40002, 0.33286, −0.13288], raising the probability of the true continuation " time " from 27% to 48.45% among the three classroom candidates. In the 164-task full-story scalar extension (93 candidates), analytical gradients matched finite-diVerence checks to within 6.26 × 10^−11, and one output-only pass reduced mean training cross-entropy from 4.6257 to 4.4566 nats per piece while confirming the positive-scalar ranking invariance limit (" Ben came across " yields h = 4.818886 and selects " the " at 19.821%; the subsequent window " came across the " yields h = 2.844638 and again selects " the " at 7.369%). In the 1,088,256-parameter tiny transformer, validation cross-entropy decreased from 7.6505 at initialization to 2.1061 nats per token at Checkpoint 10,000 (test loss 2.0626 nats per token across six seeded random batches). Recomputed multi-head concatenations and candidate dot products agreed with stored app recordings to within 1.04 × 10^−6. In the SmolLM2-360M uveitis adaptation, validation bits-per-byte selected Pass 6 (444 updates; 392.6 seconds elapsed training time on Apple M2 Max; adapter SHA-256: 
+
+f705f980857070b21c758d4d1fc9130425bfadd442efd582a9059d815c0f003a ). On the 9,678 held-out uveitis test pieces, cross-entropy decreased from 2.7632 to 2.3326 nats per token and top-1 next-piece agreement rose by +4.90 percentage points (from 45.34% to 50.24%) (Table 2; Figure 3). Compared against a 78,024-piece Simple English Wikipedia baseline (cross-entropy 2.3533 vs. 2.4382 nats per token; top-1 agreement 51.47% vs. 50.14%), these metrics confirm targeted specialization toward ocular immunology prose while preserving general language structure. 
+
+Figure 3. Specialist adaptation and general-text comparison on SmolLM2-360M. A. 
+
+Held-out cross-entropy (nats per target piece; lower is better) decreases on the uveitis test set (2.7632 → 2.3326) while shifting slightly on the Simple English Wikipedia general-text baseline (2.3533 vs. 2.4382). B. Top-1 next-source-piece agreement rises on held-out uveitis test passages (45.34% → 50.24%) while remaining stable on general text (51.47% vs. 50.14%). 17 
+
+## 3.2 Workshop Delivery Feasibility, Attendance, and Facilitator Reflections 
+
+Of 27 invited laboratory members, 12 biomedical researchers and trainees attended and completed the opening baseline questionnaire ( T0) (44.4% attendance rate; 100% baseline participation among attendees), representing roles across the scientific career continuum from postbaccalaureate and postdoctoral trainees to staV and senior scientists (no role or demographic identifiers were recorded on the anonymous questionnaires; Table 3). All 17 facilitation steps completed within the planned 110 minutes (finishing 10 minutes ahead of the two-hour booking). Ten of the 12 attendees (83.3%) completed and returned the closing questionnaire ( T1), yielding 10 unique matched pre/post pairs, while 2 attendees remained for the entire workshop but exercised the voluntary option not to complete the closing form. Baseline scores for the 2 Pre-only participants (mean Total = 3.50, Core = 2.50) were comparable to the retained cohort. Informal facilitator notes highlighted three instructional moments useful for future workshop delivery: 1. Embodied Appreciation of Training Scale (Steps 7–9): After spending ~22 minutes manually calculating a single 3-word update, participants expressed audible "aha!" realizations when handed the 93-candidate score sheet and the 164-stretch task list - immediately grasping how shared weights are reused across a text corpus and why matrix hardware is needed to execute 10,000 updates. 2. Visceral Recognition of Vocabulary and Distribution Bounds (Step 14): When participants entered custom scientific or everyday prompts into the 1,088,256-parameter model during Step 14, the model deterministically mapped their inputs onto its 2,048-piece TinyStories vocabulary - generating humorous continuations involving little girls, boys, bunnies, and vases . The resulting laughter provided a memorable demonstration that a language model cannot reason outside its vocabulary or training distribution, but must allocate 100% of its Softmax probability mass among its known pieces. 3. Active Mechanistic Questioning Across Career Stages (Steps 11–15): Attendees across career stages asked spontaneous mechanistic questions connecting the paper summary (h = 2.74) to the 128-number hidden vectors and probing how LoRA adapters modify logits while base weights remain frozen. 
+
+## 3.3 Primary Quantitative Learning Outcomes 
+
+Across the N = 10 matched participants, respondents exhibited statistically significant within-person score increases from T0 to T1 on both primary scales (Table 4;Figure 4A): 18 
+
+• Core Mechanistic Scale (0–5 points): Mean scores nearly doubled from 1.60 (SD = 0.84; 32.0%) at T0 to 3.10 (SD = 1.20; 62.0%) at T1, yielding a mean paired gain of +1.50 points (+93.8% relative gain; median +2.0; 10,000-resample bootstrap 95% CI: [+0.70, +2.20]). This increase was statistically significant on both a two-tailed paired Student’s t-test ( t(9) = 3.737, p = 0.0046) and a continuity-corrected Wilcoxon signed-rank test ( W+ = 43.0 of 45.0 possible rank-sum points across 9 non-zero pairs, p = 0.0163). The standardized paired eVect size was Cohen’s dz = 1.182. 
+
+• Total Objective MCQ Scale (0–9 points): Mean scores rose by +64.0%, from 2.50 (SD = 1.27) at T0 to 4.10 (SD = 1.52) at T1, with a mean paired gain of +1.60 points (bootstrap 95% CI: [+0.70, +2.50]; paired t(9) = 3.361, p = 0.0084; Wilcoxon W+ =42.5 of 45.0 rank-sum points, p = 0.0196; Cohen’s dz = 1.062). 
+
+• Aggregate Score-Change Distribution: Eight of the 10 matched participants (80%) increased their scores on both scales, with 60% scoring ≥ 4/5 on the Core Mechanistic Scale at T1 compared to 0% at T0 (Table 5). One participant had a net change of 0 (transitioning from " Not sure " to the correct key on Q1 while shifting from the correct key to " Not sure " on Q2). The single participant with a −1 total score change exhibited a substantial shift from incorrect distractors to declared uncertainty: at T0 they selected 6 incorrect distractors and 1 " Not sure " option, whereas at T1 they reduced incorrect distractor selections from 6 to 1 (Δ misc = −5), answered Q1 correctly ( Next-piece scoring ), and selected " Not sure " on 7 items. 19 
+
+Figure 4. Workshop learning outcomes across the matched cohort ( N = 10). A. Matched pre/post score shifts on the Core Mechanistic Scale (0–5 points; paired t-test p = 0.0046, Wilcoxon p = 0.0163, Cohen’s dz = 1.18); red dashed line denotes cohort mean (1.60 → 3.10). B. Proportions of matched participants in each cognitive state (Red = Active Misconception, Grey = Declared Uncertainty [ "Not sure" ], Green = Mastery) across all nine diagnostic questions at Pre- and Post-workshop administrations. 
+
+## 3.4 Item-Level Response Distributions and Paired Option Transitions 
+
+Across the 10 matched participants (90 paired MCQ responses), response distributions and paired option transitions varied substantially across questions (Table 6; Figure 4B; Figure 5): 1. Shift Away from "Database Lookup" Selections on Hallucination Mechanism (Q1): At T0, 1/10 (10%) matched participants selected the correct key ("B. Next-piece scoring "), whereas 5/10 (50%) selected "A. Database lookup ", 2/10 (20%) selected "C. Random piece selection ", and 2/10 (20%) selected "E. Not sure ". At T1, 8/10 (80%) selected "B. Next-piece scoring " (+70 percentage points), 0/10 (0%) selected "A. Database lookup ", 1/10 (10%) selected "C. 20 
+
+Random piece selection ", and 1/10 (10%) selected "E. Not sure ". In paired transitions, 4 of the 5 participants who initially selected "A. Database lookup "moved to the correct key "B" (and 1 moved to "C"), both participants who initially selected "C" moved to "B", and 1 of the 2 participants who initially selected "E. Not sure " moved to "B". 2. Shift to Next-Piece Probability Selections on Token Scoring (Q8): At T0, 2/10 (20%) participants selected the correct key ("A. Next-piece probability "), 5/10 (50%) selected "E. Not sure ", and 3/10 (30%) selected incorrect substantive distractors - specifically "B. Factual accuracy " (1/10, 10%), "C. Training consensus " (1/10, 10%), and "D. Multi-model agreement " (1/10, 10%). At T1,7/10 (70%) selected "A. Next-piece probability " (+50 percentage points), 0/10 (0%) selected any of the incorrect distractors (B, C, or D), and 3/10 (30%) selected "E. Not sure ". In paired transitions, 2 of the 3 participants who initially chose an incorrect distractor moved to the correct key "A" and 1 moved to "E. Not sure ", while 3 of the 5 participants who initially selected "E. Not sure " moved to "A". 3. Transitions on Self-Attention and Weight-Related Distractors (Q4 and Q3): On Q4 (role of attention during inference), 0/10 (0%) participants selected the correct key ("B. Mix visible values ") at T0, while 8/10 (80%) selected "E. Not sure ", 1/10 (10%) selected "A. Adjust saved weights ", and 1/10 (10%) selected "D. 
+
+Check factual truth ". At T1, "E. Not sure " selections decreased from 80% to 20% (2/10), while 3/10 (30%) selected the correct key "B. Mix visible values " (+30 percentage points), 4/10 (40%) selected "A. Adjust saved weights ", and 1/10 (10%) selected "D. Check factual truth ". In paired transitions, the 1 participant who initially selected "A" moved to the correct key "B", whereas of the 8 participants who initially selected "E. Not sure", 2 moved to "B. Mix visible values ", 4 moved to "A. Adjust saved weights ", and 2 remained at "E. Not sure " (the 1 participant selecting "D" remained unchanged). A similar pattern appeared on Q3 (pasted protocol storage): at T0, 3/10 (30%) selected the correct key ("D. Temporary working numbers "), 3/10 (30%) selected "A. 
+
+Saved model weights ", 2/10 (20%) selected "B. Institutional database ", and 2/10 (20%) selected "E. Not sure ". At T1, 4/10 (40%) selected the correct key "D" (+10 percentage points), 4/10 (40%) selected "A. Saved model weights ", 1/10 (10%) selected "C. External literature ", and 1/10 (10%) selected "E. Not sure " (with both baseline "Not sure" respondents and 1 baseline "B" respondent transitioning to "A. Saved model weights "). Potential 21 instructional explanations for these weight-related distractor selections on Q3 and Q4 are considered in the Discussion. 
+
+Figure 5. Granular distractor migration on key mechanistic questions ( N = 10). Stacked counts illustrating the complete eradication of the "Database lookup" trap and 80% mastery of "Next-piece scoring" on Q1, the collapse of uncertainty (80% → 20%) and emergence of Step 5 weight-update conflation on Q4, and the complete elimination of factual-truth misconceptions with 70% mastery of "Next-piece probability" on Q8. 
+
+## 3.5 Performance on Non-Enacted Items (Q7, Q9, Q10) and Written Responses (Q11–Q12) 
+
+In contrast to the +70, +50, and +30 percentage-point increases observed on directly practiced operations (Q1, Q8, and Q4), items covering concepts noted only briefly in handouts or discussion showed no score gains from T0 to T1 (Table 4; Table 6). On Q7 (five identical outputs under zero-temperature selection), 0/10 matched participants selected the correct key at either timepoint, although 3/10 shifted from incorrect distractors at T0 to "E. Not sure " at T1. On Q9 (evaluating a colleague’s refusal to use generative models for any laboratory task), 5/10 selected the target key ("C. Overly restrictive ") at T0 and 4/10 at T1 (with 4/10 selecting "B" or "D", 2/10 selecting "E. Not sure ", and 0/10 selecting "A. Scientifically sound " [blanket refusal] at T1). On the four-item Q10 Task-Suitability Matrix, 9/10 matched participants completed the matrix at T0 and 8/10 at T1 (one participant who scored 3/4 at T0 left Page 2 blank at T1, accounting for the full-cohort mean shift from 2.10 to 1.80; Table 4). Among the 8 participants who completed the matrix at both administrations, mean scores were unchanged (2.25 out of 4.00 at both T0 and T1), reflecting high baseline recognition of low-verification routine email drafting (8/9 correct at 22 
+
+T0) and high-verification grant citation gathering (6/9), alongside lower classification of Python-to-R code conversion (2/9) in the absence of a coding module. On the open-ended written prompts, 9/10 matched participants (and 11/12 total baseline attendees) responded to Q11 (intended task and rejection criterion) at T0 versus 6/10 at T1,and 7/10 responded to Q12 (evidence distinguishing factual accuracy from specialist fluency) at T0 versus 5/10 at T1. At T0, several respondents proposed using language models for literature searches, and one suggested checking consistency across rephrased prompts or another LLM. Paired post-workshop questionnaire responses more often emphasized querying user-supplied texts and verifying claims through independent methods. 
+
+# 4. Discussion 
+
+## 4.1 Mechanistic Instruction and Immediate Shifts in Diagnostic Responses 
+
+A central goal of this resource is to help non-computational users connect active mechanistic calculations with more accurate appraisal of model capabilities and limitations. Research on trust in automation emphasizes appropriate reliance, while evidence from automated decision support indicates that explanations alone may be insuVicient to prevent overreliance and that interventions encouraging deliberation can reduce it (Buçinca et al., 2021; Lee & See, 2004). These findings provide a rationale for the present approach, although this evaluation did not directly compare mechanistic calculations with passive explanations or high-level operational rules alone. Prior to instruction, baseline responses in our cohort reflected two distinctions targeted by the curriculum: attributing plausible false explanations to database retrieval rather than statistical next-piece scoring on Q1, and interpreting numerical token scores as measures of factual truth, training consensus, or multi-model agreement rather than conditional next-piece probabilities on Q8. These observations relate to broader concerns about interpreting generated language as evidence of understanding or factual reliability (Bender et al., 2021; Ji et al., 2023; Shanahan, 2024b). Guiding learners from manual arithmetic on three tokens across an explicit visual bridge to inspecting 128-dimensional and 960-dimensional transformers was associated with substantial immediate gains on the Core Mechanistic Scale. At the immediate post-test, no matched participants selected the database-lookup distractor on Q1 or any of the factual-truth, training-consensus, or multi-model-agreement distractors on Q8. No matched participant endorsed “A. Scientifically sound ” in response to blanket refusal of language-model use on Q9 at the immediate post-test. However, selection of the target key, “C. Overly restrictive ,” decreased from 5/10 to 4/10. Thus, Q9 did not 23 demonstrate improved calibrated judgment, although the absence of post-test endorsement of blanket refusal is relevant to the educational goal of balancing misuse and disuse (Lee & See, 2004). 
+
+## 4.2 Pedagogical Insight: Addressing the Inference–Training Conflation 
+
+Tracking paired option transitions across administrations also revealed potentially unintended response patterns alongside the observed score gains. On Q4 (role of attention during inference) and Q3 (pasted protocol storage), several participants who transitioned out of the “ Not sure ” category at post-test selected distractors involving saved model weights rather than the respective target keys. A plausible instructional explanation is that because Cards 1-4 enact a forward pass, producing temporary working numbers while weights remain fixed, and Card 5 immediately guides learners through an output-weight training update on the same three-word input, learners may associate the attention calculation itself with parameter modification. Accordingly, the revised v2.0.0 instructor’s guide visually separates Cards 1 - 4 (“Forward Pass Ends Here: Saved Weights Stay Fixed”) from Card 5 (“Training and Fine-Tuning Only: Adjusting Saved Weights”) and adds a guided oVline decoding exercise; whether these revisions reduce weight-update conflation or improve decoding accuracy remains to be evaluated in future sessions. 
+
+## 4.3 Design Intentions for Cross-Disciplinary, Administrative, and Educational Scalability 
+
+Although evaluated here in a single cohort at the National Institutes of Health, the modular architecture of Transformer-in-Paper and The Next Word Lab is designed to help domain researchers, educators, administrators, and students across non-computational settings understand the inner workings of language models and calibrate their expectations of model outputs: 
+
+• Participation Across the Research Career Continuum: Our cohort spanned postbaccalaureate and postdoctoral fellows, research and laboratory staV, staV scientists, and a senior investigator, demonstrating participation across career stages within a single session. Anonymous responses were not linked to job titles to prevent small-cell identification, so learning outcomes could not be stratified by role. 
+
+• Classroom and Administrative Applicability: Because the paper scaVold uses elementary decimal multiplication and addition alongside a narrative story ( Ben and the Vase ), Cards 1–5, the free online Softmax calculator (https://softmaxcalculator.ai.studio ), and the one-page Abstraction Bridge are intended to support delivery as a self-contained lesson within a 45- to 60-minute 24 high school, undergraduate, or institutional staV training session without GPU servers or programming prerequisites. This intended reach is consistent with broader literacy and educator-competency frameworks (Long, 2020; Ng et al., 2023); however, the proposed shorter format and these additional learner populations were not evaluated here. For scientific and academic administrators, potential applications include correspondence and policy drafting, with routine animal facility correspondence represented in Q10 Task iii. The intended teaching distinction is that formatting supplied content requires checking fidelity to that content, whereas generated citation or policy claims require verification against authoritative primary sources (Sharpton et al., 2026). 
+
+• Docker and Cloud Portability for “Train-the-Trainer” Workshops: By supplying a pre-built Docker container alongside step-by-step local and AWS EC2 deployment tutorials, the resource is intended to support deployment by educators and institutional trainers across biology, medicine, chemistry, history, law, or administration using the provided configuration, after verifying local network and client device access. Trainers can optionally replace the uveitis publications with texts from their own domain to illustrate how adaptation changes next-piece predictions while remaining distinct from factual verification. This distinction is consistent with findings that fine-tuning does not guarantee reliable acquisition or use of new factual knowledge (Gekhman et al., 2024; Ovadia et al., 2024). 
+
+## 4.4 Limitations 
+
+Several limitations bound the interpretation of this evaluation: 1. Single-session evaluation scope: This uncontrolled pre-post evaluation estimates immediate within-person score changes between T0 and T1, but cannot isolate the workshop from practice, recall, or testing eVects, nor can it separate the independent instructional contributions of the paper cards, the visual bridge, and the web application. 2. Local setting and unevaluated v2.0.0 release: The evaluation was conducted with a small, single-laboratory volunteer cohort of biomedical researchers and trainees. Because this evaluation was limited to a single laboratory session, these results reflect local delivery only and might not generalize across other groups or institutions. Furthermore, the post-evaluation v2.0.0 instructor’s guide has not yet undergone participant outcome evaluation. 3. Immediate post-testing versus durable retention: Immediate post-testing at T1
+
+establishes short-term changes in option selections rather than durable conceptual 25 restructuring, longitudinal retention at 4-8 weeks, or changes in actual workplace verification behavior. 4. Incomplete outcome data: Two baseline attendees, whose initial mean scores were higher than those of the matched completers, did not complete T1. Several matched participants also left the Page 2 matrix or written prompts blank at T1,limiting complete-case task-suitability comparisons and paired written-response summaries. 5. Operational scoring and item validity: Selecting a correct key or distractor is an operational indicator of item performance rather than a direct measure of underlying belief. The five-item Core Mechanistic Scale is nested within the nine-item Total MCQ Scale, so improvements on these scales are not independent corroboration. Cognitive interviewing could help determine whether respondents interpret the items and response options as intended (Artino et al., 2014). As noted in our content validity audit, future questionnaire revisions should refine Q3 by explicitly contrasting active context used during inference with server-side conversation logging, Q7 by acknowledging that repeated text can also occur under low-temperature sampling or strongly concentrated next-piece probability distributions, and Q9 by reviewing its normative alternatives. 
+
+# 5. Conclusions 
+
+Transformer-in-Paper and The Next Word Lab provide an auditable, open-source educational resource that guides non-computational learners from manual arithmetic on a three-word story stretch to real neural network inspection and specialist domain adaptation. In an internal workshop evaluation with NIH biomedical researchers and trainees, the 110-minute package was delivered feasibly within a two-hour schedule and was associated with statistically significant immediate within-person score increases on enacted mechanistic operations. Paired item transitions showed complete elimination of database-lookup and factual-truth probability distractor selections at the immediate post-test alongside informative weight-update distractor transitions on attention items. Together, the printable worksheets, standalone instructor’s guide (v2.0.0), hosted online Softmax calculator, containerized web application, and diagnostic evaluation questionnaire oVer a training resource designed to help domain researchers, educators, administrators, and students demystify language-model operation and critically evaluate model capabilities, limitations, and outputs. 
+
+# Resource Availability: 
+
+All open-source educational materials, printable worksheets, the standalone v2.0.0 instructor’s guide ( Run Your Own Transformer-in-Paper Workshop ), deployment tutorials, 26 and aggregate evaluation scripts are available on GitHub (https://github.com/graphanalytics/next-word-lab/) and archived persistently via Zenodo (https://doi.org/10.5281/zenodo.24963529). The pre-built The Next Word Lab Docker image is available on Docker Hub (https://hub.docker.com/r/tebuVer/next-word-lab), and the standalone Softmax Calculator is hosted at https://softmaxcalculator.ai.studio. The lightweight v2.0.0 teaching kit is packaged separately from the containerized application, binary model assets, preserved v1 source archive, and author maintenance records. Raw participant questionnaire responses are excluded; only aggregate evaluation summaries are reported. 
+
+# Acknowledgments 
+
+This work utilized the computational resources of the NIH CIT OVice of Scientific Computing Services, particularly the Cloud Services program, during the development of this project. We thank Vineeta Das for her support during the workshop and all participating members of the Laboratory of Immunology for their contributions and engagement. The authors sincerely thank Drs. Richard Lee, Charles Egwuagu, and Han-Yu Shih for their support and guidance throughout the related historical work. We also thank the NEI Intramural Research Program (IRP) for funding this work. This work was supported in part by the Intramural Research Program of the National Institutes of Health, National Eye Institute (EY000184, R01 EY032482). 
+
+# Author contributions 
+
+Conceptualization, V.N.; methodology, V.N.; investigation, V.N., Y.J.; writing – original draft, V.N.; writing – review & editing, V.N., Y.J., and R.R.C.; funding acquisition, R.R.C.; supervision, R.R.C. 
+
+# Declaration of generative AI and AI-assisted technologies in the writing process 
+
+During the preparation of this work, the author(s) used Google Gemini as an aid for literature review, to generate content ideas, to correct written text, for manuscript preparation, as an evaluation tool to identify anomalies in our code and text, as a coding assistant, and for documentation ideas. After using this tool or service, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication. 27 
+
+# Reference: 
+
+Ainslie, J., Lee-Thorp, J., de Jong, M., Zemlyanskiy, Y., Lebron, F., & Sanghai, S. (2023, December). GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. In H. Bouamor, J. Pino, & K. Bali, Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing Conference on Empirical Methods in Natural Language Processing, Singapore. Allal, L. B., Lozhkov, A., Bakouch, E., Blázquez, G. M., Penedo, G., Tunstall, L., Marafioti, A., Kydlíček, H., Lajarín, A. P., Srivastav, V., Lochner, J., Fahlgren, C., Nguyen, X.-S., Fourrier, C., Burtenshaw, B., Larcher, H., Zhao, H., Zakka, C., Morlon, M., . . . Wolf, T. (2025). SmolLM2: When Smol Goes Big -- Data-Centric Training of a Small Language Model. arXiv (Cornell University) . https://doi.org/10.48550/arxiv.2502.02737 Altman, D. G., & Bland, J. M. (1997). Statistics notes. Units of analysis. BMJ , 314 (7098), 1874. https://doi.org/10.1136/bmj.314.7098.1874 Artino, A. R., Jr., La Rochelle, J. S., Dezee, K. J., & Gehlbach, H. (2014). Developing questionnaires for educational research: AMEE Guide No. 87. Med Teach , 36 (6), 463-474. https://doi.org/10.3109/0142159X.2014.889814 Bender, E. M., Gebru, T., McMillan-Major, A., & Shmitchell, S. (2021). On the Dangers of Stochastic Parrots: Can Language Models Be Too Big? Proceedings of the 2021 ACM Conference on Fairness, Accountability, and Transparency, Virtual Event, Canada. https://doi.org/10.1145/3442188.3445922 Buçinca, Z., Malaya, M. B., & Gajos, K. Z. (2021). To Trust or to Think: Cognitive Forcing Functions Can Reduce Overreliance on AI in AI-assisted Decision-making. Proc. ACM Hum.-Comput. Interact. , 5(CSCW1), Article 188. https://doi.org/10.1145/3449287 Cho, A., Kim, G. C., Karpekov, A., Helbling, A., Wang, Z. J., Lee, S., Hoover, B., & Chau, D. H. (2025). TRANSFORMER EXPLAINER: Interactive Learning of Text-Generative Models. 
+
+Proceedings of the AAAI Conference on Artificial Intelligence , 39 (28), 29625-29627. https://doi.org/10.1609/aaai.v39i28.35347 Efron, B., & Tibshirani, R. J. (1994). An Introduction to the Bootstrap. Chapman & Hall/CRC eBooks . https://doi.org/10.1201/9780429246593 Eldan, R., & Li, Y. (2023). TinyStories: How Small Can Language Models Be and Still Speak Coherent English? arXiv (Cornell University) .https://doi.org/10.48550/arxiv.2305.07759 Gekhman, Z., Yona, G., Aharoni, R., Eyal, M., Feder, A., Reichart, R., & Herzig, J. (2024, November). Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations? In Y. Al-Onaizan, M. Bansal, & Y.-N. Chen, Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing Miami, Florida, USA. HoVmann, T. C., Glasziou, P. P., Boutron, I., Milne, R., Perera, R., Moher, D., Altman, D. G., Barbour, V., Macdonald, H., Johnston, M., Lamb, S. E., Dixon-Woods, M., McCulloch, P., Wyatt, J. C., Chan, A. W., & Michie, S. (2014). Better reporting of interventions: template for intervention description and replication (TIDieR) checklist and guide. BMJ , 348 , g1687. https://doi.org/10.1136/bmj.g1687 28 Holtzman, A., Buys, J., Du, L., Forbes, M., & Choi, Y. (2019). The Curious Case of Neural Text Degeneration. arXiv (Cornell University) . https://doi.org/10.48550/arxiv.1904.09751 Hu, J. E., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Chen, W. (2021). LoRA: Low-Rank Adaptation of Large Language Models. arXiv (Cornell University) .https://doi.org/10.48550/arxiv.2106.09685 Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Madotto, A., & Fung, P. (2023). Survey of Hallucination in Natural Language Generation. ACM Comput. Surv. , 55 (12), Article 248. https://doi.org/10.1145/3571730 Lakens, D. (2013). Calculating and reporting eVect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs. Frontiers in Psychology , 4, 863. https://doi.org/10.3389/fpsyg.2013.00863 Lee, J. D., & See, K. A. (2004). Trust in automation: designing for appropriate reliance. Hum Factors , 46 (1), 50-80. https://doi.org/10.1518/hfes.46.1.50_30392 Lin, S., Hilton, J., & Evans, O. (2022, May). TruthfulQA: Measuring How Models Mimic Human Falsehoods. In S. Muresan, P. Nakov, & A. Villavicencio, Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) Dublin, Ireland. Long, D. M., B. (2020). What is AI Literacy? Competencies and Design Considerations 
+
+Proceedings of the 2020 CHI Conference on Human Factors in Computing Systems, Honolulu, HI, USA. https://doi.org/10.1145/3313831.3376727 Marks, M., & Haupt, C. E. (2023). AI Chatbots, Health Privacy, and Challenges to HIPAA Compliance. JAMA , 330 (4), 309-310. https://doi.org/10.1001/jama.2023.9458 Messeri, L., & Crockett, M. J. (2024). Artificial intelligence and illusions of understanding in scientific research. Nature , 627 (8002), 49-58. https://doi.org/10.1038/s41586-024-07146-0 Ng, D. T. K., Leung, J. K. L., Su, J., Ng, R. C. W., & Chu, S. K. W. (2023). Teachers' AI digital competencies and twenty-first century skills in the post-pandemic world. Educ Technol Res Dev , 71 (1), 137-161. https://doi.org/10.1007/s11423-023-10203-6 Ovadia, O., Brief, M., Mishaeli, M., & Elisha, O. (2024). Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs. Conference on Empirical Methods in Natural Language Processing (EMNLP) , 237-250. https://doi.org/10.18653/v1/2024.emnlp-main.15 Sennrich, R., Haddow, B., & Birch, A. (2016, August). Neural Machine Translation of Rare Words with Subword Units. In K. Erk & N. A. Smith, Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) 
+
+54th Annual Meeting of the Association for Computational Linguistics, Berlin, Germany. Shanahan, M. (2024a). Talking about Large Language Models. Commun. ACM , 67 (2), 68– 79. https://doi.org/10.1145/3624724 Shanahan, M. (2024b). Talking about Large Language Models. Communications of the ACM , 67 (2), 68-79. https://doi.org/10.1145/3624724 Sharma, M., Tong, M., Korbak, T., Duvenaud, D., Askell, A., Bowman, S. R., Cheng, N., Durmus, E., Hatfield-Dodds, Z., Johnston, S. R., Kravec, S., Maxwell, T., McCandlish, S., Ndousse, K., Rausch, O., Schiefer, N., da, Y., Zhang, M., & Perez, E. (2023). 29 Towards Understanding Sycophancy in Language Models. arXiv (Cornell University) .https://doi.org/10.48550/arxiv.2310.13548 Sharpton, T., Davis Ii, E. W., & Alexiev, A. (2026). A practical risk framework for large language model use in life science research. PLoS Comput Biol , 22 (9), e1014776. https://doi.org/10.1371/journal.pcbi.1014776 Smith, G. R., Bello, C., Bialic-Murphy, L., Clark, E., Delavaux, C. S., Fournier de Lauriere, C., van den Hoogen, J., Lauber, T., Ma, H., Maynard, D. S., Mirman, M., Mo, L., Rebindaine, D., Reek, J. E., Werden, L. K., Wu, Z., Yang, G., Zhao, Q., Zohner, C. M., & Crowther, T. W. (2024). Ten simple rules for using large language models in science, version 1.0. PLoS Comput Biol , 20 (1), e1011767. https://doi.org/10.1371/journal.pcbi.1011767 Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention Is All You Need. arXiv (Cornell University) , 30 , 5998-6008. https://doi.org/10.48550/arxiv.1706.03762 Vig, J. (2019, July). A Multiscale Visualization of Attention in the Transformer Model. In M. R. Costa-jussà & E. Alfonseca, Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics: System Demonstrations 57th Annual Meeting of the Association for Computational Linguistics, Florence, Italy. Wang, Z. J., Turko, R., Shaikh, O., Park, H., Das, N., Hohman, F., Kahng, M., & Polo Chau, D. H. (2021). CNN Explainer: Learning Convolutional Neural Networks with Interactive Visualization. IEEE Trans Vis Comput Graph , 27 (2), 1396-1406. https://doi.org/10.1109/TVCG.2020.3030418 Wilcoxon, F. (1945). Individual Comparisons by Ranking Methods. Biometrics Bulletin , 1(6), 80. https://doi.org/10.2307/3001968 
+
+## Table 1. Delivered 17-Step Progressive Disclosure Workshop Sequence (110 Minutes Within a 120-Minute Booking)       
+
+> Steps Stage & Activity Minutes Progressive Material Distributed & Action Target Mechanistic Distinction 1–3 Welcome & Opening Diagnostic ( T0)13 (3 + 10m) Blank scratch sheet for 6-digit code → T0Questionnaire (timed 10m closed-book) → TA collects face-down & verifies IDs. Capture unprimed baseline mental models & calibrated uncertainty ("Not sure" ).
+
+30 
+
+Steps Stage & Activity Minutes Progressive Material Distributed & Action Target Mechanistic Distinction 4–6 Story Intro & Paper Calculation (1 Stretch) 22 Start Sheet (File S1) → Cards 1– 5 (File S2) + separate Google AI Studio Softmax Calculator slip; projected walkthrough of 
+
+"Once upon a → time" .Calculate attention shares, summary ( h =2.74), logits, Softmax, and 1 weight update without app distraction. 
+
+7–9 Scale Reveal & Converged Model Card 8 93-Word Ranked Scores (File S4) → 164-Task Sheet (File S5) → Final Saved Model Card (File S6); projected "Ben came across" inference demo (File S7). Trigger realization of training scale (1 vs. 164 steps); demonstrate frozen-weight inference & scalar ranking invariance. 
+
+10–12 Abstraction Bridge & EC2 App Login 7 1-Page Visual Bridge (File S8) + separate Nginx EC2 login slip; verify browser access (peer pairing for 2 non-NIH-IP laptops). Map 1 scalar → 128 coordinates → 960 coordinates; separate 
+
+Saved Weights from 
+
+Working Numbers .
+
+13–14 Tiny Transformer Learning Lab 18 Guided walkthrough of Steps 1–7; participant-invented custom stretches (humorous 
+
+TinyStories completions). Inspect multi-head 128-vector mixing; prove models cannot predict outside their vocabulary/training distribution. 
+
+15 Fine-Tuning Lab & SmolLM2 Uveitis Comparison 28 (12 + 16m) Live tiny-model fine-tuning (12m) → SmolLM2-360M Base vs. Uveitis LoRA comparison (2.76 → 2.33 CE) & verification discussion (16m). Contrast prompt inference vs. weight updates; demonstrate specialist fluency ≠ verified scientific truth. 31 
+
+Steps Stage & Activity Minutes Progressive Material Distributed & Action Target Mechanistic Distinction 16–17 Closing Diagnostic (T1) & Debrief 14 (10 + 4m) Set all notes aside → T1
+
+Questionnaire (timed 10m closed-book) → TA collects forms (finish 10m early) → Email 6-page Annotated Rationale (File S10). Measure closed-book internalized conceptual change; provide permanent self-guided rationale key. 
+
+## Table 2. Frozen SmolLM2-360M Base vs. Validation-Selected Uveitis LoRA Adapter (Pass 6) 
+
+Evaluation Partition Target Pieces (UTF-8 Bytes) Base Cross-Entropy (nats/piece) Adapter Cross-Entropy (nats/piece) Base Top-1 Agreement Adapter Top-1 Agreement Directional Interpretation Uveitis Validation (58 chunks) 
+
+9,477 2.7768 2.3633 45.72% 50.27% 
+
+(+4.55%) Domain text-fitting improvement (selected checkpoint). 
+
+Uveitis Test (56 held-out chunks) 
+
+9,678 (41,446 B) 2.7632 2.3326 45.34% 50.24% 
+
+(+4.90%) Targeted specialization toward uveitis prose; distinct from factual verification. 
+
+General Text (Simple Wiki, 256 records) 
+
+78,024 (299,982 B) 
+
+2.3533 2.4382 51.47% 50.14% (−1.33%) Distribution specializes toward domain terminology while preserving general structure. 32 
+
+## Table 3. Participant Flow, Career Continuum Demographics, and Delivery Feasibility 
+
+Reporting Dimension Observed Result Delivery & Feasibility Notes Invited / Attended / Voluntary T0
+
+Completion 
+
+27 invited; 12 attended (44.4%) ; 12 completed T0 (100%) 
+
+All 12 attendees remained engaged for the full 110-minute workshop session. 
+
+Cohort Career Continuum ( N =12) 
+
+12 biomedical researchers and trainees spanning the laboratory career continuum (postbaccalaureate/postdoctoral fellows, research stak, and stak/senior investigators; no role identifiers linked to responses). 
+
+Spans the complete biomedical research hierarchy from recent undergraduate degree holders to senior laboratory leadership. 
+
+Closing Diagnostic ( T1) & Matched Pairs 
+
+10 completed T1 (83.3%) ; 10 unique matched pairs (100% of 
+
+T1); 2 Pre-only 2 attendees remained in the room but opted not to complete T1
+
+(confirming uncoerced voluntary participation). 
+
+Delivery Timing & Technical Execution 
+
+110 minutes total (10m T0, 86m instruction, 10m T1, 4m wrap-up; finished 10m early) 2 attendees on non-NIH-IP laptops paired with neighbors for the EC2 app; zero downtime on AWS 
+
+m7i.4xlarge .33 
+
+## Table 4. Primary Quantitative Outcomes Across Matched Cohort ( N = 10 Pairs) 
+
+Scale / Metric Openin g ( T0)Mean (SD) Closin g ( T1)Mean (SD) Mean Paired Gain (Δ) Median Gain [Range ]Bootstrap 95% CI (10,000 Resamples )Paired 
+
+t-Test (df = 9) Wilcox on Signed-Rank Cohen's 
+
+dz
+
+Core Mechanistic Scale (0–5) 
+
+1.60 (0.84) 
+
+3.10 (1.20) 
+
++1.50 
+
+(+93.8% )+2.0 [−1 to +3] 
+
+[+0.70, +2.20] 
+
+t = 3.74, 
+
+p =0.0046 
+
+W+ =43/45, 
+
+p =0.0163 
+
+dz = 1.182 
+
+Total MCQ Scale (0–9) 
+
+2.50 (1.27) 
+
+4.10 (1.52) 
+
++1.60 
+
+(+64.0% )+1.5 [−1 to +4] 
+
+[+0.70, +2.50] 
+
+t = 3.36, 
+
+p =0.0084 
+
+W+ =42.5/45 , p =0.0196 
+
+dz = 1.062 
+
+Active Misconception s (0–9) 
+
+3.90 (2.56) 
+
+3.20 (1.40) 
+
+−0.70 −0.5 [−5 to +2] [−2.10, +0.60] 
+
+t =−0.94, p
+
+=0.3726 
+
+p =0.4297 Okset by Q3/Q4 Step 5 conflatio n
+
+Task Suitability Matrix (0–4) 
+
+2.10 (1.37) 1.80 (1.48) −0.30 0.0 [−3 to 0] [−0.90, 0.00] 
+
+t =−1.00, p
+
+=0.3434 
+
+p =1.0000 Non-practiced tasks 
+
+## Table 5. Aggregate Pre-to-Post Score-Change Patterns Across the Matched Cohort (N = 10) 
+
+Score-Change Subgroup (Total MCQ Δ) Respondent s, n (%) Total MCQ (0–9) Pre → Post (Mea n Δ) Core Mechanist ic (0–5) Pre → Post (Mean Δ) Active Misconceptio ns (0–9) Pre → Post (Mean Δ) "Not Sure" (0–9) Pre → Post (Mea n Δ) Dominant Aggregate Shift 34 
+
+Larger Gain (+2 to +4) 5 (50%) 2.00 →4.80 (+2.80 )1.20 → 3.40 (+2.20) 4.80 → 3.80 (−1.00) 2.20 →0.40 (−1.80 )Largest gains from lower baselines; resolved database-lookup (Q1) and probability (Q8) traps. 
+
+Modest Gain (+1) 3 (30%) 3.67 →4.67 (+1.00 )2.33 → 4.00 (+1.67) 2.67 → 3.67 (+1.00) 2.67 →0.67 (−2.00 )Highest baselines; all reached 4/5 Core mastery, offset by weight-update distractors (Q3/Q4) when leaving "Not sure." 
+
+No Net Gain (−1 to 0) 2 (20%) 2.00 →1.50 (−0.50 )1.50 → 1.00 (−0.50) 3.50 → 1.00 (−2.50) 3.50 →6.50 (+3.00 )Mastered Q1 while replacing incorrect distractors with declared uncertainty ("Not sure"). 
+
+All Matched Respondents 10 (100%) 2.50 →4.10 (+1.60 )1.60 → 3.10 (+1.50) 3.90 → 3.20 (−0.70) 2.60 →1.70 (−0.90 )80% improved on both scales; 60% reached ≥ 4/5 Core mastery at T₁ (vs. 0% at T₀). 35 
+
+Note: Values show subgroup means across the nine objective MCQ items (Mastery + Active Misconceptions + "Not Sure" = 9.00 per administration). Individual trajectories and self-chosen pairing codes are omitted to maintain aggregate-only reporting. 
+
+## Table 6. Item-by-Item Performance and Cognitive State Transitions ( N = 10 Matched Pairs) 
+
+Ite mConstruct Focus (Correct Key) Pre Master yPost Master yNet Gain Misconcepti on → Mastery "Not Sure" → Master yMisconcepti on → "Not Sure" Key Distractor Migration Observed Q1* Hallucinati on Cause (B. Next-piece scoring )10% 80% +70 %
+
+6 1 0 A. Database lookup 
+
+dropped 50% → 0% .
+
+Q8* 85% Token Score ( A. Next-piece probability )20% 70% +50 %
+
+2 3 1 All misconceptio ns (B/C/D) dropped 30% → 0% .
+
+Q4* Attention Role ( B. Mix visible values )0% 30% +30 %
+
+1 2 0 "Not sure" 
+
+dropped 80% → 20% ; 40% picked A. Adjust weights 
+
+(Step 5 conflation). 
+
+Q3 Pasted Protocol ( D. Working numbers )30% 40% +10 %
+
+1 0 1 40% selected 
+
+A. Saved weights (Step 5 conflation). 36 
+
+Ite mConstruct Focus (Correct Key) Pre Master yPost Master yNet Gain Misconcepti on → Mastery "Not Sure" → Master yMisconcepti on → "Not Sure" Key Distractor Migration Observed Q5 Summary Caveat Drop ( A. Next-piece omission )10% 20% +10 %
+
+1 1 0 50% attributed to parameter limit (D) or window (B). 
+
+Q2* Synthetic Citations (C. Learned text pattern )70% 70% 0% 1 2 0 High baseline; 3 participants newly mastered C. 
+
+Q6* Uveitis Fine-Tuning (B. Specialist patterns )60% 60% 0% 2 0 0 2 shifted from 
+
+A. Verified facts to B; 2 picked C. Direct quotes .
+
+Q7 Output Repeatabilit y ( C. Zero temperatur e)0% 0% 0% 0 0 3 30% 
+
+abandoned active misconceptio n for "Not sure" .
+
+Q9 Blanket Cynicism (C. Overly restrictive )50% 40% −10 %0 0 1 0% increase in blanket refusal ( A. Scientifically sound ). 
+
+*Denotes the 5 items belonging to the Core Mechanistic Scale (Q1, Q2, Q4, Q6, Q8).
