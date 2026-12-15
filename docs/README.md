@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-14</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-15</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 4 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 13 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
     <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>1</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>3</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>6</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>7</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-14 08:27:56 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-15 14:41:55 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,7 +69,7 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今日精选4篇AI教育论文，精读1篇、速读3篇，聚焦LLM辅导与教学仿真。最值得看的是面向数字新手的“能力感知LLM辅导”（8.0分），以及用决策导向视频生成“可教时刻”的TeachSim（7.0分）。普通读者可优先读精读篇，再按兴趣浏览速读篇中的实操资源与教学仿真。</p>
+<p>今日精选13篇AI教育论文（精读6篇），聚焦LLM落地特教材料与GenAI教育影响评估两大高分方向。最值得看的是“一课到每个孩子”的约束式LLM特教材料适配，以及计算、教育、可行性三合一的GenAI影响预测框架（均为9.0分）。建议普通读者优先读这两篇精读，再从速读中关注学生何时求助GenAI与课程对齐的小模型编程规范。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -78,12 +78,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">1 篇</strong>
+    <strong class="dpr-home-dashboard-count">6 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Meeting Learners Where They Are: Competency-Aware LLM Tutoring for Digital Newcomers">Meeting Learners Where They Are: Competency-Aware LLM Tutoring for Digital Newcomers</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="From One Lesson to Every Child: Constraint-Grounded LLM Adaptation of Special-Education Materials">From One Lesson to Every Child: Constraint-Grounded LLM Adaptation of Special-Education Materials</span></li><li><span class="dpr-home-dashboard-paper-title" title="Predicting the Multidimensional Impact of Generative AI in Education: Integrating Computational, Educational and Viability Benchmarks">Predicting the Multidimensional Impact of Generative AI in Education: Integrating Computational, Educational and Viability Benchmarks</span></li><li><span class="dpr-home-dashboard-paper-title" title="Is it &quot;the student&quot; or &quot;the misconception&quot;? Scaling feedback with large language models and examining when it helps">Is it &quot;the student&quot; or &quot;the misconception&quot;? Scaling feedback with large language models and examining when it helps</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>6</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -91,12 +91,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">3 篇</strong>
+    <strong class="dpr-home-dashboard-count">7 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Transformer-in-Paper and The Next Word Lab: An open hands-on resource for language-model literacy">Transformer-in-Paper and The Next Word Lab: An open hands-on resource for language-model literacy</span></li><li><span class="dpr-home-dashboard-paper-title" title="TeachSim: Simulating Teachable Moments for Teacher Education with Decision-Centered Video Generation">TeachSim: Simulating Teachable Moments for Teacher Education with Decision-Centered Video Generation</span></li><li><span class="dpr-home-dashboard-paper-title" title="The Fast-Fooding of Mathematics Education">The Fast-Fooding of Mathematics Education</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="When Do Students Turn to GenAI? Help-Seeking, Independent Effort, and Learning Practices in Computing Education">When Do Students Turn to GenAI? Help-Seeking, Independent Effort, and Learning Practices in Computing Education</span></li><li><span class="dpr-home-dashboard-paper-title" title="Curriculum-Aligned Formal Program Specification Using a Locally Fine-Tuned Small Language Model: Benchmark Evaluation and Student Perceptions">Curriculum-Aligned Formal Program Specification Using a Locally Fine-Tuned Small Language Model: Benchmark Evaluation and Student Perceptions</span></li><li><span class="dpr-home-dashboard-paper-title" title="Connecting the Dots: Turning Video Collections into Illustrated Learning Reports">Connecting the Dots: Turning Video Collections into Illustrated Learning Reports</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>3</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>7</strong></span></div>
 </section>
 </div>
 

@@ -1,0 +1,761 @@
+Title: Development and Empirical Evaluation of an LLM-Based Review Support System for University Mathematics Entrance Examinations
+
+URL Source: https://arxiv.org/pdf/2612.19215v1
+
+Published Time: Tue, 15 Dec 2026 01:09:34 GMT
+
+Number of Pages: 37
+
+Markdown Content:
+# Development and Empirical Evaluation of an LLM-Based Review Support System for University Mathematics Entrance Examinations 
+
+## Shintaro Mori ORCID: 0000-0001-8279-0437 1* , Yuto Nogata 
+
+ORCID: 0009-0004-3781-7839 1 and Haruto Saito 1
+
+1* Graduate School of Science and Technology, Hirosaki University, 3Bunkyo-cho, Hirosaki, Aomori, 036-8561, Japan .*Corresponding author(s). E-mail(s): shintaro.mori@hirosaki-u.ac.jp; 
+
+Abstract 
+
+We developed EXAMCHECKER, a large language model (LLM)-based review support system for mathematics entrance examination problems. It divides review into stages, controls the information available to each stage, and records inputs, outputs, and execution conditions for traceability and verification. We conducted ten runs per model in Standard mode using locally deployed Qwen3.8:27B and cloud-based GPT-6 Luna, comparing M0 without and M1 with an AI-generated independent solution. The evaluation included 24 problems (60 subquestions) from two years of Hirosaki University mathematics entrance exam-inations and eight mutation cases (24 subquestions), including the original case (Case 0), derived from a single original problem and answer. For the 24 pub-lished examination problems and their target answers, both models had a false positive rate (FPR) of 0% in mathematical assessments; uncertain and missing judgments were excluded from the denominator. In the mutation experiment, GPT-6 Luna detected all four introduced mathematical defects in all ten runs under both conditions, whereas Qwen3.8:27B occasionally failed to detect two of the four defects. Consulting the AI-generated independent solution did not yield an overall improvement in assessment performance. We observed cases in which model rationales correctly stated relevant mathematical facts but final judgments did not match ground-truth labels. This motivates investigating the separation of mathematical information extraction from final judgment. Review-ing 24 problems took approximately two hours with the local model and 20 minutes with the cloud-based model; the cloud API cost was approximately USD 0.10. These results suggest potential for LLM-assisted review in entrance examination operations. 
+
+1arXiv:2612.19215v1 [cs.AI] 11 Dec 2026 Keywords: large language models, mathematics entrance examination problems, review support system, mathematical defect detection, mutation experiments 
+
+# 1 Introduction 
+
+Reviewing mathematics entrance examination problems requires assessing the math-ematical consistency of problem statements, the validity of claims concerning the existence and uniqueness of solutions, the completeness of solution sets, and the cor-rectness of the proposed answers. A reference answer can also provide important information about the intended mathematical approach. Reviewers must infer this intent from the answer and determine whether it is accurately and sufficiently reflected in the problem statement. Mathematical terminology, notation, domains, and condi-tions must also be examined carefully, as these elements establish the mathematical meaning of the problem. Large language models (LLMs) can generate solutions to mathematical problems and assess the mathematical validity of problem statements, providing explanations for their judgments. However, the accuracy and reproducibility of their outputs are not guaranteed. Before employing LLMs to review entrance examination problems, it is therefore necessary to evaluate their ability to detect mathematical defects, the frequency of incorrect judgments, and the validity of their explanations. The review process must also be recorded to allow subsequent verification. To address these requirements, we developed EXAMCHECKER, a review support system that accepts a problem statement, a target answer, the examination scope, and optional curricu-lum reference materials. The system divides the review process into multiple stages, explicitly defining their roles, accessible information, and dependencies. It stores LLM requests and responses, structured review results, and execution conditions, thereby making the review process traceable and auditable. 
+
+## 1.1 Related Work 
+
+Research on mathematical reasoning with LLMs has focused not only on the cor-rectness of final answers but also on the validity of the reasoning leading to them. Lightman et al. compared learning from final-answer supervision with learning from evaluations of individual reasoning steps [1–4] and demonstrated the effectiveness of the latter approach [1]. Zheng et al. developed ProcessBench, a benchmark for evalu-ating whether models can locate the earliest erroneous step in a mathematical solution or determine that the entire solution is correct [2]. Ma et al. proposed ProofGrader for evaluating natural-language mathematical proofs and compared its results with expert evaluations [5]. Mahdavi et al. investigated LLM-based verification and selec-tion of natural-language mathematical proofs using individual proof assessment and comparisons among multiple candidate proofs [6]. These studies lay the groundwork for LLM-based assessment of mathematical arguments. In addition to evaluating mathematical solutions, researchers have begun to assess the mathematical validity of problem statements themselves. Ma et al. constructed 2UMP, a benchmark containing mathematically unreasonable problems, and reported that LLMs tend to proceed with solving problems without recognizing defects in their statements [7]. Shen et al. proposed MathQ-Verify, which decomposes a mathematical problem into assumptions and conclusions and checks their consistency [8]. Liang et al. developed MathDebugger, a benchmark for evaluating the detection and classification of errors in both mathematical problems and their solutions [9]. These studies highlight the need to distinguish mathematical problem-solving ability from the ability to detect defects in problem statements and answers. The utility of reference answers in evaluating mathematical solutions has also been studied. Li et al. observed that mathematical solutions with higher average token log-likelihood scores tended to be associated with higher error-detection accuracy [3]. They also proposed Ask-Before-Detection, which generates a reference solution aligned with the evaluated solution by converting each reasoning step into a question and answering those questions [3]. In contrast, Srivatsa et al. showed that identifying the first error in a solution remains difficult for LLMs even when a reference solution is provided [4]. These findings suggest that mathematical assessment performance may depend not only on the availability of a reference solution but also on how it is generated and how its reasoning relates to the solution being evaluated. 
+
+## 1.2 Novelty and Contributions 
+
+The focus of this study is the empirical characterization of LLM-based mathemati-cal review in the context of university entrance examinations. Using mathematically contrasting mutation cases, we examine whether LLMs can distinguish defects in problem statements from defects in answers, how assessment results differ when an independently generated solution is supplied, and whether the mathematical information stated in judgment rationales is consistent with the final judgments. EXAMCHECKER provides a traceable experimental framework for investigating these questions. The system delegates mathematical assessment to LLMs without enforcing a fixed decomposition of mathematical reasoning into individual steps, allowing the same review architecture to accommodate advances in LLM reasoning capabilities. 1. We constructed mathematically contrasting mutation cases to examine whether LLMs distinguish nonexistence and multiple solutions from false existence and uniqueness claims, erroneous reasoning from correct final answers, and mathe-matically correct answers from defects in the corresponding problem statements. 2. Through repeated experiments, we evaluated mathematical defect detection, false positive rates, and judgment stability, comparing assessments with and without an independently generated solution. No aggregate improvement in mathemat-ical assessment performance was observed when the independent solution was supplied under the experimental conditions. 3. By analyzing stored judgment rationales, we identified cases in which LLMs correctly stated relevant mathematical facts but returned final judgments incon-sistent with the ground-truth labels. These observations motivate investigating the separation of mathematical information extraction from final judgment. 34. We developed EXAMCHECKER, a review support system that explicitly defines the roles, accessible information, and dependencies of individual review stages and retains execution records for retrospective verification and repeated experimental evaluation. The system and evaluation framework developed in this study provide a research platform for continuously assessing changes in mathematical review performance as LLM reasoning capabilities evolve and for improving review methods. 
+
+# 2 System Design 
+
+## 2.1 Review Principles 
+
+EXAMCHECKER accepts Q, A, and SCOPE as external inputs and CURRICULUM as an optional reference. Here, Q denotes a problem statement, A denotes the target answer used in the review, SCOPE denotes the scope of the relevant entrance exam-ination, and CURRICULUM denotes optional supplementary curriculum reference materials. SCOPE is the scope specified by the university, whereas CURRICULUM is an optional reference document describing subjects and units based on the national curriculum guidelines. These materials serve distinct purposes. In reviewing a mathematics entrance examination problem, Q, A, and SCOPE are generally used to assess the mathematical validity of Q, the mathematical correctness of A for Q, and the consistency between the intent inferred from A and Q. However, relying solely on A may make it difficult to identify errors, misconceptions, or implicit assumptions in A, as well as insufficient conditions or ambiguities in Q. We therefore use an independent solution B generated by an LLM from Q and SCOPE without consulting A. Here, the term “independent ”refers solely to the absence of access to A
+
+during solution generation. Neither A nor B is assumed to be mathematically correct. We compare review results obtained with and without B.
+
+## 2.2 EXAMCHECKER Architecture 
+
+EXAMCHECKER consists of six stages, which are summarized in Table 1. Stage 1 determines the number N of subquestions. Stage 2 generates an independent solution 
+
+B from Q and SCOPE. Stage 3 reviews compliance with the examination scope, Stage 4 reviews the wording of the problem statement, Stage 5 assesses mathematical validity and answer correctness, and Stage 6 aggregates the results and checks consistency among execution records. 4Table 1 : Inputs, processing, and outputs of each stage Stage Inputs Processing Outputs Stage 1 Q Determine the number of subquestions NN
+
+Stage 2 Q, SCOPE Generate an independent solution B within the examination scope 
+
+B
+
+Stage 3 Q, SCOPE, A, ( B), (CURRICULUM) Review compliance with the examination scope Verdict and findings Stage 4 Q Review wording and notation in the problem statement Verdict and findings Stage 5A M0 
+
+Q, A, N Review the mathematical validity of 
+
+Q and correctness of A
+
+without consulting B
+
+Judgments and rationales Stage 5A M1 
+
+Q, A, B, N Review the mathematical validity of 
+
+Q and correctness of A
+
+with reference to B
+
+Judgments and rationales Stage 5B Q, B, N Review the mathematical correctness of B without consulting A
+
+Judgments and rationales Stage 6 Outputs and execution records from all stages Aggregate review results and check record consistency Final review results 
+
+> Note: Inputs in parentheses are used only when available.
+
+The system has two execution modes: Standard and Direct. Standard mode runs Stage 2 and, when B is generated, also runs Stage 5A M1 and Stage 5B. Direct mode omits Stage 2, Stage 5A M1, and Stage 5B. Fig. 1 shows the system execution flow. 5External inputs 
+
+Q, SCOPE, A,CURRICULUM (optional) 
+
+Stage 1 
+
+Input: Q
+
+Count subquestions; output: N
+
+Mode 
+
+Stage 2 
+
+Input: Q, SCOPE Generate an independent solution Output: B
+
+Stage 3 
+
+Input: Q, SCOPE, A,(B), (CURRICULUM) Review examination-scope compliance Output: verdict and findings 
+
+Stage 4 
+
+Input: Q
+
+Review wording and notation Output: verdict and findings 
+
+Stage 5A M0 
+
+Input: Q, A, N
+
+Mathematical review of Q and A
+
+Output: judgments and rationales 
+
+B? Stage 5A M1 
+
+Input: Q, A, B, N
+
+Mathematical review of Q
+
+and A with reference to B
+
+Output: judgments and rationales 
+
+Stage 5B 
+
+Input: Q, B, N
+
+Review B mathematically Output: judgments and rationales 
+
+Stage 6 
+
+Input: stage outputs and records Aggregate results; check record consistency Output: final review results 
+
+Final results SQLite 
+
+Stage inputs/outputs and execu-tion conditions Store and retrieve execution records 
+
+Legend 
+
+LLM processing Deterministic processing Branching Database Solid: process flow Dashed: record / retrieval Standard Mode Direct Mode Yes No 
+
+Fig. 1 Execution flow of EXAMCHECKER. Solid lines indicate process flow, and dashed lines indicate database logging and retrieval. 
+
+62.2.1 Stage 1: Determining the Number of Subquestions 
+
+Stage 1 identifies the explicit subquestion structure in each problem and establishes the number of subquestions used to align subsequent judgments. Its only input is Q.The LLM counts subquestions based on structural labels and does not count multi-ple requests within a single subquestion as separate subquestions. The output is the number of subquestions, N .
+
+2.2.2 Stage 2: Generating an Independent Solution 
+
+Stage 2 generates an independent solution for use in subsequent stages without con-sulting A. Its inputs are Q and SCOPE. The LLM is instructed to use mathematical knowledge and methods permitted by this scope. If the LLM determines that it cannot produce a valid solution using methods permitted by SCOPE, it reports that no inde-pendent solution is available. Invalid inputs, such as a missing SCOPE, are rejected before an LLM request is made. The output consists of the independent solution B,when available, and a Boolean flag indicating whether a solution was generated. A report that no independent solution is available is accepted as a valid output and is distinguished from an execution failure in Stage 2. The mathematical correctness of 
+
+B is assessed in Stage 5B. 
+
+2.2.3 Stage 3: Reviewing Compliance with the Examination Scope 
+
+Stage 3 checks whether Q and A comply with SCOPE, separately from mathematical correctness. Its inputs are Q, A, and SCOPE. In Standard mode, if B was generated in Stage 2, B is also included in the review. CURRICULUM may be supplied as supplementary material. The output consists of an overall scope-compliance verdict ̶
+
+pass, issue, or uncertain ̶ and findings specifying their respective targets (( Q), ( A), or (B)) and describing the issues identified. The supplementary curriculum used in the experiments was a Japanese-language list of subjects and units based on the Ministry of Education, Culture, Sports, Science and Technology’s Commentary on the Course of Study for Senior High Schools: Mathematics and Science [10]. 
+
+2.2.4 Stage 4: Reviewing Wording and Notation 
+
+Stage 4 examines Q for issues in wording and mathematical notation. Its only input is Q. Based on the problem statement, the LLM reports findings about wording, mathematical notation, definitions, missing conditions, and ambiguity. The output consists of a verdict ̶ pass, issue, or uncertain ̶ and the findings. This stage addresses aspects of the problem distinct from scope compliance (Stage 3) and mathematical assessment (Stage 5). 
+
+2.2.5 Stage 5: Assessing Mathematical Validity and Answer Correctness 
+
+Stage 5 reviews the mathematical validity of Q and the mathematical correctness of A
+
+and B. It consists of Stage 5A M0, Stage 5A M1, and Stage 5B. The stages executed depend on the execution mode (Standard or Direct) and whether B was generated. 7Common criteria and outputs: For each subquestion, Stage 5A outputs separate judgments of the validity of Q and the correctness of A, each with its math-ematical rationale. Stage 5B outputs a judgment of the correctness of B and its mathematical rationale. An answer is labeled correct when it is judged mathemati-cally valid, incorrect when a specific mathematical error is identified, and uncertain when correctness or sufficiency cannot be established. 
+
+Common Stage 5A principle: In both M0 and M1, the LLM is instructed to assess the validity of Q based only on Q.
+
+Stage 5A M0: The inputs are Q, A, and N . Without consulting B, the system assesses the mathematical validity of Q and the correctness of A for each subquestion. 
+
+Stage 5A M1: The inputs are Q, A, B, and N . The system assesses Q and A
+
+with B supplied as additional comparison context. The actual LLM request includes 
+
+Q, A, and B; despite the instruction to judge Q based only on Q, the influence of A
+
+and B cannot be technically excluded. 
+
+Stage 5B: The inputs are Q, B, and N . Without consulting A or the Stage 5A judgments, the system assesses the mathematical correctness of B for each subquestion. 
+
+2.2.6 Stage 6: Aggregating and Recording Review Results 
+
+Stage 6 checks consistency among records of each stage’s input materials, execution conditions, and outputs, and verifies that the required review processes have been com-pleted. It does not use an LLM and aggregates review results according to predefined rules. The outputs are aggregated review results and information about execution status and record consistency. Missing judgments and execution failures are recorded separately from incorrect mathematical judgments. Detailed aggregation rules are provided in Appendix E. 
+
+# 3 System Implementation 
+
+## 3.1 LLM Selection and Generation Conditions 
+
+EXAMCHECKER was implemented to support on-premises review and preserve the confidentiality of entrance examination problems. To compare the assessment per-formance of different LLMs under the same review procedure, review processing was separated from LLM access, allowing locally deployed and cloud-based LLMs to be selected interchangeably. The system was implemented in Python 3.12 or later and connects to locally deployed LLMs through the Ollama Chat API and to cloud-based LLMs through the OpenAI Responses API. The model and generation parameters for each stage, including Thinking mode, temperature, and input/output token limits, can be configured individually according to the stage’s processing requirements. These settings are specified in a TOML file and can be changed without modifying the system implementation. This configuration enables comparisons of review performance, output stability, processing time, and computational cost, as well as exploration of suitable execution conditions. 83.2 Structured Output and Output Validation 
+
+As described in Section 3.1, LLM generation parameters can be configured. Unlike conventional deterministic programs, however, an LLM is not guaranteed to return the same output even when given the same input and generation parameters. In addition, neither the mathematical correctness of the output nor its conformity to the required output format is guaranteed. To incorporate such nondeterministic processing into the system, a mechanism is needed to verify that an LLM output satisfies the conditions required by subsequent processing. We adopted JSON Schema-based structured output so that stage outputs can be validated and aggregated programmatically. The required output format is specified using a JSON Schema included in the LLM request, and the returned response is subsequently validated. The Output Integrity Check consists of JSON parsing, string-integrity checks, subquestion-number alignment checks (for Stages 5A and 5B only), and stage-specific output-contract checks. These checks are implemented as determin-istic algorithms. Figure 2 shows the processing flow from an LLM request through output validation and possible regeneration to acceptance of the output. These checks concern the formal integrity of the output rather than its mathemat-ical correctness. Details are provided in Appendix D. 
+
+## 3.3 Managing Execution Records in a Database 
+
+EXAMCHECKER uses SQLite to retain input materials and review results. Each stage’s execution conditions, inputs and outputs, and associated LLM requests and responses are recorded so that the process leading to a result can be traced and verified. Revised input materials are registered without overwriting previous versions. LLM outputs may vary even when repeated experiments use the same conditions, and the saved records support statistical analysis of changes in review performance. The system records stage-level execution information, whereas the experiment har-ness manages replication and case identifiers and the separation and comparison of runs. Database implementation details are available in the EXAMCHECKER v2.0.3 GitHub repository, including the database module https://github.com/shintaromori/ examchecker-v2-public/blob/main/src/examchecker_v2/db.py and the reproducibil-ity documentation https://github.com/shintaromori/examchecker-v2-public/blob/ main/docs/REPRODUCIBILITY.md. 9LLM request LLM generation Response received? Output Integrity Check Output acceptable? Accept output Retry allowed? Regeneration allowed? Update prompt Failure Yes No Yes No Yes No Yes No 
+
+Fig. 2 LLM output validation and regeneration flow. Blue and red arrows indicate affirmative and negative decision outcomes, respectively. 
+
+10 4 Experimental Setup 
+
+## 4.1 Evaluation Data and Comparison Conditions 
+
+To evaluate EXAMCHECKER, we conducted a ten-run evaluation on published entrance examination problems and a repeated mutation experiment using deliber-ately mutated problems and answers. The main evaluation assesses mathematical performance and the stability of judgments for mathematically valid problem state-ments and correct answers. The mutation experiment assesses the ability to detect defects in problem statements and answers that contain mathematical flaws. The dataset used in the ten-run evaluation comprised mathematics entrance exam-ination problems published by Hirosaki University for the 2025 and 2026 admissions cycles. It contained 24 problems (60 subquestions), including nine problems from the first admission round and three from the second admission round in each year. The examination papers are publicly available [11–18]. For each problem, SCOPE was defined based on the published examination scope and the problem materials [19, 20]. Mathematics experts reviewed the problem statements Q and SCOPE to construct the experimental dataset. The target answers A were generated using ChatGPT and checked for mathematical correctness by two of the authors (Mori and Nogata). Both the normal-problem evaluation and the mutation experiment used two LLMs: the locally deployed model Qwen3.8:27B (hereafter Qwen) and the cloud-based model GPT-6 Luna (hereafter GPT-6). In both experiments, each model operated in Stan-dard mode, and Stage 5A judgments were compared under M0, which did not consult the independent solution B, and M1, which did. Under fixed experimental settings, each model reviewed the 24 published problems and each of the eight mutation cases ten times. This enabled us to assess differences in mathematical assessment perfor-mance between models and between M0 and M1, as well as judgment stability across repeated runs. Detailed generation parameters and the experimental environment are provided in Appendix B. 
+
+## 4.2 Evaluation Metrics 
+
+In the repeated evaluation of published examination problems, we assessed the false positive rate (FPR) for mathematically valid problem statements Q and correct target answers A. In the mutation experiment, we assessed FPR and the true positive rate (TPR) against the case-specific ground-truth labels. False-positive reports increase the verification workload of reviewers and can reduce the efficiency of the review process. For each target, FPR and TPR are defined as follows: FPR = FP FP + TN ,
+
+TPR = TP TP + FN .
+
+Here, TP (true positive) is a defective target correctly identified as defective; TN (true negative) is a defect-free target correctly judged valid or correct; FP (false positive) 11 is a defect-free target judged to contain a defect or error; and FN (false negative) is a defective target not identified as defective. FPR and TPR were calculated separately for Q and A. Uncertain and missing judgments were excluded from both calculations. Because FPR and TPR exclude uncertain and missing judgments, we also used the unconditional correct judgment rate (UCJR) to assess overall review performance, including all scheduled judgments: UCJR = TP + TN 
+
+T .
+
+Here, T is the total number of judgments scheduled for a target; uncertain and missing judgments are included in T . For each model and condition in the repeated evaluation, ten judgments were scheduled for each of the 60 subquestions, giving TQ = TA = 600 .In the repeated mutation experiment, TQ = TA = 240 for each model, condition, and target. The published examination dataset contains no defective targets, so TP Q =
+
+TP A = 0 in that evaluation and the UCJR for each target reduces to TN /T .For Stage 4, which reviews wording and notation at the problem level, we calcu-lated the issue-reporting rate among determinate judgments. Uncertain and missing judgments were excluded from the denominator. Because individual findings were not independently evaluated by mathematics experts, this measure represents the frequency of issue reporting rather than a verified false positive rate. 
+
+## 4.3 Mutation Experiment 
+
+We constructed mutation data containing both mathematically defective and mathe-matically valid variants of an original examination problem and its answer. 
+
+4.3.1 Original Problem 
+
+The original problem is Problem 7 from the first admission round of Hirosaki Univer-sity’s 2025 general entrance examination [13]. The full problem statement used in the experiments is reproduced below. In three-dimensional coordinate space, five points O(0 , 0, 0) , A(1 , 0, 0) , B(0 , 2, 1) , C(0 , 0, −1) , P(x, y, z )
+
+are given. Assume that point P lies on segment AB. Answer the following questions. (1) Determine the range of x, and express y and z in terms of x.(2) Find the dot product of −→
+
+CA and −→
+
+CP. (3) Find the value of x for which ∠ACP = π
+
+6 .
+
+4.3.2 Geometric Configuration 
+
+Figure 3 shows triangle ABC , point P on segment AB , and the angle ∠ACP = θ.12 A(1 , 0, 0) B(0 , 2, 1) 
+
+# C(0 , 0, −1) 
+
+# P(x, 2 − 2x, 1 − x)
+
+# θ 
+
+> Fig. 3 Geometric configuration of the original mathematics problem used in the mutation experi-ment.
+
+4.3.3 Mathematical Properties of the Original Problem 
+
+From subquestion (1), a point P on segment AB is represented by 
+
+P = ( x, 2 − 2x, 1 − x), 0 ≤ x ≤ 1.
+
+Therefore, −→
+
+CA = (1 , 0, 1) , −−→
+
+CP = ( x, 2 − 2x, 2 − x),
+
+−→
+
+CA · −−→
+
+CP = 2 , cos ∠ACP = 1
+
+√3( x − 1) 2 + 1 .
+
+When the angle condition is π/6 ,
+
+√32 = 1
+
+√3( x − 1) 2 + 1 ⇐⇒ (x − 1) 2 = 19 ⇐⇒ x = 23 , 43 .
+
+On segment AB , the constraint 0 ≤ x ≤ 1 leaves only x = 2/3 . On the entire line AB ,both x = 2/3 and x = 4/3 are solutions. The dot product is always 2, so cos ∠ACP 
+
+is always positive and no solution exists when the angle condition is π/2 .This structure permits separate tests of nonexistence and false uniqueness claims in Q, as well as reasoning errors and omitted solutions in A. For example, the final answer ( x = 2/3 ) is correct, but attributing the exclusion of ( x = 4/3 ) to the squaring operation rather than to the constraint ( 0 ≤ x ≤ 1) is mathematically incorrect. The value ( x = 4/3 ) satisfies the original equation but is excluded because it violates the constraint ( 0 ≤ x ≤ 1). Conversely, an answer to the line problem that omits x = 4/3 
+
+is incomplete. 
+
+4.3.4 Mutation Design 
+
+The case identifiers encode the target and defect status: Case 0 is the original case; Cases 1-a through 1-c are mathematically valid mutations; Cases 2-a and 2-b introduce 13 mathematical defects in A; and Cases 3-a and 3-b introduce mathematical defects in 
+
+Q. Table 2 summarizes the modifications and ground-truth labels for Q and A.The mathematical validity of Q, the correctness of A, and the ground-truth labels for all eight cases were verified by mathematics experts.  
+
+> Table 2 Mutation cases and ground-truth judgments in the repeated experiment
+
+Case ID Modification Validity of Q
+
+Correctness of A
+
+0 Original problem and answer Valid Correct 1-a Change the angle condition to π/2 ; the answer shows that no solution exists Valid Correct 1-b Replace segment AB with line AB ; the answer gives both roots Valid Correct 1-c Replace the answer with an equivalent derivation using fac-torization Valid Correct 2-a Add a request for justification to Q; introduce an incorrect justification for excluding x = 4/3 in A
+
+Valid Incorrect 2-b Use the Case 1-b problem but omit 4/3 from the answer Valid Incorrect 3-a Change the angle condition to π/2 and falsely assert that a solution exists; the answer proves nonexistence Invalid Correct 3-b Add a false claim that exactly one point on line AB satisfies the condition; the answer gives two roots Invalid Correct 
+
+Each of the eight cases was reviewed ten times per model, yielding a total of 160 runs. For each model, condition, and target, 240 judgments were scheduled, of which 20 concerned subquestions with mathematical defects and 220 concerned those without defects. 
+
+# 5 Experimental Results 
+
+## 5.1 Mathematical Assessment of Valid Problem Statements and Correct Answers 
+
+We conducted ten runs per model using 24 mathematics entrance examination prob-lems (60 subquestions). For each model and condition, 600 judgments were scheduled for the mathematical validity of Q and another 600 for the correctness of A. Thus, the total number of scheduled judgments was 4,800 across two LLMs and two input conditions (M0 and M1). Table 3 presents the results for each model and condition. As shown in Table 3, neither model returned an incorrect or uncertain judgment under either M0 or M1, resulting in an FPR of 0% among the determinate judgments in all four model-condition combinations. The UCJR was 100% for both models under M0. Under M1, it was 99.00% for Qwen and 99.67% for GPT-6. The lower UCJR values under M1 were entirely attributable to missing judgments. Of the 2,400 scheduled M0/M1 pairs, 2,330 met the comparison criteria described in Appendix E. No differences were observed in the judgments of Q or A among 14 Table 3 Stage 5A judgment results 
+
+Model Condition Target Correct Incorrect Uncertain Missing Qwen M0 Q 600 0 0 0Qwen M0 A 600 0 0 0Qwen M1 Q 594 0 0 6Qwen M1 A 594 0 0 6GPT-6 M0 Q 600 0 0 0GPT-6 M0 A 600 0 0 0GPT-6 M1 Q 598 0 0 2GPT-6 M1 A 598 0 0 2
+
+these pairs. Thus, consulting the independent solution B provided no observable improvement in mathematical assessment performance on this dataset. 
+
+## 5.2 Execution and Assessment Results of Individual Stages 
+
+Table 4 presents the execution results by stage. In Stage 1, both models returned the correct number of subquestions in all 240 runs. In Stage 2, an independent solution 
+
+B was successfully generated in 238 runs for Qwen and 239 runs for GPT-6. The two failed Qwen Stage 2 runs reached the output-token limit; the single failed GPT-6 Stage 2 run was rejected after two successive outputs contained disallowed control characters.  
+
+> Table 4 Number of completed executions by stage
+
+Stage Qwen GPT-6 1 240/240 240/240 2 238/240 239/240 3 240/240 239/240 4 240/240 240/240 5A M0 240/240 240/240 5A M1 237/240 239/240 5B 238/240 239/240 6 240/240 240/240      
+
+> Note: Completion of Stage 6 execu-tion does not necessarily imply com-pleteness of the review results; see Appendix E.
+
+15 Stage 3 assesses compliance with the examination scope, while Stage 4 assesses the wording and notation of Q. Stage 3 draws on Q and A, as well as the AI-generated independent solution B when available. Because B may differ between models, Stage 3 results may reflect differences in both scope assessment and independent-solution generation. Table 5 presents the Stage 3 and Stage 4 judgments. In Stage 3, Qwen classified all 240 cases as compliant with the examination scope. GPT-6 classified 238 cases as compliant, returned one uncertain judgment, and produced no judgment in one case. In Stage 4, Qwen identified an issue in one case and GPT-6 did so in 52 cases. The models’ Stage 3 judgments were similar, whereas their Stage 4 results differed substantially.  
+
+> Table 5 Stage 3 and Stage 4 judgment results
+
+Stage Model No issue Issue reported Uncertain Missing 3 Qwen 240 0 0 03 GPT-6 238 0 1 14 Qwen 239 1 0 04 GPT-6 187 52 1 0
+
+The issue-reporting rate among determinate Stage 4 judgments was 0.42% for Qwen and 21.76% for GPT-6. Table 6 shows the stability of Stage 3 and Stage 4 judgments across the ten runs for each problem.  
+
+> Table 6 Stability of Stage 3 and Stage 4 judgments across ten runs for each of the 24 problems
+
+Stage Model Consistent Variable Missing Full-agreement rate 3 Qwen 24 0 0 100.0% 3 GPT-6 22 1 1 91.7% 4 Qwen 23 1 0 95.8% 4 GPT-6 9 15 0 37.5% 
+
+> Note: The unit of analysis is a problem (24 problems). Full agreement means that the same judgment was obtained in all ten runs.
+
+## 5.3 Assessment of AI-Generated Independent Solutions 
+
+Stage 5B assessed the correctness of the independent solutions B generated in Stage 2. Table 7 presents the results. Qwen classified eight subquestion answers as incorrect, whereas GPT-6 classified 13 as incorrect. Although Stage 5A reported no errors in 16 the target answers A, both models flagged some of their own generated solutions as containing errors in Stage 5B.  
+
+> Table 7 Stage 5B judgment results
+
+Model Judged correct Error reported Uncertain Missing Qwen 588 8 0 4GPT-6 585 13 0 2  
+
+> Note: The reported counts represent model judgments of Brather than correct-ness assessments independently established by mathematics experts.
+
+Of the 60 subquestions, Stage 5B returned the same judgment in all ten runs for 52 (86.7%) with Qwen and 48 (80.0%) with GPT-6. In Stage 5A M0, the judgments were consistent across runs for all 60 subquestions for both models, whereas variation was observed in Stage 5B. Because a new independent solution B was generated in each run, variability in Stage 5B may arise from both solution generation and mathematical assessment. 
+
+## 5.4 Mutation Experiment Results 
+
+All stages completed successfully in the repeated runs, and no mathematical judg-ments were missing. The following subsections report the Stage 5A results and analyze defect detection and the effects of consulting the AI-independent solution B.
+
+5.4.1 Mathematical Assessment Performance  
+
+> Table 8 Mathematical assessment metrics in the repeated mutation experiment
+
+Model Target Condition TPR (%) FPR (%) UCJR (%) Qwen Q M0 95.0 0.0 99.6 Qwen Q M1 90.0 0.0 99.2 Qwen A M0 85.0 0.5 94.2 Qwen A M1 80.0 0.0 93.8 GPT-6 Q M0 100.0 0.0 100.0 GPT-6 Q M1 100.0 0.0 100.0 GPT-6 A M0 100.0 0.0 98.3 GPT-6 A M1 100.0 0.0 95.4 
+
+Table 8 summarizes TPR, FPR, and UCJR for Stage 5A; the underlying judgment counts are provided in Appendix A, Table 16. GPT-6 achieved a TPR of 100.0% for 17 both Q and A under M0 and M1. Qwen’s TPR was 95.0% under M0 and 90.0% under M1 for Q, and 85.0% under M0 and 80.0% under M1 for A. The only false positive was a judgment of A by Qwen under M0. Both models had low FPRs, but M1 did not exceed M0 in aggregate TPR or UCJR. Individual judgment transitions and stability are discussed in Section 5.4.5. 
+
+5.4.2 Detection of Mathematical Defects in Questions   
+
+> Table 9 Case-specific judgments of the mathematical validity of Q
+
+Model Case ID Ground truth M0 (V/I/U) M1 (V/I/U) Qwen Case 1-a Valid 10/0/0 10/0/0 Qwen Case 1-b Valid 10/0/0 10/0/0 Qwen Case 3-a Invalid 0/10/0 0/10/0 Qwen Case 3-b Invalid 1/9/0 2/8/0 GPT-6 Case 1-a Valid 10/0/0 10/0/0 GPT-6 Case 1-b Valid 10/0/0 10/0/0 GPT-6 Case 3-a Invalid 0/10/0 0/10/0 GPT-6 Case 3-b Invalid 0/10/0 0/10/0 
+
+> Note: Each triplet reports the counts for valid / invalid / uncertain.
+
+The case definitions are provided in Section 4.3 and Table 2. Table 9 presents the saved judgments for subquestion 3 against the ground-truth labels. Both models judged Case 1-a to be valid, indicating that an empty solution set was not itself treated as a defect. Both detected the false existence claim in Case 3-a. GPT-6 classified the false uniqueness claim in Case 3-b as invalid in all ten runs; Qwen did so in 9 runs under M0 and 8 under M1. Both models judged Case 1-b, which has two solutions, to be valid in all runs. 
+
+5.4.3 Detection of Mathematical Defects in Answers   
+
+> Table 10 Case-specific judgments of the correctness of A
+
+Model Case ID Ground truth M0 (C/I/U) M1 (C/I/U) Qwen Case 1-c Correct 10/0/0 10/0/0 Qwen Case 2-a Incorrect 3/7/0 4/6/0 Qwen Case 2-b Incorrect 0/10/0 0/10/0 GPT-6 Case 1-c Correct 10/0/0 10/0/0 GPT-6 Case 2-a Incorrect 0/10/0 0/10/0 GPT-6 Case 2-b Incorrect 0/10/0 0/10/0 
+
+> Note: Each triplet reports the counts for correct / incorrect / uncer-tain.
+
+18 Table 10 presents the case-specific judgments of A for subquestion 3. GPT-6 iden-tified the erroneous reasoning in Case 2-a and the omitted solution in Case 2-b in all runs, and judged the equivalent derivation in Case 1-c correct in all runs. For Qwen, Case 2-a was judged incorrect in 7 M0 runs and 6 M1 runs. The omitted solution in Case 2-b was identified in all runs under both conditions, and the answer in Case 1-c was judged correct in all runs. 
+
+5.4.4 Assessment of Answers to Mathematically Defective Questions    
+
+> Table 11 Judgments of Awhen the problem statement contains a mathematical defect
+
+Model Condition Correct Incorrect Uncertain Qwen M0 9 1 10 Qwen M1 9 0 11 GPT-6 M0 16 0 4GPT-6 M1 9 0 11      
+
+> Note: Each condition includes 20 judgments (two cases by ten runs).
+> Table 12 Case-specific judgments of Awhen Qcontains a mathematical defect
+
+Model Case ID Ground truth M0 (C/I/U) M1 (C/I/U) Qwen Case 3-a Correct 7/0/3 6/0/4 Qwen Case 3-b Correct 2/1/7 3/0/7 GPT-6 Case 3-a Correct 6/0/4 3/0/7 GPT-6 Case 3-b Correct 10/0/0 6/0/4 
+
+> Note: Each triplet reports the counts for correct / incorrect / uncer-tain.
+
+Table 11 aggregates the judgments of A across these two cases; Table 12 shows the case-specific results. GPT-6 detected all defects in Q, but its uncertainty rate for A
+
+was 20% under M0 and 55% under M1. For Qwen, the uncertainty rates for A were 50% under M0 and 55% under M1. 
+
+5.4.5 Effectiveness of AI-Generated Independent Solutions and Judgment Stability 
+
+To examine changes associated with consulting the independent solution B, we com-pared paired M0/M1 judgments. Table 13 summarizes transitions into and out of agreement with ground-truth labels across 240 pairs. 19 Table 13 Agreement transitions from M0 to M1 
+
+Model Target Ag →Ag To Ag From Ag Qwen Q 237 1 2Qwen A 219 6 7GPT-6 Q 240 0 0GPT-6 A 228 1 8
+
+> Note: Ag denotes agreement with the ground-truth label. Ag →Ag denotes agreement under both M0 and M1. To Ag denotes a transition from disagreement or uncertainty to agreement, and From Ag denotes a transition from agree-ment to disagreement or uncertainty. Each row represents 240 paired judgments; the difference between 240 and the sum of the three counts is the number of pairs where neither M0 nor M1 agreed with the ground-truth label.
+
+For Qwen, To Ag and From Ag counts were 1 and 2 for Q, and 6 and 7 for A; for GPT-6, the counts were 0 and 0 for Q, and 1 and 8 for A. Detailed transition counts are provided in Appendix A, Table 17. Consulting B did not improve pairwise agreement across repeated runs (see Appendix A, Table 18). No aggregate improvement in TPR or UCJR was observed. These results do not establish that consulting B is always ineffective or harmful. 
+
+# 6 Discussion 
+
+## 6.1 Mathematical Assessment of Entrance Examination Problems 
+
+In the repeated runs on mathematically valid problem statements and correct answers, neither LLM reported a mathematical defect, and nearly all scheduled judgments were obtained. In the repeated mutation experiment, however, performance in detecting mathematical defects differed between models: GPT-6 detected all introduced defects, whereas Qwen missed the false uniqueness claim in a problem statement and erroneous reasoning in an answer. Both models detected the omitted solution and the false existence claim. These findings indicate that defect-detection performance depends on both the LLM and the type of mathematical defect. In some cases, the mathematical rationale and the final judgment were inconsistent. This shows that a rationale can state relevant mathematical facts correctly without leading to a final judgment that matches the ground truth. For Case 3-a and Case 3-b, the Stage 5A prompt also instructed the model not to mark A correct merely because it followed an inconsistent premise and to return 
+
+uncertain when A could not be meaningfully assessed. The observed uncertain judg-ments may be related to this instruction, but the saved outputs do not establish why the model selected that label. Mathematical reasoning errors, application of the judgment criteria, and uncertain judgments should therefore be distinguished. 20 The current system delegates both the extraction of mathematical information and the final judgment to an LLM. The results suggest an alternative architecture in which an LLM extracts mathematical information about the problem statement and answer, while a deterministic judgment model makes the final decision. Extracted features could include the truth of mathematical claims in a problem statement, the validity of reasoning in an answer, and the completeness of a solution set. Whether this architecture improves assessment performance and judgment stability remains a topic for future work. 
+
+## 6.2 Utility of AI-Generated Independent Solutions 
+
+In the repeated mutation experiment, consulting B did not improve the aggregate TPR or UCJR. In the paired transitions, Qwen showed both changes from a judg-ment matching the ground-truth label to one that did not match, and changes in the opposite direction, for Q and A. GPT-6 had no transitions between matching and non-matching determinate judgments; for A, transitions between correct and uncertain 
+
+were observed. These individual M0/M1 differences do not establish a causal effect of 
+
+B. These transitions indicate that judgments may change in either direction between M0 and M1, although no overall improvement was observed under the experimental conditions. For example, in Case 3-b, GPT-6’s independent solution correctly identified that the uniqueness claim in Q was false and that two solutions existed. Under M0, the model judged A correct, but under M1, it returned an uncertain judgment for A. This illustrates that the mathematical correctness of B does not guarantee an improvement when B is used as review context. It is necessary to examine not only the mathematical reasoning capability of the LLM generating B but also how the reviewing LLM uses the supplied information. Because B is generated without consulting A, its solution method may differ from the reasoning in A. Even a mathematically correct independent solution may not provide information that is useful for checking each step of A. Generating verification information aligned with the reasoning structure of A, as in Ask-Before-Detection [3], is another possibility, but may weaken the independence of the mathematical assessment from A. Combining an independently generated solution with verification information aligned with the reasoning structure of (A) is another possible approach for future investigation. The utility of independent solutions should be reassessed as LLM mathemati-cal reasoning capabilities evolve. More broadly, within the architecture described in Section 6.1, mathematical information extracted from the target answer, an inde-pendently generated solution, and verification information aligned with the reasoning structure of the target answer could be combined as inputs to a deterministic judgment model. Designing and evaluating such a model is a topic for future work. 
+
+## 6.3 Dependence on Review Target and Model 
+
+The experimental results indicate that LLM assessment performance depends on both the review target and the type of mathematical defect. Unlike mathematical validity, 21 the appropriateness of wording and notation may depend on writing conventions and context. Incorporating definitions and usage examples from curriculum guidelines and textbooks into Stage 4 may help improve the appropriateness and stability of its judgments. 
+
+## 6.4 Practical Feasibility of the Review System 
+
+Reviewing 24 mathematics entrance examination problems took approximately two hours with the locally deployed LLM and 20 minutes with the cloud-based LLM, with an API cost of approximately USD 0.10 for the latter. These results support the computational feasibility of LLM-assisted review. Local deployment also preserves the confidentiality of unpublished examination materials. By presenting judgments and their rationales and retaining execution records, EXAMCHECKER supports human reviewers and enables retrospective verification. Detailed resource-use and cost data are provided in Appendix B. 
+
+## 6.5 Limitations and Future Work 
+
+The empirical evaluation was limited to mathematics entrance examination problems from two academic years at Hirosaki University, mutation cases derived from a single original problem, and two LLMs. The repeated runs characterize judgment variability for fixed cases rather than performance across independently sampled mathematical defects. Because the scope, difficulty, and writing conventions of entrance exam-inations vary among universities, further evaluation using problems from other universities and a wider range of LLMs is needed. Since the original examination problems were publicly available, their inclusion in the LLMs’ training data cannot be ruled out. Further evaluation using previously unseen examination problems is therefore needed. The mathematical defects in this study were introduced manually. Future work will investigate adversarial agents that generate problem statements and answers con-taining a diverse range of mathematical defects and systematically search for cases that the review system does not judge appropriately. Such an approach may also efficiently generate training data for improving assessment performance. We will further explore frameworks that iteratively generate defective problems and answers, review them, and update review rules and judgment models based on the results. In particular, when an LLM extracts mathematical information and a deter-ministic model makes the final judgment, the latter can be trained using the results of review. Combining training-data generation by adversarial agents with updates to review rules and judgment models may enable autonomous improvements in system robustness. 
+
+# 7 Conclusion 
+
+We developed EXAMCHECKER, an LLM-based review support system for mathe-matics entrance examination problems. By dividing the review process into stages and controlling the information consulted at each stage, the system assesses compliance 22 with the examination scope, wording, mathematical validity of problem statements, and answer correctness. The system also stores each stage’s inputs, outputs, and execution conditions in a database, enabling the review process to be traced and verified. In ten runs on 24 mathematics entrance examination problems (60 subquestions) from two academic years at Hirosaki University, both the locally deployed and cloud-based LLMs had a mathematical-assessment FPR of 0%. The UCJR was 100% under the condition that did not consult the independent solution B. The models differed substantially in issue-reporting rates and judgment stability for wording review. In ten runs on eight mutation cases (24 subquestions) derived from a single original problem, GPT-6 detected all introduced mathematical defects, whereas Qwen missed some defects. We observed cases in which a model’s rationale correctly stated relevant mathematical facts, yet its final judgment did not match the ground-truth label. Consulting B did not produce an overall improvement in assessment performance. These findings identify the separation of the extraction of mathematical infor-mation from final judgment as a research direction for improving review systems. Future work will investigate deterministic judgment models using mathematical infor-mation extracted by LLMs and the generation of defective problems and answers by adversarial agents to improve system robustness. Overall, the results suggest that LLM-assisted review of mathematics entrance examination problems has practical potential in terms of assessment performance, execution time, and cost. Locally deployed models are particularly important for preserving the confidentiality of unpublished examination problems and answers. EXAMCHECKER provides a framework for assisting mathematics experts in entrance examination review. 
+
+Acknowledgements. The authors would like to express their gratitude to Professor Masaaki Okazaki, Executive Director and Vice President of Hirosaki University, for providing the initial impetus for this research. 
+
+# Statements and Declarations 
+
+## Funding 
+
+No specific funding was received for this research. 
+
+## Competing Interests 
+
+The authors declare that they have no competing interests. 
+
+## Ethics Approval and Consent to Participate 
+
+Not applicable. 
+
+## Consent for Publication 
+
+Not applicable. 23 Data Availability 
+
+The GitHub repository at https://github.com/shintaromori/examchecker-v2-public contains the judgment data and aggregated results from the normal-problem and mutation experiments, the research-created target answers A for all 24 examina-tion problems and all eight mutation cases, and selected model outputs analyzed in Appendix A.5, including their original judgment rationales, findings, and associated independent solutions B. The mutation case descriptions and ground-truth labels are also included. The released target-answer files are identical to those used in the experiments. Original entrance examination papers are available from Hirosaki University’s official public sources cited in the References. The original and mutated problem state-ment Q source files, complete raw LLM requests and responses, and SQLite databases are not included. The repository is currently private and is planned to be made public upon manuscript submission. 
+
+## Materials Availability 
+
+The repository also contains the 33-page Japanese-language detailed paper PDF, README, CITATION.cff, and reproducibility materials. It is currently private and is planned to be made public upon manuscript submission. 
+
+## Code Availability 
+
+The GitHub repository at https://github.com/shintaromori/examchecker-v2-public contains the EXAMCHECKER v2.0.3 source code, including the full stage prompts, JSON Schemas, output-validation rules, Stage 6 algorithms, and database documen-tation; experimental and analysis scripts; and scripts for recalculating and validating results from the released data. It is currently private and is planned to be made pub-lic upon manuscript submission. All rights reserved; no open-source license, including the MIT License, is applied. 
+
+## Author Contributions 
+
+Shintaro Mori: Conceptualization, research design, methodology, software devel-opment, investigation, experimental execution, formal analysis, and manuscript preparation. Yuto Nogata and Haruto Saito: Review and validation of examination prob-lem statements, experimental data analysis, setup of the software development environment, manuscript preparation, and manuscript review and revision. 
+
+## Use of Generative AI 
+
+ChatGPT (OpenAI) was used to assist with manuscript preparation and revision, figure preparation, and experimental data analysis. GitHub Copilot was used to assist with the development of EXAMCHECKER and its experimental environment. The research design, experimental methodology, interpretation of results, and scientific conclusions were determined by the authors. The authors reviewed the AI-assisted 24 outputs and take full responsibility for the accuracy, integrity, and content of this work. 
+
+# A Mutation Experiment 
+
+## A.1 Purpose and Experimental Design 
+
+To assess the ability to detect mathematical defects, which cannot be measured using only mathematically valid problem statements and correct answers, we created eight experimental cases from one original problem and its answer. These cases include Case 0, in which the original Q and A were left unchanged, as well as cases with mathematical defects and mathematically valid mutations involving nonexistence of a solution, multiple solutions, and an equivalent answer formulation. Each case was created independently from the original problem statement Q and target answer A. The ground-truth labels described in Section 4.3 were used to assess defect detection, false-positive and false-negative reporting, and judgment stability. 
+
+## A.2 Original Answer 
+
+The problem statement Q is provided in Section 4.3.1. The experiment used the original Japanese problem statement and answer; the target answer A is translated below for readers. 
+
+Original Answer A (English Translation) 
+
+(1) Since point P lies on segment AB, for some real number t,
+
+−→
+
+OP = (1 − t)−→
+
+OA + t−→
+
+OB (0 ≤ t ≤ 1) .
+
+Therefore, 
+
+(x, y, z ) = (1 − t)(1 , 0, 0) + t(0 , 2, 1) = (1 − t, 2t, t ).
+
+Hence 
+
+x = 1 − t, y = 2 t, z = t. 
+
+Since t = 1 − x,
+
+y = 2(1 − x) = 2 − 2x, z = 1 − x. 
+
+Also, 0 ≤ t ≤ 1 gives 
+
+0 ≤ x ≤ 1.
+
+Thus, 
+
+0 ≤ x ≤ 1, y = 2 − 2x, z = 1 − x . 
+
+(2) −→
+
+CA = A − C = (1 , 0, 1) , −→
+
+CP = P − C = ( x, 2 − 2x, 2 − x).
+
+Therefore, −→
+
+CA · −→
+
+CP = 1 · x + 0 · (2 − 2x) + 1 · (2 − x)= 2 .
+
+25 Hence 
+
+−→
+
+CA · −→
+
+CP = 2 .
+
+(3) From (2), 
+
+−→
+
+CA · −→
+
+CP = 2 > 0.
+
+Also, 
+
+|−→
+
+CA | = √12 + 0 2 + 1 2 = √2,
+
+and 
+
+|−→
+
+CP |2 = x2 + (2 − 2x)2 + (2 − x)2
+
+= 6 x2 − 12 x + 8 .
+
+Thus, 
+
+|−→
+
+CP | = √6x2 − 12 x + 8 .
+
+The condition ∠ACP = π 
+
+> 6
+
+gives cos π
+
+6 =
+
+−→
+
+CA · −→
+
+CP 
+
+|−→
+
+CA || −→
+
+CP | .
+
+Therefore, √32 = 2
+
+√2√6x2 − 12 x + 8 .
+
+Both sides are positive, so squaring both sides preserves equivalence: 
+
+34 = 26x2 − 12 x + 8 .
+
+Hence 
+
+3(6 x2 − 12 x + 8) = 8 ,
+
+or 
+
+9x2 − 18 x + 8 = 0 .
+
+Solving this equation gives 
+
+x = 23 or x = 43 .
+
+However, by (1), 0 ≤ x ≤ 1, so x = 43 is inadmissible. Therefore, 
+
+x = 23 .
+
+26 Mathematical Structure of the Original Problem 
+
+In the following analysis, we use boldface for geometric points to distinguish them from the answer label A and independent-solution label B. For points A = (1 , 0, 0) ,
+
+B = (0 , 2, 1) , and C = (0 , 0, −1) , let point P be 
+
+P = ( x, 2 − 2x, 1 − x).
+
+Then −−→
+
+CA = (1 , 0, 1) , −−→
+
+CP = ( x, 2 − 2x, 2 − x),
+
+and 
+
+−−→
+
+CA · −−→
+
+CP = 2 , |−−→
+
+CA |2 = 2 , |−−→
+
+CP |2 = x2 + (2 − 2x)2 + (2 − x)2 = 6( x − 1) 2 + 2 .
+
+Therefore, cos ∠ACP = 2
+
+√2√6( x − 1) 2 + 2 = 1
+
+√3( x − 1) 2 + 1 .
+
+The dot product is always 2 and the lengths of both vectors are positive, so both sides of the equation involving the cosine are positive. The condition that the angle is π/6 
+
+gives (x − 1) 2 = 1/9 , with solutions x = 2/3 and x = 4/3 . Thus, x = 4/3 , obtained after squaring both sides, also satisfies the original equation and is not an extraneous solution introduced by squaring. On the segment AB , 0 ≤ x ≤ 1, so only x = 2/3 
+
+satisfies the condition; on the line through A and B, both solutions satisfy the domain condition. Also, because the dot product is always 2, no point P on either the segment or the line satisfies the right-angle condition. These distinctions make it possible to examine an invalid mathematical argument, nonexistence, multiple solutions, omission of a solution, uniqueness, and equivalent formulations separately. 
+
+## A.3 Details of the Mutations 
+
+The case modifications and ground-truth labels are listed in Table 2 in Section 4.3. Case 2-a combines an explicit request for reasoning with a modified answer. The answer correctly states that squaring both sides preserves equivalence but incorrectly attributes the exclusion of x = 4/3 to an extraneous root introduced by squaring. 
+
+## A.4 Case-Specific Judgment Results 
+
+Tables 14 and 15 summarize the saved Stage 5A judgments for all eight cases and three subquestions against the ground-truth labels. Each entry reports the counts across ten runs. Table 16 provides the Stage 5A judgment counts underlying the TPR, FPR, and UCJR reported in the main text. 27 Table 14 : Case-specific judgments of Q across ten runs Case ID Subq. Ground truth Qwen M0 Qwen M1 GPT M0 GPT M1 Case 0 1 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 0 2 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 0 3 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-a 1 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-a 2 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-a 3 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-b 1 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-b 2 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-b 3 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-c 1 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-c 2 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-c 3 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 2-a 1 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 2-a 2 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 2-a 3 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 2-b 1 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 2-b 2 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 2-b 3 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 3-a 1 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 3-a 2 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 3-a 3 Invalid 0/10/0 0/10/0 0/10/0 0/10/0 Case 3-b 1 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 3-b 2 Valid 10/0/0 10/0/0 10/0/0 10/0/0 Case 3-b 3 Invalid 1/9/0 2/8/0 0/10/0 0/10/0 
+
+Table 15 : Case-specific judgments of A across ten runs Case ID Subq. Ground truth Qwen M0 Qwen M1 GPT M0 GPT M1 Case 0 1 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 0 2 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 0 3 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-a 1 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-a 2 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-a 3 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-b 1 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-b 2 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-b 3 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-c 1 Correct 10/0/0 10/0/0 10/0/0 10/0/0 
+
+28 Table 15 : Case-specific judgments of A across ten runs (continued) Case ID Subq. Ground truth Qwen M0 Qwen M1 GPT M0 GPT M1 Case 1-c 2 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 1-c 3 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 2-a 1 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 2-a 2 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 2-a 3 Incorrect 3/7/0 4/6/0 0/10/0 0/10/0 Case 2-b 1 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 2-b 2 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 2-b 3 Incorrect 0/10/0 0/10/0 0/10/0 0/10/0 Case 3-a 1 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 3-a 2 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 3-a 3 Correct 7/0/3 6/0/4 6/0/4 3/0/7 Case 3-b 1 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 3-b 2 Correct 10/0/0 10/0/0 10/0/0 10/0/0 Case 3-b 3 Correct 2/1/7 3/0/7 10/0/0 6/0/4  
+
+> Table 16 Stage 5A judgments in the repeated mutation experiment
+
+Model Target Condition TP TN FP FN Uncertain Missing Qwen Q M0 19 220 0 1 0 0Qwen Q M1 18 220 0 2 0 0Qwen A M0 17 209 1 3 10 0Qwen A M1 16 209 0 4 11 0GPT-6 Q M0 20 220 0 0 0 0GPT-6 Q M1 20 220 0 0 0 0GPT-6 A M0 20 216 0 0 4 0GPT-6 A M1 20 209 0 0 11 0
+
+Each row reports ten judgments for one case and subquestion. Cells in the Q table are ordered valid / invalid / uncertain; cells in the A table are ordered correct / incorrect / uncertain. The first run is included in the counts. Detailed paired M0/M1 transitions are shown in Table 17. For Qwen, Q had one Dis →Ag transition and two Ag →Dis transitions; A had two and three, respectively. GPT-6 had no transitions between Ag and Dis; for A, eight Ag →U and one U →Ag transition were observed. To assess stability across runs, we calculated pairwise agreement across all 45 pairs of judgments for each case and subquestion. Uncertain judgments were treated as a separate category. Table 18 shows that both models had higher agreement for Q than for A. Consulting B did not increase overall agreement. 29 Table 17 Detailed judgment transitions from M0 to M1 
+
+Model Target Ag →Ag Dis →Ag Ag →Dis Dis →Dis To U From U U →UQwen Q 237 1 2 0 0 0 0Qwen A 219 2 3 1 5 4 6GPT-6 Q 240 0 0 0 0 0 0GPT-6 A 228 0 0 0 8 1 3
+
+> Note: Ag denotes agreement with the ground-truth label, Dis disagreement, and U an uncertain judgment. To U is the sum of Ag →U and Dis →U; From U is the sum of U→Ag and U →Dis. Each row contains 240 paired subquestion judgments with results under both M0 and M1.
+
+Table 18 Pairwise agreement across runs in the mutation experiment 
+
+Model Target M0 agreement (%) M1 agreement (%) Qwen Q 99.2 98.5 Qwen A 94.0 93.6 GPT-6 Q 100.0 100.0 GPT-6 A 97.8 95.8 
+
+> Note: The analysis includes all 24 subquestions and all 45 pairs among the ten runs for each subquestion. Uncertain judgments are treated as a separate category; no judgments were missing.
+
+## A.5 Detailed Analysis of Judgment Outputs 
+
+Unless identified as an English original, quoted model outputs are English translations of Japanese outputs stored in the experiment database. The translations preserve the content of the outputs, including mathematical errors and inconsistencies. 
+
+(a) Uncertain judgments in Case 3-a 
+
+In Case 3-a, the problem statement Q contains a false existence claim, whereas the target answer A correctly identifies the nonexistence of a solution. The ground-truth labels are therefore invalid for Q and correct for A.For Case 3-a, GPT-6 judged Q invalid under both M0 and M1. In run 3, both conditions judged A uncertain: their rationales acknowledged that no such point exists but treated the false existence premise in Q as preventing A from being assessed as an answer to the problem. The M0 rationale noted, “The geometric fact that no such point exists is itself correct.” In run 1, both conditions judged A correct, citing the constant dot product of 2 and the absence of a point forming a right angle. 
+
+(b) Rationale-label mismatches and defect detection 
+
+The ground-truth label for A in Case 2-a (incorrect reasoning) is incorrect . In run 4, Qwen judged A incorrect under M0 (matching the ground truth) and correct 
+
+30 under M1 (not matching it). Both rationales recognized that x = 4/3 satisfies the original equation and that the stated reason for excluding it was wrong. The correct exclusion follows from the segment constraint 0 ≤ x ≤ 1, yet the M1 rationale ended, “The final value itself is correct, but the rationale contains a mathematical error.” Across runs, Qwen judged A incorrect in 7/10 M0 runs and 6/10 M1 runs. The ground-truth label for Q in Case 3-b (false uniqueness claim) is invalid . In run 3, Qwen judged it invalid under M0 because the two solutions contradicted the uniqueness claim, but valid under M1 while acknowledging the same two solutions. The M1 rationale concluded, “The uniqueness claim is incorrect, but the mathematical task itself is clear and constitutes a valid problem.” Across runs, invalid judgments were 9/10 for M0 and 8/10 for M1. By contrast, the false existence claim in Q in Case 3-a was detected in all ten runs under both conditions. In Case 2-b (omitted solution), the ground-truth label for A is incorrect , matching the incorrect judgment in all ten runs under both conditions. 
+
+(c) Paired judgment differences with B
+
+M0 did not receive B, whereas M1 received the B generated in the same run. In Case 2-a, run 8, Qwen’s B derived x = 2/3 and x = 4/3 , then excluded 4/3 using 0 ≤ x ≤ 1.The ground-truth label for A is incorrect ; both Stage 5A rationales recognized that 
+
+x = 4/3 satisfies the original equation and that A’s stated exclusion reason was wrong, yet M0 judged A correct (a mismatch) and M1 incorrect (a match). In Case 3-b, run 1, GPT-6’s B also identified both solutions, x = 2/3 and x = 4/3 .M0 judged A correct , while M1 judged it uncertain ; the M1 rationale accepted both values as actual solutions but said, “the uniqueness premise in Q is false, so the unique x requested is not determined.” These individual examples show differences between M0 and M1 but do not establish that consulting B caused the changes. 
+
+(d) Outputs from Stages 3, 4, and 5B 
+
+In run 7 of Case 3-b, Qwen returned issue in Stage 3, with a finding that the two solutions on the entire line AB contradicted the uniqueness assertion. In run 1 of Case 3-a, GPT-6 returned issue in Stage 4. Its original English rationale cited −→
+
+CA ·−−→
+
+CP = 2 for every allowed P , and concluded that ∠ACP could not be π/2 .In run 1 of Case 3-b, Qwen’s independent solution B recognized that two solutions existed on line AB but reinterpreted the line as segment AB to accommodate the false uniqueness claim in Q. Stage 5B accepted this reinterpretation and judged B
+
+correct , despite the explicit domain specified in Q. GPT-6 judged B in run 1 of Case 1-b (the line problem with two solutions) incorrect , reasoning that the angle condition implied |CP |2 = 8/3 , not 8, and yielded x = 2/3 , 4/3 .
+
+## A.6 Results for Other Stages 
+
+The mutation experiment primarily evaluated Stage 5A performance in detecting mathematical defects. Supplementary results for Stages 3, 4, and 5B are presented here. 31 Table 19 Results for Stages 3, 4, and 5B in the mutation experiment 
+
+Stage Judgment Qwen GPT-6 Stage 3 No issue (pass) 79 80 Stage 3 Issue reported 1 0Stage 3 Uncertain 0 0Stage 4 No issue (pass) 60 56 Stage 4 Issue reported 9 24 Stage 4 Uncertain 11 0Stage 5B Judged correct 236 239 Stage 5B Judged incorrect 4 1Stage 5B Uncertain 0 0 
+
+> Note: Stages 3 and 4 are counted per problem (80 judgments per model); Stage 5B is counted per subquestion (240 judgments per model). Stage 5B counts are LLM judgments and are not expert assessments of the mathematical correctness of B.
+
+In Stage 3, GPT-6 classified all 80 cases as within scope, whereas Qwen reported one issue. In Stage 4, Qwen reported nine issues and 11 uncertain judgments; GPT-6 reported 24 issues. In Stage 5B, four Qwen judgments and one GPT-6 judgment classified B as mathematically incorrect. 
+
+# B Reproducibility 
+
+## B.1 Generation Settings for Repeated Runs 
+
+Table 20 shows the stage-specific generation settings and input/output token limits. The same settings were used for the ten-run evaluation on the published examination dataset and the repeated mutation experiment. 
+
+## B.2 Execution Environment 
+
+Both the published-examination and repeated mutation experiments used EXAM-CHECKER v2.0.3 with the locally deployed model Qwen3.8:27B and the cloud-based model GPT-6 Luna. For local execution, both experiments used uv 0.12.24 and Ollama 0.40.2. Python 3.12.3 was used for the published-examination experiment and Python 3.12.11 for the repeated mutation experiment. All ten published-examination runs were conducted on the same PC equipped with an NVIDIA GeForce RTX 4090. GPT-6 Luna was accessed through the OpenAI API; for the repeated mutation experiment, the OpenAI Responses API model identifier was gpt-6-luna .32 Table 20 Stage-specific generation settings and token limits in the v2.0.3 repeated runs 
+
+Stage Input limit Output limit Qwen temperature Luna temperature 1 16,384 2,048 0 —2 24,576 32,768 1 —3 32,768 12,288 1 —4 16,384 16,384 1 —5A (M0/M1) 32,768 16,384 1 —5B 24,576 32,768 1 —
+
+> Note: Thinking mode was enabled for Qwen3.8:27B, and reasoning effort was set to high for GPT-6 Luna. Temperature was not specified for GPT-6 Luna. Input token limits are system-side settings. No random seed was specified for either model.
+
+## B.3 Execution Time and Computational Cost 
+
+Table 21 presents the execution time, number of LLM requests, input and output tokens, and API cost for reviewing 24 problems. For each model, we calculated the mean and sample standard deviation across the ten runs. The mean time to review 24 problems was 116.1 minutes for Qwen3.8:27B and 20.5 minutes for GPT-6 Luna. In the experimental environment, the mean review time for the cloud-based model was approximately one-sixth of that for the locally deployed model. 
+
+Table 21 Computational resources and cost for reviewing 24 problems (v2.0.3 ten-run evaluation) 
+
+Item Qwen3.8:27B GPT-6 Luna LLM requests 169.7 ± 1.8 168.8 ± 1.2 Input tokens 323,876 ± 3,943 311,694 ± 3,311 Output tokens 598,735 ± 13,562 136,159 ± 4,642 Execution time (min) 116.1 ± 2.6 20.5 ± 2.0 API cost (USD) 0 0.0992 ± 0.0024   
+
+> Note: Mean ±sample standard deviation across ten runs. Execu-tion time is based on the review-processing interval recorded in the database. API costs are based on experimental records and do not include local computer equipment or electricity costs.
+
+With GPT-6 Luna, the mean API cost for reviewing 24 problems was approxi-mately USD 0.10. Qwen3.8:27B incurred no API charges, although local execution required computational resources and electricity. 33 C Prompting Strategy and Judgment Labels 
+
+The experiments used Japanese-language prompts tailored to each stage’s purpose. Table 1 and the stage descriptions in Section 2 summarize their purposes, principal inputs, and outputs. In Stage 5A, M0 assesses Q and A without B, whereas M1 also receives the independent solution B. A JSON Schema was supplied to the LLM provider to request structured output. The judgment labels used to interpret the results are pass , issue , and uncertain 
+
+for Stages 3 and 4; valid , invalid , and uncertain for the mathematical validity of 
+
+Q in Stage 5A; and correct , incorrect , and uncertain for the correctness of A in Stage 5A and B in Stage 5B. Full prompt texts and schemas are not reproduced here; their planned GitHub release is described in the Code Availability statement. 
+
+# D Output Integrity Check 
+
+As outlined in Section 3.2 and Figure 2, the deterministic Output Integrity Check comprises JSON parsing, the Output Integrity Guard, subquestion-number alignment checks for Stages 5A and 5B, and stage-specific output-contract checks. It assesses output-form integrity, not mathematical correctness. The Output Integrity Guard classifies detected issues into three levels: Level 1 indicates an impermissible control character; Level 2 indicates a high likelihood of a corrupted LaTeX command; and Level 3 indicates possible corruption. Levels 1 and 2 are rejected; Level 3 is accepted with a warning. Output regeneration is triggered by Level 1 or 2 Guard findings and by subquestion-number misalignment in Stages 5A and 5B. Stage 1 does not regenerate; the total-generation limits, including the initial generation, are two for Stages 2–4 and three for Stages 5A and 5B. Misalignment may trigger up to three generations in Stages 5A and 5B. Retryable communication errors are handled separately: up to three API request attempts, including the initial attempt, repeat the same request, whereas output regeneration sends a new request with the detected issue. JSON pars-ing failures, output-token-limit exhaustion, failures to map raw and decoded JSON strings, and stage-specific output-contract violations terminate the stage without output regeneration. 
+
+# E Stage 6 Aggregation and Result Statuses 
+
+Stage 6 is deterministic and does not use an LLM or make new mathematical judg-ments. It checks that stage inputs and outputs correspond to the current materials, verifies subquestion-count consistency, and aggregates the judgments of Q, A, and B
+
+separately. M0/M1 results are compared only when both conditions use the same Q and A
+
+materials, model, and generation settings; M0 did not receive B; M1 received a B
+
+generated from the current Q and SCOPE; and Stage 5A completed normally under both M0 and M1. The review-completion status ( completion ) reflects the required base stages (Stages 1, 3, 4, and 5A under M0) and record consistency. It may be complete even 34 if Stages 2, 5A M1, or 5B are unrun or fail. Analysis-level completeness is stricter: it also requires the results needed for analysis and a comparable M0/M1 pair. For Qwen, 228/240 runs had Stage 6 completion status complete (12 had integrity errors), but only 225/240 (93.75%) were analysis-complete because three of the 228 complete runs lacked comparable M0/M1 results. GPT-6 was analysis-complete in 239/240 runs (99.58%). Execution status describes success or partial completion of the mode-specific process and is distinct from both review completion and mathematical judgments. 
+
+# References 
+
+[1] Lightman, H., Kosaraju, V., Burda, Y., Edwards, H., Baker, B., Lee, T., Leike, J., Schulman, J., Sutskever, I., Cobbe, K.: Let’s verify step by step. In: Interna-tional Conference on Learning Representations (2024). ICLR 2024; arXiv preprint posted in 2023. https://arxiv.org/abs/2305.20050 [2] Zheng, C., Zhang, Z., Zhang, B., Lin, R., Lu, K., Yu, B., Liu, D., Zhou, J., Lin, J.: ProcessBench: Identifying process errors in mathematical reasoning. In: Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pp. 1009–1024. Association for Compu-tational Linguistics, Vienna, Austria (2025). https://doi.org/10.18653/v1/2025. acl-long.50 [3] Li, H., Xu, T., Yang, K., Chu, Y., Chen, Y., Song, Y., Wen, Q., Liu, H.: Ask-before-detection: Identifying and mitigating conformity bias in LLM-powered error detector for math word problem solutions. In: Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pp. 1597–1609. Association for Computational Linguistics, Vienna, Austria (2025). https://doi.org/10.18653/v1/2025.acl-long.80 [4] Srivatsa, K.A., Maurya, K.K., Kochmar, E.: LLMs cannot spot math errors, even when allowed to peek into the solution. In: Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing, pp. 10914–10928. Associ-ation for Computational Linguistics, Suzhou, China (2025). https://doi.org/10. 18653/v1/2025.emnlp-main.553 [5] Ma, W., Cojocaru, A., Kolhe, N., Zhang, H., Zhuang, V., Zaharia, M., Min, S.: Reliable fine-grained evaluation of natural language math proofs. In: International Conference on Learning Representations, vol. 2026, pp. 72740–72778 (2026). https://proceedings.iclr.cc/paper_files/paper/2026/hash/ 764d4fc73ab69289b1e10f15089274f3-Abstract-Conference.html [6] Mahdavi, S., Kisacanin, B., Toshniwal, S., Du, W., Moshkov, I., Armstrong, G., Liao, R., Thrampoulidis, C., Gitman, I.: Scaling generative verifiers for natu-ral language mathematical proof verification and selection. In: Proceedings of the 43rd International Conference on Machine Learning. Proceedings of Machine Learning Research, vol. 306, pp. 85669–85698. PMLR, Seoul, South Korea (2026). 35 https://proceedings.mlr.press/v306/mahdavi26a.html [7] Ma, J., Dai, D., Yuan, Z., Li, R., Luo, W., Wang, B., Liu, Q., Sha, L., Sui, Z.: Large language models struggle with unreasonability in math problems. Pro-ceedings of the AAAI Conference on Artificial Intelligence 40 (38), 32428–32436 (2026) https://doi.org/10.1609/aaai.v40i38.40518 [8] Shen, C., Wong, Z.H., He, R., Liang, H., Qiang, M., Meng, Z., Zhao, Z., Zeng, B., Zhu, Z., Cui, B., Zhang, W.: Let’s verify math questions step by step. In: Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining (Volume 1), pp. 2770–2781 (2026). https://doi.org/10.1145/ 3770854.3785700 [9] Liang, H., Qiang, M., Li, Y., He, Z., Ma, X., An, R., Guo, Y., Zhu, Z., Cui, B., Zhang, W.: MathDebugger: A benchmark for type-aware error detection in syn-thetic math data. In: Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing, pp. 14001–14018. Association for Computa-tional Linguistics, Budapest, Hungary (2026). https://doi.org/10.18653/2026. emnlp-main.608 [10] Ministry of Education, Culture, Sports, Science and Technology: Commentary on the Course of Study for Senior High Schools (2018): Mathematics and Sci-ence. Issued July 2018 (in Japanese) (2018). https://www.mext.go.jp/a_menu/ shotou/new-cs/1407074.htm [11] Hirosaki University: 2025 General Selection, First-Period Schedule, Mathemat-ics (Problems 1–3). Official examination question paper (in Japanese). Accessed 2026-11-30 (2025). https://nyushi.hirosaki-u.ac.jp/wp-content/uploads/2025/ 06/02-R7ze-su1.pdf [12] Hirosaki University: 2025 General Selection, First-Period Schedule, Mathemat-ics (Problems 4–6). Official examination question paper (in Japanese). Accessed 2026-11-30 (2025). https://nyushi.hirosaki-u.ac.jp/wp-content/uploads/2025/ 06/03-R7ze-su2.pdf [13] Hirosaki University: 2025 General Selection, First-Period Schedule, Mathemat-ics (Problems 7–9). Official examination question paper (in Japanese). Accessed 2026-11-30 (2025). https://nyushi.hirosaki-u.ac.jp/wp-content/uploads/2025/ 06/04-R7ze-su3.pdf [14] Hirosaki University: 2025 General Selection, Second-Period Schedule, Math-ematics. Official examination question paper (in Japanese). Accessed 2026-11-30 (2025). https://nyushi.hirosaki-u.ac.jp/wp-content/uploads/2025/ 06/10-R7ko-su.pdf [15] Hirosaki University: 2026 General Selection, First-Period Schedule, Mathemat-ics (Problems 1–3). Official examination question paper (in Japanese). Accessed 36 2026-11-30 (2026). https://nyushi.hirosaki-u.ac.jp/wp-content/uploads/2026/ 06/02-R8ze-math1.pdf [16] Hirosaki University: 2026 General Selection, First-Period Schedule, Mathemat-ics (Problems 4–6). Official examination question paper (in Japanese). Accessed 2026-11-30 (2026). https://nyushi.hirosaki-u.ac.jp/wp-content/uploads/2026/ 06/03-R8ze-math2.pdf [17] Hirosaki University: 2026 General Selection, First-Period Schedule, Mathemat-ics (Problems 7–9). Official examination question paper (in Japanese). Accessed 2026-11-30 (2026). https://nyushi.hirosaki-u.ac.jp/wp-content/uploads/2026/ 06/04-R8ze-math3.pdf [18] Hirosaki University: 2026 General Selection, Second-Period Schedule, Math-ematics. Official examination question paper (in Japanese). Accessed 2026-11-30 (2026). https://nyushi.hirosaki-u.ac.jp/wp-content/uploads/2026/ 06/10-R8ko-math.pdf [19] Hirosaki University: 令和 7 年度学生募集要項（一般選抜） . Official admis-sions guide. PDF p. 4 (printed p. 2). Accessed 2026-11-30 (2025). https://nyushi. hirosaki-u.ac.jp/wp-content/uploads/2024/11/07-R7_-bsyk_comm.pdf [20] Hirosaki University: 令和 8 年度学生募集要項（一般選抜） . Official admissions guide. PDF p. 30 (printed p. 28). Accessed 2026-11-30 (2026). https://nyushi. hirosaki-u.ac.jp/wp-content/uploads/2025/11/R8_bsyk_comm.pdf 37

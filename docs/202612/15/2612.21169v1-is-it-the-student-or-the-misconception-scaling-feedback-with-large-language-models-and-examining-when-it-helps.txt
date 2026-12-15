@@ -1,0 +1,456 @@
+Title: Is it "the student" or "the misconception"? Scaling feedback with large language models and examining when it helps
+
+URL Source: https://arxiv.org/pdf/2612.21169v1
+
+Published Time: Tue, 15 Dec 2026 04:19:00 GMT
+
+Number of Pages: 19
+
+Markdown Content:
+# Is it “the student” or “the misconception”? Scaling feedback with large language models and examining when it helps 
+
+## Eamon Worden, Jiayi Zhang, Shashank Sonkar, Yanping Pei, Sarah Miller, Wen-Chiang Ivan Lim, Morgan Lee, Adam Sales and Neil Heffernan 
+
+Department of Computer Science, Worcester Polytechnic Institute, 100 Institute Rd, Worcester, 01609, Massachusetts, United States Department of Computer Science, Worcester Polytechnic Institute, 100 Institute Rd, Worcester, 01609, Massachusetts, United States Faculty of Computer Science, University of Central Florida, 4000 Central Florida Blvd, Orlando, 32816, Florida, United States Department of Mathematics, Worcester Polytechnic Institute, 100 Institute Rd, Worcester, 01609, Massachusetts, United States Department of Computer Science, Worcester Polytechnic Institute, 100 Institute Rd, Worcester, 01609, Massachusetts, United States Department of Computer Science, Worcester Polytechnic Institute, 100 Institute Rd, Worcester, 01609, Massachusetts, United States Department of Computer Science, Worcester Polytechnic Institute, 100 Institute Rd, Worcester, 01609, Massachusetts, United States Faculty of Mathematics, Worcester Polytechnic Institute, 100 Institute Rd, Worcester, 01609, Massachusetts, United States Faculty of Computer Science, Worcester Polytechnic Institute, 100 Institute Rd, Worcester, 01609, Massachusetts, United States 
+
+A R T I C L E I N F O 
+
+Keywords :Formative feedback Large language models Mathematics education Digital learning platforms Randomized controlled trials 
+
+A B S T R A C T 
+
+Digital learning platforms can tell students their answer is wrong, but writing error-specific hints for every common wrong answer is difficult to scale. With input from two experienced teachers, we used a large language model (LLM) to generate and screen hints for 3,861 common wrong answers to seventh-grade mathematics problems. We tested them in two concurrent randomized trials (21,692 students) embedded in routine classwork and homework on ASSISTments. In Study 1, LLM-generated hints were compared with correctness feedback alone. For students who had answered none of their previous five problems correctly, the hints raised the odds of correcting the answer on the next attempt (OR 1.15; predicted probability 55.6% vs. 52.1%) and of solving the next problem unassisted (OR 1.07; 42.5% vs. 40.8%). In Study 2, we detected no difference between LLM-generated and existing teacher-written hints on either outcome. In a post hoc analysis (Study 3), we classified each wrong answer by its distance from correct reasoning, using the zone of proximal development and an LLM classifier validated against educator coding. At the same prior score, the next-problem benefit was larger for answers suggesting partial understanding than for answers suggesting slips. These results suggest that the wrong answer itself helps explain when brief feedback works. 
+
+## 1. Introduction 
+
+Feedback is an essential component of education. Effective feedback links assessment with learning by helping students interpret their performance relative to their goals. By doing so, it enables learners to identify mistakes, practice specific topics, and adjust their problem-solving strategies (Wisniewski et al., 2020). In particular, formative feedback, which provides impartial, tailored, immediate feedback on mistakes, designed to change thinking or behavior, are associated with significantly increased learning and performance in classrooms and digital learning platforms (DLPs) across various domains (Azevedo and Bernard, 1995; Shute, 2008). Exiting meta-analyses support that well-designed feedback improves learning outcomes, promotes deeper understanding, and supports transfer beyond the immediate task (Hattie and Timperley, 2007; Kluger and DeNisi, 1996). Furthermore, while all students benefit from appropriate feedback, low-performing students experience greater benefits, showing that feedback can narrow achievement gaps by supporting those who need it most (Pitt et al., 2020; Dai et al., 2025; Kalyuga, 2009; Paas et al., 2003). The majority of studies provide strong evidence that teachers are capable of providing effective, tailored, and actionable feedback. However, delivering such feedback in a way that is both timely and scalable remains a challenge in real-world educational settings (Gurung et al., 2023a). Effective feedback requires understanding students’ work, diagnosing underlying misconceptions, and personalizing responses to individual learners, a highly time-intensive process that is difficult to sustain across large classes and DLPs. 
+
+> ORCID
+
+(s): 
+
+Worden et al.: Preprint submitted to Elsevier Page 1 of 18 arXiv:2612.21169v1 [cs.CY] 13 Dec 2026 When does LLM-generated feedback help? 
+
+To address this, prior research has explored peer feedback, where students assess each other’s work (Ertmer et al., 2007). While scalable and usually effective, there is high variance in the quality of peer feedback, and most students prefer to receive feedback from their teachers (Jongsma et al., 2023). Crowdsourcing feedback has also been shown to be effective (Gurung et al., 2023b), but remains time-intensive for teachers. Automated approaches are often effective, but have typically been domain- or problem-specific, using natural language processing techniques such as semantic similarity between texts to automatically provide feedback (Deeva et al., 2021), increasing the scalability of feedback but requiring extensive manual effort for each new problem. Due to the challenges of scaling feedback, researchers have begun exploring the potential of large language models (LLMs) as a possible solution (Maier et al., 2026). LLMs are increasingly able to understand and solve problems across a variety of benchmarks, such as GSM8k (Cobbe et al., 2021) with near-perfect accuracy (Achiam et al., 2023; Bai et al., 2023; Comanici et al., 2025), suggesting they may be able to understand and even generate feedback for incorrect answers to these problems. However, generating feedback is a more difficult task than providing a valid solution, as effective feedback requires both understanding student mistakes and misconceptions and then operationalizing specific errors into actionable feedback. Accordingly, large-scale evidence that LLMs can generate effective feedback remains scarce. We aim to address this gap by conducting two concurrent large-scale randomized controlled trials (RCTs) that evaluate the effectiveness of AI-generated feedback in ASSISTments for 7th-grade mathematics problems. The first RCT compares the effectiveness of AI-generated feedback to simple correctness feedback (as indicated by a or ). The second study compares the effectiveness of AI-generated feedback with teacher-written feedback. Using data collected from the two studies, we conducted a follow-up analysis, which constitutes Study 3. In Study 3, we classified errors into three categories grounded in the theory of the Zone of Proximal Development (ZPD), distinguishing between errors beyond the ZPD, within the ZPD, and within the zone of actual development. We then examined whether the effectiveness of feedback varied across these error categories. To generate feedback, we began by reviewing literature on effective feedback and collaborating with two experienced teachers to engineer an effective and actionable prompt for generating feedback. We then used Qwen-235B to generate and cache feedback messages for 3,862 common incorrect responses across 635 unique mathematics problems. Our RCT involved randomly assigning students to receive either AI-generated feedback or business-as-usual (correctness feedback or teacher-written feedback) as they complete their normal in-class and homework assignments in ASSISTments. This work significantly builds upon and expands a previous conference paper (Worden et al., 2026a) by increasing both the student sample size and the depth of analysis, specifically by exploring when and for whom feedback is effective beyond simple prior correctness. We release all data and analysis for transparency, so others might use our data 1.
+
+1.1. Research questions 
+
+Our study investigates the following research questions: • RQ1: Does AI-generated feedback improve student learning outcomes compared to receiving only correctness feedback, and does its effect vary depending on students’ recent performance? • RQ2: How does the effectiveness of AI-generated feedback compare to teacher-written feedback? • RQ3: What features can we scale for analyzing when feedback is effective? In addressing these research questions, our work includes four major contributions. First, we present one of the largest randomized controlled evaluations of AI-generated feedback to date, involving 21,692 middle school students across two studies embedded in authentic classroom and homework practice using ASSISTments. Second, we introduce and use a scalable pipeline to generate misconception-targeted feedback from common wrong answers, combining educator-informed prompt design with automated quality filtering. Third, we provide a direct comparison of AI-generated feedback against both correctness feedback and teacher-written feedback, measuring effects on immediate correction and near-term transfer. Fourth, we characterize heterogeneous treatment effects, aiming to understand when the feedback we generated was and was not helpful to students in novel ways by relating students’ answers and errors to the Zone of Proximal Development.   
+
+> 1https://dataverse.harvard.edu/previewurl.xhtml?token=ec8dd9aa-9477-4fbe-ba16-80d240449f38
+> Worden et al.: Preprint submitted to Elsevier Page 2 of 18 When does LLM-generated feedback help?
+
+## 2. Literature review 
+
+2.1. Feedback as Scaffolded Support 
+
+The Zone of Proximal Development (ZPD), proposed by Vygotsky (1978), describes the distance between what learners can do independently and what they can achieve with the help of more experienced peers or teachers. Through scaffolding and support, learners develop the skills and knowledge needed to engage in learning and close this gap, progressing from their current level of performance toward the desired outcome. Feedback functions as a form of scaffolded support, providing students with incremental information about their performance, understanding, and problem-solving strategies with the goal of closing the gap between their current and desired learning outcomes (Hattie and Timperley, 2007). Specifically, feedback helps students through several mechanisms. Most directly, it supports error identification by telling students when and why their answer or approach is wrong. This helps students address misconceptions and correct underlying mental models of how to solve a problem (Kluger and DeNisi, 1998). Beyond flagging errors, feedback can also clarify goals, helping students understand what correct performance looks like and reducing uncertainty about whether they are on the right track (Haughney et al., 2020). Feedback can also support self-regulated learning (SRL) by prompting students to monitor their own understanding, evaluate their strategies, and adjust their approach accordingly (Wisniewski et al., 2020; Aleven et al., 2016). As such, effective feedback must meet students where they are, reducing the cognitive load associated with unproductive struggle–such as whether an approach is correct–so they can direct their attention towards learn-ing (Sweller, 2011; Moreno, 2004; Kalyuga, 2009; Paas et al., 2003). In this way, feedback is not just evaluative but also formative (Irons and Elkington, 2021), supporting the self-regulatory processes students need to monitor their own progress, understand errors, and adjust their problem-solving strategies (Wisniewski et al., 2020). 
+
+2.2. Feedback Types and Styles 
+
+Feedback varies considerably in its design, and these design choices have meaningful consequences for learning outcomes. At the most basic level, feedback can be characterized by its content : correctness feedback simply confirms whether a response is correct or incorrect, while elaborative feedback provides additional information such as explanations of errors, hints towards the correct answer, or guidance on problem-solving strategies (Kulhavy, 1977; Narciss, 2008). Several studies have found that correctness feedback can improve student learning (Kulhavy, 1977; Murphy et al., 2020; Feng et al., 2023), but this leaves room for further gains from more elaborative feedback. Feedback can also be characterized by its target . Task-level feedback provides information as to whether a task was completed successfully or not. Process-level feedback focuses on the methods used to complete a task. Self-regulation-level feedback focuses on how well a student self-monitored their behavior. Process and self-regulatory feedback are generally associated with deeper and more durable learning due to addressing students’ underlying strategies and metacognitive processes, when implemented in appropriate settings (Wisniewski et al., 2020). Beyond content and target, several design features shape how feedback is received and used. First, feedback that is specific in addressing a student’s particular error or misconception tends to outperform generic responses. However, overly specific feedback can paradoxically harm high-achieving students by removing opportunities for productive struggle (Baranczyk and Best, 2020). Timing is also an important factor, as delayed feedback is consistently less effective than immediate feedback, both in traditional classrooms and DLPs (Kulik and Kulik, 1988; Vanacore et al., 2024). Tone shapes whether feedback is perceived as supportive or discouraging. Feedback perceived as demotivating is associated with worse outcomes regardless of its content (Kluger and DeNisi, 1998; Koenka and Anderman, 2019). Finally, adaptivity ,which is the degree to which feedback responds to a student’s current state, prior performance, or demonstrated misconceptions, is widely considered a key feature of effective feedback design. though also difficult to implement at scale (Aleven et al., 2016; Koedinger and Aleven, 2007). 
+
+2.3. The Effectiveness of Feedback 
+
+Despite the potential benefits of feedback, it does not uniformly improve learning. Meta-analyses have found that roughly a third of feedback interventions produce no impact or even harm students (Kluger and DeNisi, 1998; Fong et al., 2019). Several factors explain this. First, feedback can be interpreted negatively by students in spite of the authors intentions, and feedback perceived as demotivating or which undermines a student’s confidence can reduce learning (Kluger and DeNisi, 1998; Koenka and Anderman, 2019). Second, the effectiveness of feedback is moderated by learner characteristics, most notably prior knowledge and achievement level. For instance, Fyfe and Rittle-Johnson   
+
+> Worden et al.: Preprint submitted to Elsevier Page 3 of 18 When does LLM-generated feedback help?
+
+(2016) manipulated prior knowledge in second- and third-grade students and found that feedback helped only those with lower prior knowledge, possibly due to this feedback being distracting or demotivating to high-knowledge students. This leads to the broader tension in feedback design known as the assistance dilemma: providing too much support risks decreasing learning, while too little support risks allowing misconceptions to become entrenched or cause students to disengage entirely (Koedinger and Aleven, 2007; Zhang et al., 2024). Rule-based systems that monitor student behavior before deciding whether to intervene can navigate this tradeoff, but require careful engineering and are difficult to scale (Aleven et al., 2016). Together, these findings suggest that the effectiveness of feedback depends heavily on how it is designed, for whom it is intended, and how it is received. 
+
+2.4. Feedback in Digital Learning Platforms 
+
+Compared to classroom environments, DLPs have demonstrated the ability to provide immediate feedback at scale. This ability to provide feedback at scale has enabled a range of tutoring systems that differ in the timing, cadence, and types of feedback they provide (Bimba et al., 2017). For example, a range of more sophisticated feedback approaches, including cognitive tutoring systems that scaffold step-by-step solutions (Roll et al., 2005), meta-cognitive interventions that redirect disengaged students (Arroyo et al., 2014), and teacher-authored feedback targeting common wrong answers (Gurung et al., 2023a). A major factor in the effectiveness of feedback in DLPs is the ease with which they can deliver immediate feedback. However, a key challenge remains: while the benefits of elaborative feedback are well established, deploying such feedback at scale in DLPs remains difficult, primarily due to challenges in adapting the specificity of feedback to be appropriately detailed beyond simple correctness feedback. Recent advances in LLMs offer a potential path toward scalable elaborative feedback, but empirical evidence on their effectiveness in DLPs remains limited. This present study will address this gap by designing and delivering feedback on a more extensive scale than other studies to empirically establish when feedback proves to be effective or ineffective for students. 
+
+2.5. Errors and Common Wrong Answers 
+
+Errors or mistakes are actions students take that result in an incorrect answer. Errors occur due to a variety of reasons, such as procedural errors, computational errors, underlying misconceptions, or slips (Norman, 1981; Ohlsson, 1996). Understanding the underlying causes of errors is necessary to provide personalized and effective feedback. For instance, prior research has found that slips, which are temporary lapses by students who have already mastered a skill, may require either self-regulatory feedback to avoid similar lapses or no feedback at all (Butler and Winne, 1995; Roll et al., 2011). Comparatively, students who make procedural errors may benefit from being presented the correct problem-solving procedure (Ohlsson, 1996). Differentiating between the root causes of these errors is essential for providing appropriate feedback. Brown and VanLehn (1980) found that in certain styles of problems, misconceptions were stable, meaning if a student made a procedural error on one problem, they are likely to make a similar procedural error on a different problem requiring the same procedure. This is different from slips, which occur randomly when students are completing their work and do not represent a stable, underlying misconception. This informs our definition of Common Wrong Answers (CWAs), which are commonly occurring incorrect answers that arise as a result of one or more misconceptions. For instance, a student might use the formula “ 2𝜋𝑟ℎ ”, rather than “ 𝜋𝑟 2ℎ” when calculating the volume of a cylinder. Within ASSISTments, some of the common CWAs include: (1) reporting the height of a fish as 10m when in the context of the problem its height was -10m, indicating difficulty with negative values in context; (2) answering 960 pennies when the question asks for a dollar amount ($9.60), suggesting a lack of self-regulation when reading the problem; and (3) failing to include the original price when calculating the cost of a ticket after a 200% markup, revealing misunderstanding of percentage increase. These examples illustrate the diverse types of errors students can make when solving mathematical problems, reflecting different underlying causes of incorrect answers. Therefore, diagnosing the cause of these errors is critical in designing feedback to support student learning. 
+
+2.6. LLM-Generated Content at Scale 
+
+As LLMs have improved their mathematical reasoning capabilities, researchers have begun using them to develop educational supports. Hints and explanations are two of the most common supports in DLPs, and Pardos and Bhandari (2024) found that on-demand LLM-generated hints were better than nothing and equivalent to teacher-authored hints, and Worden et al. (2025) found similar results for LLM-generated explanations. Further, LLMs have been integrated into chatbots within DLPs, dynamically generating responses to increase student engagement and performance (Wang et al., 2024; Schmucker et al., 2024; Hou et al., 2025).   
+
+> Worden et al.: Preprint submitted to Elsevier Page 4 of 18 When does LLM-generated feedback help?
+
+Prior research has demonstrated it is feasible to create feedback on open-response problems across subjects, such as postgraduate data science (AlGhamdi et al., 2025) and middle school mathematics (Lee et al., 2026; Worden et al., 2026b; Oh et al., 2026). Researchers have explored a variety of technical approaches, such as supervised fine-tuning (Baral et al., 2024), retrieval-augmented generation (Modran et al., 2024), and multi-agent systems (Cao et al., 2025; Guo et al., 2024). Empirical results have found that AI-generated feedback can increase motivation and performance (Meyer et al., 2024), though student perceptions of the trustworthiness of AI-generated feedback remain mixed, with some students viewing AI feedback as more reliable than teachers and others expressing concern due to limited transparency (Ruwe and Mayweg-Paus, 2024; Chang et al., 2023). However, evidence of effectiveness from large-scale RCTs on how LLM-generated feedback effects student performance is limited. A meta-analysis by Maier et al. (2026) found just two RCTs with at least 100 students exploring the impact of AI-generated feedback, both of which were exploring the impact of GPT-3.5-generated feedback on German students learning EFL (Meyer et al., 2024; Kinder et al., 2025). The remaining RCTs involving students had fewer than 100 students and often short durations (such as only a single assignment). Accordingly, there is limited experimental evidence on whether AI-generated feedback can impact student learning within the middle-school math domain. As such, our work aims to conduct a large-scale RCT to determine the impact of AI-generated feedback on middle school students. We identify CWAs and create a pedagogically informed feedback prompt to generate feedback for 3,862 CWAs, and conduct two concurrent RCTs comparing the impact of AI-generated feedback to business-as-usual (correctness feedback only or teacher-written feedback). Lastly, we explore when feedback is effective using feature engineering informed by zone of proximal development-adjacent measurements. 
+
+## 3. Current research 
+
+In the current study, we conducted two concurrent randomized control trials during the 2025–2026 school year to evaluate the effectiveness of AI-generated feedback. Across the two trials, 21,692 distinct students worked on seventh-grade mathematics problems. Students could participate in either or both trials. Study 3 used data from the first study to derive response-level error categories to examine variation in the effect of feedback. 
+
+3.1. Study 1 (RQ1) 
+
+Study 1 asked whether adding a brief, error-specific hint to correctness feedback helped students revise an incorrect answer and solve subsequent problems independently. It focused on cases in which the first eligible common wrong answer (CWA) a student submitted on a problem had no teacher-written message. ASSISTments randomized the feedback condition for each student–problem pair. In both conditions, students saw that their answer was incorrect. In the treatment condition, in addition to seeing the correctness of their answer, students also saw LLM-generated feedback tailored to that answer. We examined whether the student’s next action was to submit a correct answer and whether the student solved the next problem on their first attempt without requesting a hint or explanation. We also examined performance on the second and third subsequent problems to assess how long any advantage persisted. For each outcome, we asked whether the effect of feedback varied with the proportion of the preceding five problems the student had answered correctly. 
+
+3.2. Study 2 (RQ2) 
+
+Study 2 asked how LLM-generated feedback compared with the feedback teachers had already written for the same wrong answer. It focused on cases where the student’s first eligible CWA on a problem had both an LLM-generated message and a teacher-written message. Under the same student–problem randomization, students saw the LLM-generated message in the treatment condition and the teacher-written message in the control condition. Both messages appeared alongside the correctness indicator and carried the same notice about possible AI authorship to avoid bias. We compared the two feedback sources on immediate correction and unassisted first-attempt success on the next problem. As in Study 1, we examined whether the difference between conditions varied with students’ performance on the preceding five problems. 
+
+3.3. Study 3 (RQ3) 
+
+Two students who answered the same number of recent problems correctly may need different kinds of help on the problem in front of them. One may have completed most of the reasoning and consistently overlooked the final   
+
+> Worden et al.: Preprint submitted to Elsevier Page 5 of 18 When does LLM-generated feedback help?
+
+step, or otherwise slipped. Another may be unsure which operation the problem requires and not know how to start. Study 3 asked whether the wrong answer a student submitted helped explain when LLM-generated feedback improved performance on the next problem, beyond what we could infer from the student’s preceding five answers. We examined this question in a post-hoc analysis of the comparison between LLM-generated feedback and correctness feedback alone. Drawing on the zone of proximal development (ZPD), we hypothesized that a brief hint would offer the greatest benefit when an answer suggested partial understanding and the learner could use the hint to complete the reasoning. We compared the effect of feedback on student performance for these answers with the effect for answers suggesting a large gap in prerequisite knowledge or a minor slip the learner might correct independently. We also examined whether these contrasts varied with recent performance. 
+
+## 4. ASSISTments 
+
+ASSISTments is a digital learning platform used primarily to aid students in completing K-12 math practice problems in the United States. It is tailored to Common Core standards by integrating the Common Core-aligned curricula (such as Illustrative Mathematics) for teachers to readily use. Teachers typically assign problem sets to students, consisting of 10-20 problems per problem set. As students work through problems, they can request hints and explanations, which have been written by teachers. They also receive immediate correctness feedback for all computer-scorable problems, which includes most problems, and occasionally specific wrong-answer feedback that teachers have written for ASSISTments. 
+
+## 5. Study 1 
+
+5.1. Methods 
+
+5.1.1. Study design 
+
+Both trials ran from August 1, 2025, through February 14, 2026. When a student loaded a problem set, the platform randomized the feedback condition for each student–problem pair. A student could therefore receive different conditions on different problems, even within an assignment. Data includes the first CWA the student submitted on a problem for which a feedback message had been prepared. If that CWA had no teacher-written message, the case qualified for Study 1. Students assigned to treatment saw LLM-generated feedback in addition to the correctness indicator. Students assigned to control saw the correctness indicator alone, which appears as or .After submitting a CWA, students could revise it or request a hint or explanation. They could also report a feedback message to the platform. In both trials, LLM-generated and teacher-written messages carried the same notice, “This guidance may have been written by an AI. AI can sometimes be wrong. Please report any mistakes.” Figure 1 illustrates the display. The institutional review board at WPI permitted the trials to proceed without requiring parent, teacher, or student consent forms. 
+
+5.1.2. Using an LLM to generate feedback 
+
+We selected fill-in problems from the seventh-grade Illustrative Mathematics curriculum. Students responded with numbers or short mathematical expressions (e.g., y-3). We excluded problems with images because the models we tested made more errors on those items. We selected wrong answers submitted at least 100 times on the same problem between 2019 and 2024. This yielded 3,862 CWAs across 653 problems, with a mean of 307 historical submissions per CWA. Two former teachers with three and seven years of teaching experience worked with us to develop the prompt. We reviewed existing teacher-written messages and the literature on task- and process-level feedback (Hattie and Timperley, 2007). During informal interviews with the teachers, they expressed a preference for messages that acknowledged valid reasoning, addressed a specific error, and gave a next step without revealing the answer. Other educators affiliated with ASSISTments also reviewed the approach. We used Qwen3-235B-A22B (Team, 2025) 2 in thinking mode with vLLM on four H200 GPUs. We set followed the suggested settings of temperature=0.6, top-𝑝 =0.95, top-𝑘 =20, and min-𝑝 =0. Across five rounds of prompt refinement, educators reviewed sets of ten example messages and gave feedback, after which we revised the prompt accordingly until they were satisfied with the generated feedback. The final prompt contained 20 examples and used a chain-of-thought style prompt Wei et al. (2022) that asked the model to infer the source of the error before writing a message of          
+
+> 2https://huggingface.co/Qwen/Qwen3-235B-A22B
+> Worden et al.: Preprint submitted to Elsevier Page 6 of 18 When does LLM-generated feedback help?
+> CWAs Problems
+> Study 1 (correctness feedback alone) 3578 635 Study 2 (teacher-written feedback) 283 130
+> Total 3861 653
+> Table 1
+> Count of CWAs in each study.
+
+at most three sentences. It directed the model to use the problem’s terminology, acknowledge correct steps, and avoid self-reference. The following example illustrates the resulting style. 
+
+Problem: A car travels 60 miles in 1 hour. How long will it take to travel 15 miles? Give your answer in minutes. 
+
+Student’s Answer: 900 minutes 
+
+Feedback: 60 miles in 1 hour is the same as 60 miles in 60 minutes. Since 15 miles is smaller than 60 miles, it will take less than 60 minutes to travel 15 miles. We used GPT-4.1-mini for an automated LLM-as-a-judge to screen the messages for mathematical errors, incorrect suggestions, and inappropriate language for seventh-grade students. We selected GPT-4.1-mini for the review since have been shown to favor their own outputs (Panickssery et al., 2024). Similar work has also used LLM-as-a-judge (Li et al., 2025; Liffiton et al., 2023) and found it a reliable way to screen large amounts of content. We regenerated the 40 flagged messages and reviewed their replacements manually. Last, the two experienced educators who helped us design the prompt each independently reviewed a random sample of 100 messages. Both identified the same mathematical error, finding just one of the 100 manually reviewed feedback messages contained an error. We removed that message and deployed 3,861 messages (Figure 2). Of the 3,861 CWAs with a deployed message, 3,578 had no previously existing teacher-written feedback and thus were in Study 1 and 283 had prior existing teacher-written feedback and were in Study 2 (as shown in Table 1). This further highlights the potential benefit of using LLMs to generate feedback, as despite hiring teachers to write feedback, ASSISTments has not been able to scale feedback to even the most common CWAs. Notably many problems have multiple CWAs and not all eligible CWAs occurred during the trials. 
+
+5.1.3. Analysis 
+
+We preregistered the primary analyses on the Open Science Framework. We fit separate mixed-effects logistic regressions for two binary outcomes. Immediate correction required a correct submission as the student’s next action, without the student requesting help in the form of a hint or explanation (equation 1). Students who failed to complete the problem were considered to have an incorrect next action. Next-problem correctness required a correct first response on the following problem without a hint or explanation (equation 2). We also applied the next-problem model to the second and third subsequent problems to examine how long any difference in performance persisted. logit 
+
+[
+
+Pr 
+
+(
+
+𝑌 attempt  
+
+> 𝑖𝑗𝑘
+
+= 1 
+
+)] 
+
+= 𝛽 0 + 𝛽 1Treatment 𝑖𝑗𝑘 + 𝛽 2PriorCorrect 𝑖𝑗𝑘 
+
++ 𝛽 3
+
+(Treatment 𝑖𝑗𝑘 × PriorCorrect 𝑖𝑗𝑘 
+
+) + 𝑢 𝑖 + 𝑣 𝑗 + 𝑤 𝑘 .
+
+(1) Here, 𝑌 attempt  
+
+> 𝑖𝑗𝑘
+
+indicates whether student 𝑖 in class 𝑘 answered problem 𝑗 correctly as their next action. Treatment 𝑖𝑗𝑘 
+
+indicates the feedback condition, and PriorCorrect 𝑖𝑗𝑘 denotes the student’s average correctness over the prior five problems. The terms 𝑢 𝑖 , 𝑣 𝑗 , and 𝑤 𝑘 are random intercepts for student, problem, and class, respectively, assumed to follow normal distributions with means of zero and variances 𝜎 2 
+
+> 𝑢
+
+, 𝜎 2 
+
+> 𝑣
+
+, and 𝜎 2
+
+> 𝑤
+
+.Prior correctness was the proportion of the preceding five problems answered correctly, on a scale from 0 to 1. The treatment coefficient therefore estimates the difference in log-odds between conditions for a student who answered all five preceding problems incorrectly, and the interaction estimates how that treatment changes as prior-performance increases. Students were nested within classes and none changed classes during the analysis.   
+
+> Worden et al.: Preprint submitted to Elsevier Page 7 of 18
+
+When does LLM-generated feedback help? Statistic Value Number of Observations 88,762 LLM-generated feedback 43,852 Correctness feedback alone 44,874 Unique Students 20,964 Unique Problems 575 Unique Classes 1,650 
+
+Table 2 
+
+Study 1 sample by feedback condition. 
+
+Table 3 
+
+Study 1. Immediate outcomes for LLM-generated feedback versus correctness feedback alone. Odds Ratio 95% CI 𝑝                 
+
+> (Intercept) 1.09 0.987 – 1.20 0.0904 Treatment 1.15 1.10 – 1.21 <0.001 Prior correctness 1.56 1.48 – 1.65 <0.001 Treatment ×prior correctness 1.03 0.960 – 1.11 0.374
+> 𝑁 = 88 ,726
+
+(a) Immediate correction.                   
+
+> Odds Ratio 95% CI 𝑝
+> (Intercept) 0.690 0.645 – 0.737 <0.001 Treatment 1.07 1.02 – 1.12 0.0093 Prior correctness 2.05 1.95 – 2.16 <0.001 Treatment ×prior correctness 0.941 0.875 – 1.01 0.0991
+> 𝑁 = 88 ,726
+
+(b) Next-problem correctness. 
+
+logit 
+
+[
+
+Pr 
+
+(
+
+𝑌 problem  
+
+> 𝑖𝑗𝑘
+
+= 1 
+
+)] 
+
+= 𝛽 0 + 𝛽 1Treatment 𝑖𝑗𝑘 + 𝛽 2PriorCorrect 𝑖𝑗𝑘 
+
++ 𝛽 3
+
+(Treatment 𝑖𝑗𝑘 × PriorCorrect 𝑖𝑗𝑘 
+
+) + 𝑢 𝑖 + 𝑣 𝑗 + 𝑤 𝑘 .
+
+(2) 
+
+5.2. Results 
+
+Study 1 included 20,833 students in 1,617 classes (Table 2). We used a t-test to ensure students’ average score on their prior five problems was balanced between students receiving AI-written feedback and those in the control group, and it was ( 𝑝 = 0 .604 ). At zero prior correctness, the odds of immediate correction were significantly higher with LLM-generated feedback than with correctness feedback alone (odds ratio [OR] 1.15, 95% CI [1.10, 1.21], 𝑝 < . 001 ). Based on the logistic regression model, students who received AI-written feedback had a predicted probability of 55.6% (evaluated at baseline prior performance) of answering the problem correctly on their first attempt after receiving feedback compared to 52.1% for the control group. The estimated interaction with prior correctness was 1.03, but was not significant (95% CI [0.960, 1.11], 𝑝 = .374 ). For success on the next problem, the treatment OR at zero prior correctness was 1.07 (95% CI [1.02, 1.12], 𝑝 = .009 ). Derived from Equation 2, a student with zero prior correctness had a predicted probability of 42.5% of solving the next problem correctly on the initial attempt when receiving LLM-generated feedback, versus 40.8% when receiving correctness feedback alone. The negative interaction between treatment and prior correctness suggests decreased benefit for higher-performing students, though the interaction was only marginally statistically significant at 𝛼 = 0 .1 (OR = 0 .941 , 95% CI [0 .875 , 1.01] , 𝑝 = .099 ). For students who answered all five preceding problems correctly (PriorCorrect = 1 ), the model predicts nearly identical success rates for the treatment (58.7%) and control (58.6%) groups. The treatment estimates for the second and third subsequent problems were smaller, and both intervals included 1. For the second problem, the OR was 1.05 (95% CI [0.997, 1.10], 𝑝 = .067 ), achieving marginal significance at 
+
+𝛼 = 0 .1. For the third problem after receiving feedback, it was 1.04 (95% CI [0.992, 1.09], 𝑝 = .101 ), just outside marginal significance. The interaction between prior correctness and treatment was not significant (second problem: 95% CI [0.884, 1.02], 𝑝 = .164 ; third problem: 95% CI [0.893, 1.03], 𝑝 = 0 .268 ); however, it was generally below 1, suggesting, albeit inconclusively, that the benefit of treatment dissipated for higher-performing students. 
+
+5.3. Discussion 
+
+Our first RCT addressing RQ1 demonstrates error-specific LLM-generated feedback improves short-term student performance. Students who received feedback were more likely to independently correct their initial wrong answer 
+
+Worden et al.: Preprint submitted to Elsevier Page 8 of 18 When does LLM-generated feedback help? 
+
+Table 4 
+
+Study 1. Unassisted performance on subsequent problems. Odds Ratio 95% CI 𝑝                 
+
+> (Intercept) 0.949 0.896 – 1.00 0.0672 Treatment 1.05 0.997 – 1.10 0.0673 Prior correctness 1.92 1.82 – 2.02 <0.001 Treatment ×prior correctness 0.950 0.884 – 1.02 0.164
+> 𝑁 = 88 ,263
+
+(a) Second subsequent problem.                   
+
+> Odds Ratio 95% CI 𝑝
+> (Intercept) 0.975 0.923 – 1.03 0.366 Treatment 1.04 0.992 – 1.09 0.101 Prior correctness 1.83 1.74 – 1.93 <0.001 Treatment ×prior correctness 0.960 0.893 – 1.03 0.268
+> 𝑁 = 88 ,008
+
+(b) Third subsequent problem. 
+
+than those who received correctness feedback alone. More importantly, the benefits of feedback extended beyond the problem on which it was received, as students were also more likely to correctly solve the subsequent problem on their first attempt without requesting assistance. This is particularly encouraging because it suggests that the benefits of feedback are not limited to helping students arrive at the correct answer on the immediate problem but also support learning that carries over to subsequent problems. Although our experimental design allows us to establish a causal effect of feedback on student performance, the mechanisms underlying these improvements remain unclear. One exciting possible explanation is that error-specific feedback helps students identify and correct misconceptions, allowing them to apply a revised understanding to subsequent problems. However, the benefits of feedback could arise from causes other than improved mathematical understanding. Receiving an indication that an answer is incorrect without guidance on how to proceed may be frustrating, particularly for students who are already struggling with the material. The improved performance could be due to decreased frustration and increased engagement as a result of perceiving the feedback positively. Ultimately, these mechanisms are not mutually exclusive and likely both contribute to the observed improvements in performance. Further research is needed to disentangle their relative contributions. While the estimated benefits of feedback diminished across subsequent problems, the positive treatment estimates for the second and third problems suggest that the benefits of a single feedback message may persist beyond the immediately following problem. Although these estimates did not reach statistical significance, the observed pattern suggests there may be potential for cumulative benefits of feedback. In middle school mathematics, students typically complete hundreds of practice problems over the course of a school year, with newly learned topics often building on previously learned material. Consequently, even modest improvements in performance resulting from individual instances of feedback may compound over time. Similarly, if feedback reduces frustration and encourages persistence, repeated exposure to feedback may have longer-term benefits for students’ engagement with mathematics. Although the present study does not establish such cumulative effects, our findings motivate longitudinal investigations into whether the repeated error-specific feedback translates into meaningful improvements in learning over the course of a school year. 
+
+## 6. Study 2 
+
+6.1. Methods 
+
+6.1.1. Study design 
+
+Study 2 ran concurrently with Study 1 and used the same student–problem randomization. It included cases in which the student’s first eligible CWA had both a cached LLM-generated message and teacher-written message. Students in the treatment condition saw the former and those in the control condition saw the latter. Both conditions displayed the same correctness indicator and potential AI authorship notice. Students could participate in both trials on different problems. 
+
+6.1.2. Analysis 
+
+We used the two preregistered models described in Section 5.1.3 to compare immediate correction and unassisted success on the next problem. We coded teacher-written feedback as the reference condition and included prior correctness, its interaction with treatment, and random intercepts for student, problem, and class. 
+
+Worden et al.: Preprint submitted to Elsevier Page 9 of 18 When does LLM-generated feedback help? Statistic Value Number of Observations 16,911 LLM-generated feedback 7,959 Teacher-written feedback 8,952 Unique Students 6,985 Unique Problems 261 Unique Classes 669 
+
+Table 5 
+
+Study 2 sample by feedback condition. 
+
+Table 6 
+
+Study 2. Immediate outcomes for LLM-generated versus teacher-written feedback. Odds Ratio 95% CI 𝑝               
+
+> (Intercept) 1.15 0.997 – 1.33 0.0555 Treatment 1.05 0.949 – 1.16 0.340 Prior correctness 1.44 1.30 – 1.61 <0.001 Treat×Prior correctness 1.11 0.956 – 1.29 0.171
+> 𝑁 = 16 ,911
+
+(a) Immediate correction.                 
+
+> Odds Ratio 95% CI Pr(>|z|) (Intercept) 0.833 0.729 – 0.951 0.007 Treatment 1.00 0.906 – 1.11 0.936 Prior correctness 1.65 1.48 – 1.83 <0.001 Treat×Prior correctness 1.03 0.884 – 1.19 0.739
+> 𝑁 = 16 ,911
+
+(b) Next-problem correctness. 
+
+6.2. Results 
+
+We examined the effectiveness of LLM-generated feedback relative to teacher-written feedback in our second RCT. As in Study 1, we first conducted a t-test to assess whether students’ average correctness on the preceding five problems was balanced between the two experimental conditions. We found no significant difference between students receiving LLM-generated feedback and those receiving teacher-written feedback ( 𝑝 = .824 ). Table 5 presents the number of observations included in the second RCT. Table 6a presents the results of the mixed-effects logistic regression examining whether students independently corrected their wrong answer after receiving feedback. At zero prior correctness, students receiving LLM-generated feedback had an estimated 5% higher odds of correcting their wrong answer than those receiving teacher-written feedback (OR = 1.05, 95% CI [0.949, 1.16], 𝑝 = .340 ). However, this did not reach statistical significance, and the confidence interval was compatible with either AI-written or teacher-written feedback being better for student performance. We similarly examined whether the source of feedback influenced students’ ability to independently solve the subsequent problem (Table 6b). At zero prior correctness, the estimated odds of correctly answering the subsequent problem on the first attempt were nearly identical between the two conditions (OR = 1.00, 95% CI [0.906, 1.11], 
+
+𝑝 = .936 ). Thus, we found no statistically significant difference between LLM-generated and teacher-written feedback in either students’ ability to correct their immediate mistakes or their performance on the subsequent problem. Futher, neither model yielded a statistically significant interaction between feedback source and students’ performance on the preceding five problems. 
+
+6.3. Discussion 
+
+Our second RCT addressing RQ2 found no statistically significant differences between LLM-generated and teacher-written feedback in either students’ ability to correct their mistakes or their performance on subsequent problems. While our findings do not establish statistical equivalence, the similar performance observed across the two conditions is perhaps unsurprising given the process through which the LLM-generated feedback was developed. Two experienced educators were extensively involved in the iterative development of the prompt, and the final prompt incorporated 20 examples of teacher-written feedback. As a result, the LLM-generated feedback closely resembled the teacher-written feedback in both its style and pedagogical approach. Rather than demonstrating that LLMs can independently produce effective feedback, our findings suggest that LLMs can leverage educator experience to scale feedback. The implications of these findings are particularly important given the resources required to produce feedback at scale. Authoring feedback requires teachers to understand wrong answers, infer the underlying causes, and develop 
+
+Worden et al.: Preprint submitted to Elsevier Page 10 of 18 When does LLM-generated feedback help? 
+
+appropriate guidance. This process is both time-consuming and costly, particularly given the demands on teachers’ time and the number of distinct wrong answers students may submit. This challenge is evident in our own study as despite ASSISTments having previously employed teachers to author feedback, only 283 of the 3,861 CWAs for which we deployed LLM-generated feedback had existing teacher-written feedback (7.3%). LLMs offer an opportunity to expand the availability of such feedback without a corresponding increase in teacher workload. Importantly, this approach does not eliminate the need for pedagogical expertise but instead shifts the role of educators from authoring feedback messages to overseeing the process through which they are generated. A further advantage of this approach is its relatively low computational cost. Although we generated the feedback used in this study on computing hardware provided by WPI, generating an equivalent volume of tokens using frontier closed-source models would have cost approximately $0.10 per feedback message using Claude-Sonnet, GPT-Terra or Gemini-4-Hydrogen. Moreover, because the feedback messages were generated in advance and subsequently retrieved whenever a student submitted the corresponding CWA, the computational cost of generation was incurred only once per message. The same feedback message could therefore be delivered to hundreds of students without incurring additional costs. Taken together, the findings of Studies 1 and 2 highlight the potential of LLMs to expand access to error-specific feedback in digital learning environments. Study 1 demonstrated that providing LLM-generated feedback where only correctness feedback was previously available improved short-term student performance, while Study 2 found no statistically detectable difference in performance when comparing LLM-generated feedback with existing teacher-written feedback. Given the limited time educators have available to author feedback and the low marginal cost of delivering feedback, we view LLMs as a promising means of scaling teacher-informed pedagogical practices. 
+
+## 7. Study 3 
+
+7.1. What a wrong answer can reveal about instructional need 
+
+The assistance dilemma suggests that the effectiveness of instructional support depends on how much of the solution a learner can already produce independently (Koedinger and Aleven, 2007; Wood et al., 1976; Puntambekar and Hubscher, 2005; Corno, 2008). At one extreme, a student may lack the prerequisite knowledge needed to benefit from a two-sentence hint. At the other extreme, a student may understand the underlying concept but make a minor slip that they could easily correct independently. Between these extremes are students who demonstrate some understanding but require guidance to overcome a specific difficulty. We hypothesize that the style of feedback used in Study 1 is most effective in this between case. We refer to this as the close–medium–far hypothesis of feedback effectiveness, where these distinctions reflect how much additional reasoning and instructional support a student may need to reach the correct solution. Although the interaction between prior correctness and treatment in Study 1 suggested that feedback may be more beneficial for lower-performing students, recent performance alone provides limited insight into the instructional support a student needs on a particular problem. Consider the following problem: A bakery used 25% more butter this month than last month. If the bakery used 240 kilograms of butter last month, how much did it use this month? The correct answer is 300 kilograms. Several CWAs illustrate why the reasoning underlying an error matters for feedback. Responses such as 9.6, 6,000, and 265 occur when students divide, multiply, or add the two given numbers, suggesting they lack prerequisite skills needed to solve the problem. Another CWA is 60, which demonstrates students correctly calculated 0.25 × 240 but failed to add this increase to the original quantity. A brief nudge asking whether 60 represents the increase or the new total may help this student complete the solution, while a student who answered 265 may need a more complete set of instructions. The CWA of 960 suggests a level of understanding between that of students who answered 265 and those who answered 60 , as these students appear to understand the meaning of 25% but incorrectly apply it to determine the quantity for which 240 represents 25%. Finally, the CWA of 30 may reflect a typo rather than a conceptual misunderstanding, with students omitting the final zero from the correct answer. These examples motivate RQ3, which asks whether the reasoning implied by a student’s wrong answer provides information about when feedback is effective beyond what can be inferred from their recent performance.   
+
+> Worden et al.: Preprint submitted to Elsevier Page 11 of 18 When does LLM-generated feedback help?
+
+7.2. Methods 
+
+7.2.1. Categorizing CWAs relative to the ZPD 
+
+7.2.1.1. Operationalization. To operationalize our close–medium–far hypothesis, we collaborated with four cur-rent and former mathematics educators to develop three error categories informed by Vygotsky’s zone of proximal development (ZPD) (Vygotsky, 1978). Each problem-answer pair was classified according to the reasoning it represented and how far from the correct answer educators believed it was. • Beyond the ZPD. The response suggested a significant gap in prerequisite knowledge which may require thorough instruction. • Within the ZPD. The response suggested partial understanding and a minor, specific difficulty that targeted guidance might resolve. • Within the zone of actual development (ZAD). The response was consistent with otherwise sound reasoning and a minor slip that the learner might recognize and correct independently. 
+
+7.2.1.2. Coding. Educators completed up to three training sets and, after reaching 80% accuracy on training items, double-coded 200 CWAs. The raters achieved a Cohen’s 𝜅 = .60 before resolving disagreements. Ultimately, educators classified 101 CWAs as beyond the ZPD, 61 as within the ZPD, and 35 as within the ZAD. Three CWAs remained unresolved because plausible solution paths implied different categories. Given the time required for manual annotation, we investigated whether this categorization could be performed at scale using an LLM. We developed a 14-shot prompt for Qwen-3.8-27B and incorporated self-consistency for better performance. Agreement between the model and the educators’ consensus labels was 𝜅 = .633 . The resulting classifier categorized 3,379 CWAs, assigning 1,936 to beyond the ZPD, 991 to within the ZPD, and 452 to within the ZAD. Although most CWAs were classified as beyond the ZPD, the distribution differed when weighted by their observed frequencies. Of the 88,762 observations included in our analysis, 38,232 (43.1%) were classified as beyond the ZPD, 38,087 (42.9%) as within the ZPD, and 12,404 (14.0%) as within the ZAD. 
+
+7.2.2. Analysis 
+
+Using the Study 1 data, we examined whether the effect of LLM-generated feedback, compared with correctness-only feedback, on next-problem correctness differed across error categories and students’ recent performance. We extended Equation 2 by adding CWA category and all two- and three-way interactions with treatment and prior correctness. The outcome definition and random intercepts for student, problem, and class remained unchanged. Treatment and prior correctness were defined as in Study 1. We used within the ZPD as the reference category. 
+
+𝐵 𝑖𝑗𝑘 equals 1 for beyond-ZPD responses and 0 otherwise; 𝐴 𝑖𝑗𝑘 equals 1 for within-ZAD responses and 0 otherwise. Both indicators equal zero for within-ZPD responses. The model was: logit 
+
+[
+
+Pr 
+
+(
+
+𝑌 problem  
+
+> 𝑖𝑗𝑘
+
+= 1 
+
+)] 
+
+= 𝛽 0 + 𝛽 1Treatment 𝑖𝑗𝑘 + 𝛽 2PriorCorrect 𝑖𝑗𝑘 
+
++ 𝛽 3
+
+(Treatment 𝑖𝑗𝑘 × PriorCorrect 𝑖𝑗𝑘 
+
+)
+
++ 𝛽 4𝐵 𝑖𝑗𝑘 + 𝛽 5𝐴 𝑖𝑗𝑘 
+
++ 𝛽 6
+
+(Treatment 𝑖𝑗𝑘 × 𝐵 𝑖𝑗𝑘 
+
+) + 𝛽 7
+
+(Treatment 𝑖𝑗𝑘 × 𝐴 𝑖𝑗𝑘 
+
+)
+
++ 𝛽 8
+
+(PriorCorrect 𝑖𝑗𝑘 × 𝐵 𝑖𝑗𝑘 
+
+) + 𝛽 9
+
+(PriorCorrect 𝑖𝑗𝑘 × 𝐴 𝑖𝑗𝑘 
+
+)
+
++ 𝛽 10 
+
+(Treatment 𝑖𝑗𝑘 × PriorCorrect 𝑖𝑗𝑘 × 𝐵 𝑖𝑗𝑘 
+
+)
+
++ 𝛽 11 
+
+(Treatment 𝑖𝑗𝑘 × PriorCorrect 𝑖𝑗𝑘 × 𝐴 𝑖𝑗𝑘 
+
+)
+
++ 𝑢 𝑖 + 𝑣 𝑗 + 𝑤 𝑘 .
+
+(3) Prior correctness captures recent performance, whereas CWA category reflects the reasoning suggested by a particular response. The same student may therefore contribute observations to different categories across problems. Because prior correctness was not centered, the treatment OR reported for the within-ZPD reference category applies when all five preceding problems were answered incorrectly. The treatment-by-category interactions compare the treatment ORs for beyond-ZPD and within-ZAD responses with that for within-ZPD responses at this same                                                             
+
+> Worden et al.: Preprint submitted to Elsevier Page 12 of 18 When does LLM-generated feedback help?
+> Table 7
+> Study 3. Mixed-effects logistic regression of unassisted first-attempt success on the next problem. Predictor Odds ratio 95% CI 𝑝
+> Intercept 0.72 0.66–0.78 < . 001
+> Prior correctness 2.10 1.94–2.27 < . 001
+> Treatment 1.14 1.06–1.23 < . 001
+> Beyond ZPD 0.86 0.80–0.93 < . 001
+> Within ZAD 1.27 1.13–1.42 < . 001
+> Prior correctness ×treatment 0.87 0.78–0.97 .013 Prior correctness ×beyond ZPD 1.03 0.92–1.15 .628 Prior correctness ×within ZAD 0.75 0.64–0.88 .001 Treatment ×beyond ZPD 0.91 0.82–1.01 .080 Treatment ×within ZAD 0.81 0.69–0.94 .007 Prior correctness ×treatment ×beyond ZPD 1.11 0.95–1.30 .182 Prior correctness ×treatment ×within ZAD 1.28 1.02–1.61 .030
+> Note. The reference condition was correctness feedback alone, and the reference error category was within the zone of proximal development (ZPD).
+
+prior score. The three-way interactions test whether these between-category comparisons change as prior correctness increases. 
+
+7.3. Results 
+
+The model includes the 88,762 observations from 20,964 students across 575 problems and 1,650 classes from study 1 (Table 2). Among students who answered none of the preceding five problems correctly and subsequently submitted a within-ZPD response, those who received LLM-generated feedback had 14% higher odds of independently solving the next problem than those who received correctness feedback alone (OR = 1.14, 95% CI [1.06, 1.23], 𝑝 < . 001 ). Based on equation 3, this suggests students who got feedback and gave an answer within the ZPD and got zero of their prior five problem correct had an estimated 45.1% probability to get the next problem correct, compared to 41.9% for those who received only correctness feedback. The effectiveness of feedback varied across error categories. At zero prior correctness, the treatment odds ratio for within-ZAD responses was 0.81 times that for within-ZPD responses (95% CI [0.69, 0.94], 𝑝 = .007 ), indicating a significantly smaller feedback benefit for students whose answer demonstrates a slip. The corresponding ratio for beyond-ZPD responses was 0.91 (95% CI [0.82, 1.01], 𝑝 = .080 ), significant only at 𝛼 = 0 .1.We further examined whether the relationship between error category and feedback effectiveness varied with students’ recent performance. Within the ZPD, the estimated benefit of feedback decreased as prior correctness increased (interaction OR = 0.87, 95% CI [0.78, 0.97], 𝑝 = .013 ). The significant three-way interaction between treatment, prior correctness, and the within-ZAD category (OR = 1.28, 95% CI [1.02, 1.61], 𝑝 = .030 ) indicates that feedback was more beneficial for high performing students whose responses were within the ZAD. The three-way interaction for beyond-ZPD responses was not statistically significant (OR = 1.11, 95% CI [0.95, 1.30], 𝑝 = .182 ). Finally, the category of the initial wrong answer was itself associated with subsequent performance. Students whose answers were classified as within the ZAD had higher odds of solving the next problem than those whose answers were classified as within the ZPD (OR = 1.27, 95% CI [1.13, 1.42], 𝑝 < . 001 ). Conversely, students whose answers were classified as beyond the ZPD had lower odds (OR = 0.86, 95% CI [0.80, 0.93], 𝑝 < . 001 ). These findings suggest that the nature of a student’s wrong answer provides additional information about their subsequent performance beyond their recent correctness history. Moreover, the statistically significant differences in the theoretically expected directions across both error categories provide additional evidence for the validity of our ZPD-informed categorization. 
+
+7.4. Discussion 
+
+7.4.1. Interpretation of findings 
+
+Our findings provide partial support for the close–medium–far hypothesis. Among students with low recent perfor-mance, brief, process-level feedback was more beneficial when their wrong answers suggested partial understanding   
+
+> Worden et al.: Preprint submitted to Elsevier Page 13 of 18 When does LLM-generated feedback help?
+
+than when they suggested a minor slip. Although the estimated benefit was also smaller for responses classified as beyond the ZPD, this difference was not statistically significant. These findings suggest that the effectiveness of feedback depends not only on a student’s general performance but also on the closeness of their reasoning to correct reasoning. The exact mechanisms still remain unclear. One possible explanation concerns the amount of cognitive work remaining for the learner. Within the ZPD, a learner may possess sufficient prerequisite knowledge to interpret a brief feed-forward message and use it to complete their reasoning. In the bakery example, a student who correctly calculated the increase but failed to add the original amount may benefit from a meta-cognitive question prompting them to connect that intermediate result to the requested total. Conversely, the reduced benefit observed for within-ZAD responses is consistent with cognitive load theory and the expertise reversal effect (Sweller, 2011; Kalyuga, 2009). For students who already possess the knowledge needed to solve the problem, additional guidance may be redundant and could introduce unnecessary cognitive load or frustration. For responses classified as beyond the ZPD, a brief hint may be insufficient to address gaps in prerequisite knowledge. Rather than bridging the gap between what learners know and what they need to know, such feedback may require reasoning that they cannot yet perform independently. However, our study only measured subsequent performance, but was unable to measure other factors which might explain why performance differed such as knowledge, increased or decreased cognitive load, or students’ affective state. Future research should attempt to differentiate these factors to better understand the reasoning for increased performance. 
+
+7.4.2. Theoretical and methodological contributions 
+
+From a methodological perspective, our study presents a scalable approach to operationalizing a ZPD-informed indicator of instructional need in digital learning platforms. Traditional knowledge-tracing approaches typically estimate student knowledge from patterns of prior performance (Corbett and Anderson, 1994; Piech et al., 2015). However, two students with similar performance histories may require substantially different instructional support on the same problem. By interpreting the mathematical reasoning from the natural text knowledge tracing lacks, LLMs offer an additional source of information that can complement existing student models. This approach also does not require real-time LLM inference. In our study, both feedback generation and error categorization were done in advance, so ASSISTments could respond differently to different wrong answers without querying an LLM during student interactions. The agreement between educators and the LLM classifier demonstrates that this approach is feasible. However, the disagreements we observed also show its limits: many wrong answers sit near the boundary between two categories, and for these the ZPD classification may limit the effectiveness of our approach. From a theoretical perspective, our findings contribute to research on formative feedback (Shute, 2008; Hattie and Timperley, 2007) by illustrating how aggregate estimates of feedback effectiveness can obscure variation across different types of errors. A feedback intervention that is beneficial on average may provide substantially different levels of support depending on the reasoning level learner has already achieved. This suggests that evaluations of AI-generated feedback should consider not only the quality of the generated content but also the student characteristic when that content is delivered. 
+
+7.4.3. Implications for practice 
+
+Our findings motivate an approach to adaptive tutoring in which systems tailor not only the content of feedback but also its style and level of instructional support. Drawing on research on scaffolding and adaptive instruction (Wood et al., 1976; Puntambekar and Hubscher, 2005; Corno, 2008), we propose three potential instructional strategies for future investigation: • Beyond the ZPD: Provide more extensive instructional support, such as worked examples (Sweller and Cooper, 1985), step-by-step problem decomposition, or targeted remediation of prerequisite knowledge. • Within the ZPD: Provide targeted, process-level feedback that builds on students’ existing reasoning and guides them toward the next step, as implemented in the present study. • Within the ZAD: Provide minimal, metacognitive guidance that encourages self-regulated learning (Zimmer-man, 2002), such as prompting students to reread the problem, verify their units, or check their calculations.   
+
+> Worden et al.: Preprint submitted to Elsevier Page 14 of 18 When does LLM-generated feedback help?
+
+These proposed strategies also raise an important equity consideration. Although the findings of Study 1 suggest that error-specific feedback may be particularly beneficial for students with lower recent performance, Study 3 indicates that lower-performing students are not a homogeneous group with respect to their instructional needs. A uniform feedback intervention may disproportionately benefit students who already possess enough prerequisite knowledge to act on the guidance, while providing insufficient support to those with the most substantial gaps in understanding. Developing and empirically evaluating interventions for these learners is important for AI-powered learning platforms to reduce rather than reinforce existing achievement gaps. Finally, the broader principle of adapting the level of instructional support to the reasoning implied by a learner’s response may extend beyond mathematics. In writing instruction, for example, students may benefit from different forms of feedback depending on whether their difficulties concern organization, the development of a particular argument, or minor revisions. Future research should examine whether response-level indicators of instructional need can inform effective feedback strategies across disciplinary contexts. 
+
+7.5. Limitations and future work 
+
+Several limitations of this study warrant consideration and point toward potential avenues for future research. First, ASSISTments does not collect individual student demographic data (e.g., socioeconomic status, race/ethnicity or English learner status), which may moderate the effectiveness of feedback for different groups of students. While our mixed-effects models account for class- and student-level variance, future research may examine how demographic and linguistic factors interact with AI-generated feedback and ZPD classifications to ensure equitable benefit across diverse learner populations. Second, our experimental scope was restricted to seventh-grade, fill-in-the-blank mathematics items without images from a single Common Core-aligned curriculum, and focused exclusively on CWAs submitted at least 100 times historically. Although this design enabled feedback to be cached and reused at a low cost and simplicity if feedbacks needed to be removed, it limits generalizability to open-ended problem solving, multi-modal items, and less common errors. Last, the delivery mechanism and primary outcome measure enabled by ASSISTments limit the study in three ways. The delivery was a static pop-up on the students’ screen, and with the increasing presence of chatbots in DLPs, future studies should investigate whether pairing ZPD-aligned error diagnosis with multi-turn conversation can further benefit students. In addition, both AI-generated and teacher-written feedback messages were accompanied by an explicit warning noting that the guidance may have been written by AI. While this prevented authorship bias between conditions, such warnings may alter student behavior, for instance, by leading some learners to disregard the guidance altogether. Finally, our outcome metric–correctness on the immediately subsequent problem–captures short-term performance change rather than durable conceptual retention. Future studies should aim to investigate the longer-term impact of AI-generated feedback. 
+
+## 8. Conclusion 
+
+This study evaluated the effectiveness of AI-generated feedback in middle school mathematics in two large-scale randomized controlled trials conducted in ASSISTments. The findings indicate that pedagogically engineered, LLM-generated feedback significantly improves students’ short-term problem-solving performance compared to correctness-only feedback and achieves effectiveness comparable to teacher-written feedback. We extended this by situating common wrong answers within Vygotsky’s Zone of Proximal Development (ZPD) and demonstrated that the benefit of concise, feed-forward hints yields the most improvement for students within the ZPD with diminishing returns for errors within the Zone of Actual Development or beyond the ZPD. This work provides empirical evidence that generative AI can deliver safe, low-cost instructional feedback in authentic DLPs at scale. 
+
+## Acknowledgements 
+
+We thank our many past and current funders including NSF (2118725, 2118904, 1950683, 1917808, 1931523, 1940236, 1917713, 1903304, 1822830, 1759229, 1724889, 1636782, 1535428, 2215842, 2225091, 2341948, 2153481, & 2621434); IES (R305N210049, R305D210031, R305A170137, R305A170243, R305A180401, R305A120125, R305R220012, R305T240029, & R305J250058); DOE (U411B190024, S411A240012 & S411A240012); GAANN (P200A120238, P200A180088), Schmidt Futures, BMGF, CZI, Arnold, Hewlett, the Jaffe Foundation, and anonymous donors. None of the opinions expressed here are those of the funders.   
+
+> Worden et al.: Preprint submitted to Elsevier Page 15 of 18
+
+When does LLM-generated feedback help? 
+
+## References 
+
+Achiam, J., Adler, S., Agarwal, S., Ahmad, L., Akkaya, I., Aleman, F.L., Almeida, D., Altenschmidt, J., Altman, S., Anadkat, S., et al., 2023. Gpt-4 technical report. arXiv preprint arXiv:2303.08774 . Aleven, V., Roll, I., McLaren, B.M., Koedinger, K.R., 2016. Help helps, but only so much: Research on help seeking with intelligent tutoring systems. International Journal of Artificial Intelligence in Education 26, 205–223. AlGhamdi, E., Li, Y., Gašević, D., Chen, G., 2025. Leveraging prompt-based llms for automated scoring and feedback generation in higher education. Computers & Education , 105511. Arroyo, I., Woolf, B.P., Burelson, W., Muldner, K., Rai, D., Tai, M., 2014. A multimedia adaptive tutoring system for mathematics that addresses cognition, metacognition and affect. International Journal of Artificial Intelligence in Education 24, 387–426. Azevedo, R., Bernard, R.M., 1995. A meta-analysis of the effects of feedback in computer-based instruction. Journal of Educational Computing Research 13, 111–127. Bai, J., Bai, S., Chu, Y., Cui, Z., Dang, K., Deng, X., Fan, Y., Ge, W., Han, Y., Huang, F., et al., 2023. Qwen technical report. arXiv preprint arXiv:2309.16609 . Baral, S., Worden, E., Lim, W.C., Luo, Z., Santorelli, C., Gurung, A., Heffernan, N., 2024. Automated feedback in math education: A comparative analysis of llms for open-ended responses. arXiv preprint arXiv:2411.08910 . Baranczyk, M.C., Best, C.A., 2020. How does instructor feedback help and hurt students’ academic performance? Scholarship of Teaching and Learning in Psychology 6, 1. Bimba, A.T., Idris, N., Al-Hunaiyyan, A., Mahmud, R.B., Shuib, N.L.B.M., 2017. Adaptive feedback in computer-based learning environments: a review. Adaptive Behavior 25, 217–234. Brown, J.S., VanLehn, K., 1980. Repair theory: A generative theory of bugs in procedural skills. Cognitive science 4, 379–426. Butler, D.L., Winne, P.H., 1995. Feedback and self-regulated learning: A theoretical synthesis. Review of educational research 65, 245–281. Cao, J., Zhao, C.Q., Chen, X., Wang, S., Schunn, C., Koedinger, K.R., Lin, J., 2025. From first draft to final insight: a multi-agent approach for feedback generation, in: International Conference on Artificial Intelligence in Education, Springer. pp. 163–176. Chang, D.H., Lin, M.P.C., Hajian, S., Wang, Q.Q., 2023. Educational design principles of using ai chatbot that supports self-regulated learning in education: Goal setting, feedback, and personalization. Sustainability 15, 12921. Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H., Kaiser, L., Plappert, M., Tworek, J., Hilton, J., Nakano, R., Hesse, C., Schulman, J., 2021. Training verifiers to solve math word problems. arXiv preprint arXiv:2110.14168 . Comanici, G., Bieber, E., Schaekermann, M., Pasupat, I., Sachdeva, N., Dhillon, I., Blistein, M., Ram, O., Zhang, D., Rosen, E., et al., 2025. Gemini 2.5: Pushing the frontier with advanced reasoning, multimodality, long context, and next generation agentic capabilities. arXiv preprint arXiv:2507.06261 . Corbett, A.T., Anderson, J.R., 1994. Knowledge tracing: Modeling the acquisition of procedural knowledge. User modeling and user-adapted interaction 4, 253–278. Corno, L., 2008. On teaching adaptively. Educational psychologist 43, 161–173. Dai, W., Lin, J., Jin, F., Tsai, Y.S., Srivastava, N., Le Bodic, P., Gašević, D., Chen, G., 2025. Learning analytics for early identification of at-risk students and feedback intervention. Journal of Learning Analytics , 1–24. Deeva, G., Bogdanova, D., Serral, E., Snoeck, M., De Weerdt, J., 2021. A review of automated feedback systems for learners: Classification framework, challenges and opportunities. Computers & Education 162, 104094. Ertmer, P.A., Richardson, J.C., Belland, B., Camin, D., Connolly, P., Coulthard, G., Lei, K., Mong, C., 2007. Using peer feedback to enhance the quality of student online postings: An exploratory study. Journal of Computer-Mediated Communication 12, 412–433. Feng, M., Heffernan, N., Collins, K., Heffernan, C., Murphy, R.F., 2023. Implementing and evaluating assistments online math homework support at large scale over two years: Findings and lessons learned, in: International Conference on Artificial Intelligence in Education, Springer. pp. 28–40. Fong, C.J., Patall, E.A., Vasquez, A.C., Stautberg, S., 2019. A meta-analysis of negative feedback on intrinsic motivation. Educational Psychology Review 31, 121–162. Fyfe, E.R., Rittle-Johnson, B., 2016. Feedback both helps and hinders learning: The causal role of prior knowledge. Journal of Educational Psychology 108, 82. Guo, S., Latif, E., Zhou, Y., Huang, X., Zhai, X., 2024. Using generative ai and multi-agents to provide automatic feedback. arXiv preprint arXiv:2411.07407 . Gurung, A., Baral, S., Lee, M.P., Sales, A.C., Haim, A., Vanacore, K.P., McReynolds, A.A., Kreisberg, H., Heffernan, C., Heffernan, N.T., 2023a. How common are common wrong answers? crowdsourcing remediation at scale, in: Proceedings of the Tenth ACM Conference on Learning@ Scale, pp. 70–80. Gurung, A., Baral, S., Vanacore, K.P., Mcreynolds, A.A., Kreisberg, H., Botelho, A.F., Shaw, S.T., Heffernan, N.T., 2023b. Identification, exploration, and remediation: Can teachers predict common wrong answers?, in: LAK23: 13th International Learning Analytics and Knowledge Conference, pp. 399–410. Hattie, J., Timperley, H., 2007. The power of feedback. Review of educational research 77, 81–112. Haughney, K., Wakeman, S., Hart, L., 2020. Quality of feedback in higher education: A review of literature. Education Sciences 10, 60. Hou, X., Forsyth, C., Andrews-Todd, J., Rice, J., Cai, Z., Jiang, Y., Zapata-Rivera, D., Graesser, A., 2025. An llm-enhanced multi-agent architecture for conversation-based assessment, in: International Conference on Artificial Intelligence in Education, Springer. pp. 119–134. Irons, A., Elkington, S., 2021. Enhancing learning through formative assessment and feedback. Routledge. Jongsma, M.V., Scholten, D.J., van Muijlwijk-Koezen, J.E., Meeter, M., 2023. Online versus offline peer feedback in higher education: A meta-analysis. Journal of Educational Computing Research 61, 329–354. Kalyuga, S., 2009. The expertise reversal effect, in: Managing cognitive load in adaptive multimedia learning. IGI Global Scientific Publishing, pp. 58–80. 
+
+Worden et al.: Preprint submitted to Elsevier Page 16 of 18 When does LLM-generated feedback help? 
+
+Kinder, A., Briese, F.J., Jacobs, M., Dern, N., Glodny, N., Jacobs, S., Leßmann, S., 2025. Effects of adaptive feedback generated by a large language model: A case study in teacher education. Computers and Education: Artificial Intelligence 8, 100349. Kluger, A.N., DeNisi, A., 1996. The effects of feedback interventions on performance: a historical review, a meta-analysis, and a preliminary feedback intervention theory. Psychological bulletin 119, 254. Kluger, A.N., DeNisi, A., 1998. Feedback interventions: Toward the understanding of a double-edged sword. Current directions in psychological science 7, 67–72. Koedinger, K.R., Aleven, V., 2007. Exploring the assistance dilemma in experiments with cognitive tutors. Educational psychology review 19, 239–264. Koenka, A.C., Anderman, E.M., 2019. Personalized feedback as a strategy for improving motivation and performance among middle school students. Middle School Journal 50, 15–22. Kulhavy, R.W., 1977. Feedback in written instruction. Review of educational research 47, 211–232. Kulik, J.A., Kulik, C.L.C., 1988. Timing of feedback and verbal learning. Review of educational research 58, 79–97. Lee, Y.O., Bang, B., Lee, J., Oh, S., 2026. Personalized auto-grading and feedback system for constructive geometry tasks using large language models on an online math platform. IEEE Access . Li, D., Jiang, B., Huang, L., Beigi, A., Zhao, C., Tan, Z., Bhattacharjee, A., Jiang, Y., Chen, C., Wu, T., et al., 2025. From generation to judgment: Opportunities and challenges of llm-as-a-judge, in: Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing, pp. 2757–2791. Liffiton, M., Sheese, B.E., Savelka, J., Denny, P., 2023. Codehelp: Using large language models with guardrails for scalable support in programming classes, in: Proceedings of the 23rd Koli Calling International Conference on Computing Education Research, pp. 1–11. Maier, U., Seibold, M., Klotz, C., 2026. Llm-generated formative feedback in education: A qualitative systematic literature review. Computers and Education Open , 100374URL: https://www.sciencedirect.com/science/article/pii/S2666557326000455 , doi: https://doi. org/10.1016/j.caeo.2026.100374 .Meyer, J., Jansen, T., Schiller, R., Liebenow, L.W., Steinbach, M., Horbach, A., Fleckenstein, J., 2024. Using llms to bring evidence-based feedback into the classroom: Ai-generated feedback increases secondary students’ text revision, motivation, and positive emotions. Computers and Education: Artificial Intelligence 6, 100199. Modran, H.A., Bogdan, I.C., Ursut ,iu, D., Samoilă, C., Modran, P.L., 2024. Llm intelligent agent tutoring in higher education courses using a rag approach, in: International Conference on Interactive Collaborative Learning, Springer. pp. 589–599. Moreno, R., 2004. Decreasing cognitive load for novice students: Effects of explanatory versus corrective feedback in discovery-based multimedia. Instructional science 32, 99–113. Murphy, R., Roschelle, J., Feng, M., Mason, C.A., 2020. Investigating efficacy, moderators and mediators for an online mathematics homework intervention. Journal of Research on Educational Effectiveness 13, 235–270. Narciss, S., 2008. Feedback strategies for interactive learning tasks, in: Handbook of research on educational communications and technology. Routledge, pp. 125–143. Norman, D.A., 1981. Categorization of action slips. Psychological review 88, 1. Oh, S., Rim, H., Kim, S., Lee, Y.O., 2026. Gpt-assisted formative feedback for middle-school linear function inquiry: Design and classroom evaluation of a gamified algeomath module. Heliyon 12. Ohlsson, S., 1996. Learning from performance errors. Psychological review 103, 241. Paas, F., Renkl, A., Sweller, J., 2003. Cognitive load theory and instructional design: Recent developments. Educational psychologist 38, 1–4. Panickssery, A., Bowman, S., Feng, S., 2024. Llm evaluators recognize and favor their own generations. Advances in Neural Information Processing Systems 37, 68772–68802. Pardos, Z.A., Bhandari, S., 2024. Chatgpt-generated help produces learning gains equivalent to human tutor-authored help on mathematics skills. Plos one 19, e0304013. Piech, C., Bassen, J., Huang, J., Ganguli, S., Sahami, M., Guibas, L., Sohl-Dickstein, J., 2015. Deep knowledge tracing. Advances in neural information processing systems 28. Pitt, E., Bearman, M., Esterhazy, R., 2020. The conundrum of low achievement and feedback for learning. Assessment & Evaluation in Higher Education . Puntambekar, S., Hubscher, R., 2005. Tools for scaffolding students in a complex learning environment: What have we gained and what have we missed? Educational psychologist 40, 1–12. Roll, I., Aleven, V., McLaren, B.M., Koedinger, K.R., 2011. Improving students’ help-seeking skills using metacognitive feedback in an intelligent tutoring system. Learning and instruction 21, 267–280. Roll, I., Baker, R.S., Aleven, V., McLaren, B.M., Koedinger, K.R., 2005. Modeling students’ metacognitive errors in two intelligent tutoring systems, in: International Conference on User Modeling, Springer. pp. 367–376. Ruwe, T., Mayweg-Paus, E., 2024. Embracing llm feedback: the role of feedback providers and provider information for feedback effectiveness, in: Frontiers in Education, Frontiers Media SA. p. 1461362. Schmucker, R., Xia, M., Azaria, A., Mitchell, T., 2024. Ruffle&riley: Insights from designing and evaluating a large language model-based conversational tutoring system, in: International Conference on Artificial Intelligence in Education, Springer. pp. 75–90. Shute, V.J., 2008. Focus on formative feedback. Review of educational research 78, 153–189. Sweller, J., 2011. Cognitive load theory, in: Psychology of learning and motivation. Elsevier. volume 55, pp. 37–76. Sweller, J., Cooper, G.A., 1985. The use of worked examples as a substitute for problem solving in learning algebra. Cognition and instruction 2, 59–89. Team, Q., 2025. Qwen3 technical report. URL: https://arxiv.org/abs/2505.09388 , arXiv:2505.09388 .Vanacore, K., Gurung, A., Sales, A., Heffernan, N.T., 2024. The effect of assistance on gamers: Assessing the impact of on-demand hints & feedback availability on learning for students who game the system, in: Proceedings of the 14th Learning Analytics and Knowledge Conference, 
+
+Worden et al.: Preprint submitted to Elsevier Page 17 of 18 When does LLM-generated feedback help? 
+
+pp. 462–472. Vygotsky, L.S., 1978. Mind in society: The development of higher psychological processes. volume 86. Harvard university press. Wang, R.E., Ribeiro, A.T., Robinson, C.D., Loeb, S., Demszky, D., 2024. Tutor copilot: A human-ai approach for scaling real-time expertise. arXiv preprint arXiv:2410.03017 . Wei, J., Wang, X., Schuurmans, D., Bosma, M., Xia, F., Chi, E., Le, Q.V., Zhou, D., et al., 2022. Chain-of-thought prompting elicits reasoning in large language models. Advances in neural information processing systems 35, 24824–24837. Wisniewski, B., Zierer, K., Hattie, J., 2020. The power of feedback revisited: A meta-analysis of educational feedback research. Frontiers in psychology 10, 487662. Wood, D., Bruner, J.S., Ross, G., 1976. The role of tutoring in problem solving. Journal of child psychology and psychiatry 17, 89–100. Worden, E., Dang, L., Ivan Lim, W.C., Miller, S., Zhang, J., Haim, A., Sales, A., Gurung, A., Heffernan, N., 2026a. A large scale randomized control trial showing llm generated feedback helps low-knowledge middle school math students with short-term learning, in: Proceedings of the Thirteenth ACM Conference on Learning@ Scale, pp. 361–372. Worden, E., Lee, M., Siedahmed, A., Sales, A., Zhang, J., Shraga, R., Heffernan, N., 2026b. Short, long, or affective: Evaluating llm-generated feedback styles for student learning, in: International Conference on Artificial Intelligence in Education, Springer. pp. 156–170. Worden, E., Vanacore, K., Haim, A., Heffernan, N., 2025. Scaling effective ai-generated explanations for middle school mathematics in online learning platforms, in: Proceedings of the Twelfth ACM Conference on Learning@ Scale, pp. 40–49. Zhang, J., Borchers, C., Barany, A., 2024. Studying the interplay of self-regulated learning cycles and scaffolding through ordered network analysis across three tutoring systems, in: International conference on quantitative ethnography, Springer. pp. 231–246. Zimmerman, B.J., 2002. Becoming a self-regulated learner: An overview. Theory into practice 41, 64–70. 
+
+Worden et al.: Preprint submitted to Elsevier Page 18 of 18 When does LLM-generated feedback help? 
+
+Figure 1: An example feedback message as it appears in ASSISTments. 
+
+Data, Literature and Interviews Human-in-the-loop Validation Final Generation & Validation Randomized Experiment 
+
+Collect ASSISTments Data Filter Problems & Answers Fill-in only, Grade 7 (IM) No images, ≥100 responses Feedback Literature Review & Teacher Interviews Design Feedback Prompt Qwen Generates Feedback Iterative Review with Teachers Final 20-shot Prompt LLM-as-a-Judge Correctness, Quality, Grade-7 Fit Limited Human Review 100 sampled, one removed Deploy Feedback 3,861 wrong answers 653 problems Redesign based on Teacher Review 
+
+Figure 2: Selection, generation, review, and deployment of feedback messages. Worden et al.: Preprint submitted to Elsevier Page 19 of 18

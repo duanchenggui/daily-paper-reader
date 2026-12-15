@@ -1,0 +1,270 @@
+Title: KC-Kit: Refining Knowledge Components with Testable Natural-Language Rules
+
+URL Source: https://arxiv.org/pdf/2612.21287v1
+
+Published Time: Tue, 15 Dec 2026 04:31:01 GMT
+
+Number of Pages: 8
+
+Markdown Content:
+# KC-Kit: Refining Knowledge Components with Testable Natural-Language Rules 
+
+## Alex Archebasov 1,* , Eason Chen 2,* , Ayush Sehgal 3, Gautam Yadav 4, Ken Koedinger 5
+
+Abstract 
+
+Fitting knowledge-component (KC) models to learning records reveals where students struggle. Human expertise is required to understand how these KC models label tasks with KCs, how to fix them when they fit data poorly, and how insights from these fixes can improve instruction. We test whether large language models (LLMs) can help. We present KC-Kit, an LLM agent that improves these models and writes plain-language rules explaining which tasks require each skill. It tests proposed changes for fit to student responses and checks whether a separate evaluator can use the rules to reproduce the task labels. We call this test attribution quality, a measure of executable interpretability. Across two datasets, we ran three searches for each of three initial KC models. All nine models improved fit and six improved fit beyond an existing approach (Learning Factors Analysis). For learning analytics, generated KC rules demonstrate interpretability by largely replicating human labeling. An ambitious goal for KC-Kit is to replicate prior human expert discoveries that led to KC model improvements. We demonstrate progress toward this goal on an example from literature. These results support automated model refinement with explanations that can be tested and reviewed to inform instruction. 
+
+Notes for Practice 
+
+• Knowledge Component (KC) models organize learning tasks by the skills students need to solve them. A low or negative estimated learning rate can flag a KC that may combine multiple skills, one substantially harder than the others, and warrants closer examination. 
+
+• KC-Kit finds KC models that improve statistical fit to learning curves. More importantly, it produces interpretable rules that describe the KCs and accurately reproduce many existing task labels, providing a basis for labeling new tasks. 
+
+• KC-Kit produces multiple hypotheses for improved KC models, with interpretable rules that help users understand and compare them. It can reproduce human-aided KC model discovery, though more reliability is needed. 
+
+Keywords 
+
+knowledge components, learner modeling, model refinement, large language models, executable interpretability        
+
+> Carnegie Mellon University, Pittsburgh, PA, United States. *Corresponding authors.
+> 1arche@cmu.edu, ORCID iD: 0009-0006-6109-9114
+> 2EasonC13@cmu.edu, ORCID iD: 0000-0003-1486-8559
+> 3ayushseh@andrew.cmu.edu, ORCID iD: 0009-0003-9947-1207
+> 4gyadav@andrew.cmu.edu, ORCID iD: 0000-0002-9247-1920
+> 5koedinger@cmu.edu, ORCID iD: 0000-0002-5850-4768
+
+## 1. Introduction 
+
+Online learning produces detailed records of how students perform and improve with practice. Turning these records into better instruction requires a useful organization of the knowledge being taught. The Knowledge-Learning-Instruction (KLI) framework connects knowledge components (KCs), learning processes, and instructional choices (K. R. Koedinger, Corbett, & Perfetti, 2012). A KC model assigns tasks, such as assessment items or individual problem steps, to the skills hypothesized to support successful performance. These assignments enable learning-curve analysis, mastery estimates, and targeted practice. KC models can also reveal where a course needs closer investigation. For example, a component with a near-zero or negative estimated learning rate may combine tasks that require different skills. This is a diagnostic signal, rather than proof that the component is incorrect: task ordering, limited practice, or instructional conditions can also affect the curve. The practical question is what to do next. Which distinction explains the difficulty, and how should the tasks be reassigned? 
+
+> 1arXiv:2612.21287v1 [cs.AI] 14 Dec 2026
+
+One way to refine a KC model is to combine a statistical method, such as Learning Factors Analysis (LFA), with human analysis and interpretation. LFA searches candidate refinements and evaluates their statistical fit; experts interpret the resulting distinctions and connect them to teachable skills (Cen et al., 2006; K. R. Koedinger, McLaughlin, & Stamper, 2012). A notable example separated circle-area tasks involving square-root recovery of the radius; subsequent work validated the interpretation on new data and redesigned instruction (Liu & Koedinger, 2017). This combination of statistical discovery and substantive explanation is valuable, but requires both candidate distinctions and expert analysis. We aim to automate more of that process. KC-Kit starts from an existing KC model, task descriptions, and student-performance diagnostics. A harness first selects a KC to work on, prioritizing components with low estimated learning rates and many tasks. The large language model (LLM) then examines the selected tasks and proposes changes, explanations, and KC assignment rules: natural-language rules specifying when a task should be assigned a KC. The harness tests each proposal and updates the working model when it is accepted. The agent can propose distinctions directly from content, without a separately authored matrix of candidate task factors. We test whether the rules reproduce the model’s task-to-KC assignments. A separate evaluator receives the rules and task descriptions without the reference assignments, then assigns KCs to each task. Comparing its assignments with the reference reveals where a rule includes a task that should be excluded or misses one that should be included. For example, a rule describing square-root recovery should identify radius-from-area tasks and exclude direct area calculation. Such rules also provide a concrete route toward assigning new tasks, a capability to be tested in future transfer studies. Our present experiment assesses reconstruction of known tasks, including tasks withheld from post-hoc rule writing. We investigate two research questions. RQ1: Can an LLM express KCs as interpretable natural-language rules that reliably label tasks according to what knowledge is required to solve them? We call this executable interpretability : a separate actor can apply the rules to assign KC labels to tasks. As currently implemented, “executable” refers to independent application of the natural-language criteria, rather than running compiled program code. RQ2: Can an LLM-driven agent improve statistical fit while maintaining executable interpretability in comparison to prior methods, like LFA, that depend on human interpretation? We score the fit of the Additive Factors Model (AFM) with the Bayesian information criterion (BIC) and measure interpretability with task-to-KC attribution quality. We study two datasets, three initial models, and three searches per model, comparing the refined models with their initial models and those produced by the LFA algorithm. Our method returns statistically tested assignments together with rules that explain them. We evaluate how accurately these rules reproduce assignments and whether KC-Kit recovers past human insights into why and how a KC model should be improved. 
+
+## 2. Related Work  
+
+> Statistical KC refinement.
+
+LFA searches for ways to split or combine KCs using supplied task features, and scores the resulting models with the Additive Factors Model (AFM) (Cen et al., 2006). Later work reused distinctions from existing KC models to construct candidate refinements and improved prediction on held-out student responses (K. R. Koedinger, McLaughlin, & Stamper, 2012). For example, a supplied feature can mark circle tasks that start from area, and a candidate split can group those tasks under a separate KC. KC-Kit changes how candidates are constructed: the LLM proposes content-based distinctions and their assignment rules, rather than relying only on a predefined set of task features. The circle study of Liu and Koedinger (2017) illustrates the larger goal of connecting a refinement to instructional action; explanatory learner models likewise emphasize explanations that support learning design (Ros´ e et al., 2019).  
+
+> Automated and LLM-based KC discovery.
+
+KC-Finder learns latent KCs from student code and correctness while encouraging plausible learning curves (Shi et al., 2023). Content-based approaches generate and tag KCs from multiple-choice questions (Moore et al., 2024), cluster questions using LLM-derived similarity (Wei et al., 2025), or generate KCs from programming solutions and evaluate them through knowledge tracing and instructor judgments (Duan et al., 2026). A human–AI Q-matrix framework also uses LLM-generated candidates and NeuralCDM to evaluate response fit (Y. Zhang et al., 2027). These approaches reduce manual authoring and produce useful semantic representations. KC-Kit adds a specific test: after refining the assignments, can another actor recover them from the recorded rules? It uses that test inside the search as well as after it. Thus the intended contribution is not natural-language KC generation alone, but joint refinement and evaluation of assignments and assignment rules.  
+
+> From predicting responses to explaining KC assignments.
+
+Deep Knowledge Tracing predicts responses from prior interactions and can reveal relationships among tasks (Piech et al., 2015). Dynamic Key-Value Memory Networks track estimated mastery of latent concepts (J. Zhang et al., 2017), and Attentive Knowledge Tracing weights prior interactions (Ghosh et al., 2020). KC-Kit produces explicit assignment rules that researchers can inspect and apply. The resulting assignments can also serve as inputs to knowledge tracing. 
+
+> 2
+
+## 3. Methods 
+
+We start with tasks, observed student responses, and a starter model assigning one or more KCs to each task. Refining the model means revising those assignments so that a model of practice and performance better fits the observed responses. Each change also needs rules that a separate evaluator can apply to reproduce the assignments. Figure 1 shows how KC-Kit checks both goals. 
+
+1. Select a KC 
+
+> Harness prioritizes low learning rates and many tasks
+
+2. Propose a change 
+
+> LLM supplies as-signments, rationale, and assignment rules
+
+3. Gate 1: fit 
+
+> Does BIC improve enough over the working model?
+
+4. Gate 2: attribution 
+
+> Do rule-based as-signments pass the error, precision, and recall checks?
+
+5. Update model  
+
+> Harness accepts assignments and retains the associated rules
+> Pass Pass
+
+Revise after feedback 
+
+> Working model stays unchanged. Agent retries within its session budget.
+
+Final evaluation  
+
+> Statistical fit and reconstruction Post-hoc / Retained rule conditions
+> Fail Fail Continue search: re-rank KCs Search ends
+
+Figure 1. KC-Kit coordinates an LLM proposer and a rule evaluator through a harness. The harness selects a KC, then tests the proposed assignments and rules for statistical fit (Gate 1) and attribution quality (Gate 2). Passing both gates updates the working model; rejection provides feedback for revision. Final evaluation measures fit and reconstruction from rules. 
+
+3.1 LLM-driven refinement and its harness 
+
+Task descriptions include available worked solutions. The output is a revised assignment model, assignment rules, rationales, and a search trace. A deterministic harness validates inputs, fits AFM, and creates an initial rule catalogue. AFM models correctness as logit P(Ysi = 1) = θs + ∑
+
+> k
+
+qik (βk + γkTsk ), (1) where θs is student proficiency, qik indicates task membership, βk is a KC intercept, and γk captures change with prior practice 
+
+Tsk . Practice counts are recomputed for candidate assignments. Statistical fit is scored by BIC = p log n − 2 log ˆ L, with p fitted coefficients and n response observations; lower is better. The harness ranks eligible KCs by low estimated learning rate and high task count. Low learning rates flag KCs for investigation, while task count indicates how broadly a change could affect assignments. As a heuristic, the harness gives the two normalized criteria equal weight and breaks ties by error rate. Components with fewer than two tasks are excluded. It selects the highest-ranked eligible KC as the LLM’s focus. A proposer session receives the selected KC’s descriptions and assignments, performance diagnostics, current fit, and proposal history. The full KC catalogue is withheld from the proposer. Through a structured tool, the agent supplies complete replacement KC sets for selected tasks, a rationale, and assignment rules for affected KCs. New labels create components; the representation supports splits, merges, and reassignments. The harness validates each proposal and returns the gate results. The agent can revise a rejected proposal within its session budget. A session ends after its first acceptance or when its proposal allowance is exhausted. Acceptance updates the working model and rules, followed by re-ranking. A focus KC is retired when its session produces no acceptance. Search stops at its budget or when no eligible focus remains. Prompts, proposals, gate scores, and accepted snapshots are recorded. 
+
+3.2 Attribution quality: testing operational interpretations 
+
+We introduce attribution quality as an evaluation of how well natural-language rules specify a KC model’s assignments. Its numerical basis is standard Jaccard agreement. Our contribution is a protocol in which one actor writes rules and another applies them without seeing the reference assignments. Agreement with the reference assignments constrains KC refinement. The question is whether a separate actor can apply an interpretation, rather than merely judge its wording plausible. Rules are written from examples assigned to each KC, or retained from an accepted agent proposal. A separate LLM call receives task descriptions and the rule catalogue with opaque KC and task identifiers. Reference assignments and meaningful KC names are withheld. Let Si be the reference KC set for task i and ˆ︁ Si the predicted set. Attribution quality and error are 
+
+J = 1
+
+N
+
+> N
+
+# ∑
+
+> i=1
+
+|Si ∩ˆ︁ Si||Si ∪ˆ︁ Si| , E = 1 − J. (2) 
+
+> 3
+
+Agreement is one if both sets are empty, and missing predictions remain in the denominator. The score penalizes both omitted and extra KCs. For example, predicting the correct KC plus one incorrect KC for a single-KC task gives Ji = 1/2. Per-KC precision and recall expose failures on small components that a mean can obscure. Attribution quality evaluates a model together with its rules, descriptions, and evaluator. The reference is the model’s fixed assignment matrix. Starter labels were human authored, while refined models also contain agent-modified labels. The measure tests agreement with those assignments. Statistical fit provides separate evidence from student responses. It provides an operational foundation for future human-application and new-task tests; establishing cognitive validity additionally requires evidence about the skills students actually use. 
+
+3.3 Statistical and attribution gates 
+
+Gate 1 requires BIC current − BIC candidate ≥ δ , comparing each proposal with the current working model. Gate 2 applies the complete parent and candidate rule catalogues to the same described tasks belonging to an affected KC under either model. It scores each task’s full KC set, allowing extra or missed assignments from interactions with other rules to affect acceptance. Acceptance requires Ecandidate − Eparent ≤ 0.05 and precision and recall of at least 0 .5 for every surviving affected KC. Missing descriptions, incomplete rules, and failed attribution cannot authorize acceptance. The thresholds are design choices. Gate 2 scores known discovery tasks; a separate all-task audit at run end checks the wider catalogue. Assessing whether overlapping rules describe distinct skills requires separate validation. 
+
+3.4 Experiment and final evaluation 
+
+We used Geometry Concepts (9 KCs) and Geometry Original (15 KCs), each covering 139 tasks and 5,104 responses, and eLearning LOs-new-MCQ (95 KCs), covering 1,238 tasks and 29,231 responses. Geometry is DataShop dataset 76, Geometry Area (1996–97) (K. Koedinger, 1996), with 59 students; Concepts and Original are the existing KC annotation columns in its step-level export, not agent-generated initial models. Descriptions came from a separate problem-to-task mapping with worked solutions. eLearning is DataShop dataset 5426, the E-Learning Design Principles and Methods (Fall 2022) export, with 39 students (K. Koedinger, 2023). Its initial model is the export’s LOs-new-MCQ annotation column; task content was matched to source multiple-choice questions (MCQs) by Open Learning Initiative (OLI) part identifiers. We retained observed, assigned tasks with available descriptions, excluding eLearning questions with missing stems/options or unresolved visual or referential context. Repeated MCQ content was grouped to prevent it crossing writing/evaluation partitions. The frozen input records preserve source hashes and task mappings. For each starter, we used the same search settings with three recorded seeds (101, 202, and 303), producing nine final KC-Kit models. All primary-study LLM stages used gpt-5.6-sol , with low reasoning effort for proposals and rule writing and none for attribution. For Geometry, the BIC cutoff was 5, the session cap was 10, and the time budget was 45 minutes, including 10 minutes for final audit. For eLearning, the BIC cutoff was 15, the session cap was 15, and the time budget was 100 minutes, including 30 minutes for final audit. Each session allowed six proposals. The LFA comparator used identical starters, response cohorts, and AFM scoring, with bounded best-first, split-only search: at most 300 fits and 1,200 seconds, over 45 Geometry or 151 eLearning factors derived from existing annotations. Candidate information and computational budgets differed from the agent’s, so comparisons describe these tested configurations. After freezing the final assignments, we evaluated two rule conditions. Post-hoc rules were written from up to 12 examples per KC, using the same procedure for Initial, LFA, and KC-Kit models. Retained began with that exact Post-hoc catalogue and replaced only the rules for KCs whose membership changed from the starter. Each replacement came from the last accepted KC-Kit trial establishing that KC’s final membership. Every unchanged-KC rule remained identical. We replaced KC and task references in the retained rules with the same opaque identifiers used in the Post-hoc catalogue. 
+
+Hold-out evaluation used grouped, approximately 70/30 writing/evaluation splits with seeds 411 and 733; reported scores average the two partitions, giving 18 KC-Kit model-partition units. These tasks were withheld from Post-hoc rule writing, but not from discovery. Full evaluation allowed writing examples from the full task pool and scored all tasks. It measures reconstruction on known tasks. Post-hoc and Retained were applied to the same fixed models and task pools within each scope. We used GPT-6 Astra to assist with experiment orchestration, manuscript drafting, and proofreading. 
+
+## 4. Results 
+
+4.1 Circle example: refinement through gate feedback 
+
+Figure 2 presents two consecutive proposals from an exploratory Geometry Concepts run outside the nine primary searches. It used the simple prompt condition, seed 101, and gpt-5.6-sol with high proposer effort and low attribution effort, rather than the primary study's low/none settings. It uses the same 41-task circle KC and BIC cutoff of 5, with the direct-attribution gate allowing an error increase of at most 0 .05. Both proposals were well formed. The agent received task descriptions, worked solutions, and performance diagnostics; the initial BIC was 5687 .73.                      
+
+> 4Trial 1: rejected by attribution gate
+> Four groups by starting quantity: radius, diameter, circumference, area.
+> Gate 1: pass
+> BIC 5687 .73 →5664 .43; gain 23 .30.
+> Gate 2: fail
+> Error 46 .75% →53 .66% ( +6.91 pp). Allowed increase: at most 5 pp.
+> Trial 2: accepted
+> Simplify to one operation: recover a linear measure from area.
+> Gate 1: pass
+> BIC 5687 .73 →5660 .62; gain 27 .11.
+> Gate 2: pass
+> Error 47 .56% →46 .75% ( −0.81 pp). Both circle KCs: precision = recall = 1.
+> revise
+> Trial 2 KC updates
+> Original circle KC: 41 tasks
+> Moved: 8 tasks to circle-from-area
+> All require r=√︁ A/π, then d=2r
+> or C=2πrwhen requested. CIRCLE AREA Q3: radius, diameter, C
+> CIRCLE O Q3: radius, diameter, C
+> COVERING POOL Q1: radius, diameter
+> Retained: 33 tasks in circle
+> Direct area and circumference formulas; radius–diameter conversions; calculations starting from circumference. The distinction is the starting measure and the need for square-root recovery, rather than the requested quantity alone.
+> Figure 2.
+
+Two trials illustrate how the gates guide refinement. Trial 1 improves statistical fit but is rejected because its rules make task assignments harder to reproduce. Trial 2 passes both gates by isolating tasks that require a square root to recover a radius from area, matching the key operation in the prior human interpretation. The lower panel shows the eight tasks moved and the 33 retained. One separate primary run exactly recovered the published group of three radius-only tasks.  
+
+> Trial 1: a useful fit improvement with an attribution cost.
+
+The agent first separated tasks by the starting quantity: radius, diameter, circumference, or area. Its rationale distinguished square-root recovery from area, reversing the circumference formula, halving a diameter, and direct substitution from a radius. Gate 1 passed: BIC fell to 5664 .43, a gain of 23 .30. Gate 2 rejected the proposal because whole-assignment error increased from 46 .75% to 53 .66%, exceeding the five-percentage-point allowance. The errors reveal why a clear mathematical distinction can still be difficult to apply within a larger catalogue. On the CIRCLE DIAMETER and CIRCLE O area tasks in question 1, attribution added an incorrect multiplication KC to an already incorrect addition label. On DOG ON A ROPE’s circumference task, it replaced the correct circle label with an addition label. Three target-circle area tasks in TWO CIRCLES IN CIRCLE also gained incorrect addition labels. These six worsened assignments account for the error increase. The working model remained unchanged.  
+
+> Trial 2: isolating the square-root operation.
+
+The agent simplified its proposal to one new KC, circle-from-area . Its recorded rationale was: 
+
+> “Use one high-value split only. Steps starting from area have markedly higher errors and uniquely require inverting A = pi*rˆ2 with a square root before any requested linear measure can be produced. All other circle steps remain under the established circle KC, minimizing catalogue complexity while isolating the clearest distinct skill.”
+
+Eight tasks moved: the radius, diameter, and circumference questions in CIRCLE AREA Q3 and CIRCLE O Q3, plus the radius and diameter questions in COVERING POOL Q1. Their given areas are 13689 π cm 2, 1764 π cm 2, and 196 π ft 2. Each first requires r =√︁ A/π, yielding 117 cm, 42 cm, or 14 ft; diameter and circumference tasks continue with d = 2r or C = 2πr.The accepted rule stated: 
+
+> “Assign when a circle’s area is given and the step asks for its radius, diameter, or circumference, requiring recovery of the radius using r = sqrt(A/pi) before any further conversion.”
+
+The residual circle rule explicitly excluded these area-to-length tasks and retained direct formulas, radius–diameter conversions, and calculations starting from circumference. Gate 1 passed with BIC 5660 .62, a gain of 27 .11 over the unchanged initial model. Gate 2 error decreased from 47 .56% to 46 .75%, and both touched KCs had precision and recall of 1. The proposal was accepted. 
+
+> 5
+
+Perfect recovery of the two circle groups did not imply perfect complete assignments: extra composition-KC labels still contributed substantial error. The gate constrains the change in error, rather than requiring low absolute error. Parent attribution is re-evaluated for each trial, explaining its slightly different scores despite unchanged reference assignments. This trace illustrates a substantive rejection followed by an accepted, simpler proposal.  
+
+> Connection to the human interpretation.
+
+The accepted distinction recovers the square-root operation behind the backward circle-area interpretation reported by K. R. Koedinger, McLaughlin, and Stamper (2012) and validated by Liu and Koedinger (2017). Its eight-task group includes further conversions, so it is broader than the published three radius-from-area tasks. In the primary experiment, Concepts 303 separately isolated those three tasks; exact recovery occurred in one of three Concepts searches. Together, these observations show progress toward recovering human interpretations, with variable specificity across searches. The descriptions already contained worked solutions, so the achievement is selecting and operationalizing the distinction through refinement. Transfer to backward square-area tasks, tested in the published follow-up, remains to be evaluated here. Composition-by-addition remains a target for improvement. All three Original searches modified it, but their circu-lar/noncircular distinctions did not recover the published explanation based on scaffolding and subgoal generation. We judged those interpretations less informative for this target; systematic expert assessment is future work. 
+
+4.2 Overall fit and attribution quality 
+
+Table 1 summarizes the principal results, and Table 2 reports every model. All nine searches found changes that passed both gates and improved starter BIC. Six exceeded the configured LFA gain. Average BIC improvement was largest relative to LFA for eLearning; Concepts achieved a smaller mean gain with fewer final KCs. Under the common Post-hoc rule procedure, KC-Kit Hold-out J exceeded LFA in both Geometry conditions and was slightly lower in eLearning. On Full Post-hoc reconstruction, KC-Kit exceeded LFA in Original and eLearning, but not on average in Concepts. Thus the statistical and attribution comparisons are positive overall, with a condition-dependent trade-off.  
+
+> Table 1.
+
+KC-Kit produces better fitting KC models than LFA for two of the three starters (Original and eLearning), measured by BIC reduction ( ∆B). With the same post-hoc rule-writing procedure, KC-Kit models yield more accurate hold-out reconstruction than LFA models for two starters (Concepts and Original). Retaining rules from refinement improves Full reconstruction for all three starters. KC-Kit values average three searches per starter; J is in percent. Bold marks the higher value in each column pair.                             
+
+> ∆BHold-out Post-hoc JKC-Kit Full J
+> Starter LFA KC-Kit LFA KC-Kit Post-hoc Retained Concepts 127.99 120.18 85.98 87.20 82.38 90.81
+> Original 86.26 89.67 77.38 80.56 91.45 95.20
+> eLearning 177.48 230.47 59.66 58.16 78.55 81.78
+
+The Geometry starters were easiest to reconstruct despite their worse BIC. A coarse model can therefore be easy to describe while combining statistically distinct skills. The two measures capture complementary goals: fitting learner responses and communicating the resulting assignment boundaries. To assess consistency across the three seeds, we compared the final models’ sets of task pairs that shared at least one KC. Across the three run pairs per starter, Jaccard overlap was 57–75% for Concepts, 97–98% for Original, and 95–99% for eLearning. This measure captures assignment structure, including unchanged groups, and is independent of KC names. The circle example illustrates differences in the scope of individual rules. 
+
+4.3 Value of rules written during refinement 
+
+The Retained condition improved Full reconstruction in eight of nine outputs. The average gains were 8 .43, 3 .76, and 3 .23 percentage points for Concepts, Original, and eLearning. Concepts 303 was the exception, declining by 2 .52 points. Hold-out reconstruction improved in seven of nine outputs (mean gain 5 .33 points), with condition-average changes of −3.18, +11 .71, and +7.48 points. The results support retaining rules from accepted modifications, while showing that their benefit should be tested rather than assumed. The paired comparison holds unchanged catalogue entries fixed. In eLearning, 89 unchanged-KC rules were preserved. Among the 74 of 371 Hold-out tasks involving modified KCs, mean J increased from 56 .19% to 93 .02%; the other 297 tasks remained nearly stable at 58 .65% versus 58 .81%. This accounts for the overall 7 .48-point gain. The retained rules preserve information from discovery and gate feedback, whereas post-hoc rule writers use sampled examples. The experiment therefore evaluates the practical benefit of preserving those rules, rather than an equal-information comparison of authors. Across 30  
+
+> 6Table 2.
+
+All final models. ∆B is BIC reduction from the corresponding starter (BICs: 5687.73, 5718.46, and 31335.86). Post-hoc uses rules written from assigned examples; Retained reuses accepted KC-Kit rules only for modified KCs. Hold-out averages two writing/evaluation partitions; held-out tasks were seen during discovery. Full scores all tasks, including writing examples. Bold marks the better rule-condition score within each row and scope, and the largest BIC gain per starter. Dashes indicate an inapplicable condition. The summary means weight the nine KC-Kit outputs equally.                                                                                                                          
+
+> Starter Model KCs ∆BHold-out J(%) Full J(%) Post-hoc Retained Post-hoc Retained Concepts Initial 90.00 95.12 -97.84 -Concepts LFA 17 127.99 85.98 -84.53 -Concepts KC-Kit 101 13 120.86 84.15 90.24 72.57 88.61
+> Concepts KC-Kit 202 14 129.35 84.76 83.54 82.49 94.24
+> Concepts KC-Kit 303 15 110.32 92.68 78.25 92.09 89.57 Original Initial 15 0.00 96.43 -98.56 -Original LFA 21 86.26 77.38 -85.49 -Original KC-Kit 101 19 85.99 80.36 89.88 91.73 96.40
+> Original KC-Kit 202 19 93.70 80.36 94.05 90.17 96.40
+> Original KC-Kit 303 19 89.31 80.95 92.86 92.45 92.81
+> eLearning Initial 95 0.00 57.52 -75.26 -eLearning LFA 99 177.48 59.66 -74.52 -eLearning KC-Kit 101 102 225.65 59.53 65.34 81.15 82.91
+> eLearning KC-Kit 202 102 236.37 57.46 65.02 76.75 80.65
+> eLearning KC-Kit 303 103 229.38 57.48 66.54 77.74 81.77
+> KC-Kit mean Full J(%) 84.13 89.26
+
+earlier fixed-catalogue repeats, mean absolute J variation was 0 .51 points, with a maximum of 2 .79; small individual differences warrant repeat evaluation. 
+
+## 5. Discussion  
+
+> Testing attribution quality: RQ1.
+
+Attribution quality measures how consistently the evaluator can recover assignments from written rules. Disagreements point researchers to particular tasks where a proposed skill distinction or its wording merits review.  
+
+> The circle example: learning from gate feedback.
+
+KC-Kit’s rejection of its earlier proposal (Figure 2) is informative: a mathematically plausible split can improve statistical fit yet offer a less coherent general explanation, as indicated by the difficulty of applying its rules consistently to assign KCs to tasks. The accepted square-root distinction illustrates how rule feedback can help turn statistical improvements into instructional hypotheses.  
+
+> Quantitative results: RQ2.
+
+Improved fit came with a reconstruction trade-off for the Geometry starters. Retaining rules for modified KCs improved Full reconstruction by an average of 5 .14 percentage points, suggesting value in preserving proposed assignments and rules together. The decline for Concepts 303 illustrates why the final audit checks all tasks after the local gates have evaluated each change.  
+
+> Future work.
+
+Future work will test KC-Kit on larger datasets from a wider range of online courses, working with instructors and students. We will examine whether instructors can understand and apply its assignment rules and use its suggestions to improve tasks and instruction. We will also ask domain experts to assess whether the proposed KCs represent meaningful, distinct skills and help explain student difficulties. Studies with students will test whether these changes improve learning in the real world compared to just improving statistical fit over existing data. 
+
+## 6. Conclusion 
+
+KC-Kit connects KC-model diagnosis, LLM-driven refinement, and testable natural-language interpretation. It proposes changes without a separately authored factor matrix, improves AFM/BIC through statistical screening, and evaluates whether its rules reproduce the revised assignments. Nine searches yielded nine fit improvements, six gains above bounded LFA, and a partial recovery of the published square-root interpretation. Preserving rules for modified KCs improved full-task reconstruction in eight of nine outputs. This model-plus-rules workflow provides a practical foundation for explaining and reviewing refinements, with transfer to unseen datasets, human application, and instructional evaluation as the next steps. 
+
+> 7
+
+## Author Contributions 
+
+Alex Archebasov led development of the LLM agent, ran the experiments, and compiled the results. Eason Chen assisted with the data, helped select experiments and assemble the research materials into the manuscript, and reviewed the paper. Ayush Sehgal developed the LLM-assisted theoretical cognitive task analysis (CTA) used to refine the agent’s instructions. Gautam Yadav assisted with the eLearning dataset. Ken Koedinger guided the research throughout and contributed to drafting and reviewing the manuscript. 
+
+## Declaration of Conflicting Interest 
+
+The authors declare no known conflicts of interest. 
+
+## Funding 
+
+This research was self-funded. 
+
+## References 
+
+Cen, H., Koedinger, K., & Junker, B. (2006). Learning factors analysis: A general method for cognitive model evaluation and improvement. Intelligent Tutoring Systems , 164–175. https://doi.org/10.1007/11774303 17 Duan, Z., Fernandez, N., Lekshmi Narayanan, A. B., Hassany, M., de Alencar, R. S., Brusilovsky, P., Akram, B., & Lan, A. (2026). Automated knowledge component generation and interpretable knowledge tracing in coding problems. Findings of the Association for Computational Linguistics: ACL 2026 , 33405–33423. https://doi.org/10.18653/v1/2026.findings-acl.1670 Ghosh, A., Heffernan, N., & Lan, A. S. (2020). Context-aware attentive knowledge tracing. Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining , 2330–2339. https://doi.org/10.1145/ 3394486.3403282 Koedinger, K. (1996). Geometry Area (1996–97) [Data set]. DataShop. https://doi.org/10.60710/DATASET-76 Koedinger, K. (2023). E-Learning Design Principles and Methods - Fall 2022 e learning dp-4.2 ELDP-FALL22 [Data set]. DataShop. https://doi.org/10.60710/DATASET-5426 Koedinger, K. R., Corbett, A. T., & Perfetti, C. (2012). The knowledge–learning–instruction framework: Bridging the science– practice chasm to enhance robust student learning. Cognitive Science , 36 (5), 757–798. https://doi.org/10.1111/j.1551-6709.2012.01245.x Koedinger, K. R., McLaughlin, E. A., & Stamper, J. C. (2012). Automated student model improvement. Proceedings of the 5th International Conference on Educational Data Mining , 17–24. https://files.eric.ed.gov/fulltext/ED537201.pdf Liu, R., & Koedinger, K. R. (2017). Closing the loop: Automated data-driven cognitive model discoveries lead to improved instruction and learning gains. Journal of Educational Data Mining , 9(1), 25–41. https://doi.org/10.5281/zenodo. 3554625 Moore, S., Schmucker, R., Mitchell, T., & Stamper, J. (2024). Automated generation and tagging of knowledge components from multiple-choice questions. Proceedings of the Eleventh ACM Conference on Learning @ Scale , 122–133. https://doi.org/10.1145/3657604.3662030 Piech, C., Bassen, J., Huang, J., Ganguli, S., Sahami, M., Guibas, L., & Sohl-Dickstein, J. (2015). Deep knowledge tracing. 
+
+Advances in Neural Information Processing Systems , 28 , 505–513. https://papers.nips.cc/paper/5654-deep-knowledge-tracing Ros´ e, C. P., McLaughlin, E. A., Liu, R., & Koedinger, K. R. (2019). Explanatory learner models: Why machine learning (alone) is not the answer. British Journal of Educational Technology , 50 (6), 2943–2958. https://doi.org/10.1111/bjet.12858 Shi, Y., Schmucker, R., Chi, M., Barnes, T., & Price, T. (2023). KC-Finder: Automated knowledge component discovery for programming problems. Proceedings of the 16th International Conference on Educational Data Mining , 28–39. https://doi.org/10.5281/zenodo.8115671 Wei, Y., Carvalho, P., & Stamper, J. (2025). KCluster: An LLM-based clustering approach to knowledge component discovery. 
+
+Proceedings of the 18th International Conference on Educational Data Mining , 228–240. https://doi.org/10.5281/ zenodo.15870197 Zhang, J., Shi, X., King, I., & Yeung, D.-Y. (2017). Dynamic key-value memory networks for knowledge tracing. Proceedings of the 26th International Conference on World Wide Web , 765–774. https://doi.org/10.1145/3038912.3052580 Zhang, Y., Cheng, N., Gao, Y., Li, H., Shi, L., Young, N., Yuan, G., & Zhai, X. (2027). A framework for human–AI Q-matrix refinement: A NeuralCDM evaluation. In E. G. Blanchard, G. Chen, M. Chi, & S. Isotani (Eds.), Artificial intelligence in education (pp. 271–278, Vol. 16583). Springer. https://doi.org/10.1007/978-3-032-29760-0 30

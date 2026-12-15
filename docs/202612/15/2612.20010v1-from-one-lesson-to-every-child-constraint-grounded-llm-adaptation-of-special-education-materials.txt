@@ -1,0 +1,336 @@
+Title: From One Lesson to Every Child: Constraint-Grounded LLM Adaptation of Special-Education Materials
+
+URL Source: https://arxiv.org/pdf/2612.20010v1
+
+Published Time: Tue, 15 Dec 2026 02:26:25 GMT
+
+Number of Pages: 9
+
+Markdown Content:
+# From One Lesson to Every Child: Constraint-Grounded LLM Adaptation of Special-Education Materials 
+
+Dongjie Wang 1, Ye Zhang 1∗, Mao Tian 2∗, Yanyong Huang 3
+
+1School of Information Science and Technology, Northeast Normal University, Changchun, China 
+
+2Changchun Humanities and Sciences College, Changchun, China 
+
+3Joint Laboratory of Data Science and Business Intelligence, Institute of Statistical Interdisciplinary Research, School of Statistics and Data Science, Southwestern University of Finance and Economics, Chengdu 611130, China 
+
+Abstract 
+
+Every child deserves an education that enables them to learn, participate, and thrive; for students with disabilities in par-ticular, personalization is not an optional preference but a fundamental necessity. While an Individualized Education Program (IEP) records each student’s needs, manually prepar-ing compliant materials for every lesson exceeds teachers’ available time and effort. Although Large Language Mod-els (LLMs) could reduce this workload, simple prompt-based interactions often fail to meet documented compliance re-quirements. Furthermore, repeated prompting introduces a regression risk, in which subsequent revisions create new vi-olations that were absent from the preceding draft. To address these challenges, we propose a constraint-grounded frame-work comprising a profile-to-constraint compiler, a rubric-grounded revision loop, and a deterministic verifier. The com-piler translates student profiles into machine-checkable con-straints to guide initial generation; the revision loop restates these constraints to prevent compliance drift; and the verifier checks outputs and provides rule-level evidence for teacher re-view. We evaluate the framework across multiple conditions, models, and languages, generating 4,318 artifacts. Our evalu-ation shows that profile conditioning substantially improves compliance across all model tiers, increasing rule-verified compliance from as low as 0.56 without profile condition-ing to as high as 0.99 with profile-grounded constraints. Ex-plicitly restating constraints during revision further prevents compliance drift, while rubric grounding steers qualitative improvements toward appropriate language use and student-interest integration. Finally, we find that symbolic feedback is highly effective for verification but provides minimal di-rect improvement in generation quality. Our code and data are available in the supplementary materials. 
+
+Introduction 
+
+For students with disabilities, personalization is not a prefer-ence but a documented entitlement. An Individualized Edu-cation Program (IEP) records, for each student, requirements that may concern language level, sensory load, structure, cog-nitive chunking, or personal interests (United States Congress 2004; Ai, Zhang, and Chen 2025). Honoring them is not the 
+
+> ∗
+
+Corresponding author. Copyright © 2027, Association for the Advancement of Artificial Intelligence (www.aaai.org). All rights reserved. 1 Declare & Visible   
+
+> Constraints Upfront
+> Visible -> High Compliance
+> Constraints
+> in context
+> max sentence len
+> sensory load cap
+> no in-image text
+> ...
+> ^ ^
+> LLM
+> (sees constraints)
+> 2Out of Sight
+> Constraints Leave View
+> Out of Sight -> Collapse
+> Constraints
+> not visible
+> max sentence len
+> sensory load cap
+> no in-image text
+> ...
+> :(
+> ?!
+> LLM
+> (loses constraints)
+> 3Restate & Visible
+> Constraints Return
+> Restate -> Recover
+> Constraints
+> restated
+> max sentence len
+> sensory load cap
+> no in-image text
+> ...
+> ^ ^
+> LLM
+> (sees constraints)
+> High
+> Low
+> Compliance
+> High Compliance
+> (0.93 - 0.99)
+> Compliance Collapse
+> (Violation up)
+> Compliance Recovers
+> (Back to High)
+> Time
+
+Figure 1: Compliance trajectory under constraint visi-bility. Constraint-blind revision reduces rule compliance, whereas restating the constraint boundaries preserves com-pliance during refinement. same as making a text easier to read: a usable material must preserve the lesson’s content while satisfying that particular student’s documented needs. The bottleneck is translation. Teachers must convert plan-level requirements into concrete decisions for every material, every student, and every school day, a burden that routinely exceeds available time where special-education staffing is limited (Kervick et al. 2025; Goldman et al. 2024). The computational problem is there-fore not generating a lesson, but generating one faithful to both the source and the student’s constraints. Large language models (LLMs) are natural candidates for this workload, yet the way they are typically used discards exactly the information adaptation depends on. A request to “simplify this text” may polish surface readability while ignoring the requirements that make the material usable for this student (Smirnova et al. 2025; Padovani et al. 2024). The deeper hazard is iterative. A revision meant to improve clarity can silently remove an accommodation the previous draft al-ready satisfied, a regression consistent with broader evidence on iterative generation and faithfulness (Hein et al. 2025; Zhou et al. 2025; Yang et al. 2025). We call this failure mode 
+
+compliance drift . Current evaluations are blind to it: they reward aggregate quality, fluency, or task success, but never ask whether revision preserves the requirements a draft already met. Figure 1 shows the consequence: re-finement improves the appearance of a draft while quietly eroding its documented compliance. Our answer is a constraint-grounded framework built on arXiv:2612.20010v1 [cs.AI] 12 Dec 2026 one design principle: separate the three roles that prompt-based adaptation conflates, namely representing the student’s requirements, improving the draft, and verifying the result. A profile-to-constraint compiler translates an unstructured student profile into a machine-checkable constraint set C(p)
+
+that conditions the initial generation. A rubric-grounded re-vision loop improves the draft while restating C(p) at every step, keeping the requirements visible exactly where drift arises; its critic scores pedagogical dimensions grounded in special-education and accessibility practice (Mesibov, Shea, and Schopler 2004; W3C 2018; Sweller 1988) that no sin-gle rule can capture. A deterministic verifier then executes 
+
+C(p) against the completed material and returns rule-level evidence for teacher review. The verifier is an evidence layer, not a second uncalibrated judge: it separates what a machine can check from what only a teacher can judge. This decomposition is also an experimental instrument. We construct an adaptation ladder, a sequence of six con-ditions in which each rung adds exactly one factor: pro-file conditioning, explicit constraint text, generic critique, rubric-grounded critique, and symbolic feedback (Figure 2). Because adjacent rungs differ in a single design choice, every observed gain is attributable to that choice. The ladder sepa-rates three questions a single end-to-end comparison cannot: whether the model can see the student’s needs, whether those needs remain visible during revision, and whether domain-grounded critique reaches dimensions that generic critique overlooks. It also makes negative results informative, because a component that improves verification without improving quality has earned a different job than it was hired for. Across 20 materials, 6 profiles, 2 languages, and 3 capabil-ity tiers (4,318 artifacts), the ladder delivers a clear verdict: compliance is won at conditioning, not iteration. Making the student’s requirements visible is the single largest effect at every tier, lifting rule-verified compliance from as low as 0.56 to as high as 0.99; no later rung comes close. Revision is where compliance dies: constraint-blind refinement erodes a 0.97 pass rate to 0.79, and restating the constraints inside every revision repairs it. Rubric grounding relocates quality gains toward the profile-dependent dimensions that generic critique barely touches, such as integrating the student’s in-terests. Symbolic feedback verifies but does not improve: it certifies what a draft satisfies without raising its qual-ity, fixing its proper role as teacher-facing evidence. And a lightweight model matches the mid tier on compliance, un-derscoring the central lesson that constraint visibility matters more than model scale for this task. Our contributions are: 
+
+• A constraint-grounded formulation of IEP adapta-tion. We represent documented student requirements as machine-checkable constraints that condition generation and remain available throughout revision. 
+
+• A controlled audit of compliance preservation. The adaptation ladder isolates the effects of profile condi-tioning, constraint declaration, iterative critique, rubric grounding, and symbolic feedback, exposing compliance drift as a failure of constraint visibility during revision. 
+
+• A division of labor between critique and verification. 
+
+A literature-grounded rubric steers qualitative improve-ments toward profile-dependent pedagogical dimensions, while a deterministic verifier supplies teacher-facing evi-dence for hard requirements. 
+
+• An evaluation across capability tiers and languages. 
+
+The results show that low-cost models can achieve com-pliance comparable to a stronger tier when the student’s requirements are made explicit, while also identifying the remaining quality and judge-coverage limitations. 
+
+Related Work 
+
+This work sits in the AI-for-social-impact tradition: the so-cietal domain supplies both the problem and the yardstick (Tomašev et al. 2020; Shi, Wang, and Fang 2020). Three lit-eratures border it. Each supplies a component our framework reuses, yet none measures the axis a per-child deployment turns on: whether iterative generation preserves a specific student’s documented requirements once they are satisfied, the failure mode we call compliance drift. 
+
+Iterative Refinement of LLM Outputs 
+
+Critique-and-revise loops are the community’s default rem-edy when one pass falls short, spanning clinical extraction (Hein et al. 2025), code (Zhou et al. 2025), agent behav-ior (Yang et al. 2025), and post-training refinement of latent reasoning (Wang et al. 2026); recent variants strengthen the critic via reinforcement learning (Xie et al. 2025), critique-revision training for structured outputs (Yu et al. 2026), and reflective correction in tool orchestration (Zhe et al. 2026). Two adjacent observations foreshadow our finding: iterative prompting can dismantle safety constraints on purpose (Chao et al. 2025), and fluent regeneration drifts from source faith-fulness often enough to sustain a survey of its own (Ji et al. 2023). Every refinement study above still reports success as movement on a quality metric. In contrast, we treat refine-ment as the object under audit rather than the remedy: our lad-der measures whether revision preserves requirements a draft already met, quantifies the compliance lost by a constraint-blind loop, and shows that restating the student’s constraints inside every revision prompt repairs the loss. 
+
+LLM Evaluation and Judging 
+
+LLM judges increasingly stand in for human asses-sors, from relevance judgment (Rahmani et al. 2024) to criteria-decomposed rubric scoring (Farzi and Dietz 2024). Education-facing studies ask whether such judges deliver consistent, accurate feedback (Seo et al. 2025), while clini-cal deployments still route validation through expert panels (Javid et al. 2024; Deschepper, Rogge, and Colpaert 2026; Martini et al. 2026). When the judge is an LLM, it typically works free-standing: its criteria are generic, and its score doubles as the ground truth. We invert both choices: our rubric dimensions are anchored in special-education litera-ture and paired with machine-checkable proxies, compliance is arbitrated by a deterministic verifier rather than the judge, and content fidelity is scored only at evaluation time and withheld from the revision loop, so one axis always remains that the system cannot optimize and therefore cannot game. Inputs   
+
+> Student Profile
+> (IEP & needs)
+> Disability type
+> Reading level
+> Sensory needs
+> Structure supports
+> Interests
+> ...
+> Source Material
+> Text / passage
+> Exercise / activity
+> Image / diagram
+> ...
+> Compile to
+> machine-checkable
+> constraints C(p)
+> Sentence length <= 12
+> Max 2 concepts / step
+> Use numbered steps
+> Limit visual clutter
+> Include interests
+> ...
+> Dual role:
+> Prompt content
+> + Oracle (ground truth)
+> Iterative Adaptation Loop
+> (restating constraints at every step)
+> Constraints C(p)
+> (in every prompt)
+> Generator
+> (LLM)
+> ^ ^
+> Generate draft
+> conditioned on
+> C(p) + source
+> material
+> Draft
+> Critic (Rubric)
+> Score the draft on
+> 5 dimensions
+> Sensory Load
+> Language Fit
+> Structure
+> Chunking
+> Interest Integration
+> Satisfy
+> Constraints
+> & Quality?
+> Yes
+> Adapted Material
+> (Per-student)
+> Accessible
+> Personalized
+> High Quality
+> Verified
+> No
+> Verifier
+> (Symbolic Checker)
+> Rule-based checks
+> Output violation report
+> !
+> ^ ^
+> Reviser (LLM)
+> Revise based on:
+> C(p) (restated)
+> Critic feedback
+> (Optional) Violations
+> Constraints C(p) (restated)
+
+Figure 2: Profile-conditioned constraint-grounded adaptation. A student profile and source material are compiled into the machine-checkable constraint set C(p), which serves both as generation context and as the verifier’s evaluation target. The ladder varies the conditioning, critique, revision, and verification components separately. 
+
+AI for Accessible Education 
+
+Generation for young or atypical readers centers on text sim-plification evaluated against human experts writing for chil-dren (Smirnova et al. 2025), extended to language disorders (Padovani et al. 2024) and supported by child-language re-sources (Tirico et al. 2026); a parallel line generates person-alized learning content at scale (Zhang et al. 2025; Li and Yang 2026; Morita et al. 2025). Within special education, AI serves as workload relief for teachers (Goldman et al. 2024) and as support for Individualized Education Program practice (Ai, Zhang, and Chen 2025; Niqotaini et al. 2026). What this field contributes is ground truth: Universal Design for Learn-ing (CAST 2018; Ibrahim 2025; Gilleran Stephens, Antwi, and Linnane 2025), TEACCH structured teaching (Mesibov, Shea, and Schopler 2004), and WCAG (W3C 2018) spec-ify what accessible material looks like, while cognitive load theory (Sweller 1988; Twabu 2025), sensory-processing ev-idence (Robertson and Baron-Cohen 2017), interest-based instruction (Gunn and Delafield-Butt 2016), and readability formulas (Kincaid et al. 1975) make pieces of that specifi-cation measurable. Yet these frameworks circulate as check-lists for human designers, and the evaluations above score aggregate simplicity or engagement rather than one child’s documented entitlements. We instead take the individual stu-dent as the unit of analysis: a deterministic compiler turns each profile into a machine-checkable constraint set that both conditions generation and serves as the evaluation oracle (Chan, Wang, and King 2021), so these frameworks stop be-ing advisory checklists and become the standard the model is instructed with and graded against. 
+
+Computationalizing IEP Practice 
+
+Our formulation translates the IEP’s own structure rather than abstracting away from it: the document’s accommoda-tion fields become a profile, each documented requirement becomes a checkable predicate, and the document as a whole becomes a constraint set that first conditions generation and later grades it. A profile p is a structured record with three parts, mirroring the fields of an IEP (Ai, Zhang, and Chen 2025): traits (diagnosis category, reading level, attention and sensory characteristics), interests (topics that anchor exam-ples), and supports (accommodations such as visual sched-ules or reduced text density). Profiles are expressive but not checkable: no rule engine can verify that a paragraph respects a student’s frustration tolerance. We therefore separate what a profile means from what it measurably entails. A deterministic compiler closes this gap by mapping p to a constraint set C(p): a finite collection of machine-checkable predicates over candidate materials, each evaluating a draft to 0 or 1. The predicates fall into five families: readability bounds tied to reading level, sentence-length caps, required structure markers, illustration limits for sensory sensitivities, and chunk-size bounds motivated by working-memory lim-its (Twabu 2025). Compilation is rule-based and involves no model call, so the same profile always yields the same constraint set. Adaptation itself is constrained generation rather than open-ended rewriting (Chan, Wang, and King 2021; Zhe et al. 2025). Given a source material M and a profile p, a system emits drafts M1, . . . , M T over at most T rounds and returns the last one. The returned draft must parse against a fixed output schema, must satisfy every constraint in C(p), and, subject to both, should maximize quality on the rubric dimen-sions defined in the next section. The interface is thus fixed: a material and a profile go in; a schema-valid, constraint-satisfying adapted material comes out. Four measurements follow. Schema validity gates every-thing: a draft that fails to parse counts as a structural failure, not as missing data. Compliance is the pass rate over C(p),
+
+pass( Mt, p ) = 1
+
+|C(p)|∑︂ c∈C(p)
+
+c(Mt), (1) computed by executing every predicate in C(p) against draft 
+
+Mt. Revision introduces the third measurement. For require-ments already satisfied at round t, preservation asks whether they still hold at round t+1 , and drift is its aggregate failure, 
+
+drift t = 1 −∑︁ c∈C(p) c(Mt) c(Mt+1 )∑︁  
+
+> c∈C(p)
+
+c(Mt) , (2) the share of requirements satisfied at one round that no longer hold at the next. The 0.97-to-0.79 erosion in Figure 1 is Equation 2 accumulated over a pilot loop that could not see C(p). Finally, rubric quality, scored by a judge panel, measures what compliance cannot: whether the adaptation serves the student rather than merely obeying a checklist. The pivotal property of this formulation is the dual role of C(p). Serialized into a prompt, it is an instruction; exe-cuted by the checker, it is the evaluation oracle. The model is therefore graded against exactly the requirements it was, or was not, shown, an identity that makes declared-versus-undeclared conditioning and revision drift measurable. The adaptation ladder that follows holds the oracle role fixed and varies only the instruction role: which steps see C(p), and at which rounds. 
+
+Methodology 
+
+Framework Overview 
+
+Given a lesson and one student’s documented needs, the framework must produce a material the student can use and evidence the teacher can trust. Figure 2 traces the path: a rule-based compiler first turns the student’s profile into a checklist of machine-checkable requirements, the constraint set C(p);a generator drafts the adapted material with those require-ments in view; a critic judges whether the draft serves this particular student and says what to change; revision rewrites the draft with the checklist restated, so improvement never costs a need already met; and a deterministic checker replays every requirement against the final material as an item-by-item report for the teacher. The design principle is separation of roles: the critic improves what only judgment can see, the checker certifies what only rules can prove, and the same compiled requirements instruct generation, guard revision, and grade the result. The next three subsections detail the modules in turn. 
+
+Conditioned Generation 
+
+A model cannot comply with requirements it never sees, and drafting is the cheapest place to supply them: conditioning changes one prompt, whereas every later remedy adds model Table 1: The five critic dimensions, each anchored in special-education literature and paired with a machine-checkable proxy in C(p). A sixth judge-only dimension, content fidelity, is withheld from the critic to provide an evaluation axis the loop never optimizes.                          
+
+> Dimension Literature anchor Machine proxy in C(p)
+> Sensory load ASD sensory processing (Robertson and Baron-Cohen 2017); WCAG 2.1 (W3C 2018) illustration saturation, no in-image text, contrast Language fit plain-language and read-ability research (Kincaid et al. 1975); literal lan-guage in ASD readability grade, mean sentence length, figurative-language flags Structural predictabil-ity TEACCH structured teaching (Mesibov, Shea, and Schopler 2004) procedure-preview mark-ers, template consistency Cognitive chunking cognitive load theory (Sweller 1988) concepts per chunk, chunk length bounds Interest integration special-interest motiva-tion in ASD (Gunn and Delafield-Butt 2016) interest-term presence without domination Content fidelity (judge only) hallucination and faithful-ness auditing (Ji et al. 2023) core knowledge points preserved, none invented
+
+calls. The generation prompt therefore assembles the source material, an adaptation instruction, and a fixed output speci-fication, together with whatever the condition discloses about the student: nothing at all, the rendered profile p, or the com-piled text of C(p) as an explicit REQUIREMENTS block. The model returns the draft M1 as a structured artifact that must parse against the output schema of the previous section. What the prompt discloses about the student is the only lever the ladder varies at this stage, which is precisely what lets the experiments price constraint visibility on its own. 
+
+Rubric-Grounded Critique 
+
+A generic critic improves what it can see, surface fluency; the properties that make a material usable by one partic-ular student are profile-dependent and invisible to it. The rubric makes them visible. Each of the five dimensions in Table 1 pairs a literature anchor, which fixes what the dimen-sion means, with a machine proxy in C(p), which makes the dimension measurable: sensory load rests on autism sensory-processing research and WCAG 2.1 (Robertson and Baron-Cohen 2017; W3C 2018), language fit on readabil-ity formulas (Kincaid et al. 1975), structural predictabil-ity on TEACCH structured teaching (Mesibov, Shea, and Schopler 2004), cognitive chunking on cognitive load the-ory (Sweller 1988), and interest integration on evidence for special-interest motivation (Gunn and Delafield-Butt 2016). Grounding in both directions makes every score traceable to a citation and checkable against a number. At round t the rubric critic returns per-dimension scores, a pass or revise verdict, and natural-language feedback ft.A sixth dimension, content fidelity (Ji et al. 2023), is scored only by the evaluation judges and never shown to the critic. This asymmetry is our anti-circularity device. Because the loop cannot optimize fidelity, evaluation keeps one axis the loop cannot game, and a revision policy that raised rubric scores by deleting or inventing content would surface there. 
+
+Constraint-Aware Revision 
+
+The failure mode this module exists to prevent is compli-ance drift: a loop that revises without seeing the constraints steadily discards requirements earlier drafts already satis-fied, while restating the constraints inside every revision prompt preserves them, a contrast our drift audit quanti-fies. Revision, not generation, is where compliance dies. Ev-ery revision prompt therefore restates C(p), as the same 
+
+REQUIREMENTS block the generator saw; the constraint-blind loop survives only in the pilot, where its cost is mea-sured rather than paid. The loop itself is short. Writing M1 for the conditioned generation draft and ft for the critic feedback at round t, each loop condition runs 
+
+Mt+1 = Revise (︁ Mt, f t, C (p))︁ , 1 ≤ t < T, (3) up to a small round cap T , exiting early at the first round where the critic issues a pass and the constraint checker re-turns an empty violation report Vt. When the checker’s report is additionally exposed to revision, in the condition named +SYM below, the feedback term of Equation 3 is augmented with Vt, so the revision repairs violations by name. 
+
+The Adaptation Ladder 
+
+A district adopting this pipeline buys components with scarce money and scarcer teacher time, so every claim must be at-tributable: when a design choice moves compliance or qual-ity, exactly one factor must be responsible. We therefore eval-uate the framework as a ladder of six conditions, labeled B0 through B4 plus +SYM, each activating one more component of the architecture than the last, so that adjacent conditions differ in a single design factor. B0 is today’s practice: plain simplification with no student information in the prompt. B1 adds the rendered profile p;B2 adds the compiled text of C(p) instead, both as a sin-gle generation pass. B3 adds a generic critique-and-revise loop whose critic sees neither the rubric nor the constraints, reproducing the community’s default remedy; B4 swaps in the rubric-grounded critic of Table 1; +SYM further injects the checker’s violation report into every revision. All three loop conditions seed generation with the B1 prompt, so what varies between them is only the loop. Each contrast then verifies one claim: B0 to B1 asks whether seeing the student matters at all (the one contrast that bundles profile and output format, because that mixture is the baseline teachers actually deploy); B1 to B2 prices explicit constraint declaration; B1 to B3 prices generic iteration; B3 to B4 prices critic ground-ing; and B4 to +SYM prices symbolic feedback. The results ahead will recommend deploying B2 plus B4 with the ver-ifier kept as the teacher-facing evidence layer; +SYM exists in the ladder to price that choice. 
+
+Experiments 
+
+Experimental Setup 
+
+Student Profiles. The six student profiles are authored from practice, not sampled from a generator. We interviewed practicing teachers at a college of special education, and only teachers, never students, about the accommodation pat-terns their classrooms document: diagnosis categories, read-ing levels, attention and sensory characteristics, anchoring interests, and IEP supports. From these accounts we hand-wrote six de-identified composite profiles, removing every name and identifying detail, so no real student’s record en-ters the study. Each profile instantiates the traits, interests, and supports fields of our problem formulation, grounding each constraint set C(p) in documented classroom practice while keeping the study free of sensitive data. 
+
+Materials, Conditions, and Protocol. We cross 20 source materials with the 6 profiles, 2 languages (Chinese and En-glish), the six prompting conditions of the Methodology sec-tion (B0–B4 and +SYM), and three model tiers, all decoded at temperature 0. The revision conditions run the loop of Equation 3 with round cap T =3 . Each cell is generated once by design; decoding is deterministic, so uncertainty is boot-strapped over cells rather than seeds. Counting intermediate revision drafts, the run produced 4,318 artifacts, and rule metrics are complete for all 3,487 generated cells. 
+
+Model Family and Tiers. All generation uses three tiers of one family: gemini-3.1-flash-lite ,
+
+gemini-2.5-flash , and gemini-2.5-pro . Restrict-ing to a single family is a design choice, not a convenience. Special-education materials are natively multimodal, involv-ing visual schedules, illustrated cards, and image-level con-straints, and the Gemini family supports this modality range at every tier. More importantly, the deployment question is whether the budget tier suffices for resource-constrained dis-tricts; holding the family fixed while varying only the tier isolates capability from confounds of architecture, training data, and alignment, and a shared API with deterministic decoding keeps the full run reproducible. Claims are ac-cordingly scoped to tiers within one family; the compiler and prompts are model-agnostic by construction, and cross-family validation is future work. 
+
+Metrics. Rule-verified constraint pass rate is the pri-mary ground truth, computed by the deterministic checker emitted alongside each C(p). Quality is rated 1–5 by a three-model panel (gemini-3.5-flash ,
+
+gemini-3-flash-preview , gemini-2.5-flash )in the criteria-based style of recent LLM-judging work (Rah-mani et al. 2024; Farzi and Dietz 2024), under a strict full-panel rule: a cell enters the judge averages only when all three panelists return valid ratings. Schema validity, the fraction of cells parsing into the required JSON structure, is reported as a third, structural layer. 
+
+Experimental Results 
+
+Which Condition Produces Compliant Materials? Ta-ble 2 and Figure 3a,b point to a single step: adding the Table 2: Main results, Chinese (deployment) side: schema validity, rule-verified pass rate, and judge quality (1–5) across the six conditions and three tiers; judge coverage 96–97% for lite/flash, pro scored on rule metrics. Best per column in bold .                                                         
+
+> flash-lite flash pro Condition Schema Rule Judge Schema Rule Judge Schema Rule B0 (generic simplify) 1.000 0.604 3.79 0.950 0.561 4.01 1.000 0.650 B1 (+ profile) 1.000 0.933 4.47 1.000 0.973 4.50 1.000 0.985
+> B2 (+ constraint text) 1.000 0.971 4.49 0.992 0.958 4.46 1.000 0.985
+> B3 (+ generic critic) 0.992 0.924 4.58 0.992 0.944 4.61 0.983 0.959 B4 (+ rubric critic) 1.000 0.911 4.62 1.000 0.955 4.64 0.983 0.970 +SYM (symbolic verifier) 0.992 0.907 4.61 1.000 0.967 4.67 –
+
+Figure 3: Constraint visibility, not iteration, drives compliance: (a) rule-verified pass rate and (b) judge quality across the six conditions and three tiers (zh); (c) a constraint-blind revision loop erodes pilot compliance from 0.97 to 0.79; restating C(p)
+
+restores 0.96. 
+
+student profile to the prompt (B0 to B1) is the largest im-provement on both metrics for every model tier . Rule pass rises from roughly 0.6 to 0.93–0.99, the bootstrapped gain is +0 .33 to +0 .41 depending on tier with no interval near zero, and no later condition changes either metric compara-bly. Judge quality moves in step, climbing from 3.79 to 4.47 on the budget tier and from 4.01 to 4.50 on the mid tier at the same rung, itself the largest single-step quality gain in Ta-ble 2; even the lone schema dip, 0.950 at B0 on the mid tier, returns to 1.000 once the profile enters the prompt. The in-terpretation is direct. A bare “simplify this text” prompt (B0) violates about one in three machine-checkable requirements; the violations disappear as soon as the requirements enter the prompt, either as the raw profile (B1) or as compiled con-straint text (B2). Writing the constraints out explicitly (B2) helps the weakest model most, adding a few points over B1 on the budget tier, while the stronger tiers use the raw profile equally well. After B1, compliance stays within a narrow band and only judge quality continues to rise. Compliance, in short, comes from letting the model see the requirements, not from iterating on the draft. 
+
+Robustness Across Tiers and Languages. Does this pat-tern depend on a particular tier or language? Table 2 shows it does not. The budget tier matches the mid tier on compli-ance within a few points under every condition, with neither dominating, so a short-staffed district running the cheapest model loses nothing on the student’s documented needs, ex-actly where staffing shortages are most severe (Kervick et al. 2025). The same condition-by-condition pattern of rule pass appears on the English side; English judge scores run slightly above Chinese but with lower coverage, a caution that judged quality does not transfer across languages for free. Schema validity stays near ceiling everywhere, and its single dip oc-
+
+Figure 4: Rubric grounding relocates refinement gains: per-dimension judge deltas over B1 (zh) show the rubric critic (B4) moving profile-dependent dimensions that the generic critic (B3) barely touches. curs at B0, before any constraint enters the prompt: declaring constraints costs nothing structurally. 
+
+Can the Quality Scores Be Trusted? Every quality claim ahead rests on the judge columns of Table 2, so we first validate the measurement instrument itself. A trustworthy panel must pass two checks. First, it must agree with objec-tive reality: over 1,395 Chinese-side cells, materials that pass more rule checks also receive higher judge scores (Pearson 
+
+r ≈ 0.54 ). A correlation near 1 would make the judge re-dundant and near 0 would make it noise; this middle value means the panel is anchored to the ground truth yet still measures quality the rules cannot express. Second, its mem-bers must agree with one another: the three panelists rate within one point of each other on 96% of cells (Krippen-dorff’s α = 0 .525 ), comparable to published LLM-evaluator studies in education (Seo et al. 2025; Coleman, Ragan, and Dari 2024). The panel passes both checks, and the quality analyses that follow lean on it within two boundaries: the full-panel rule keeps 96–97% of Chinese-side cells in the 1 · Teacher selects the child              
+
+> prototype interface (Chinese, deployment language)
+> Leo, 8 · autism spectrum
+> • literal language only
+> • visual channel, sound-sensitive
+> • needs predictable structure
+> • interests: trains, dinosaurs
+> 2 · Constraint-grounded adaptation
+> real artifact from the frozen run (English side, mid tier)
+> SOURCE “States of Water”
+> Water has three states: solid, liquid, and gas. Ice is solid water …
+> C(p) compiled from Leo’s pro fi le:
+> 5–6 cards 3–4 schedule steps ≤8 words / sentence interest link
+> Water Changes
+> SCHEDULE 1 Water has states 2 Water changes to ice
+> 3 Water changes to vapor 4 Vapor changes to water
+> CARD 2/5 Solid Water is Ice
+> Solid water is ice.
+> Water can change to ice.
+> This is called freezing.
+> INTEREST LINK Trains Use Water
+> Steam trains use water.
+> Steam is hot water vapor.
+> Steam makes the train move.
+> 3 · Compliance evidence for review
+> deterministic checker, same cell, both systems
+> CONSTRAINT chatbot ours
+> cards 5–6 95
+> schedule steps 3–4 94
+> sentences over 8 words 15 0
+> interest link present
+> compliance 1 / 4 4 / 4
+> “chatbot” = generic simpli fi cation (B0);
+> “ours” = constraint-declared generation (B2)
+> report attached to every draft the teacher receives
+
+Figure 5: What the teacher sees on one cell of the frozen run. Left: prototype interface (Chinese, deployment language); classroom use awaits the expert study. Middle: C(p) compiled from a de-identified profile, and the material it produced (English, mid tier). Right: the checker’s evidence: generic simplification (B0) violates three of four constraints; declaring C(p) (B2) satisfies all four. averages but fewer English ones, and the pro tier is reported on rule metrics alone, its closed-loop condition covering too few cells to average honestly. One panelist also shares a gen-eration model with the systems under test, a circularity the rule layer bounds and the coming expert study will break. 
+
+Revision Drift and Its Repair. Does revision preserve the requirements a draft already meets? Figures 1 and 3c answer no, unless the constraints remain in the prompt. In the pilot audit, a revision loop that could not see the constraints eroded rule pass from 0.97 to 0.79 and spread violations from one constraint type to eight, even as the drafts appeared to im-prove; restating C(p) inside each revision prompt restored 0.96. The main run, ten times larger and with this repair in place, still shows the same signature in weaker forms: the revision conditions (B3, B4, +SYM) in Table 2 sit slightly below the single-pass conditions on rule pass, and the only two unrecoverable failures of the entire run both occurred during revision steps . Revision is therefore the risky stage: it can break requirements a draft already met, and even the validity of the output itself, unless the constraints stay visible in every prompt. 
+
+What Does Iteration Improve? If revision does not im-prove compliance, what does it improve? On the aggregate judge score the rubric critic (B4) and the generic critic (B3) tie, which an overall average would report as no difference; Figure 4 breaks the score into its five dimensions and shows that the two critics improve different things. The rubric critic improves the student-specific dimensions that the generic critic barely touches : measured against B1, it raises language fit and interest integration by roughly twice the generic critic’s margin. The reason is specificity. Each rubric dimension names the profile facts the reviser must consult, whereas a generic “make it better” instruction gravitates to-ward surface clarity, which is already near ceiling after con-ditioning. Iteration therefore changes where quality lands rather than how much there is, directing gains toward the student-specific dimensions. 
+
+Symbolic Feedback: Verification, Not Improvement. 
+
+The final comparison, B4 versus +SYM, asks whether feed-ing the checker’s violation reports back into revision raises quality. It does not: +SYM ties with B4 on both tiers, and the bootstrap intervals for the difference straddle zero. The ver-ifier is still worth keeping, for a different reason: its reports catch remaining violations and certify which requirements the final material satisfies, so each draft reaches the teacher with compliance evidence attached (Figure 5) and checking it becomes a brief review (Goldman et al. 2024). The cost comparison leads to the same recommendation. A single-pass condition (B1, B2) makes one model call; a revision condition (B3, B4, +SYM) averages five to six calls and about seven times the tokens, yet this extra spending does not raise compliance. The practical rule on a fixed budget: always put the constraints in the prompt, which is nearly free and secures compliance, and pay for revision only when a material’s quality justifies the cost. 
+
+Conclusion 
+
+This paper asked how a language model can adapt teaching materials to a student’s documented needs without silently violating them. Our answer is a constraint-grounded frame-work: a compiler turning teacher-informed, de-identified profiles into machine-checkable constraint sets, a revision loop restating those constraints at every step, and a determin-istic verifier returning item-by-item evidence for the teacher. A six-condition comparison over two languages and three Gemini tiers isolated each design choice, with consistent findings: compliance is won when documented needs are visible at generation and lost when revision proceeds without them; rubric grounding steers quality gains toward the profile-dependent dimensions generic critique misses; symbolic feedback verifies without improving, serving as the teacher’s evidence layer; and the cheapest tier matches the mid tier on compliance. The recipe travels to any practice documenting individual needs in checkable form: compile them into constraints, keep them visible, hand the evidence to the professional. Future work centers on the blind expert study underway with practicing teachers and cross-family validation of the compiler; deployment stays draft-only and teacher-governed until learning-outcome evidence arrives. Constraint visibility is finally an ethic of inclusion: a child who perceives the world differently is owed a lesson built for that way of perceiving, a promise kept per child, at scale. Acknowledgments 
+
+This work was supported in part by the NSFC under Grant No. 62607014, Jilin Education Department Project under Grant No. JJKH20271968KJ, the Fundamental Re-search Funds for the Central Universities under Grant No. 2412026QD020, the 2025 Social Science Research Project of the Education Department of Jilin Province, “Global Patterns of Inclusive-Education Teacher Training and the Construction of a Jilin Approach” (Project No. JJKH 20251699 SK), and the National Natural Science Foundation of China (Nos. 72671244, 72495122, and 72621003). 
+
+References 
+
+Ai, J.; Zhang, X.; and Chen, Q. 2025. The Application of Generative Artificial Intelligence in Individualized Edu-cation Program for Exceptional Children: Value Connota-tion, Realistic Challenge and Practical Path. In 2025 5th In-ternational Conference on Educational Technology (ICET) ,654–657. IEEE. CAST. 2018. Universal Design for Learning Guidelines ver-sion 2.2. http://udlguidelines.cast.org. Chan, H. P.; Wang, L.; and King, I. 2021. Controllable Summarization with Constrained Markov Decision Process. 
+
+Transactions of the Association for Computational Linguis-tics , 9: 1213–1232. Chao, P.; Robey, A.; Dobriban, E.; Hassani, H.; Pappas, G. J.; and Wong, E. 2025. Jailbreaking Black Box Large Language Models in Twenty Queries. In 2025 IEEE Conference on Secure and Trustworthy Machine Learning (SaTML) , 23–42. IEEE. Coleman, M. L.; Ragan, M.; and Dari, T. 2024. Intercoder Reliability for Use in Qualitative Research and Evaluation. 
+
+Measurement and Evaluation in Counseling and Develop-ment , 57(2): 136–146. Deschepper, M.; Rogge, H.; and Colpaert, K. 2026. Expert Evaluation and Consensus on GPT-4o Summaries of Clinical Letters: Validation and Results of the Framework and Imple-mentation of AI Tools Project. JMIR Medical Informatics ,14: e90374. Farzi, N.; and Dietz, L. 2024. Best in Tau@LLMJudge: Criteria-Based Relevance Evaluation with Llama3. arXiv preprint arXiv:2410.14044 .Gilleran Stephens, C.; Antwi, S. H.; and Linnane, S. 2025. Universal Design for Learning (UDL): a framework for re-design of an Environmental Education (EE) outreach pro-gram for a more inclusive and impactful Science Festival event. Discover Education , 4(1): 217. Goldman, S. R.; Taylor, J.; Carreon, A.; and Smith, S. J. 2024. Using AI to Support Special Education Teacher Workload. 
+
+Journal of Special Education Technology , 39(3): 434–447. Gunn, K. C. M.; and Delafield-Butt, J. T. 2016. Teaching Children with Autism Spectrum Disorder with Restricted Interests: A Review of Evidence for Best Practice. Review of Educational Research , 86(2): 408–430. Hein, D.; Christie, A.; Holcomb, M.; Xie, B.; Jain, A.; Vento, J.; Rakheja, N.; Shakur, A. H.; Christley, S.; Cowell, L. G.; Brugarolas, J.; Jamieson, A. R.; and Kapur, P. 2025. Itera-tive refinement and goal articulation to optimize large lan-guage models for clinical information extraction. npj Digital Medicine , 8(1): 301. Ibrahim, N. H. 2025. The Universal Design for Learning (UDL) framework’s literacy usability from the perspective of expert remedial teachers. Advances in Nonlinear Variational Inequalities , 28(5s): 665–680. Javid, M.; Bhandari, M.; Parameshwari, P.; Reddiboina, M.; and Prasad, S. 2024. Evaluation of ChatGPT for Patient Counseling in Kidney Stone Clinic: A Prospective Study. 
+
+Journal of Endourology , 38(4): 377–383. Ji, Z.; Lee, N.; Frieske, R.; Yu, T.; Su, D.; Xu, Y.; Ishii, E.; Bang, Y. J.; Madotto, A.; and Fung, P. 2023. Survey of Hallu-cination in Natural Language Generation. ACM Computing Surveys , 55(12): 1–38. Kervick, C. T.; Meyer, L. E.; Swindlehurst, K. A.; and Shep-herd, K. G. 2025. A Rural University’s Response to the Poly-crisis Facing Special Education Teacher Preparation. Rural Special Education Quarterly , 44(2): 76–88. Kincaid, J. P.; Fishburne, R. P.; Rogers, R. L.; and Chissom, B. S. 1975. Derivation of New Readability Formulas (Au-tomated Readability Index, Fog Count and Flesch Reading Ease Formula) for Navy Enlisted Personnel. Technical report, Naval Technical Training Command. Li, S.; and Yang, G. 2026. Comparative Study on Teaching Design and Content Generation of International Chinese Ed-ucation Based on Large Language Models. In Proceedings of the 2026 3rd International Conference on Informatics Edu-cation and Computer Technology Applications , IECA 2026, 1125–1135. ACM. Martini, S.; Schluessel, S.; Aghamaliyev, U.; Rippl, M.; Deissler, L.; Tausendfreund, O.; Nuebler, D.; Mueller, K.; Schmidmaier, R.; and Drey, M. 2026. Expert Evaluation of the Perceived Accuracy, Relevance, and Safety of Large Lan-guage Model–Generated Patient Information in Geriatrics: Cross-Condition Study. JMIR AI , 5: e91369. Mesibov, G. B.; Shea, V.; and Schopler, E. 2004. The TEACCH Approach to Autism Spectrum Disorders . Springer. Morita, R.; Watanabe, K.; Zhou, J.; Dengel, A.; and Ishimaru, S. 2025. GenAIReading: Augmenting Human Cognition with Interactive Digital Textbooks Using Large Language Models and Image Generation Models. In Proceedings of the Augmented Humans International Conference 2025 , AHs ’25, 289–301. ACM. Niqotaini, Z.; Tjahjanto; Vernanda, D.; Theresiawati; and Andriyani, Y. 2026. Enhancing Accessibility in Learning Management Systems for Students with Disabilities. JOIV : International Journal on Informatics Visualization , 10(2): 796. Padovani, F.; Marchesi, C.; Pasqua, E.; Galletti, M.; and Nardi, D. 2024. Automatic Text Simplification: A Com-parative Study in Italian for Children with Language Disor-ders. In Proceedings of the 13th Workshop on Natural Lan-guage Processing for Computer Assisted Language Learn-ing (NLP4CALL 2024) , volume 211 of NLP4CALL 2024 ,176–186. Linköping University Electronic Press. Rahmani, H. A.; Yilmaz, E.; Craswell, N.; Mitra, B.; Thomas, P.; et al. 2024. LLMJudge: LLMs for Relevance Judgments. In LLM4Eval@SIGIR .Robertson, C. E.; and Baron-Cohen, S. 2017. Sensory Per-ception in Autism. Nature Reviews Neuroscience , 18(11): 671–684. Seo, H.; Hwang, T.; Jung, J.; Kang, H.; Namgoong, H.; Lee, Y.; and Jung, S. 2025. Large Language Models as Evalua-tors in Education: Verification of Feedback Consistency and Accuracy. Applied Sciences , 15(2): 671. Shi, Z. R.; Wang, C.; and Fang, F. 2020. Artificial intelligence for social good: A survey. arXiv preprint arXiv:2001.01818 .Smirnova, A.; Chun, K. b.; Rothman, W. L.; and Sarma, S. 2025. Text Simplification for Children: Evaluating LLMs vis-à-vis Human Experts. In Proceedings of the Extended Abstracts of the CHI Conference on Human Factors in Com-puting Systems , CHI EA ’25, 1–10. ACM. Sweller, J. 1988. Cognitive Load During Problem Solving: Effects on Learning. Cognitive Science , 12(2): 257–285. Tirico, A.; Braga, M.; Murgia, E.; and Pasi, G. 2026. Mod-elling Children’s Language: Vikidia-based Resources to Sup-port Italian Text Simplification. In 2026 IEEE Conference on Artificial Intelligence (CAI) , 1659–1664. IEEE. Tomašev, N.; Cornebise, J.; Hutter, F.; Mohamed, S.; Pic-ciariello, A.; Connelly, B.; Belgrave, D. C. M.; Ezer, D.; van der Haert, F. C.; Mugisha, F.; et al. 2020. AI for social good: unlocking the opportunity for positive impact. Nature Communications , 11(1): 2468. Twabu, K. 2025. Enhancing the cognitive load theory and multimedia learning framework with AI insight. Discover Education , 4(1): 160. United States Congress. 2004. Individuals with Disabilities Education Improvement Act. 20 U.S.C. §1400. W3C. 2018. Web Content Accessibility Guidelines (WCAG) 2.1. W3C Recommendation. Wang, X.; Wang, D.; Ying, W.; Bai, H.; Gong, N.; Dong, S.; Liu, K.; and Fu, Y. 2026. Efficient Post-Training Refinement of Latent Reasoning in Large Language Models. In Pro-ceedings of the AAAI Conference on Artificial Intelligence ,volume 40, 33692–33700. Xie, Z.; Chen, J.; Chen, L.; Mao, W.; Xu, J.; et al. 2025. Teaching Language Models to Critique via Reinforcement Learning. In International Conference on Machine Learning .Yang, R.; Ye, F.; Li, J.; Yuan, S.; Zhang, Y.; et al. 2025. The Lighthouse of Language: Enhancing LLM Agents via Critique-Guided Improvement. In Neural Information Pro-cessing Systems , 182597–182628. Yu, F. X.; Zhang, Z.; Imani, M.; Bastian, N. D.; and Lan, T. 2026. Interactive Critique-Revision Training for Reliable Structured LLM Generation. arXiv preprint arXiv:2605.08327 .Zhang, B.; Wan, R.; Chen, Y.; Fang, Z.; Li, M.; and Ma, C. 2025. Research on Personalized Learning Content Gen-eration and Recommendation Technology Driven by Large Language Models. In 2025 2nd International Conference on Informatics Education and Computer Technology Applica-tions (IECA) , 53–57. IEEE. Zhe, T.; Liu, R.; Memar, F.; Luo, X.; Fan, W.; Ye, X.; Peng, Z.; and Wang, D. 2025. Constraint-Aware Route Recommen-dation from Natural Language via Hierarchical LLM Agents. 
+
+arXiv preprint arXiv:2510.06078 .Zhe, T.; Wang, H.; Luo, B.; Wu, M.; Fan, W.; Luo, X.; Yao, Z.; Chen, H.; and Wang, D. 2026. Robust and Efficient Tool Orchestration via Layered Execution Structures with Reflective Correction. arXiv preprint arXiv:2602.18968 .Zhou, C.; Zhang, X.; Song, D.; Chen, X.; Gu, W.; et al. 2025. RefineCoder: Iterative Improving of Large Language Models via Adaptive Critique Refinement for Code Generation. arXiv preprint arXiv:2502.09183 .

@@ -1,0 +1,528 @@
+Title: Connecting the Dots: Turning Video Collections into Illustrated Learning Reports
+
+URL Source: https://arxiv.org/pdf/2612.21700v1
+
+Published Time: Tue, 15 Dec 2026 05:10:32 GMT
+
+Number of Pages: 16
+
+Markdown Content:
+# Connecting the Dots: Turning Video Collections into Illustrated Learning Reports 
+
+Zhengyang Liang 1,♣ Ming Li 2,♣ Kun Zhu 3 Lizi Liao 1
+
+> 1
+
+Singapore Management University 2The Chinese University of Hong Kong, Shenzhen 
+
+> 3
+
+Harbin Institute of Technology 
+
+> ♣
+
+Equal contribution 
+
+Abstract 
+
+Video understanding systems answer questions about individual videos and retrieve evidence across large collections. Learning from educational collections requires coherent, illustrated resources that connect dispersed knowledge. Generating such reports presents two challenges: organizing this dis-persed knowledge and recovering fine-grained visual evidence, such as boardwork and example ex-planations. To address these challenges, we introduce Educational Video Agent (EVA) , a multi-modal deep research framework with two complementary agents. The Memorizer dynamically syn-thesizes concepts, derivations, and examples scattered across videos into a source-linked hierarchy that serves as both a knowledge memory and an evolving report outline. Guided by this memory, the Researcher generates the report while selectively revisiting original video segments and frames to recover fine-grained visual evidence missing from the memory. To evaluate this task, we intro-duce Video2ReportBench , comprising 240 educational video collections with independently con-structed, source-localized knowledge references and exam questions. On Video2ReportBench, EVA achieves 100.0%, 90.9%, and 73.1% overall preference over adapted STORM, AutoSurvey, and Web-Weaver, respectively. Shared memory boosts knowledge coverage by +6.18 percentage points, and up to +10.36 pp on highly complementary collections, while transferring across writer models. Just-in-time source inspection and visual presentation earn 64.6% and 93.9% preference over their respective ablations. Across 14 model readers, reports generated with memory improve average exam accuracy by 7.14 percentage points over reports generated without memory. 
+
+Date December 14, 2026 
+
+Contact zhengyang.l.2025@phdcs.smu.edu.sg 
+
+Homepage https://liang-zhengyang.github.io/eva/ 
+
+> 1arXiv:2612.21700v1 [cs.CV] 14 Dec 2026
+
+1 Introduction 
+
+Recent advances in video understanding enable question answering over individual videos and information retrieval across large video collections [18, 42, 14]. Video question answering generates responses from video content [35, 25], while retrieval-augmented systems such as VideoRAG [29] gather query-relevant evidence from a collection to support an answer. For educational videos, the goal often extends from locating a specific answer to understanding how explanations, derivations, and visual demonstrations fit together [17, 22]. A definition may appear in one recording, its derivation in another, and a visual demonstration in a third. Connecting these pieces can require repeated navigation and manual synthesis [40]. Video QA one video · short in → short out           
+
+> Why is SSA not valid? It is ambiguous. Multi-video QA / RAG many videos · long in →short out
+> Why is SSA not valid? Ambiguous; HL is an exception. Learning report (ours) a video collection · long in →long, multimodal out
+> Learning request: a study guide on triangle congruence …
+
++ 75 videos · 6.5 h           
+
+> the pieces are spread across them
+> v7 v3 v8
+> Triangle Congruence: Criteria, Justifications, …
+> 1 Congruence 2 Criteria 3 Inequality 4 Why SSA fails 5 Proofs
+> 4. Why SSA is not a valid postulate — and its two special cases
+> v8
+> The side of length 7 pivots to a second position …
+> … allow the side of length 7 to pivot into two different positions … [v8 1:21–2:15]. … “so SSA by itself with no other information is ambiguous” [v3 1:22–2:55].
+> HL (hypotenuse–leg) congruence. …congruent hypotenuses and one congruent leg establish triangle congruence … [v7 0:30–2:55].
+> Figure 1.
+
+Three task forms. Video QA answers a short question from one video, and multi-video QA or retrieval-augmented generation answers it from many. Our task turns a video collection into an illustrated learning report. 
+
+We study multimodal learning report generation , where a system takes a learning request and a collection of edu-cational videos as input and produces a coherent, illustrated report for systematic study and revision. Rather than summarizing each video independently, the report integrates concepts, derivations, and visual demonstrations across the collection, interleaving explanations with original video frames and localized source citations. A report should establish prerequisites before using them and connect examples to general concepts. Relevant illustrations let readers check how an explanation follows from the sources. Recent advances in deep research have enabled agents to gather and organize evidence for structured, long-form report generation [31, 13, 43]. Meanwhile, video-oriented research has explored cross-video retrieval and knowledge synthesis [11], including multi-video article generation in WikiVideo [16] and MARQUIS [1]. Yet text-based deep research lacks na-tive video grounding, while prior multi-video synthesis focuses on event articles or isolated queries rather than cohesive instructional synthesis. Bridging this gap requires both global knowledge organization and fine-grained visual grounding, as essential steps in visual demonstrations often appear only on screen rather than in transcripts [5]. For example, explain-ing why the side-side-angle criterion is not generally sufficient for triangle congruence requires connecting the ambiguity described in one video with a geometric construction in another, where a side pivots to produce two different triangles. We introduce Educational Video Agent (EVA), a multimodal deep research framework that jointly constructs a source-linked memory and report outline. The Memorizer organizes related concepts, derivations, and examples across videos in this hierarchy. Guided by the memory, the Researcher writes the report and uses just-in-time source access to revisit original transcripts, clips, and frames to recover supporting evidence and intermediate reasoning steps omitted from compact summaries. 
+
+> 2
+
+Evaluating such reports requires assessing not only their presentation quality but also how much instructional knowledge they recover and connect. Prior work distinguishes fluency from citation support [6], and evaluates content selection through semantic units [21] or factual precision through atomic claims [19]. We introduce Video2ReportBench, comprising 240 educational video collections and a knowledge-level evaluation protocol. The benchmark constructs source-localized knowledge references independently of the generation process, includ-ing merged knowledge units for measuring coverage and cross-source explanatory groups for assessing knowledge integration. Our experiments use 50 collections containing 3,854 videos and 64,999 merged knowledge units, enabling report evaluation against the instructional knowledge contained in the original source videos. Complete-report comparisons favor EVA’s illustrated reports over adapted research baselines on jointly published tasks. The paired memory study finds higher coverage, with larger gains on more complementary inputs, and frozen banks allow the organized knowledge to be reused across writers. Source-access ablations separately support revisiting original evidence alongside compact memory during writing. The selected model readers achieve higher accuracy with EVA reports than with reports generated without memory, supporting the usefulness of report text for answering fixed questions. Our contributions are: • We propose EVA , a multimodal deep research framework that addresses fragmented knowledge and fine-grained visual grounding through two mechanisms: joint memory and outline construction to organize knowledge across videos, and just-in-time source inspection to recover visual details for evidence-grounded report generation. • We introduce multimodal learning report generation and Video2ReportBench, a benchmark comprising 240 educational video collections. It provides source-localized knowledge references, cross-video explanatory groups, and exam questions to evaluate knowledge coverage, cross-video integration, and the utility of reports. • Evaluations across 13 backbones, 3 baselines, and 14 readers show that EVA wins 90.9% and 73.1% preference over AutoSurvey and WebWeaver, gains +6.18 pp coverage from transferable memory, retains 64.6%–93.9% preference via just-in-time grounding, and boosts exam accuracy by +7.14 pp. 
+
+2 Related work  
+
+> 2.1 Deep research and report generation
+
+Deep research systems combine evidence gathering with document planning to synthesize multiple sources into cited reports. STORM and AutoSurvey investigate a topic or literature before outline-guided drafting [31, 37]. Ptah coordinates research, writing and verification for reports with interleaved text and images [43]. Recursive summary trees and graph-community summaries organize large text collections at different levels of abstraction [30, 4]. WebWeaver refines an outline during evidence acquisition, DualGraph separates knowledge and outline graphs, and General Agentic Memory links concise memory to recoverable session pages [13, 34, 39]. During generation, FLARE retrieves with predicted upcoming sentences when they contain low-confidence tokens [12]. DeepResearch Bench and ResearchRubrics assess reports using task-specific reference reports or expert-written rubrics [3, 32]. EVA studies this organization problem for video reporting, using one bounded summary/evidence hierarchy for memory and provisional outline navigation while retaining source access during writing. 
+
+> 3
+
+Memorization Deep Research Video corpus feeds outline node 
+
+v1 Proving Triangle Congruence … Similarity 
+
+v2 Proof: Segments … Khan Academy 
+
+v3 More on why SSA is not … Khan Academy 
+
+v4 Construct a triangle … Khan Academy 
+
+v5 Basic Triangle Proofs Module Example 2 
+
+v6 Parallel & Perpendicular … FuseSchool 
+
+v7 Hypotenuse leg congruence 
+
+v8 Information for congruency 
+
+v9 All Triangles are … Numberphile 
+
+> 2.1 5.2 4.1 3.1 5.1 4.1 4.1 4.3
+
+… 75 videos Timed transcripts 
+
+User query 
+
+Prepare a comprehensive study guide for high school geometry students reviewing triangle congruence criteria, their geometric foundations, and their applications in formal proofs. 
+
+75 titles + transcripts 
+
+Memorizer 
+
+Consolidate + anchor  
+
+> Outline
+
+› Read, patch ×n › Consolidate Outline + Memory Tree 
+
+update outline + memory 
+
+Triangle congruence 1 What “congruent” means 2 Valid criteria 
+
+2.1 The criteria and rationale 2.2 ASA and AAS equivalent 2.3 Transformation proofs 
+
+3 SSS side lengths 
+
+3.1 Triangle inequality 3.2 Degenerate triangles 
+
+4 Why SSA is not valid 4.1 SSA is not a general congruence criterion 
+
+4.2 Obtuse angle exception 4.3 Right angle exception: HL 
+
+5 Model proofs 
+
+5.1 Two-column proof 5.2 Tangent segments 
+
+N17 SSA is not a general congruence criterion from 3 videos 
+
+summary Two sides and a non-included angle do not fix a triangle: the side opposite the angle can pivot into two positions, so the same constraints give two non-congruent triangles. The exception is the right-angle case, hypotenuse-leg. 
+
+evidence v3 L9–17 v7 L1–2, L17–18 v8 L9–14 
+
+Original source v8 [1:22] …you can actually construct different triangles with the same constraints 
+
+v3 [2:45] …SSA by itself with no other information is ambiguous 
+
+v5 [1:23] …AD is congruent to AD … by the reflexive property   
+
+> frames for the report's figures
+> v4 v5 v8
+
+Researcher 
+
+Navigate · ground · compose  
+
+> Meta
+
++ Grounding Verify Outline + memory 
+
+Learning report Triangle Congruence Criteria, Justifications, and Proof Applications 1 What “congruent” means 2 The valid congruence criteria 3 The side-length conditions for SSS 
+
+The sum of the two shorter sides must exceed the longest side: with sides 2, 2, 5 they can never meet.  
+
+> v4 Figure 1
+> The 2-2-5 attempt marked “impossible”: the two length-2 sides cannot reach each other
+
+4 Why SSA is not a valid postulate 
+
+The non-included side can pivot into two positions, giving two non-congruent triangles.  
+
+> v8 Figure 2
+> The side of length 7 pivots to a second position: a different triangle with the same 8, 7, 50° constraints
+
+5 Model proofs: congruence in practice 
+
+Model proof 1: the shared side AD ≅ AD by the reflexive property, so △BAD ≅ △ CAD by ASA.    
+
+> v5 Figure 3
+> Triangle BAD and CAD with tick mark on shared side AD; proof line “AD ≅AD”
+
+1
+
+gap while writing 
+
+2follow pointer 
+
+3
+
+read lines, save frame 4 write into section 4 
+
+Just-in-time grounding Researcher toolkit Video tools 7 tools Outline + memory tree 5 read-only tools Preset sub-agents 2 presets, up to 4 in parallel Grounding Verify 𝑞 
+
+VM V
+
+𝑅 
+
+Figure 2. Overview of EVA. The Memorizer integrates knowledge across videos into a source-linked memory tree that also serves as a provisional report outline. A controller validates tree updates. Guided by this memory, the Researcher generates an illustrated learning report, selectively revisiting original transcripts, clips, and frames for fine-grained grounding. 
+
+2.2 Knowledge synthesis from video collections 
+
+Video understanding and retrieval provide evidence access for synthesis. VideoAgent uses iterative visual-tool calls for long-video questions, while VideoRAG integrates cross-video textual knowledge with visual clip retrieval [36, 29]. WikiVideo supplies expert-written event articles grounded in multiple videos, and MARQUIS separates retrieval, structured evidence extraction and cited article generation [16, 1]. Educational interfaces organize in-structional material as task summaries and source clips or structured interactive notes [40, 45]. SciEducator gener-ates multimodal guidance for scientific processes [38]. Our setting concerns instructional knowledge distributed across a collection, including complementary prerequisites, derivations and examples. Video2ReportBench pro-vides source-localized, automatically constructed knowledge references for coverage and cross-video integration analysis. 
+
+3 Method 
+
+Given a permitted video collection V and a request 𝑞 , EVA produces a report 𝑅 with explanatory prose, localized citations and original frames. Figure 2 shows the two agent roles, instantiated with pretrained language models, role prompts, maintained state and controlled actions. EVA provides a structured memory-update interface for the Memorizer and memory-navigation, source-inspection and report-authoring tools for the Researcher .
+
+3.1 Memorizer: memory construction 
+
+Knowledge required for a coherent explanation is often scattered across multiple videos. To organize this knowl-edge, the Memorizer incrementally constructs a source-linked hierarchy that serves as both a knowledge memory and an evolving report outline. 
+
+Memorizer (V) → M . (1) 
+
+Memory structure. The memory M is organized as a tree whose nodes contain compact summaries and evidence pointers to source transcript lines. Node headings and hierarchical relationships provide a provisional outline for the report, while summaries capture instructional knowledge and pointers preserve access to its original sources. 
+
+4A single node can integrate complementary explanations from multiple videos, organizing knowledge by topic rather than by individual source. 
+
+Joint construction. 
+
+The Memorizer initializes the tree with a title-based outline and empty evidence lists. As it processes transcript batches, it updates summaries, evidence pointers, and the tree structure to integrate new knowledge. Structured patches add, revise, remove, reparent, or reorder nodes. A controller validates tree consistency, source-line refer-ences, and serialized size before applying each patch, returning correction feedback when validation fails. After all transcript batches have been processed, consolidation produces a compact memory snapshot. The same patch updates remembered knowledge and its provisional outline together. In a linear-algebra run, a node initially records cofactor-based matrix inversion. Later readings extend its heading and summary with row reduction and geometric invertibility, add two children and retain earlier source pointers. The complete serialized memory is bounded to min (0.20 𝑇, 18 ,000 ) builder tokens and 160 nodes, where 𝑇 counts transcript tokens. Stable node identifiers allow topics to expand while retaining earlier source links. Rejected patches leave the last accepted tree intact for subsequent transcript batches.  
+
+> 3.2 Researcher: report generation
+
+While the compact memory captures the overall knowledge structure, its summaries may omit derivations and visual details needed for explanation. The Researcher uses this memory to organize the report and selectively revisits original sources to recover supporting evidence: 
+
+Researcher (𝑞, M, V) → 𝑅. (2) 
+
+Memory-guided writing. The Researcher is implemented as a Meta author that navigates the memory hierarchy to identify relevant knowledge, plan report sections, and locate supporting evidence. It has read-only access to memory, along with source-inspection and report-authoring tools. Meta can delegate targeted Grounding or Ver-ification tasks to workers that share the same memory and return their findings, while Meta remains responsible for composing and publishing the report. The complete snapshot is supplied in Meta’s and workers’ initial contexts. Navigation tools provide subsequent access to individual nodes. Source records map cited transcript lines to timestamps, so a node can guide a local-ized transcript lookup or inspection of the corresponding video interval. During writing, the snapshot stays fixed while source observations enter the conversation. Node groupings guide planning without prescribing one report section per node. 
+
+Just-in-time source access. 
+
+The Researcher follows memory pointers or searches the video collection to read transcripts, inspect frames, and watch clips. These observations support detailed explanations and localized citations, with selected original frames placed alongside the relevant text. Source inspection can precede or interleave with drafting, without modifying the shared memory. 
+
+4 Benchmark 
+
+We introduce Video2ReportBench to evaluate multimodal learning report generation across 240 educational video collections with independently constructed references and fixed exams, as shown in Figure 3.  
+
+> 5i
+
+Reference construction ii Task construction 1 Transcripts & video lists per video   
+
+> STEM videos Word-level alignment
+> Qwen3-ForcedAligner-0.6B
+> [2:50] “…the slope of the line that connects these two points…”
+> Embed + k-means
+> Qwen3-Embedding-4B
+> video lists 2
+
+Knowledge-unit extraction per video    
+
+> 0:20 1:40
+> 2:20 2:54
+> frames + transcript VLM extractor
+> Gemini 3.8 Flash
+> Normalize + dedup knowledge unit concept
+> “The average rate of change can be viewed as the slope of the line connecting two points on the graph.”
+> 2:49–2:59
+> 3
+
+Cross-video merging per list  
+
+> 0:47
+> “…the slope of the line connecting the two endpoints…”
+> 2:35
+> “…is equivalent to the slope of the secant line…”
+> 2:54
+> “…can be viewed as the slope of the line connecting two points…”
+> Candidate groups
+> Qwen3-Embedding-4B
+> Same claim?
+> Gemini 3.8 Flash
+> same claim : merge
+> same topic only merged unit
+> “The average rate of change between two points or over an interval is equivalent to the slope of the secant line…”
+> 4
+
+Whole collection as task system input video list   
+
+> + more
+> +request “Generate a report based on the following video list.”
+> 5
+
+Fixed scoring reference held out for scoring merged units Exact filter reference MKU           
+
+> “The average rate of change … is equivalent to the slope of the secant line …”
+> Complementary pairs
+> Gemini 3.8 Flash Several sources? cross-source group
+> claim A claim B
+> Question writer
+> Gemini 3.8 Flash
+> Blind re-solve
+> Gemini 3.8 Flash Human check exam question
+> four options + key
+> coverage integration exam accuracy
+> raw video model model call deterministic code human check data record
+
+Figure 3. Benchmark construction. (i) Reference construction runs once over the full resource: word-aligned transcripts, collection clustering, knowledge-unit extraction from video windows and merging of units across the videos of each list into MKUs. (ii) Each of the 50 study collections becomes one task. The system receives the request and the whole video list. The collection’s MKUs, cross-source groups and exam questions are held out for scoring. They define coverage, integration and exam accuracy, whereas image-text support, organization and non-redundancy do not use them. 
+
+4.1 Benchmark construction 
+
+Transcripts and video lists. 
+
+We collect educational YouTube videos, assign primary subject labels, and align transcripts to word-level times-tamps with Qwen3-ForcedAligner-0.6B [33]. Using Qwen3-Embedding-4B [44], we cluster embeddings of titles, frame descriptions, and transcripts via 𝑘 -means and split or merge clusters into topic-focused video lists retaining identifiers, metadata, and timed transcripts. 
+
+Knowledge-unit extraction and merging. 
+
+For each video, Gemini-3.8-Flash [10] acts as a VLM extractor to produce self-contained claims and reasoning steps with time spans from overlapping windows of sampled frames and timed transcripts, followed by determin-istic normalization and deduplication. Per list, Qwen3-Embedding-4B forms candidate groups and Gemini-3.8-Flash separates equivalent claims from merely topical matches, merging equivalent claims into merged knowledge units (MKUs) preserving all source videos and spans. 
+
+Task inputs and held-out references. 
+
+Each collection defines one task whose system input provides the full video list alongside the standardized request 
+
+“Generate a report based on the following video list.” , holding all references out for scoring. Deterministic exact filtering yields reference MKUs for coverage. Gemini-3.8-Flash identifies complementary MKU pairs with source IDs hidden, and deterministic filtering retains disjoint-source pairs as cross-source explanatory groups for integration. 
+
+Fixed exam questions. 
+
+We build ten four-option questions per study collection from MKU-located transcript excerpts without access to reports or reader answers. Gemini-3.8-Flash drafts each item and performs a blind re-solve from cited passages alone. A human check then retains verified items with a single defensible answer. Integration items require evidence from two distinct videos, with no filtering by model-reader accuracy. 
+
+64.2 Data statistics 
+
+The source corpus spans 19,111 videos from 119 channels, totaling 1,764.8 hours. The 240 retained collections contain 19,068 videos, ranging from 40 to 162 per collection with a median of 73, and 325,197 exact-filtered MKUs, as summarized in Figure 4. For controlled experiments, we sample 50 study collections containing 3,854 videos, stratified by subject and collection size with a fixed seed across all subject areas. These collections provide 64,999 reference MKUs, 2,923 cross-source explanatory groups, and 500 exam questions. 19,068                  
+
+> videos 40 80 120 160 Videos 0% 10% 20% 30%
+> Median 73
+> 04k 8k MKUs 0% 15% 30% 45% Median 1,145
+> (a) Source composition (b) Collection size (c) MKU inventory
+> Mathematics 23.7% Bio / medicine 16.4% Computer sci. 13.1% Physics 7.8% Engineering 7.7% Chemistry 7.1% Other (10) 24.2%
+> Figure 4. Input statistics for all 240 collections. (a) Primary labels of 19,068 videos: six largest labels and ten grouped labels. (b) Videos and (c) exact-filtered MKUs per collection. Bars show collection percentages. Dashed lines mark medians.
+
+4.3 Evaluation 
+
+As shown in Figure 3, the held-out references score coverage , integration , and exam accuracy , isolating how much source knowledge a report recovers, connects across videos, and makes usable. Coverage requires a fully taught MKU with anchored report evidence, a separate support check and no confirmed contradiction elsewhere in the report. A fixed linear-algebra group illustrates the first two: one MKU states that dependent columns collapse the plane to a line, and another from a different video states that this collapse prevents inversion. Teaching both sepa-rately counts only toward coverage. Strict integration requires every member MKU and the explicit link between shared outputs and non-invertibility. We also evaluate image-text support, explanatory organization, and non-redundancy, as detailed in Sections 5.1 and 5.4. 
+
+5 Experiments 
+
+We evaluate EVA through three research questions. RQ1: How do different backbone models perform on multi-video report generation in terms of completion reliability and report quality? RQ2: How do shared memory and just-in-time source access contribute to report quality? RQ3: How useful are the generated reports, as measured by model-reader exams and human feedback? 
+
+5.1 Settings 
+
+Metrics. Report quality comprises confirmed knowledge coverage, strict cross-video integration, image-text support, explanatory organization and non-redundancy. Integration requires coverage of every member MKU and an explicitly taught relation. Among the five metrics, only image-text support receives pixels. Avg. equally weights the five metrics on each model’s assessable cohort, while success uses all 50 requests. Reports without figures lack assessable image-text pairs and drop out of the five-metric cohort, reducing 𝑛 for low-visual mod-els. We use Gemini-3.8-Flash [10] to evaluate report quality. Separate two-order preference comparisons assess complete reports. Model-reader exams measure accuracy on fixed questions under the specified evidence-use prompts. Report-quality protocols are in Appendix B.1. 
+
+> 7
+
+Implementation Details. We compare backbones on the same 50 video collections, using a 128K-token context and a two-hour limit per writing attempt. Each backbone constructs its own source-only memory and performs all report-generation roles. Appendix A.1 provides the detailed configurations and execution policies. 
+
+5.2 End-to-end comparison 
+
+We evaluate 13 independent models. Table 1 summarizes their completion rates and report quality. 
+
+Completion reliability. Structured memory construction and sustained writing create separate completion bot-tlenecks. Qwen3.5-9B and Ministral-3-8B publish only 8/50 and 3/50 reports. Most failures for these models occur before writing, after truncated patches, invalid trees or evidence references exhaust recovery. MiniCPM makes the second bottleneck explicit: 11/50 memories pass validation, but only 4/11 ensuing writing runs pub-lish, with seven exhausting context. End-to-end success therefore depends on both maintaining the structured interface and completing the report episode.                                                                                                                             
+
+> Table 1. End-to-end report generation across models. Gemini-3.8-Flash evaluates published reports. Success uses all 50 requests. Visual statistics use published reports. The five quality metrics share an assessable cohort within each model, with size 𝑛 shown as [𝑛 ]on Avg. Avg. excludes Success and visual statistics. Text ratings are scaled from 0–5 to 0–100. An em dash marks unavailable values. Knowledge (%) ↑Visual content Text quality (0–100) ↑
+> Model for all roles Success (%) ↑Coverage Strict integration Visual reports (%) Visuals/report Raw / supported Image-text support (%) ↑
+> Organization Non-red. Avg.
+> (0–100) ↑
+> Proprietary Models
+> Gemini-3.6-Flash [9] 96.0 12.18 2.01 100.0 10.31 / 9.06 86.72 99.58 99.58 60.02 [48 ]
+> Gemini-3.5-Flash-Lite [8] 58.0 5.16 1.00 79.3 2.83 / 2.52 94.38 91.30 100.00 58.37 [23 ]
+> GPT-6 Luna [23] 78.0 7.99 0.82 25.6 1.38 / 1.36 98.00 98.00 100.00 60.96 [10 ]
+> Open-Source Models
+> Qwen3.5-9B [26] 16.0 16.68 1.58 62.5 5.25 / 2.88 51.77 64.00 48.00 36.40 [5]
+> Qwen3.5-27B [26] 58.0 14.55 2.44 55.2 5.52 / 4.76 80.96 92.50 87.50 55.59 [16 ]
+> Qwen3.6-35B-A3B [27] 8.0 27.14 3.76 50.0 5.00 / 4.25 85.42 100.00 100.00 63.26 [2]
+> Qwen3.8-27B [28] 96.0 25.37 3.94 100.0 35.44 / 31.21 89.12 99.17 95.00 62.52 [48 ]
+> Gemma-4-31B-it [7] 86.0 6.39 0.94 74.4 9.05 / 6.09 68.29 98.75 100.00 54.87 [32 ]
+> Ministral-3-8B [15] 6.0 1.26 0.00 66.7 5.33 / 2.00 61.54 60.00 70.00 38.56 [2]
+> Mistral-Small-4-119B [20] 36.0 6.72 0.28 61.1 5.50 / 1.44 42.03 81.82 63.64 38.90 [11 ]
+> MiniCPM-V4.7-35B-A3B [24] 8.0 14.73 1.58 75.0 5.25 / 3.50 67.78 86.67 93.33 52.82 [3]
+> DeepSeek-V4.1-Flash [2] 62.0 33.78 7.84 100.0 20.65 / 18.87 92.68 100.00 98.67 66.59 [30 ]
+> GLM-5.3-Flash [41] 98.0 26.79 5.05 95.9 11.90 / 10.39 87.64 98.72 99.57 63.56 [47 ]
+
+Report quality. Completion, readable exposition and knowledge recovery remain distinct outcomes. Qwen3.8-27B publishes 48/50 reports and scores 99.17 in organization and 95.00 in non-redundancy, yet covers 25.37% of reference knowledge and integrates 3.94% of cross-source groups. Gemma-4-31B similarly publishes 43/50 re-ports but covers only 6.39%. Strict integration demands every constituent MKU and an explicit cross-source link, so omitting any single unit leaves a group incomplete. Backbones also vary sharply in visual density: Qwen3.8-27B and DeepSeek-V4.1-Flash embed 35.44 and 20.65 visuals per report, with 89.12% and 92.68% supported. DeepSeek-V4.1-Flash attains the highest coverage among the open-source models in Table 1, at 33.78%. GPT-6 Luna embeds 1.38 visuals per report. 
+
+External baselines. In Table 2, using the same backbone Qwen3.8-27B, EVA is consistently preferred over adapted STORM, AutoSurvey and WebWeaver on all five criteria across 48, 44 and 13 jointly published tasks (100.0%, 90.9% and 73.1% Overall), while publishing far more reliably than WebWeaver (96.0% vs. 26.0% success). Against AutoSurvey, EVA uses 83.5% fewer words and receives 100.0% non-redundancy preference. 
+
+> 8
+
+Table 2. Preference over adapted baselines. Qwen3.8-27B is used throughout. Gemini-3.8-Flash sees complete reports, including EVA’s figures. Success uses 50 tasks, with EVA at 96.0%. Superscripts give jointly published pairs. Ties, includ-ing order disagreements, receive half credit. EVA preference (%) ↑
+
+Baseline Success (%) Synth. Prereq. Conn. Non-red. Overall 
+
+STORM 100.0 100.0 100.0 100.0 100.0 100.0 [48 ]
+
+AutoSurvey 92.0 85.2 87.5 85.2 100.0 90.9 [44 ]
+
+WebWeaver 26.0 73.1 69.2 61.5 80.8 73.1 [13 ]
+
+5.3 Memory and just-in-time source access 5.3.1 Memory 
+
+Knowledge coverage and source complementarity. GLM-5.3-Flash retains source access with and without its own source-only memory. Across 49 jointly published collections in Figure 5, memory raises coverage from 20.49% to 26.67%, a 6.18 pp gain, and strict integration from 3.49% to 5.26%, a 1.77 pp gain. Coverage rises in 32/49 cases. Memory gains are larger when complementary knowledge is dispersed across videos. With input-only cutpoints fixed on all 50 collections, the low, medium and high complementarity groups show coverage gains of 0.73, 7.63 and 10.36 pp in Figure 5(c). In a linear regression adjusting for video count, reference size and transcript length across the 49 pairs, a one-standard-deviation increase in complementarity is associated with a 4.27 pp larger coverage gain. No memory Full 020 40 60 80   
+
+> (a) Coverage (%)
+> No memory Full 010 20 30
+> (b) Integration (%)
+> Low (n=17) Mid (n=15) High (n=17)
+> −20
+> −10 010 20
+> (c) Coverage gain (pp)
+> Low (n=17) Mid (n=15) High (n=17)
+> −10
+> −50510
+> (d) Integration gain (pp)
+> Figure 5.
+
+Memory outcomes and complementarity. Panels (a) and (b) show coverage and strict integration for GLM-5.3-Flash on 49 paired collections. Lines connect No memory (red) and Full (blue) for each collection. Diamonds show means. Panels (c) and (d) show the corresponding gains in percentage points by source complementarity, computed as Full minus No memory. Bars show 95% collection-bootstrap intervals. 
+
+Memory reuse across models. 
+
+A frozen hierarchy also carries usable knowledge across writer checkpoints. Both Qwen writers reuse the same GLM-5.3-Flash banks. With source access and role policies retained in their no-memory controls, coverage increases from 14.89% to 31.21% for Qwen3.5-9B and from 29.04% to 43.54% for Qwen3.8-27B on 26 and 13 paired collections, as shown in Figure 6. Both gains remain positive under annotated-unknown sensitivity analysis. No mem. Memory 040 80 MKU coverage (%) 
+
+n=26 (a) Qwen3.5-9B No mem. Memory 
+
+n=13 (b) Qwen3.8-27B  
+
+> Figure 6.
+
+Frozen-memory reuse across models. Lines join the two report conditions for each collection, with 𝑁 = 26 /13 . Diamonds and bars show collection-equal means and 95% collection-bootstrap intervals. Red/blue denote No memory/Memory. 
+
+> 9
+
+5.3.2 Just-in-time source access 
+
+We examine whether just-in-time source access adds value beyond a pre-built memory hierarchy by ablating generation-time grounding tools and visual presentation in Table 3. Holding the constructed memory and writer fixed, disabling source inspection leaves Full preferred in 64.6% of 48 valid pairs, showing that compact sum-maries alone cannot replace on-demand verification of detailed steps and evidence in original transcripts and video frames. 
+
+Table 3. Ablation of just-in-time access, source pointers, and image presentation. Ablated variant (vs. Full EVA) Full pref. (%) ↑ 𝑁 
+
+w/o Just-in-time access 64.6 48 w/o Source pointers 57.1 49 w/o Image presentation 93.9 49 
+
+Removing explicit source pointers while keeping source search available narrows Full’s advantage to 57.1% across 49 pairs, indicating that direct video-line locators still guide targeted retrieval. Finally, withholding rendered images from the same 49 Full reports while preserving prose and captions yields 93.9% preference for the image-bearing version, demonstrating the explanatory value of grounded figures alongside text, as illustrated in Figure 7. Auxiliary line           
+
+> (a) Triangle geometry
+> Dart/arrowhead fi gure with x = 20°, y = 30°, fi nd z.
+> Construct auxiliary line creating two triangles with angles a and b. Small triangle: a + b + z = 180°. Large triangle: (a + 20°) + (b + 20°) + 30° = 180°. Irregular folds Stacked coils
+> (b) Fluid simulation
+> Operator splitting dampens kinetic and shear forces, causing loss of buckling detail. The new method
+> preserves coiling detail.
+> Figure 7.
+
+How video frames support report explanations. (a) The auxiliary line forms the two triangles used to derive the angle equations (list166, 175.4 s). (b) The honey simulation contrasts irregular folds on the left with stacked coils on the right (list189, 74.7 s). We added highlights and callouts to link each report excerpt to its source frame. 
+
+5.4 Exam-based evaluation 
+
+We evaluate 14 selected model readers on 480 fixed questions from 48 collections with reports under all three generation conditions. Qwen3.6-35B-A3B authors the reports, using GLM-built banks when memory is enabled. Readers receive report text and captions, without pixels, in fresh contexts. The no-report prompt permits only question-and-option evidence. Readers were selected using Full-report gains before Memory-only evaluation. 
+
+> 10
+
+(a) Full report vs. no report 0 20 40 60 80 100   
+
+> Exam accuracy (%)
+> +58.13 +42.29 +42.08 +58.54 +17.92 +44.58 +19.79 +29.58 +62.50 +26.25 +8.96 +13.54 +27.50 +10.83
+> Gemma4-E4B Falcon-H1-7B Phi-4-mini Qwen3.5-9B Ministral 3 8B Qwen3-4B (2507) Qwen3-8B Qwen3.5-2B InternVL3.5-8B Qwen2.5-7B InternVL3-8B Phi-3.5-mini Granite-3.3-8B Gemma3-4B
+> Gain (pp) No report (prompt-constrained) Full report
+
+(b) Report generation conditions 25 40 60 80 100    
+
+> Exam accuracy (%)
+> Gemma4-E4B Falcon-H1-7B Phi-4-mini Qwen3.5-9B Ministral 3 8B Qwen3-4B (2507) Qwen3-8B Qwen3.5-2B InternVL3.5-8B Qwen2.5-7B InternVL3-8B Phi-3.5-mini Granite-3.3-8B Gemma3-4B
+> NoMemory Memory-only Full
+> Figure 8.
+
+Exam accuracy with learning reports. All 14 selected readers answer the same 480 questions from 48 collections in separate contexts. (a) Full reports versus the prompt-constrained no-report baseline. The gain column gives differences in percentage points. (b) Reports generated under NoMemory, Memory-only and Full. The axis starts at 25%. Markers show point estimates, with vertical offsets in (b) to reveal ties. 
+
+Benefit of reading a report. Under this constrained evidence-use protocol, Full reports raise accuracy by 8.96 to 62.50 pp across the 14 selected readers in Figure 8(a). Qwen3.5-9B rises from 22.92% to 81.46%. The result shows that these readers can use information supplied by the report. 
+
+Effect of report generation. Holding the questions and reader fixed, Full reports outperform NoMemory reports for all 14 readers, with a mean gain of 7.14 pp and a range of 0.42 to 15.83 pp, as shown in Figure 8(b). Both report conditions retain source access, so this gain reflects the additional usable information produced by memory-enabled generation. Relative to Memory-only, adding source access improves 11 readers, ties one and decreases two, averaging +2.89 pp. 
+
+5.5 Human evaluation 
+
+We evaluate report excerpts through human judgments of perceived usefulness and evidence support. Positive ratings reached 90.9% for helping topic understanding and 72.7% for willingness to reuse the report. In the evidence assessment, 93.5% of image-text pairs were judged to support their associated visual claims, while 64.3% of evaluated passages were judged to adequately explain the corresponding reference knowledge points. 
+
+6 Conclusion 
+
+In this paper, we present EVA, a multimodal deep research framework for turning educational video collections into coherent, illustrated learning reports. By jointly synthesizing dispersed concepts into a source-linked mem-ory hierarchy and selectively revisiting original transcripts and video frames during writing, EVA addresses both cross-collection knowledge organization and fine-grained visual grounding. To support knowledge-level eval-uation, we further introduce Video2ReportBench with 240 collections, independently constructed knowledge references, cross-source explanatory groups, and fixed exam questions. Experiments across 13 backbones and adapted research baselines demonstrate strong overall preference of 90.9% and 73.1% over AutoSurvey and Web-Weaver with compact, non-redundant exposition, while controlled ablations, model-reader exams, and human assessments verify the complementary benefits of shared memory and just-in-time visual grounding. We hope EVA and Video2ReportBench provide a grounded foundation for developing and evaluating multimodal research agents over long-horizon video collections. 
+
+> 11
+
+References 
+
+[1] Debashish Chakraborty, Dengjia Zhang, Jialiang Jin, Katherine M. Guerrerio, Hanting Liu, Hanxiang Qin, Tyler Skow, Alexander Martin, Reno Kriz, and Benjamin Van Durme. MARQUIS: A three-stage pipeline for video retrieval-augmented generation. In Proceedings of the 2nd Workshop on Multimodal Augmented Generation via Multimodal Retrieval (MAGMaR 2026) , pages 92–119. Association for Computational Linguistics, 2026. [2] DeepSeek-AI. DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression. arXiv preprint arXiv:2609.19969 , 2026. [3] Mingxuan Du, Benfeng Xu, Chiwei Zhu, Xiaorui Wang, and Zhendong Mao. DeepResearch Bench: A comprehensive benchmark for deep research agents, 2025. [4] Darren Edge, Ha Trinh, Newman Cheng, Joshua Bradley, Alex Chao, Apurva Mody, Steven Truitt, Dasha Metropoli-tansky, Robert Osazuwa Ness, and Jonathan Larson. From local to global: A GraphRAG approach to query-focused summarization, 2024. [5] Chaoyou Fu, Yuhan Dai, Yongdong Luo, Lei Li, Shuhuai Ren, Renrui Zhang, Zihan Wang, Chenyu Zhou, Yunhang Shen, Mengdan Zhang, Peixian Chen, Yanwei Li, Shaohui Lin, Sirui Zhao, Ke Li, Tong Xu, Xiawu Zheng, Enhong Chen, Caifeng Shan, Ran He, and Xing Sun. Video-MME: The first-ever comprehensive evaluation benchmark of multi-modal LLMs in video analysis. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 24108–24118, 2025. [6] Tianyu Gao, Howard Yen, Jiatong Yu, and Danqi Chen. Enabling large language models to generate text with citations. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing , pages 6465–6488. Association for Computational Linguistics, 2023. [7] Gemma Team. Gemma 4 Technical Report. arXiv preprint arXiv:2607.02770 , 2026. [8] Google DeepMind. Gemini 3.5 Flash-Lite Model Card. https://deepmind.google/models/model-cards/ gemini-3-5-flash-lite/, 2026. [9] Google DeepMind. Gemini 3.6 Flash Model Card. https://deepmind.google/models/model-cards/gemini-3-6-flash/, 2026. [10] Google DeepMind. Gemini 3.8 Flash Model Card. https://deepmind.google/models/model-cards/gemini-3-8-flash/, 2026. [11] Soyeong Jeong, Kangsan Kim, Jinheon Baek, and Sung Ju Hwang. VideoRAG: Retrieval-augmented generation over video corpus. In Findings of the Association for Computational Linguistics: ACL 2025 , pages 21278–21298, 2025. [12] Zhengbao Jiang, Frank F. Xu, Luyu Gao, Zhiqing Sun, Qian Liu, Jane Dwivedi-Yu, Yiming Yang, Jamie Callan, and Graham Neubig. Active retrieval augmented generation. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing , pages 7969–7992. Association for Computational Linguistics, 2023. [13] Zijian Li, Xin Guan, Bo Zhang, Shen Huang, Houquan Zhou, Shaopeng Lai, Ming Yan, Yong Jiang, Pengjun Xie, Fei Huang, Jun Zhang, and Jingren Zhou. WebWeaver: Structuring web-scale evidence with dynamic outlines for open-ended deep research, 2025. [14] Zhengyang Liang, Yan Shu, Xiangrui Liu, Minghao Qin, Nicu Sebe, Jiaxin Mao, Zheng Liu, and Lizi Liao. Video-browser: Towards open-web agentic video browsing, 2026. [15] Alexander H. Liu, Kartik Khandelwal, Sandeep Subramanian, Victor Jouault, Abhinav Rastogi, Adrien Sadé, Alan Jeffares, Albert Jiang, Alexandre Cahill, Alexandre Gavaudan, Alexandre Sablayrolles, Amélie Héliou, Amos You, Andy Ehrenberg, Andy Lo, Anton Eliseev, Antonia Calvi, Avinash Sooriyarachchi, Baptiste Bout, Baptiste Rozière, Baudouin De Monicault, Clémence Lanfranchi, Corentin Barreau, Cyprien Courtot, Daniele Grattarola, Darius Dabert, Diego de las Casas, Elliot Chane-Sane, Faruk Ahmed, Gabrielle Berrada, Gaëtan Ecrepont, Gauthier Guinet, Georgii Novikov, Guillaume Kunsch, Guillaume Lample, Guillaume Martin, Gunshi Gupta, Jan Ludziejewski, Jason Rute, Joachim Studnia, Jonas Amar, Joséphine Delas, Josselin Somerville Roberts, Karmesh Yadav, Khyathi Chandu, Kush Jain, Laurence Aitchison, Laurent Fainsin, Léonard Blier, Lingxiao Zhao, Louis Martin, Lucile Saulnier, Luyu Gao, Maarten Buyl, Margaret Jennings, Marie Pellat, Mark Prins, Mathieu Poirée, Mathilde Guillaumin, Matthieu Dinot, Matthieu Futeral, Maxime Darrin, Maximilian Augustin, Mia Chiquier, Michel Schimpf, Nathan Grinsztajn, Neha Gupta, Nikhil Raghuraman, Olivier Bousquet, Olivier Duchenne, Patricia Wang, Patrick von Platen, Paul Jacob, Paul Wambergue, Paula Kurylowicz, Pavankumar Reddy Muddireddy, Philomène Chagniot, Pierre Stock, Pravesh Agrawal, Quentin Torroba, Romain Sauvestre, Roman Soletskyi, Rupert Menneer, Sagar Vaze, Samuel Barry, Sanchit Gandhi, Siddhant Waghjale, Siddharth Gandhi, Soham Ghosh, Srijan Mishra, Sumukh Aithal, Szymon Antoniak, Teven Le Scao, Théo Cachet, Theo Simon Sorg, Thibaut Lavril, Thiziri Nait Saada, Thomas Chabal, Thomas Foubert, Thomas Robert, Thomas Wang, Tim Lawson, Tom Bewley, Tom Bewley, Tom Edwards, Umar Jamil, Umberto Tomasini, Valeriia Nemychnikova, Van Phung, Vincent Maladière, Virgile Richard, Wassim Bouaziz, Wen-Ding Li, William 
+
+> 12
+
+Marshall, Xinghui Li, Xinyu Yang, Yassine El Ouahidi, Yihan Wang, Yunhao Tang, and Zaccharie Ramzi. Ministral 3. arXiv preprint arXiv:2601.08584 , 2026. [16] Alexander Martin, Reno Kriz, William Gantt Walden, Kate Sanders, Hannah Recknor, Eugene Yang, Francis Ferraro, and Benjamin Van Durme. WikiVideo: Article generation from multiple videos. In Findings of the Association for Computational Linguistics: ACL 2026 , pages 45–70, San Diego, California, United States, 2026. Association for Computational Linguistics. [17] Richard E. Mayer. Multimedia learning: Are we asking the right questions? Educational Psychologist , 32(1):1–19, 1997. [18] Antoine Miech, Dimitri Zhukov, Jean-Baptiste Alayrac, Makarand Tapaswi, Ivan Laptev, and Josef Sivic. HowTo100M: Learning a text-video embedding by watching hundred million narrated video clips. In Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV) , pages 2630–2640, 2019. [19] Sewon Min, Kalpesh Krishna, Xinxi Lyu, Mike Lewis, Wen-tau Yih, Pang Koh, Mohit Iyyer, Luke Zettlemoyer, and Hannaneh Hajishirzi. FActScore: Fine-grained atomic evaluation of factual precision in long form text generation. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing , pages 12076–12100. Association for Computational Linguistics, 2023. [20] Mistral AI. Mistral Small 4 119B A6B. https://huggingface.co/mistralai/Mistral-Small-4-119B-2603, 2026. Official model card. Accessed November 16, 2026. [21] Ani Nenkova and Rebecca Passonneau. Evaluating content selection in summarization: The pyramid method. In 
+
+Proceedings of the Human Language Technology Conference of the North American Chapter of the Association for Computational Linguistics: HLT-NAACL 2004 , pages 145–152. Association for Computational Linguistics, 2004. [22] Michael Noetel, Shantell Griffith, Oscar Delaney, Taren Sanders, Philip Parker, Borja del Pozo Cruz, and Chris Lons-dale. Video improves learning in higher education: A systematic review. Review of Educational Research , 91(2): 204–236, 2021. [23] OpenAI. Introducing GPT-6 Sol and Luna. https://openai.com/index/introducing-gpt-6-sol-and-luna/, 2026. [24] OpenBMB. MiniCPM-V 4.7. https://huggingface.co/openbmb/MiniCPM-V-4.7-35B-A3B, 2026. Official model card. Accessed November 16, 2026. [25] Minghao Qin, Xiangrui Liu, Zhengyang Liang, Yan Shu, Huaying Yuan, Juenjie Zhou, Shitao Xiao, Bo Zhao, and Zheng Liu. Video-xl-2: Towards very long-video understanding through task-aware kv sparsification, 2025. [26] Qwen Team. Qwen3.5: Towards Native Multimodal Agents. https://qwen.ai/blog?id=qwen3.5, 2026. [27] Qwen Team. Qwen3.6-35B-A3B: Agentic Coding Power, Now Open to All. https://qwen.ai/blog?id=qwen3. 6-35b-a3b, 2026. [28] Qwen Team. Qwen3.8-27B. https://huggingface.co/Qwen/Qwen3.8-27B, 2026. Official model card. Accessed Novem-ber 16, 2026. [29] Xubin Ren, Lingrui Xu, Long Xia, Shuaiqiang Wang, Dawei Yin, and Chao Huang. Videorag: Retrieval-augmented generation with extreme long-context videos. In Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1 , pages 2390–2401, New York, NY, USA, 2026. Association for Computing Machinery. [30] Parth Sarthi, Salman Abdullah, Aditi Tuli, Shubh Khanna, Anna Goldie, and Christopher D. Manning. RAPTOR: Recursive abstractive processing for tree-organized retrieval. In International Conference on Learning Representations ,2024. [31] Yijia Shao, Yucheng Jiang, Theodore Kanell, Peter Xu, Omar Khattab, and Monica Lam. Assisting in writing wikipedia-like articles from scratch with large language models. In Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers) , pages 6252–6278, 2024. [32] Manasi Sharma, Chen Bo Calvin Zhang, Chaithanya Bandi, Clinton Wang, Ankit Aich, Huy Nghiem, Tahseen Rabbani, Ye Htet, Brian Jang, Sumana Basu, Aishwarya Balwani, Denis Peskoff, Marcos Ayestaran, Sean M. Hendryx, Brad Kenstler, and Bing Liu. ResearchRubrics: A benchmark of prompts and rubrics for evaluating deep research agents, 2025. [33] Xian Shi, Xiong Wang, Zhifang Guo, Yongqi Wang, Pei Zhang, Xinyu Zhang, Zishan Guo, Hongkun Hao, Yu Xi, Baosong Yang, Jin Xu, Jingren Zhou, and Junyang Lin. Qwen3-ASR Technical Report. arXiv preprint arXiv:2601.21337 , 2026. [34] Zhuofan Shi, Ming Ma, Zekun Yao, Fangkai Yang, Jue Zhang, Dongge Han, Victor Rühle, Qingwei Lin, Saravan Rajmohan, and Dongmei Zhang. A tale of two graphs: Separating knowledge exploration from outline structure for open-ended deep research, 2026. 
+
+> 13
+
+[35] Yan Shu, Zheng Liu, Peitian Zhang, Minghao Qin, Junjie Zhou, Zhengyang Liang, Tiejun Huang, and Bo Zhao. Video-xl: Extra-long vision language model for hour-scale video understanding, 2024. [36] Xiaohan Wang, Yuhui Zhang, Orr Zohar, and Serena Yeung-Levy. VideoAgent: Long-form video understanding with large language model as agent. In Computer Vision – ECCV 2024 , pages 58–76. Springer Nature Switzerland, 2024. [37] Yidong Wang, Qi Guo, Wenjin Yao, Hongbo Zhang, Xin Zhang, Zhen Wu, Meishan Zhang, Xinyu Dai, Min Zhang, Qingsong Wen, Wei Ye, Shikun Zhang, and Yue Zhang. AutoSurvey: Large language models can automatically write surveys, 2024. [38] Zhiyu Xu, Weilong Yan, Yufei Shi, Xin Meng, Tao He, Huiping Zhuang, Ming Li, and Hehe Fan. Scieducator: Scientific video understanding and educating via deming-cycle multi-agent system. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition , pages 26497–26507, 2026. [39] B. Y. Yan, Chaofan Li, Hongjin Qian, Shuqi Lu, and Zheng Liu. General agentic memory via deep research, 2025. [40] Saelyne Yang, Anh Truong, Juho Kim, and Dingzeyu Li. VideoMix: Aggregating how-to videos for task-oriented learning. In Proceedings of the 30th International Conference on Intelligent User Interfaces , 2025. [41] Z.ai. GLM-5.3-Flash. https://huggingface.co/zai-org/GLM-5.3-Flash, 2026. Official model card. Accessed November 16, 2026. [42] Abhay Zala, Jaemin Cho, Satwik Kottur, Xilun Chen, Barlas Oguz, Yashar Mehdad, and Mohit Bansal. Hierarchical video-moment retrieval and step-captioning. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 23056–23065, 2023. [43] Chenghao Zhang, Guanting Dong, Yufan Liu, Tong Zhao, Xiaoxi Li, and Zhicheng Dou. Towards verifiable multi-modal deep research: A multi-agent harness for interleaved report generation, 2026. [44] Yanzhao Zhang, Mingxin Li, Dingkun Long, Xin Zhang, Huan Lin, Baosong Yang, Pengjun Xie, An Yang, Dayiheng Liu, Junyang Lin, Fei Huang, and Jingren Zhou. Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models. arXiv preprint arXiv:2506.05176 , 2025. [45] Running Zhao, Zhihan Jiang, Xinchen Zhang, Chirui Chang, Handi Chen, Weipeng Deng, Luyao Jin, Xiaojuan Qi, Xun Qian, and Edith C. H. Ngai. NoteIt: A system converting instructional videos to interactable notes through multimodal video understanding. In Proceedings of the 38th Annual ACM Symposium on User Interface Software and Technology , 2025. 
+
+> 14
+
+A EVA Agent 
+
+A.1 Implementation Settings 
+
+Memory construction. Local builders use a 131,072-token context, a 12,288-token output limit, temperature 0.2, top-𝑝 0.8 and seed 17. They tokenize the same transcripts with their own tokenizers, targeting 7,000-token chunks and limiting batches to eight chunks or 18,000 tokens. GLM-5.3-Flash uses its default top-𝑘 and low reasoning. The other local builders use top-𝑘 = 20 . Each update allows one correction. Recovery uses up to three summary-compression rounds targeting 70% of the memory budget. Summary retrieval ranks lexical overlap. 
+
+Writing budgets. Local writers use the same context and seed with temperature 0.6, top-𝑝 0.95 and top-𝑘 = 20 .Full and the end-to-end comparison use 7,200-second attempts. Meta has 120 turns before finalization and up to six context restarts. Up to four workers can run concurrently. Each has 25 turns by default, capped at 60, with three restarts and 900 seconds. Meta and compaction can output 16,384 tokens each, and workers can output 8,192. 
+
+A.2 End-to-End and Baseline Comparisons A.2.1 Independent memory-and-report comparison 
+
+Ministral [15] and MiniCPM [24] receive all frames from each requested clip with timestamps. The other local backbones receive native video input. 
+
+A.2.2 Adapted text research baselines 
+
+We adapt STORM [31], AutoSurvey [37] and WebWeaver [13] to answer the same 50 video-list requests as EVA. Baseline retrieval is limited to the original transcripts of the requested collection. STORM gathers evidence from several perspectives before drafting sections. AutoSurvey drafts from an outline and revisits its citations. WebWeaver updates its outline as it searches for evidence. All four systems use Qwen3.8-27B and share the writing context and sampling settings in Appendix A.1.                      
+
+> Table S1. Multimodal preference. W/L/T are EVA wins, losses and ties over jointly published reports with valid judgments in both orders. Order disagreements count as ties. The multimodal judge sees EVA figures. Intervals use 10,000 collection bootstrap draws. Baseline 𝑁 W/L/T Order disagreements Multimodal EVA pref. (%) Bootstrap interval STORM 48 48/0/0 0100.0 [100.0, 100.0] AutoSurvey 44 38/2/4 490.9 [83.0, 97.7] WebWeaver 13 8/2/3 373.1 [50.0, 92.3]
+
+B Benchmark and Evaluation 
+
+B.1 Report Quality Evaluation 
+
+Coverage uses the full reference inventory U𝑖 of collection 𝑖 . Unresolved MKUs stay in the denominator. 
+
+𝐶 (𝑅 𝑖 ) = 1
+
+|U 𝑖 |
+
+∑
+
+> 𝑢 ∈ U 𝑖
+
+1[label (𝑅 𝑖 , 𝑢 ) = covered ]. (S1) All fixed cross-source groups enter the integration denominator. The judge also checks paragraph support and whole-report counterclaims for the relation. Organization and non-redundancy use paragraph-anchored integer scores from 0 to 5, rescaled to 0–100. 
+
+> 15
+
+Report preference. The text judge sees only the request, video-list metadata and anonymous reports with cap-tions. A pair requires valid judgments in both orders. Order disagreements count as ties. With 𝑊 wins, 𝐿 losses and 𝑇 ties, preference is 100 (𝑊 + 𝑇 /2)/( 𝑊 + 𝐿 + 𝑇 ).
+
+Uncertainty. Paired estimates weight collections equally when both reports are published. We use 95% collection-bootstrap intervals. Sensitivity ranges assign unresolved judgments to their extremes using the same denominators.  
+
+> B.2 Human Evaluation
+
+One evaluator reviews excerpts and evidence pairs from 40 reports spanning 14 backbone configurations, with model and condition identities hidden. The reading task covers 11 excerpts. Evidence checks cover 46 image-text pairs and 14 scored passage-reference pairs, with one passage pair skipped. We select verbatim report passages by lexical alignment to reference knowledge, independently of automatic scores. Twenty-five reference items lack a reliable matching passage and are left unassigned. Human and Gemini judgments agree on 35 of 46 image-text pairs (76.1%, Cohen’s 𝜅 = −0.10 ). On the other pairs, the human is more favorable on eight and Gemini on three.
