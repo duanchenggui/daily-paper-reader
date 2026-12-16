@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-15</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-16</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 13 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 5 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
     <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>6</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>7</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>3</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>2</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-15 14:41:55 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-16 09:48:34 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,7 +69,7 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今日精选13篇AI教育论文（精读6篇），聚焦LLM落地特教材料与GenAI教育影响评估两大高分方向。最值得看的是“一课到每个孩子”的约束式LLM特教材料适配，以及计算、教育、可行性三合一的GenAI影响预测框架（均为9.0分）。建议普通读者优先读这两篇精读，再从速读中关注学生何时求助GenAI与课程对齐的小模型编程规范。</p>
+<p>今日共筛出5篇（精读3、速读2），聚焦AI教育中的“该帮多少”与治理审视。最值得看的是《TutorForge》提出的“会协助、不代答”自适应多轮导师（9.0/10），以及面向教师的AI教育工具儿童权利与治理审计（8.0/10）。普通读者可先拿这两条去问产品：它是否在教思考而非给答案，是否把儿童权利和治理责任写进设计。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -78,12 +78,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">6 篇</strong>
+    <strong class="dpr-home-dashboard-count">3 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="From One Lesson to Every Child: Constraint-Grounded LLM Adaptation of Special-Education Materials">From One Lesson to Every Child: Constraint-Grounded LLM Adaptation of Special-Education Materials</span></li><li><span class="dpr-home-dashboard-paper-title" title="Predicting the Multidimensional Impact of Generative AI in Education: Integrating Computational, Educational and Viability Benchmarks">Predicting the Multidimensional Impact of Generative AI in Education: Integrating Computational, Educational and Viability Benchmarks</span></li><li><span class="dpr-home-dashboard-paper-title" title="Is it &quot;the student&quot; or &quot;the misconception&quot;? Scaling feedback with large language models and examining when it helps">Is it &quot;the student&quot; or &quot;the misconception&quot;? Scaling feedback with large language models and examining when it helps</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="TutorForge: Learning to Assist, Not to Tell---A Self-Calibrating Multi-Turn Tutor for the Assistance Dilemma">TutorForge: Learning to Assist, Not to Tell---A Self-Calibrating Multi-Turn Tutor for the Assistance Dilemma</span></li><li><span class="dpr-home-dashboard-paper-title" title="Beyond Usefulness: A Child-Rights and AI-Governance Audit of AIEdTech Tools for Teachers">Beyond Usefulness: A Child-Rights and AI-Governance Audit of AIEdTech Tools for Teachers</span></li><li><span class="dpr-home-dashboard-paper-title" title="A Framework for Skill Gap Detection and Training Recommendation Using Large Language Models and Reasoning">A Framework for Skill Gap Detection and Training Recommendation Using Large Language Models and Reasoning</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>6</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>3</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -91,12 +91,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">7 篇</strong>
+    <strong class="dpr-home-dashboard-count">2 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="When Do Students Turn to GenAI? Help-Seeking, Independent Effort, and Learning Practices in Computing Education">When Do Students Turn to GenAI? Help-Seeking, Independent Effort, and Learning Practices in Computing Education</span></li><li><span class="dpr-home-dashboard-paper-title" title="Curriculum-Aligned Formal Program Specification Using a Locally Fine-Tuned Small Language Model: Benchmark Evaluation and Student Perceptions">Curriculum-Aligned Formal Program Specification Using a Locally Fine-Tuned Small Language Model: Benchmark Evaluation and Student Perceptions</span></li><li><span class="dpr-home-dashboard-paper-title" title="Connecting the Dots: Turning Video Collections into Illustrated Learning Reports">Connecting the Dots: Turning Video Collections into Illustrated Learning Reports</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Where Coders Disagree: Locating the Active--Constructive Boundary in the Requested Cognitive Demand of AI Writing Feedback">Where Coders Disagree: Locating the Active--Constructive Boundary in the Requested Cognitive Demand of AI Writing Feedback</span></li><li><span class="dpr-home-dashboard-paper-title" title="Towards a Critical Pedagogy for AI Literacy">Towards a Critical Pedagogy for AI Literacy</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>7</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>2</strong></span></div>
 </section>
 </div>
 
