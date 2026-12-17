@@ -1,6 +1,9 @@
 * <a class="dpr-sidebar-root-link" href="#/">首页</a>
 * <a class="dpr-sidebar-root-link dpr-sidebar-noactive-link" href="javascript:void(0)" data-dpr-hash="#/tutorial/README">使用教程</a>
 * Daily Papers
+  * 2026-12-17 <!--dpr-date:20261217-->
+    * 速读区
+      * <a class="dpr-sidebar-item-link dpr-sidebar-item-structured" href="#/202612/17/2612.21212v1-examining-temporality-in-self-regulated-writing-relative-to-learners-own-pace" data-sidebar-item="{&quot;title&quot;: &quot;Examining Temporality in Self-Regulated Writing Relative to Learners&#x27; Own Pace&quot;, &quot;link&quot;: &quot;https://arxiv.org/abs/2612.21212v1-examining-temporality-in-self-regulated-writing-relative-to-learners-own-pace&quot;, &quot;score&quot;: &quot;6.0&quot;, &quot;tags&quot;: [{&quot;kind&quot;: &quot;query&quot;, &quot;label&quot;: &quot;aied-oer&quot;}], &quot;evidence&quot;: &quot;面向写作痕迹学习分析的学习者相对节奏度量&quot;}">Examining Temporality in Self-Regulated Writing Relative to Learners&#x27; Own Pace</a>
   * 2026-12-16 <!--dpr-date:20261216-->
     * 精读区
       * <a class="dpr-sidebar-item-link dpr-sidebar-item-structured" href="#/202612/16/2612.24061v1-tutorforge-learning-to-assist-not-to-tell---a-self-calibrating-multi-turn-tutor-for-the-assistance-dilemma" data-sidebar-item="{&quot;title&quot;: &quot;TutorForge: Learning to Assist, Not to Tell---A Self-Calibrating Multi-Turn Tutor for the Assistance Dilemma&quot;, &quot;link&quot;: &quot;https://arxiv.org/abs/2612.24061v1-tutorforge-learning-to-assist-not-to-tell---a-self-calibrating-multi-turn-tutor-for-the-assistance-dilemma&quot;, &quot;score&quot;: &quot;9.0&quot;, &quot;tags&quot;: [{&quot;kind&quot;: &quot;query&quot;, &quot;label&quot;: &quot;aied-oer&quot;}], &quot;evidence&quot;: &quot;LLM多轮导师系统解决教学辅助困境&quot;}">TutorForge: Learning to Assist, Not to Tell---A Self-Calibrating Multi-Turn Tutor for the Assistance Dilemma</a>
