@@ -1,0 +1,1432 @@
+From Macro to Micro: Intent-Aware
+Micro-Assessment Generation
+Aashish Pandey
+University of North Texas
+aashishpandey2@my.unt.edu
+Ram Dantu
+University of North Texas
+Ram.Dantu@unt.edu
+Abstract—Complex assessment questions bundle several skills,
+making feedback coarse and instructional gaps difficult to locate.
+We formulate decomposition as selective, fixed cardinality set
+control: a generator proposes an exact size set, interpretable sig-
+nals identify failures in intent, coverage, atomicity, redundancy,
+and drift, and those signals govern acceptance, targeted revision,
+and best set selection without a unique gold decomposition.
+Applied to 400 university questions, the control layer accepts
+79.25% of sets without refinement and changes 202 of 1,200
+final items. Among 83 score-flagged trajectories, best-observed
+selection is associated with atomicity rising from 0.62 to 0.81
+and drift falling from 0.46 to 0.32. A matched no-feedback best-
+of-three control recovers the same intent and coverage means;
+feedback-guided selection has descriptively higher atomicity and
+lower redundancy, but the composite difference is not significant
+(p = .061). The method uses 1.30 generator and 9.60 documented
+total LLM invocations per source. Three method-blind human
+raters score final sets 4.2±0.29 out of 5, and an independent blind
+LLM judge rates them 4.4. Post hoc labels reach 92% Bloom and
+89% proficiency agreement with humans. The contribution is
+an inspectable quality assurance architecture for selective repair
+under weak supervision.
+Index Terms—micro assessment decomposition, large language
+models, iterative refinement, pedagogical quality scoring, Bloom
+taxonomy, educational assessment
+I. INTRODUCTION
+University assessments often contain multiple skills, con-
+cepts, and reasoning steps within a single coarse prompt.
+While such assessments are useful for evaluating broad under-
+standing, they are less effective for providing granular feed-
+back, supporting curriculum alignment, or enabling adaptive
+evaluation, all of which are central to formative assessment
+and instructional feedback [1]–[4]. This work studies micro-
+assessment generation from 400 university source questions.
+With three final micro-assessments generated per source, the
+output dataset contains 1,200 items. The goal is to preserve
+each source question’s instructional intent while producing
+independently observable assessment units.
+This task is more complex than paraphrasing or independent
+question generation because validity belongs to the set: its
+items must jointly cover the source while remaining atomic,
+nonrepetitive, and faithful. We therefore formulate micro-
+assessment decomposition as selective set control. A gen-
+erator proposes an exact-size set, and a structured scoring
+layer attributes failures to specific dimensions and governs
+revision, stopping, and best-set selection. The layer combines
+MiniLM signals with Llama-based concept extraction and
+rubric scoring; it is external to the generation step, not wholly
+external to the generator model family. The formulation builds
+on question generation [6]–[9] and iterative refinement [13],
+[14], but makes the assessment set, rather than an individual
+response, the controlled object.
+The contribution is a control architecture, not a new model:
+pedagogical requirements become an operational interface
+that makes failures observable and repairable. Most sets pass
+untouched; the architecture’s value is to identify which do not,
+state the failing dimension, and revise only those. We therefore
+evaluate selectivity, repair behavior, and cost alongside mean
+quality, while separating in-loop signals from human and
+blind-model judgments.
+The main contributions are:
+1) A selective, fixed-cardinality formulation in which the
+generated set is the unit of validation, targeted revision,
+stopping, and selection.
+2) Conditional repair evidence separating alignment re-
+covered by resampling from descriptive atomicity and
+redundancy gains under feedback-guided selection, at
+0.30 additional generator invocations per source overall.
+3) A layered evaluation separating in-loop proxies from
+method-blind human ratings, blind LLM judgment, and
+post hoc label validation.
+II. RELATED WORK
+Automatic question generation has a long history in ed-
+ucational NLP, ranging from rule-based and ranking-based
+question construction [5] to neural question generation for
+reading comprehension [6]. More recent work studies LLM-
+based educational question generation and Bloom-level control
+[8], while domain-specific generation studies show the value
+of adapting question generation to particular instructional
+contexts [7]. The broader natural language generation literature
+also emphasizes that generation quality depends on both task
+design and evaluation methodology, with traditional reference-
+based metrics such as BLEU and ROUGE often serving as
+useful but incomplete comparison points [9]–[12]. The present
+work differs by treating the output as a fixed-cardinality set
+of micro-assessments rather than as independent generated
+questions.
+Iterative refinement has become a useful paradigm for
+improving LLM outputs without full model retraining. Madaan
+et al. [13] alternate between feedback and revision steps to
+arXiv:2612.26970v1  [cs.CL]  16 Dec 2026
+
+
+improve generation quality across multiple tasks. Shinn et
+al. [14] similarly use verbal feedback signals to improve
+downstream behavior through textual reflection rather than
+weight updates. The present work is aligned with that family
+of methods, but differs in two ways: refinement is explicitly set
+constrained, and the feedback signal is grounded in pedagog-
+ical decomposition criteria rather than generic task success.
+Question decomposition has also been studied as a represen-
+tation and prompting problem. In BREAK, Wolfson et al. [28]
+introduce Question Decomposition Meaning Representation,
+which represents the reasoning needed to answer a complex
+question as an ordered sequence of natural-language opera-
+tions. BREAK targets question understanding and supplies
+reference decompositions for evaluating semantic parsing.
+Our objective is different: the generated units are not latent
+reasoning steps whose execution reconstructs an answer. They
+are standalone assessment items intended to measure separable
+parts of a source task. The framework consequently enforces a
+fixed output cardinality, evaluates the generated set for intent,
+coverage, atomicity, redundancy, and drift, and assigns Bloom
+and proficiency metadata after generation.
+Khot et al. [29] decompose a problem during inference and
+route the resulting subtasks to modular, potentially specialized
+prompting handlers whose outputs are composed to solve the
+original task. The present framework instead produces the
+decomposition itself as the final educational artifact. It does not
+route subtasks to solver modules or combine intermediate an-
+swers. A generator creates exactly K independently assessable
+questions, while a separate scoring layer supplies pedagogical
+feedback for the set and controls refinement and stopping.
+Educationally, the work is grounded in the revised Bloom
+taxonomy [16], [17], which provides a structured view of
+cognitive demand through Remember, Understand, Apply, An-
+alyze, Evaluate, and Create. Bloom levels are used here as post
+hoc descriptors of generated micro-assessments rather than
+as hard generation labels. Cosine similarity operationalizes
+semantic alignment, coverage, and in-loop redundancy using
+modern sentence embeddings [19]–[21], [23], [24]. Jaccard
+distance is used only for post hoc subskill-diversity analysis
+[25], [26]. These imperfect signals support refinement where
+gold decompositions are unavailable, consistent with weak-
+supervision approaches [27].
+III. PROBLEM DEFINITION
+Given a source assessment question q and a target cardinal-
+ity K, the goal is to generate a set of micro-assessments
+Y = {y1, y2, . . . , yK}
+(1)
+such that each item is atomic, the set collectively covers
+the source concepts, the generated items preserve instruc-
+tional intent, redundancy is minimized, and semantic drift
+is controlled. Source difficulty is a prompt-level constraint
+evaluated separately after generation; it is not a sixth term
+in the composite score.
+A. Dataset
+The study uses 400 undergraduate computer science source-
+assessment questions collected from publicly available univer-
+sity course materials and other university-level sources. The
+questions span algorithms, cybersecurity, operating systems,
+computer networks, artificial intelligence, and other courses.
+Each source question is cleaned into a single prompt before de-
+composition; when course, topic, or Knowledge Unit metadata
+is available, it is retained as contextual information rather than
+as a gold label for generation quality. With target cardinality
+fixed at K = 3, all 400 source questions produce 1,200 final
+micro-assessments. The emphasis on clear assessment items
+is consistent with established item-writing guidance [18].
+IV. SYSTEM ARCHITECTURE
+The system in Fig. 1 uses Llama-3.1-70B-Instruct for gener-
+ation, concept extraction, and rubric-based atomicity scoring,
+with MiniLM signals for the other four dimensions. Each
+cleaned question is paired with available course, topic, and
+outcome context. The generator G produces K candidates;
+normalization removes invalid or duplicate items and, if
+needed, backfills to exactly K.
+The scoring layer uses all-MiniLM-L6-v2 to compute
+embedding-based signals for intent, coverage, redundancy,
+and drift; a rubric supplies atomicity feedback. These signals
+determine whether the set satisfies the stopping rule or requires
+refinement. After convergence, Bloom and proficiency labels
+are assigned as post hoc annotations rather than generation
+constraints.
+V. METHOD
+A. Initial Set Generation and Normalization
+For each cleaned source question q, the generator produces
+Y (1) = G(q, K). The initial prompt supplies the human-
+assigned source-difficulty band, requires exactly three micro-
+assessments, and defines the five constraints of intent, cov-
+erage, atomicity, redundancy, and drift. The normalization
+operator removes malformed outputs, formatting artifacts, and
+duplicates while preserving valid items. If fewer than K items
+remain, the generator regenerates or backfills only the missing
+items; validation repeats until the set contains exactly K = 3
+distinct micro-assessments.
+For the evaluated full-method outputs, no set required re-
+generation or backfilling; normalization was limited to format-
+ting cleanup and duplicate checking. The reported generator-
+invocation count includes initial generation and every subse-
+quent refinement call through final-set selection.
+B. Scoring Feedback and Pedagogical Quality Signals
+At refinement round t, the scoring layer returns structured
+feedback F (t) = C(q, Y (t)) about missing coverage, unclear
+wording, intent loss, redundancy, and drift. The composite
+
+
+Fig. 1. Proposed pipeline. Source questions are decomposed into fixed-cardinality sets, normalized, scored, refined until stopping, and stored with post hoc
+Bloom and proficiency labels.
+score is computed from proxy signals rather than learned from
+gold decomposition labels:
+σ(t) = wint Intent(q, Y (t)) + wcov Coverage(q, Y (t))
++ watom Atomicity(Y (t)) −wred Redundancy(Y (t))
+−wdrift Drift(q, Y (t)).
+(2)
+The fixed weights are
+wint = 0.50,
+wcov = 0.30,
+watom = 0.10,
+wred = 0.05,
+wdrift = 0.05.
+(3)
+These design weights were fixed after manual inspection of
+score behavior on 50 disjoint development questions; they
+were not fitted against human or blind-judge outcomes. They
+encode a face-valid priority ordering: intent first, coverage
+second, atomicity third, and smaller redundancy and drift
+penalties. No formal weight optimization or Pareto front was
+estimated.
+1) Intent preservation:
+Intent(q, Y ) = cos(e(q), Agg(Y )),
+Agg(Y ) = 1
+K
+K
+∑︂
+i=1
+e(yi).
+(4)
+2) Coverage: Let C(q) = {c1, . . . , cM} denote the concept
+units extracted from the source prompt. Then
+Coverage(q, Y ) = 1
+M
+M
+∑︂
+m=1
+max
+y∈Y cos(e(cm), e(y)).
+(5)
+The extracted list is fixed across all scoring and refinement
+rounds.
+3) Atomicity:
+Atomicity(Y ) = 1
+K
+K
+∑︂
+i=1
+a(yi),
+(6)
+where a(yi) ∈{0, 0.5, 1} is assigned by Llama-3.1-70B-
+Instruct using a fixed rubric: 1 denotes one primary skill
+with one observable response, 0.5 denotes closely related but
+separable tasks, and 0 denotes multiple independent skills or
+deliverables.
+4) Redundancy:
+Redundancy(Y ) =
+2
+K(K −1)
+∑︂
+1≤i<j≤K
+cos(e(yi), e(yj)).
+(7)
+This embedding-based redundancy signal is used in every
+reported generation run; the subskill Jaccard distance reported
+later is a separate post hoc diversity analysis.
+5) Drift:
+Drift(q, Y ) = 1
+K
+K
+∑︂
+i=1
+[1 −cos(e(q), e(yi))] .
+(8)
+Cosine values are used unchanged rather than clipped at zero.
+Intent and drift are related source-alignment summaries rather
+than independent dimensions; coverage remains the separate
+concept-to-item support measure.
+C. Refinement Update and Stopping
+If the current set does not satisfy the stopping rule, the
+refinement prompt provides the source question, current three-
+item decomposition, and feedback for all five constraints. The
+
+
+Algorithm 1 Selective Set-Controlled Micro-Assessment De-
+composition
+Require: Raw files F; generator G; concept extractor X;
+scoring function S; stopping rule STOP(·); target count
+K; maximum rounds T
+Ensure: Dataset D containing refined sets, post hoc annota-
+tions, and trajectories
+1: Q ←ExtractQuestions(F)
+2: D ←∅
+3: for all q ∈Q do
+4:
+Lq ←X(q)
+5:
+Y (1) ←G(q, K)
+6:
+Y (1) ←NormalizeAndValidate(Y (1), K)
+7:
+Tq ←∅, σbest ←−∞, Ybest ←Y (1)
+8:
+for t = 1 to T do
+9:
+F (t) ←C(q, Lq, Y (t))
+10:
+σ(t) ←S(q, Y (t), F (t))
+11:
+append (t, Y (t), F (t), σ(t)) to Tq
+12:
+if σ(t) > σbest then
+13:
+σbest ←σ(t), Ybest ←Y (t)
+14:
+end if
+15:
+if STOP(F (t), σ(t), Y (t), t) then
+16:
+break
+17:
+end if
+18:
+Y (t+1) ←G(q, Y (t), F (t), K)
+19:
+Y (t+1) ←NormalizeAndValidate(Y (t+1), K)
+20:
+end for
+21:
+Y ∗←Ybest
+22:
+assign post hoc Bloom and proficiency labels to each
+y ∈Y ∗
+23:
+add (q, Y ∗, Tq) and annotations to D
+24: end for
+25: return D
+generator revises the existing set, after which normalization
+restores exactly K valid items. Generation stops when any
+one of the following conditions holds:
+σ(t) ≥τ
+∨
+(︂
+t > 1 ∧⃓⃓⃓σ(t) −σ(t−1)⃓⃓⃓< ϵ
+)︂
+∨
+t = T.
+(9)
+In the experiments, τ = 0.80, ϵ = 0.01, and T = 3. Initial
+generation is t = 1 and counts toward the budget. The best
+observed set is returned.
+D. Post Hoc Bloom Annotation and Dataset Construction
+The highest-scoring observed set is accepted as Y ∗. Llama-
+3.1-70B-Instruct then performs post hoc annotation through
+separate classification prompts. Bloom labels use the six
+revised Bloom categories; proficiency labels use Beginner,
+Intermediate, and Advanced. These annotations follow final-
+set selection and do not affect generation, scoring, refinement,
+or stopping.
+VI. MAIN DECOMPOSITION ALGORITHM
+VII. EXPERIMENTAL SETUP AND EVALUATION
+The primary automated evaluation uses the same 400
+sources and 1,200 generated items for every automated
+method. Human reviewers assign each source to one of three
+difficulty bands using a fixed rubric. Basic questions require
+recall, direct explanation, or application of one familiar con-
+cept with minimal reasoning. Intermediate questions require
+connecting multiple concepts, completing several reasoning
+steps, or applying knowledge in a moderately unfamiliar situ-
+ation. Advanced questions require substantial analysis, design,
+evaluation, synthesis, or solution of a complex and unfamiliar
+problem. Difficulty preservation is examined on 150 items, 50
+per band. The human comparison uses 400 matched source-
+level sets for each of six automated methods. The expert
+comparison uses 400 matched sources, and BREAK validation
+uses 100 held-out questions.
+A. Evaluation Without Gold Decomposition Labels
+This task does not assume a single gold decomposition for
+each source assessment. A broad computer science question
+can often be decomposed into several valid micro-assessment
+sets, depending on instructor emphasis, target granularity,
+and expected proficiency level. The evaluation therefore asks
+whether each generated set satisfies pedagogical constraints
+required for useful decomposition. These are proxy measure-
+ments rather than ground truth.
+B. Implementation Details
+All generated micro-assessment sets are produced with
+Llama-3.1-70B-Instruct [15]. The embedding-based scoring
+layer uses all-MiniLM-L6-v2, based on compact transformer
+distillation ideas from MiniLM [22]. The same embedding
+model is used across the proposed method and automatic
+baselines so comparisons differ by refinement strategy rather
+than evaluation model.
+C. Human Evaluation Protocol
+Three PhD computer science teaching assistants worked
+independently with method identities hidden. Each judged
+overall quality for 2,800 sets and six additional criteria for
+the 400 proposed-method sets, totaling 5,200 decisions. Ten
+evaluation-pool sets served as independent rubric familiariza-
+tion without discussion or rescoring. Ratings use a five-point
+Likert scale, and agreement is measured using Krippendorff’s
+α with an ordinal distance function [30]. The evaluation is de-
+signed as a method-blind validity check. Raters judge whether
+outputs preserve source intent, cover relevant concepts, avoid
+repetition, remain appropriately granular, and support feedback
+or practice rather than matching a single gold decomposition.
+Instructional faithfulness, completeness, non-repetition, dif-
+ficulty preservation, and overall pedagogical usefulness receive
+means of at least 4.0. Independent assessability has the low-
+est criterion mean, although its rating remains favorable at
+3.9. Among automated methods, the proposed method has
+the highest mean human overall rating (4.2), followed by
+ontology-guided generation (4.05), enhanced prompting and
+
+
+TABLE I
+EXPERIMENTAL SETTINGS USED FOR GENERATION, REFINEMENT, SCORING, AND HUMAN EVALUATION.
+Setting
+Value
+Source dataset
+400 undergraduate CS source questions
+Development subset
+50 stratified questions, disjoint from evaluation
+Final generated dataset
+1,200 micro-assessments (K = 3 per source)
+Generator model
+Llama-3.1-70B-Instruct
+Post hoc label assigner
+Llama-3.1-70B-Instruct with category definitions
+Independent blind judge
+GPT-5.4 (gpt-5.4-2026-03-05)
+Scoring models
+all-MiniLM-L6-v2; Llama for concepts and atomicity
+Target output size
+Instructor-specified K; K = 3
+Decoding temperature
+0.3
+Similarity metric
+Cosine similarity
+Cardinality control
+Deduplicate and regenerate/backfill to exactly K items
+Scoring terms
+Intent, coverage, atomicity, redundancy, drift
+Scoring weights
+0.50, 0.30, 0.10, 0.05, 0.05
+Quality threshold
+τ = 0.80 on composite score σ(t)
+Change tolerance
+ϵ = 0.01
+Maximum rounds
+T = 3, including initial generation at t = 1
+Output selection
+Highest-scoring observed set
+Baseline control
+Same sources, K, models, and metrics
+Difficulty analysis sample
+150 generated micro-assessments, 50 per source difficulty band
+Human evaluation sample
+400 matched source-level sets per method
+Human comparison methods
+Six automated methods
+Human raters
+3 PhD computer science teaching assistants
+Rating scale
+1–5 Likert scale
+Agreement metric
+Krippendorff’s α with ordinal distance
+TABLE II
+PROMPT SPECIFICATIONS USED AT EACH STAGE.
+Stage
+Input
+Required behavior and output
+Initial generation
+Source question and human-assigned difficulty band
+Produce exactly three micro-assessments satisfying intent, coverage, atomicity,
+redundancy, and drift constraints.
+Refinement
+Source
+question,
+current
+three-item
+set,
+and
+five-
+dimension feedback
+Revise deficient items while preserving valid content and return exactly three
+items.
+Bloom annotation
+Final item and definitions of all six Bloom categories
+Assign exactly one of Remember, Understand, Apply, Analyze, Evaluate, or
+Create.
+Proficiency annotation
+Final item and definitions based on knowledge, reason-
+ing depth, complexity, and cognitive effort
+Assign exactly one of Beginner, Intermediate, or Advanced.
+Blind evaluation
+Source question and anonymous, randomly ordered
+method outputs
+Return five diagnostic ratings plus an overall pedagogical usefulness rating, each
+on a five-point scale.
+TABLE III
+CRITERION-LEVEL HUMAN EVALUATION RUBRIC.
+Criterion
+Rater question
+Scale
+Instructional faithful-
+ness
+Does the generated set preserve the instructional
+goal of the original question?
+1–5
+Completeness
+Does the set capture the major concepts and
+requirements?
+1–5
+Independent
+assess-
+ability
+Is each item focused on one clear, independently
+assessable skill?
+1–5
+Non-repetition
+Do the items avoid unnecessary repetition or near-
+duplicate prompts?
+1–5
+Difficulty
+preservation
+Does the generated set preserve the expected
+undergraduate difficulty level?
+1–5
+Overall
+pedagogical
+usefulness
+Would the set support feedback, diagnosis, or
+targeted practice?
+1–5
+self-refinement (4.0), rubric refinement (3.9), and one-pass
+generation (3.5). The same raters score all 400 expert-authored
+references at 4.5 ± 0.20, with ordinal α = .82.
+The same three raters independently labeled all 1,200 final
+micro-assessments with the supplied Bloom and proficiency
+TABLE IV
+CRITERION-LEVEL HUMAN RATINGS FOR THE PROPOSED METHOD.
+Criterion
+Mean
+Std.
+Ordinal α
+Instructional faithfulness
+4.0
+0.30
+0.84
+Completeness
+4.2
+0.32
+0.83
+Independent assessability
+3.9
+0.25
+0.86
+Non-repetition
+4.3
+0.38
+0.78
+Difficulty preservation
+4.7
+0.40
+0.88
+Overall pedagogical usefulness
+4.3
+0.20
+0.83
+Overall quality
+4.2
+0.29
+0.89
+definitions. Generator labels match the human labels for 92%
+of Bloom assignments and 89% of proficiency assignments.
+Agreement among human labels is α = .93 for Bloom and
+α = .90 for proficiency.
+D. Baseline Methods
+We include a one-pass LLM, a same-model self-refinement
+approach, and three controlled baselines. The enhanced-
+
+
+prompt baseline receives the target cardinality and definitions
+of all five criteria but no loop informed by scores. The
+rubric-refinement baseline uses two generator invocations:
+initial generation followed by one combined critique-and-
+revision call using the written rubric, without embedding
+scores, the weighted composite, or score-informed stopping.
+The ontology-guided baseline receives retrieved course topic,
+Knowledge Unit, or concept descriptions and produces three
+items without the proposed scoring loop. Decompositions
+written by instructors are evaluated as an expert reference.
+E. Independent Blind LLM Evaluation
+To
+reduce
+dependence
+on
+the
+embedding
+signals
+used
+during
+refinement,
+the
+pinned
+GPT-5.4
+snapshot
+gpt-5.4-2026-03-05 serves as an independent blind
+judge. This model is separate from the Llama-3.1-70B-
+Instruct generator and all-MiniLM-L6-v2 scoring model.
+Each automated method and the expert reference are judged
+on
+400
+matched
+sources.
+Outputs
+receive
+anonymous
+identifiers and randomized order; method names, automatic
+metrics, histories, and labels are withheld.
+The judge provides five diagnostic ratings and an overall
+pedagogical usefulness rating with justification. Each criterion
+is first averaged over the 400 sources; the reported blind
+entry is the unweighted mean of those six criterion means.
+Source-level dispersion cannot be recovered from the retained
+aggregates, so no blind-judge SD or standard error is reported.
+Documented execution units give 520 generator, 400
+concept-extraction, and 520 atomicity calls: 1,440 control-
+stage LLM invocations (3.60/source). The 2,400 item-level
+annotation calls yield 3,840 total (9.60/source), while four
+MiniLM signals per scoring round add 2,080 embedding
+computations. Tokens, latency, energy, and monetary cost were
+not retained; 1.30 therefore describes generator use only, not
+end-to-end efficiency.
+F. Component Ablation and Statistical Tests
+All ablations use the same 400 sources, base generator,
+decoding parameters, and target cardinality. They are inde-
+pendent stochastic runs rather than paired transformations of
+full-method outputs. The normalization-constraint condition
+intentionally also changes the prompt by removing exact-
+cardinality and distinctness requirements, as well as postpro-
+cessing validation; it is therefore a constraint ablation, not an
+isolated ablation of normalization.
+The full proxy correlation matrix confirms very strong
+inverse dependence between intent and drift (ρ = −.82),
+as expected from their definitions. Intent and coverage are
+strongly associated (ρ = .51), whereas all remaining absolute
+correlations are at most .35. The 0.55 combined Intent–
+Drift weight gives semantic source proximity disproportionate
+influence; this dependence is treated as a design limitation
+rather than evidence for two independent constraints.
+G. External Structural Validation on BREAK
+To examine whether the structural refinement behavior
+transfers beyond the university-assessment dataset, we apply
+the unchanged framework to 100 randomly sampled ques-
+tions from the reserved BREAK QDMR test split [28]. The
+generator, embedding model, target cardinality, five scoring
+dimensions, weights, and stopping values are reused without
+retuning. Single-pass generation and self-refinement with the
+same model are evaluated on the same questions.
+The proposed method records higher intent, coverage, and
+atomicity and lower redundancy and drift than both compar-
+ison methods. These results provide evidence that the struc-
+tural constraints transfer to an external question-decomposition
+dataset, while not establishing transfer of the framework’s
+educational annotations or downstream learning effects.
+VIII. RESULTS AND ANALYSIS
+A. Aggregate Bloom and Proficiency Profiles
+The 1,200-item Bloom distribution contains 275 Remember,
+253 Understand, 211 Apply, 317 Analyze, 79 Evaluate, and
+65 Create labels. The proficiency distribution contains 525
+Beginner, 568 Intermediate, and 107 Advanced items. The
+labels are descriptive rather than evidence that one proficiency
+mix is universally preferable.
+B. Aggregate Quality, Gate, and Pipeline Behavior
+After proficiency assignment, let Si denote the subskill set
+associated with micro-assessment yi. Pairwise subskill Jaccard
+distance is
+dJ(Si, Sj) = 1 −|Si ∩Sj|
+|Si ∪Sj|,
+(10)
+and the set value is
+PairwiseJaccard(Y ) =
+2
+K(K −1)
+∑︂
+1≤i<j≤K
+dJ(Si, Sj),
+K = 3.
+(11)
+The average pairwise subskill Jaccard distance is approxi-
+mately 0.85. Average final semantic alignment is approxi-
+mately 0.82, matching the intent mean in Table V.
+Let ri = 1 when an accepted micro-assessment differs from
+its initial version and ri = 0 otherwise. If Nmicro is the number
+of generated micro-assessments, then
+ItemChangeRate =
+1
+Nmicro
+Nmicro
+∑︂
+i=1
+ri.
+(12)
+Of 400 initial sets, 317 meet τ, while 83 enter refinement. Of
+the 83 flagged trajectories, 21 subsequently reach τ; the re-
+maining 62 stop through the plateau criterion or generator-call
+limit. Among flagged trajectories, 70 yield selected changes
+and 13 retain their initial set. Seventy changed sets contain
+202 of 210 items, so 202/1,200 ≈0.168 is an item change
+rate, not a set-refinement rate.
+Across the 83 flagged sets, the composite rises from 0.470
+initially to 0.630 with feedback-guided selection; no-feedback
+best-of-three reaches 0.618. Both selected conditions have
+identical intent and coverage means (0.70, 0.75). Feedback-
+guided selection differs descriptively in atomicity (0.81 versus
+0.72) and redundancy (0.20 versus 0.29), with similar drift
+
+
+One pass
+Self refine
+Enhanced
+Rubric
+Ontology
+Proposed
+0
+2
+4
+Overall quality (1–5)
+(a) Method-blind human evaluation
+Bloom
+Proﬁciency
+0
+0.2
+0.4
+0.6
+0.8
+1
+0.92
+0.93
+0.89
+0.90
+(b) Generator-label validation
+Match rate
+Krippendorﬀ’s α
+Fig. 2. Independent evaluation results. (a) Overall ratings for all six automated methods; bars show means and SDs across 400 per-set ratings after averaging
+the three raters. (b) Human validation of generator-assigned labels over all 1,200 final items.
+TABLE V
+COMPARISON ACROSS 400 MATCHED SOURCES. AUTOMATIC ENTRIES REPORT SOURCE-LEVEL MEAN ± SD.
+Method
+Intent
+Coverage
+Atomicity
+Redundancy
+Drift
+Blind judge (1–5)
+Max gen./source
+One-pass LLM
+0.72 ± 0.28
+0.70 ± 0.31
+0.70 ± 0.24
+0.25 ± 0.16
+0.39 ± 0.19
+3.4
+1
+Same-model self-refinement
+0.75 ± 0.28
+0.72 ± 0.30
+0.76 ± 0.21
+0.20 ± 0.14
+0.31 ± 0.23
+3.7
+3
+Enhanced prompt
+0.73 ± 0.25
+0.75 ± 0.24
+0.84 ± 0.20
+0.24 ± 0.19
+0.29 ± 0.22
+3.9
+1
+Rubric-based refinement
+0.73 ± 0.27
+0.77 ± 0.22
+0.86 ± 0.27
+0.20 ± 0.27
+0.30 ± 0.25
+3.9
+2
+Ontology guided
+0.78 ± 0.24
+0.75 ± 0.26
+0.88 ± 0.20
+0.17 ± 0.29
+0.25 ± 0.22
+4.0
+1
+Expert-authored reference
+0.90 ± 0.15
+0.93 ± 0.14
+0.93 ± 0.10
+0.05 ± 0.08
+0.12 ± 0.13
+4.6
+N/A
+Proposed method
+0.82 ± 0.20
+0.92 ± 0.22
+0.93 ± 0.18
+0.10 ± 0.13
+0.21 ± 0.16
+4.4
+3
+TABLE VI
+LOWER-TAIL RELIABILITY ACROSS 400 SOURCES PER AUTOMATED
+METHOD.
+Method
+10th percentile
+Worst score
+Atomicity < .70
+One pass
+0.37
+0.26
+55
+Self refinement
+0.39
+0.30
+53
+Enhanced prompt
+0.44
+0.34
+48
+Rubric refinement
+0.42
+0.32
+49
+Ontology guided
+0.43
+0.33
+49
+Proposed method
+0.49
+0.31
+37
+TABLE VII
+DESCRIPTIVE COMPONENT ABLATION ON 400 MATCHED SOURCE
+QUESTIONS.
+Configuration
+Intent
+Cov.
+Atom.
+Red.
+Drift
+Full method
+0.82
+0.92
+0.93
+0.10
+0.21
+Without normalization constraints
+0.74
+0.76
+0.85
+0.24
+0.29
+Without embedding feedback
+0.73
+0.76
+0.83
+0.25
+0.31
+Without composite scoring
+0.74
+0.77
+0.82
+0.30
+0.32
+Without source-aware stopping
+0.80
+0.82
+0.84
+0.15
+0.28
+(0.32 versus 0.30). The paired composite test is nonsignificant
+(Z = 2.00, p = .061, r = .220; HL = 0.000, 95% CI
+[−0.005, 0.018]). Component-level pairs were not retained, so
+those differences cannot be assigned statistical significance or
+a unique feedback effect.
+TABLE VIII
+OPERATIONAL SENSITIVITY OVER INDEPENDENT STOCHASTIC RUNS.
+Setting
+Refined sets
+Gen./source
+τ = 0.75
+56
+1.22
+τ = 0.80 (default)
+83
+1.30
+τ = 0.85
+118
+1.45
+Coverage focused (.35, .45, .10, .05, .05)
+92
+1.38
+Intent focused (.55, .25, .10, .05, .05)
+68
+1.28
+C. Difficulty Preservation Across Source Difficulty Bands
+Dominant-band Wilson 95% intervals are [0.67, 0.89] for
+Basic, [0.65, 0.87] for Intermediate, and [0.71, 0.92] for Ad-
+vanced. The distributions indicate broad difficulty awareness
+with limited neighboring-band variation, while the intervals
+appropriately qualify this 150-item analysis.
+IX. LIMITATIONS
+The evidence establishes controlled generation behavior,
+not universal educational effectiveness. The computer science
+sources and limited BREAK check do not establish cross-
+disciplinary transfer or learning effects; those claims require
+deployment studies.
+Evaluation independence is partial because proxies guide
+refinement. GPT-5.4 supports atomicity stability, but automatic
+scores remain proxies. Intent and drift are strongly dependent
+(ρ = −.82), so their 0.55 combined weight partially double-
+
+
+Intent
+Coverage
+Atomicity
+0
+0.2
+0.4
+0.6
+0.8
+1
+Mean score
+Higher is better
+One pass
+Self reﬁnement
+Proposed
+Redundancy
+Drift
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+Lower is better
+Fig. 3. External structural validation on 100 randomly sampled questions from the reserved BREAK QDMR test split. Bars show means and error bars show
+standard deviations across matched questions. Higher values are preferred for intent, coverage, and atomicity; lower values are preferred for redundancy and
+drift.
+TABLE IX
+ACCEPTED-ITEM CHANGE INCIDENCE AND ATTRIBUTED PARENT-SET PROXY METRICS.
+Proficiency
+n
+Changed n
+Change rate
+Intent
+Coverage
+Atomicity
+Redundancy
+Drift
+Beginner
+525
+91
+17.3%
+0.81
+0.95
+0.95
+0.12
+0.22
+Intermediate
+568
+95
+16.7%
+0.82
+0.90
+0.91
+0.08
+0.20
+Advanced
+107
+16
+15.0%
+0.86
+0.88
+0.94
+0.07
+0.19
+TABLE X
+CONDITIONAL REPAIR ANALYSIS. DASHES INDICATE THAT SET-LEVEL PROXIES ARE NOT ASSIGNED TO INDIVIDUAL CHANGE STATES.
+Subset/state
+n
+Intent
+Coverage
+Atomicity
+Redundancy
+Drift
+Accepted unchanged from initial set
+998
+–
+–
+–
+–
+–
+Accepted after change
+202
+–
+–
+–
+–
+–
+Set-level repair analysis
+Refined sets, initial state
+83
+0.55
+0.57
+0.62
+0.31
+0.46
+No-feedback best-of-three
+83
+0.70
+0.75
+0.72
+0.29
+0.30
+Refined sets, selected output
+83
+0.70
+0.75
+0.81
+0.20
+0.32
+TABLE XI
+ASSIGNED PROFICIENCY WITHIN EACH HUMAN-ASSIGNED SOURCE
+DIFFICULTY BAND (n = 50 PER ROW).
+Source band
+Beginner
+Intermediate
+Advanced
+Basic
+80
+12
+8
+Intermediate
+10
+78
+12
+Advanced
+8
+8
+84
+counts proximity. The expert anchor strengthens human evalu-
+ation, although tight SDs and unrecorded session timing may
+reflect workload or anchoring. Per-round histories, baseline
+and ablation pairs, source-level blind scores, and rater distri-
+butions remain unavailable; paired automatic tests, blind dis-
+persion, and human histograms therefore remain incomplete.
+Future work should retain complete artifacts, vary judges, and
+measure learning outcomes.
+X. CONCLUSION
+This work frames micro-assessment decomposition as selec-
+tive quality assurance. Its inspectable pipeline accepts 79.25%
+of sets immediately, changes 202 of 1,200 items, and adds 0.30
+generator invocations per source. In the flagged tail, resam-
+pling recovers alignment; feedback-guided selection retains it
+while showing descriptive atomicity and nonredundancy gains.
+Unavailable component-level pairs preclude a unique feedback
+attribution. The architecture detects and repairs decomposition
+failures without gold decompositions.
+ACKNOWLEDGMENT
+We sincerely acknowledge and thank the National Centers
+of Academic Excellence in Cybersecurity, housed in the Di-
+vision of Cybersecurity Education, Innovation and Outreach,
+at the National Security Agency (NSA), for partially support-
+ing our research through Grant H98230-24-1-0113, and the
+CIO Office in the Department of War (DoW) through Grant
+HQ00342410081.
+
+
+REFERENCES
+[1] D. R. Sadler, “Formative assessment and the design of instructional
+systems,” Instructional Science, vol. 18, no. 2, pp. 119–144, 1989.
+[2] P. Black and D. Wiliam, “Assessment and classroom learning,” Assess-
+ment in Education: Principles, Policy & Practice, vol. 5, no. 1, pp. 7–74,
+1998.
+[3] D. J. Nicol and D. Macfarlane-Dick, “Formative assessment and self-
+regulated learning: A model and seven principles of good feedback
+practice,” Studies in Higher Education, vol. 31, no. 2, pp. 199–218,
+2006.
+[4] J. Hattie and H. Timperley, “The power of feedback,” Review of
+Educational Research, vol. 77, no. 1, pp. 81–112, 2007.
+[5] M. Heilman and N. A. Smith, “Good question! Statistical ranking for
+question generation,” in Proc. Workshop on Innovative Use of NLP for
+Building Educational Applications, 2010, pp. 1–9.
+[6] X. Du, J. Shao, and C. Cardie, “Learning to ask: Neural question
+generation for reading comprehension,” in Proc. 55th Annual Meeting
+of the ACL, 2017, pp. 1342–1352.
+[7] F. C. Akyon, D. Cavusoglu, C. Cengiz, S. O. Altinuc, and A. Temizel,
+“Automated question generation and question answering from Turkish
+texts,” arXiv:2111.06476, 2021.
+[8] N. Scaria, S. D. Chenna, and D. Subramani, “Automated educational
+question generation at different Bloom’s skill levels using large lan-
+guage models: Strategies and evaluation,” in Artificial Intelligence in
+Education, 2024, pp. 165–179.
+[9] A. Gatt and E. Krahmer, “Survey of the state of the art in natural
+language generation: Core tasks, applications and evaluation,” Journal
+of Artificial Intelligence Research, vol. 61, pp. 65–170, 2018.
+[10] A. Celikyilmaz, E. Clark, and J. Gao, “Evaluation of text generation: A
+survey,” arXiv:2006.14799, 2020.
+[11] K. Papineni, S. Roukos, T. Ward, and W.-J. Zhu, “BLEU: A method for
+automatic evaluation of machine translation,” in Proc. ACL, 2002, pp.
+311–318.
+[12] C.-Y. Lin, “ROUGE: A package for automatic evaluation of summaries,”
+in Proc. Workshop on Text Summarization Branches Out, 2004, pp. 74–
+81.
+[13] A. Madaan et al., “Self-Refine: Iterative refinement with self-feedback,”
+arXiv:2303.17651, 2023.
+[14] N. Shinn, F. Cassano, E. Berman, A. Gopinath, K. Narasimhan, and S.
+Yao, “Reflexion: Language agents with verbal reinforcement learning,”
+arXiv:2303.11366, 2023.
+[15] A. Grattafiori et al., “The Llama 3 herd of models,” arXiv:2407.21783,
+2024.
+[16] L. W. Anderson and D. R. Krathwohl, Eds., A Taxonomy for Learning,
+Teaching, and Assessing: A Revision of Bloom’s Taxonomy of Educa-
+tional Objectives. New York, NY, USA: Longman, 2001.
+[17] D. R. Krathwohl, “A revision of Bloom’s taxonomy: An overview,”
+Theory Into Practice, vol. 41, no. 4, pp. 212–218, 2002.
+[18] T. M. Haladyna, S. M. Downing, and M. C. Rodriguez, “A review
+of multiple-choice item-writing guidelines for classroom assessment,”
+Applied Measurement in Education, vol. 15, no. 3, pp. 309–334, 2002.
+[19] A. Vaswani et al., “Attention is all you need,” in Advances in Neural
+Information Processing Systems, vol. 30, 2017.
+[20] J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, “BERT: Pre-training
+of deep bidirectional transformers for language understanding,” in Proc.
+NAACL, 2019, pp. 4171–4186.
+[21] D. Cer et al., “SemEval-2017 task 1: Semantic textual similarity mul-
+tilingual and crosslingual focused evaluation,” in Proc. International
+Workshop on Semantic Evaluation, 2017, pp. 1–14.
+[22] W. Wang, F. Wei, L. Dong, H. Bao, N. Yang, and M. Zhou, “MiniLM:
+Deep self-attention distillation for task-agnostic compression of pre-
+trained transformers,” in Advances in Neural Information Processing
+Systems, vol. 33, 2020, pp. 5776–5788.
+[23] N. Reimers and I. Gurevych, “Sentence-BERT: Sentence embeddings
+using Siamese BERT-networks,” in Proc. EMNLP-IJCNLP, 2019, pp.
+3982–3992.
+[24] T. Zhang, V. Kishore, F. Wu, K. Q. Weinberger, and Y. Artzi,
+“BERTScore: Evaluating text generation with BERT,” in Proc. ICLR,
+2020.
+[25] G. Salton and M. J. McGill, Introduction to Modern Information
+Retrieval. New York, NY, USA: McGraw-Hill, 1983.
+[26] P. Jaccard, “Etude comparative de la distribution florale dans une portion
+des Alpes et des Jura,” Bulletin de la Societe Vaudoise des Sciences
+Naturelles, vol. 37, pp. 547–579, 1901.
+[27] A. Ratner et al., “Snorkel: Rapid training data creation with weak
+supervision,” in Proc. VLDB Endowment, vol. 11, no. 3, pp. 269–282,
+2017.
+[28] T. Wolfson et al., “Break it down: A question understanding benchmark,”
+Transactions of the Association for Computational Linguistics, vol. 8,
+pp. 183–198, 2020.
+[29] T. Khot et al., “Decomposed prompting: A modular approach for solving
+complex tasks,” in Proc. ICLR, 2023.
+[30] K. Krippendorff, Content Analysis: An Introduction to Its Methodology,
+4th ed. Thousand Oaks, CA, USA: Sage, 2018.
+
+
+APPENDIX A
+FULL REPRODUCIBILITY PROMPT TEMPLATES
+This appendix reproduces the source-difficulty instructions,
+generation and refinement prompts, concept-extraction and
+atomicity rubrics, post hoc annotation prompts, blind-judge
+protocol, human-evaluation instructions, model settings, and
+output schemas used in the study. Placeholders enclosed in
+double braces are replaced with source-specific values at
+runtime.
+A. Concept-Extraction Prompt
+SYSTEM MESSAGE
+You extract distinct concepts and independently assessable
+requirements from a source assessment. Return valid
+JSON only. Do not generate questions or add
+requirements unsupported by the source.
+USER MESSAGE
+Source assessment:
+{{SOURCE_QUESTION}}
+Identify every distinct concept or assessable requirement
+needed to answer the source assessment. Merge
+overlapping requirements and remove duplicates. Use
+concise noun phrases that preserve technical
+specificity.
+Return exactly this schema:
+{
+"concepts": [
+"first distinct concept or requirement",
+"second distinct concept or requirement"
+]
+}
+B. Atomicity-Scoring Prompt
+SYSTEM MESSAGE
+You score whether each micro-assessment is independently
+assessable. Apply the same rubric to every item and
+return valid JSON only.
+Rubric:
+- 1.0: the item assesses one primary skill with one
+observable response.
+- 0.5: the item contains closely related but separable
+tasks.
+- 0.0: the item combines multiple independent skills or
+deliverables.
+USER MESSAGE
+Source assessment:
+{{SOURCE_QUESTION}}
+Complete micro-assessment set:
+{{CURRENT_ITEMS}}
+Score each item using the rubric. The set-level atomicity
+score is the arithmetic mean of the three item scores.
+C. Human Source-Difficulty Assignment Instructions
+Assign each source assessment to exactly one difficulty
+band.
+- Basic: recall, direct explanation, or application of one
+familiar concept with minimal reasoning.
+- Intermediate: connecting multiple concepts, completing
+several reasoning steps, or applying knowledge in a
+moderately unfamiliar situation.
+- Advanced: substantial analysis, design, evaluation,
+synthesis, or solution of a complex and unfamiliar
+problem.
+Judge the knowledge and reasoning required, not sentence
+length or vocabulary. Record only Basic, Intermediate,
+or Advanced.
+D. Initial Generation Prompt
+SYSTEM MESSAGE
+You are an educational assessment designer. Decompose one
+university-level source assessment into exactly three
+independently assessable micro-assessments.
+Requirements:
+1. Preserve instructional intent.
+2. Cover major concepts, requirements, and reasoning.
+3. Make each item atomic.
+4. Avoid redundancy.
+5. Do not introduce unsupported concepts.
+6. Preserve assigned difficulty.
+7. Use standalone wording.
+8. Return exactly three distinct items.
+Do not provide answers, hints, solutions, Bloom labels,
+proficiency labels, scores, or introductory text.
+Return valid JSON only.
+USER MESSAGE
+Source assessment: {{SOURCE_QUESTION}}
+Course or topic metadata: {{COURSE_TOPIC}}
+Human-assigned source difficulty: {{SOURCE_DIFFICULTY}}
+E. Refinement Prompt
+SYSTEM MESSAGE
+You are refining an existing three-item micro-assessment
+set. Revise the set using supplied dimension-level
+feedback while preserving valid content. Return
+exactly three distinct, independently assessable items
+.
+The revised set must preserve intent, cover all major
+requirements, make each item atomic, remove overlap,
+remove unsupported content, preserve difficulty, and
+contain exactly three standalone questions. Modify
+only what is necessary.
+USER MESSAGE
+Source assessment: {{SOURCE_QUESTION}}
+Course or topic metadata: {{COURSE_TOPIC}}
+Human-assigned source difficulty: {{SOURCE_DIFFICULTY}}
+Current set: {{CURRENT_ITEMS}}
+Automatic evaluation:
+- Intent: {{INTENT_SCORE}}
+- Coverage: {{COVERAGE_SCORE}}
+- Atomicity: {{ATOMICITY_SCORE}}
+- Redundancy: {{REDUNDANCY_SCORE}}
+- Drift: {{DRIFT_SCORE}}
+- Overall gate: {{OVERALL_SCORE}}
+Required revisions: {{DIMENSION_LEVEL_FEEDBACK}}
+F. Bloom-Label Prompt
+Assign exactly one revised Bloom category to each final
+micro-assessment.
+Remember: retrieve or recognize factual knowledge.
+Understand: explain, summarize, interpret, classify, or
+compare.
+Apply: use a known procedure or principle in a familiar
+situation.
+Analyze: break information into parts, examine
+relationships, or diagnose.
+Evaluate: judge alternatives using explicit criteria or
+justify a decision.
+Create: produce, design, formulate, or construct a new
+solution or artifact.
+Classify the cognitive process required to answer the
+question, not merely the verb in its wording. Select
+the highest process necessary for a correct response.
+Return valid JSON only.
+
+
+G. Proficiency-Label Prompt
+Assign exactly one proficiency category to each final micro
+-assessment.
+Beginner: foundational terminology, direct recall,
+recognition, or one straightforward procedure with
+limited inference.
+Intermediate: combining concepts, applying multistep
+procedures, interpreting conditions, or moderate
+reasoning.
+Advanced: substantial abstraction, integration, evaluation,
+non-obvious reasoning, design, or complex constraints
+and edge cases.
+Classify required subject knowledge, reasoning depth,
+problem complexity, and cognitive effort. Do not
+classify from sentence length, vocabulary difficulty,
+or surface wording alone.
+H. Blind-Judge Prompt
+You are an independent evaluator of educational assessment
+decomposition. You receive one source assessment and
+one anonymous candidate set of exactly three micro-
+assessments. You are not told which method produced it
+. Evaluate only the supplied content.
+Rate 1--5 for instructional faithfulness, completeness,
+independent assessability, non-repetition, difficulty
+preservation, and overall pedagogical usefulness. For
+non-repetition, a higher rating means less repetition.
+Judge completeness at the set level and independent
+assessability at both item and set levels. Do not use
+external tools or web access.
+I. Human-Evaluation Instructions
+1. Read the source assessment and assigned difficulty.
+2. Read all three candidate micro-assessments.
+3. Give one overall-quality rating for every method.
+4. For the proposed method, also rate each of the six
+criteria.
+5. Do not discuss ratings before submission.
+6. Judge only the supplied text.
+7. Use the complete 1--5 scale.
+8. Provide one concise, source-grounded justification.
+Scale: 1 very poor; 2 poor; 3 adequate; 4 good; 5 excellent
+.
+
+
+APPENDIX B
+PROXY CORRELATION MATRIX
+Table XII reports the retained paired dependence analysis for the five final-set proxies. In the human protocol, the 10
+familiarization sets came from the 400-source pool; their first ratings were retained, they were not rescored, and raters did not
+discuss them or receive consensus anchors. Session timing was not recorded, no attention or temporal-drift checks were used,
+and only aggregate and paired-test summaries remain.
+TABLE XII
+SPEARMAN CORRELATIONS AMONG FINAL-SET PROXIES FOR THE PROPOSED METHOD (n = 400).
+Intent
+Coverage
+Atomicity
+Redundancy
+Drift
+Intent
+1.00
+Coverage
+0.51
+1.00
+Atomicity
+0.26
+0.21
+1.00
+Redundancy
+-0.24
+0.05
+-0.21
+1.00
+Drift
+-0.82
+-0.35
+-0.20
+0.21
+1.00
+TABLE XIII
+PAIRED TWO-SIDED WILCOXON TESTS ON OVERALL HUMAN QUALITY ACROSS 400 MATCHED SOURCE-LEVEL SETS.
+Proposed vs.
+Nonzero
+Z
+Raw p
+Holm p
+|r|
+HL shift [95% CI]
+One pass
+322
+7.20
+< .001
+< .005
+0.360
+0.667 [0.583, 0.750]
+Self refinement
+243
+3.45
+< .001
+< .005
+0.173
+0.167 [0.083, 0.250]
+Enhanced prompt
+248
+3.10
+.002
+< .005
+0.155
+0.167 [0.083, 0.250]
+Rubric refinement
+261
+4.10
+< .001
+< .005
+0.205
+0.333 [0.167, 0.417]
+Ontology guided
+235
+2.38
+.017
+.017
+0.119
+0.167 [0.083, 0.250]
+Expert reference
+317
+-3.30
+.001
+–
+0.165
+-0.200 [-0.490, -0.200]

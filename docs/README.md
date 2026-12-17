@@ -51,14 +51,14 @@
       <span class="dpr-home-dashboard-kicker">2026-12-17</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 1 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 5 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
-    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>0</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>2 次</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>4</dd></div>
     <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>1</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-17 00:48:28 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-17 22:33:11 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,9 +69,7 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今天速读了 1 篇论文，聚焦自我调节写作中“时间性”与学习者自定节奏的关系（6.0/10）。</p>
-<p>最值得看的是“时间性”这一研究视角，适合关注自我调节写作中节奏与时间管理的问题。</p>
-<p>建议普通读者先结合自身写作节奏做观察，如需更可靠结论可等后续精读。</p>
+<p>今天完成5篇论文筛选，其中4篇精读、1篇速读，聚焦开放学习与教育技术。最值得关注的是两篇8.0分精读：开放式本科计算机视觉教育，以及开放式学习环境中的多模态学习分析。普通读者可优先读这两篇，再结合6.0分的写作自调节研究，反思自己的学习节奏。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -80,12 +78,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">0 篇</strong>
+    <strong class="dpr-home-dashboard-count">4 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p class="dpr-home-dashboard-empty">今日暂无推荐。</p>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Learning to Make a Machine See: An Open-Ended Approach to Undergraduate Computer Vision Education">Learning to Make a Machine See: An Open-Ended Approach to Undergraduate Computer Vision Education</span></li><li><span class="dpr-home-dashboard-paper-title" title="Multimodal Learning Analytics in Open-Ended Learning Environments">Multimodal Learning Analytics in Open-Ended Learning Environments</span></li><li><span class="dpr-home-dashboard-paper-title" title="From Macro to Micro: Intent-Aware Micro-Assessment Generation">From Macro to Micro: Intent-Aware Micro-Assessment Generation</span></li></ul>
   </div>
-
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>4</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">

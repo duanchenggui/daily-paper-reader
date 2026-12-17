@@ -1,0 +1,1687 @@
+Learner Insight Tracing:
+Natural Language Knowledge States that Predict Future Work
+Juliette Woodrow
+Stanford University
+Zikun Zhu
+Stanford University
+Chris Piech
+Stanford University
+Abstract
+Summarizing what a student understands is at
+the heart of nearly every task in education, yet
+reliably automating this process has remained a
+grand challenge. Large language models offer a
+new opportunity: they can ingest rich records
+of student work and produce concise natural-
+language summaries that are interpretable by
+teachers and transferable across systems. But
+using these summaries effectively requires a prin-
+cipled way to measure their quality. We introduce
+Learner Insight Tracing (LIT), a framework for
+generating short natural-language insights that
+describe what a student understands and where
+they are struggling, and for evaluating them zero-
+shot. We evaluate insights by their ability to pre-
+dict future student work, using contrastive predic-
+tion to compare unstructured future work without
+relying on exact string matching over code or
+mathematical reasoning. Our best method, re-
+current structured generation, outperforms many
+baselines and preserves much of the predictive
+signal of the full student history while reducing
+representation size by more than an order of mag-
+nitude. We evaluate across 2,240 students on nine
+assignments spanning three courses, including
+one open-source dataset for reproducibility. We
+also deploy LIT in a large online programming
+course, surfacing insights for 5,449 students to
+451 volunteer teachers. We release all prompts
+and code.
+1
+Introduction
+Understanding students, often called “Noticing,” is at
+the heart of all tasks in education (Jacobs et al., 2010;
+van Es and Sherin, 2002). It refers to a teacher’s abil-
+ity to understand a student’s work, identify what
+Accepted for publication in the Journal of Learning An-
+alytics as a LAK 2027 full research paper. This is the au-
+thors’ version in a two-column layout.
+The text closely
+matches the manuscript accepted for publication with a few
+minor edits to match the different formatting.
+Code and
+prompts: https://github.com/juliettewoodrow/learner-
+insight-tracing.
+the student knows, and recognize where they are
+struggling. Noticing underlies many central tasks in
+teaching, including assessing student work, decid-
+ing when to intervene, selecting the right next piece
+of content, and understanding how a student is pro-
+gressing (Black and Wiliam, 1998; Butler and Winne,
+1995; Jacobs et al., 2010). Authentically automating
+parts of this process has long been a grand challenge
+in education research (Woolf et al., 2013). Decades
+of work in student modeling have made significant
+progress toward this goal (Corbett and Anderson,
+1994; Piech et al., 2015b; Shen et al., 2024), but
+existing approaches still face several barriers. Real
+student work is often unstructured, making it diffi-
+cult to use as model input (Piech et al., 2015a; Liu
+et al., 2022). Many educational datasets are small,
+making methods that require large-scale model train-
+ing less effective than simpler models (Gervet et al.,
+2020). And many systems represent student state us-
+ing latent vectors or fixed concept estimates, which
+are difficult for teachers to inspect (Lu et al., 2023;
+Berthon and van der Schaar, 2025) and tied to the
+platform and model that produced them.
+Large language models open a new path through
+all three of these barriers at once. Because LLMs
+can process rich, free-form text (e.g., code, written
+reasoning, error messages, activity logs), they can
+ingest student work without requiring it to be pre-
+structured. Because they operate zero-shot, they do
+not require large labeled datasets for every course.
+And because their outputs are natural language, they
+can produce representations that are directly readable
+by teachers and transferable across platforms without
+depending on a particular model architecture.
+Prediction offers a natural test of how well we un-
+derstand a student. A teacher who knows a student
+well can anticipate the bug they are likely to write,
+the concept that will confuse them, and the hint that
+will help. Knowledge tracing has relied on this test
+for decades, scoring a student model by how well it
+predicts the student’s next response (Corbett and An-
+1
+arXiv:2612.27012v1  [cs.CL]  16 Dec 2026
+
+
+Figure 1: Overview of Learner Insight Tracing (LIT). On the left, an Insight generator g reads a student’s observed history hi (code
+edits, lessons, and written work) and writes a short natural language Insight si. On the right, we evaluate that Insight by prediction.
+The student’s first T minutes of work on a new assignment are summarized into a conceptual future yi, which is shuffled with futures
+from other students on the same assignment and an OTHER option. The PromptNCE evaluator reads the Insight and assigns a
+probability to each candidate, and the score is the probability given to the student’s true future.
+derson, 1994; Piech et al., 2015b). Language models
+are built on the same principle. They are trained to
+predict the next token, and they acquire many of their
+capabilities from that objective (Radford et al., 2019;
+Delétang et al., 2024). We apply this test to natural
+language descriptions of students. A description that
+captures what a student knows and where they strug-
+gle should make that student’s future work easier to
+predict.
+In this work, we present Learner Insight Tracing
+(LIT), a framework for generating and evaluating
+short natural-language summaries of student work
+that we call “Insights.” An Insight is a knowledge
+state expressed in plain language that summarizes
+what a student appears to understand, where they
+are struggling, and what misconceptions are likely
+to affect their future work. We generate Insights
+with LLMs and evaluate them using a zero-shot con-
+trastive procedure, asking whether an Insight identi-
+fies a student’s future conceptual trajectory among
+plausible alternatives from other students working
+on the same task. This evaluation method requires
+no fine-tuning and no labeled data.
+Main Contributions:
+1. We introduce a predictive evaluation for natu-
+ral language knowledge states. The target is the
+work a student produces next rather than a correct-
+ness label, and PromptNCE (Woodrow and Piech,
+2026) scores a knowledge state by how well it
+identifies that work among distractors, with no
+training and no labeled data.
+2. We compare over a dozen Insight generators
+across 2,240 students, nine assignments, and three
+courses, including one open source dataset. Each
+recurrent generator improves over the same gener-
+ator without recurrence, though by small margins,
+and our best method, Recurrent Rubric-Based
+generation, reduces history size by more than an
+order of magnitude while recovering much of the
+predictive signal of the full history.
+3. We deploy Insights for 5,449 students to their
+451 volunteer teachers in an online course and
+explore what makes an Insight useful in addition
+to predictive.
+4. We release all code and prompts at https:
+//github.com/juliettewoodrow/learner-
+insight-tracing.
+2
+Background and Related Work
+Across student modeling and personalization, a cen-
+tral problem is how to compress a person’s interac-
+tion history into a representation that supports pre-
+diction of future behavior. We study this problem
+for open-ended programming and math reasoning
+histories, focusing on natural-language summaries
+as inspectable learner states whose value can be mea-
+sured by their information about future code.
+Knowledge tracing aims to infer a student’s latent
+knowledge state from a history of interactions and
+use that state to predict future performance. Early
+work modeled student knowledge as skill-level la-
+tent mastery, as in Bayesian Knowledge Tracing,
+while later neural approaches represented student
+state with recurrent hidden states, memory networks,
+and attention-based sequence models (Corbett and
+Anderson, 1994; Piech et al., 2015b; Zhang et al.,
+2
+
+
+2017; Pandey and Karypis, 2019; Ghosh et al., 2020;
+Shen et al., 2024). Recent work has begun to incor-
+porate large language models into knowledge trac-
+ing, either by formatting student histories as text,
+using LLMs to augment sparse student histories, or
+aligning LLMs with KT-style prediction tasks (Nor-
+ris et al., 2025; Wang et al., 2025; Kim et al., 2024;
+Scarlatos et al., 2024). We inherit the central KT goal
+of predicting future student behavior, but differ in
+the form of the student state: rather than using binary
+mastery, opaque hidden states, or fixed concept vec-
+tors, we represent student state as a natural-language
+summary of open-ended programming history.
+Our setting is closest to work on open-ended
+knowledge tracing and programming-trace model-
+ing, where the prediction target is richer than binary
+correctness. Open-ended Knowledge Tracing pre-
+dicts student code directly, extending KT from cor-
+rectness labels to free-form programming responses
+(Liu et al., 2022). TIKTOC further incorporates test-
+case outcomes for open-ended coding tasks, while
+KCGen-KT uses LLM-generated knowledge compo-
+nents to support interpretable KT over coding prob-
+lems (Duan et al., 2024, 2025). Other work models
+student programming behavior through large-scale
+program traces, code-edit embeddings, error labels,
+or student-like code generation (Ross et al., 2025;
+Heickal and Lan, 2025; Shaka et al., 2024; Niousha
+et al., 2026). These systems generally predict code,
+tests, errors, edits, or discrete knowledge compo-
+nents directly. In contrast, our intermediate object
+is an inspectable text representation of the learner,
+and we evaluate that representation by whether it
+preserves information about future code.
+A separate line of work studies interpretable
+intermediate representations. Concept bottleneck
+models require predictions to pass through human-
+interpretable concepts, and explanation bottleneck
+models extend this idea to textual rationales (Koh
+et al., 2020; Yamaguchi and Nishida, 2024). In edu-
+cation, interpretable KT has often used concept-level
+mastery slots, as in memory-based KT, or LLM-
+generated explanations alongside predictions (Zhang
+et al., 2017; Li et al., 2024). The closest recent work
+is Language Bottleneck Models and CIKT, which
+use natural language to represent student knowledge
+state before predicting future performance (Berthon
+and van der Schaar, 2025; Li et al., 2025). Our work
+follows this broader bottleneck view, but shifts the
+setting to longitudinal CS1 programming histories
+with future open-ended code targets. This distinction
+matters because programming traces contain evolv-
+ing attempts, syntax errors, partial strategies, and
+misconceptions that are difficult to capture with a
+small set of fixed concepts.
+We evaluate summaries using contrastive predic-
+tion: given a summary and several candidate fu-
+tures, a model must identify which future belongs
+to the same student. This connects our evaluation to
+contrastive representation learning, where InfoNCE-
+style objectives estimate how much information
+one representation preserves about another variable
+(van den Oord et al., 2018). PromptNCE (Woodrow
+and Piech, 2026) extends this idea to LLM-based con-
+trastive prompting, enabling estimation of pointwise
+mutual information without training a task-specific
+classifier. The work demonstrated the feasibility of
+contrastive summary evaluation through a proof-of-
+concept study comparing expert-written and generic
+learner summaries for 100 students. We build on
+this framework to evaluate LLM-generated learner
+summaries, compare summary generation strategies,
+and conduct a preliminary study of their use in the
+classroom.
+3
+Learner Insight Tracing
+We pose the challenge of generating Natural-
+Language Knowledge States, which we also refer
+to as Insights, for learning environments in which
+students produce open-ended work such as program-
+ming assignments, mathematical reasoning, and es-
+says. An Insight is a compact natural-language de-
+scription of a student’s inferred understanding, mis-
+conceptions, and likely future difficulties derived
+from observable learning behavior. Unlike latent
+embeddings, Insights are directly interpretable by
+teachers and can transfer across platforms and down-
+stream systems without requiring access to a specific
+model architecture or training procedure.
+For each student i, let hi denote the observable
+learning history available before a target point in
+time. In programming environments, hi may include
+code edits, submissions, execution outputs, error
+messages, timestamps, lesson interactions, feedback,
+and written responses. More generally, hi may in-
+3
+
+
+clude any multimodal evidence of learning that can
+be represented as input to a language model. An
+Insight is generated by a function si = g(hi), where
+si is a natural-language summary describing the stu-
+dent’s inferred understanding and misconceptions
+based on their observed learning history.
+3.1
+Evaluation: Predicting Student Futures
+We evaluate an Insight by its ability to predict future
+student behavior. This follows the central intuition
+underlying knowledge tracing: if a representation
+captures meaningful information about a student, it
+should help predict what that student will do next.
+Predicting future performance has been the standard
+test of a student model since the earliest work in
+knowledge tracing, which judges a model by how
+well it predicts a student’s next response (Corbett and
+Anderson, 1994; Piech et al., 2015b; Gervet et al.,
+2020; Shen et al., 2024). We keep this criterion and
+extend the prediction target from correctness labels
+to the open-ended work students actually produce.
+Prediction is the most direct test of whether a repre-
+sentation can support teaching, since every decision
+a teacher makes about a student (when to intervene,
+what to review, which problem comes next) rests on
+an expectation of what that student will do. We there-
+fore treat future prediction as our primary measure of
+Insight quality, and we treat teacher ratings from our
+deployment (Section 7) as a secondary, complemen-
+tary signal. Formally, let a denote a new assignment
+and let yi denote the student’s future learning behav-
+ior on that assignment. Ideally, we would score an
+Insight using P(yi | si, a), where higher probability
+indicates that the Insight contains more information
+about the student’s future behavior.
+Traditional knowledge tracing methods typically
+evaluate latent states by predicting correctness labels
+or categorical responses. More recent approaches
+instead attempt to predict exact future work such
+as student code. In our initial experiments, how-
+ever, exact code prediction often rewarded superficial
+stylistic regularities such as formatting conventions,
+commenting style, or variable naming rather than
+conceptual understanding. We therefore evaluate
+against a student’s near-future conceptual trajectory
+rather than the exact surface form of future work. It
+is worth being precise about what this test shows. If
+an Insight predicts a student’s future work well, it
+must contain information specific to that student, and
+an Insight that misdescribes the student should pre-
+dict poorly. A high score does not, however, verify
+that every claim in the Insight is accurate. We return
+to this distinction in Section 9.
+For each student i, we observe a sequence of fu-
+ture work snapshots {e1, . . . , eT } captured during
+the student’s first T minutes on a new unseen assign-
+ment. In programming environments these snapshots
+may correspond to edits, executions, or submissions;
+more generally they may correspond to work prod-
+ucts recorded over time. We convert this trajectory
+into a future conceptual summary yi by prompting a
+language model to describe the understandings and
+misconceptions visible across the trajectory. The
+prompt is included in our code release.
+Directly estimating P(yi | si, a) is difficult be-
+cause future student behavior is open-ended and
+highly variable. Training a task-specific predictor
+would require labeled datasets pairing Insights with
+future outcomes and retraining for each educational
+setting. Generating futures directly from an Insight
+creates a second problem: evaluating similarity be-
+tween generated and observed student work is funda-
+mentally ambiguous. For example, print(var) and
+print("var") are highly similar under many text-
+based similarity metrics despite reflecting different
+conceptual understandings of variables and strings.
+We therefore evaluate predictive utility through
+contrastive future identification. The key idea is that
+a generic Insight should assign similar probability to
+many students’ futures because it does not contain
+enough student-specific information to distinguish
+one student from another. In contrast, a strong In-
+sight should make the student’s actual future iden-
+tifiable among plausible futures produced by other
+students working on the same task.
+3.2
+Conditional Probability with PromptNCE
+Our evaluation requires estimating P(yi | si, a),
+where si is the student’s Insight, a is a new assign-
+ment, and yi is the student’s future learning behavior.
+Directly eliciting this probability from a language
+model is difficult because the space of plausible fu-
+tures is effectively open-ended. We therefore use
+PromptNCE (Woodrow and Piech, 2026), which re-
+frames conditional prediction as a contrastive identi-
+fication task.
+4
+
+
+For a focal student i, we construct a candidate set
+Ci = {yi} ∪{yj : j ∈Di} ∪{OTHER},
+containing the student’s true future yi, K distractor
+futures sampled from other students working on the
+same assignment and time window (we write Di for
+the set of these K distractor students), and an explicit
+OTHER option representing futures outside the sam-
+pled set. The candidates are shuffled uniformly at
+random before evaluation. Let I denote the random
+variable corresponding to the index of the true future
+within the shuffled candidate set. The evaluator re-
+ceives the Insight si, assignment a, and candidate set
+Ci, and returns a probability distribution over candi-
+date indices P(I = x | si, a, Ci). If x∗denotes the
+index corresponding to the student’s true future, we
+score the Insight using
+P(yi | si, a) ≈P(I = x∗| si, a, Ci).
+Intuitively, an Insight receives a high score when it
+makes the student’s actual future identifiable among
+plausible futures from other students solving the
+same assignment. Because distractors are drawn
+from students working on the same task and within
+the same time window, the evaluation controls for
+assignment content and instead measures whether
+the Insight captures student-specific predictive infor-
+mation.
+Why does PromptNCE work? Under the Prompt-
+NCE construction, the contrastive identification prob-
+ability behaves like an approximation to the open-
+vocabulary conditional probability P(yi | si, a).
+Suppose true futures are sampled from the condi-
+tional distribution P(y | si, a) while distractor fu-
+tures are sampled independently from the marginal
+distribution P(y). Then the probability of selecting
+candidate x satisfies
+P(I = x | si, a, Ci) ∝P(cx | si, a)
+P(cx)
+,
+where cx denotes the future associated with candidate
+x. Thus, futures receive high probability when they
+become especially likely given the student’s Insight
+relative to how common they are overall. Standard
+contrastive estimation normalizes only over the sam-
+pled candidate set, implicitly assuming that one of
+the listed candidates must be correct. PromptNCE
+instead introduces an explicit OTHER category so
+the evaluator can reserve probability mass for fu-
+tures outside the sampled set. This avoids the closed-
+world normalization used in standard contrastive es-
+timation and makes the resulting score behave much
+more like the open-vocabulary conditional probabil-
+ity P(yi | si, a).
+Why not use model probabilities? A natural alter-
+native is to estimate P(yi | si, a) directly using token
+log probabilities from a language model. For exam-
+ple, one could prompt the model with a student’s
+Insight si and assignment a, then measure the like-
+lihood assigned to the future conceptual summary
+yi. In practice, however, sequence probabilities over
+long natural-language generations are poorly cali-
+brated and strongly influenced by superficial prop-
+erties such as phrasing, verbosity, and lexical fre-
+quency. Prior work on PromptNCE tested this al-
+ternative directly (Woodrow and Piech, 2026). For
+100 students in an online introductory programming
+course, an expert teacher wrote a short summary of
+each student from sequences of code attempts. Each
+expert summary was paired with a generic summary
+that could describe any student, and each scorer was
+asked which of the two better predicted a later code
+attempt by the same student that neither summary
+had seen. PromptNCE preferred the expert summary
+in 73.5% of comparisons. A token log-probability
+scorer computed with Meta-Llama-3.1-8B-Instruct
+(AI@Meta, 2024) preferred it in only 18.4%, mean-
+ing it systematically favored the generic summary.
+This suggests that contrastive identification is better
+aligned with evaluating student-specific predictive
+information than raw sequence likelihood.
+3.3
+Predicting Exact Work
+Our primary target yi is a natural-language summary
+of the student’s future conceptual trajectory rather
+than the exact code the student produces. Exact work
+prediction is more concrete, but in practice it often
+rewards stylistic regularities such as formatting or
+variable naming rather than conceptual understand-
+ing. We therefore evaluate conceptual summaries as
+the primary target and use exact future work only
+as a secondary metric. Using the same PromptNCE
+construction, we replace future summaries with raw
+future code snapshots or math reasoning, πi, and
+score P(πi | si, a). This provides a stricter but sub-
+5
+
+
+stantially noisier signal of understanding. We refer
+to the contrastive score under the conceptual target
+as the conceptual prediction score and under the
+raw work target as the exact work prediction score.
+The two targets largely agree on which generators do
+well. The methods that lead on conceptual prediction
+also lead on exact work prediction (Section 6 and
+Appendix Table 5), which suggests that the concep-
+tual summary preserves the predictive content of the
+underlying work rather than replacing it.
+4
+Generating Insights
+Each generator takes the observed history window
+hi and produces a natural-language knowledge state
+si = g(hi), also known as an Insight.
+Reference methods. Two methods define the
+range of possible predictive performance. Full His-
+tory uses the complete observed history directly as
+the representation without generating a summary.
+This estimates the predictive signal available before
+any compression is applied and serves as an approx-
+imate upper bound. Context-Free Baseline returns
+the same generic insight for every student regardless
+of their history. This provides a lower bound for
+student-specific predictive information.
+Prompted baselines. Our primary baseline is
+Expert Written Prompt, which prompts a language
+model to summarize the student’s history into an
+insight describing what the student appears to un-
+derstand, misunderstand, and struggle with. We test
+two direct modifications. Expert Written Prompt +
+Assignment adds the target assignment description to
+the generation prompt, testing whether knowledge
+of the future task helps the generator produce a more
+predictive insight. Expert Written Prompt + 50-Word
+Cap adds the same task context but constrains the out-
+put to fifty words, testing whether a short, committed
+representation improves predictive utility.
+Calibration. Calibration methods ask whether
+restricting the insight to well-supported claims im-
+proves predictive utility. Claim-Calibrated Genera-
+tion instructs the model to include only claims sup-
+ported by the observed history during generation.
+Calibrated Rewrite first generates an insight using
+the Expert Written Prompt and then passes it through
+a second prompt that rewrites the insight to remove
+or hedge unsupported claims based on the strength
+of the evidence in the observed history. This compar-
+ison separates calibration as an integrated constraint
+on generation from calibration as a post-processing
+step.
+In-context learning and retrieval. Several meth-
+ods test whether examples from prior students im-
+prove insight generation. Activity kNN retrieves prior
+students with similar activity histories and provides
+their histories and future outcomes as in-context ex-
+amples for the generator. Prior Cohort Statistics pro-
+vides aggregate statistics from prior students without
+individual retrieved examples, isolating the value of
+population-level priors. Activity kNN + Prior Cohort
+Statistics combines both.
+We also test retrieval over inferred learner states
+rather than over raw activity. HyDE first drafts an
+initial insight using the Expert Written Prompt, then
+retrieves students from a prior course offering whose
+draft insights are similar in embedding space, and
+then revises the insight using the retrieved examples.
+HyDE + Calibration adds calibration instructions
+to the revision step. These methods are not strictly
+zero-shot since they require data from prior course
+offerings.
+Structured output. Rubric-Based generates an
+insight by asking the model to organize its summary
+around three structured categories: recent progress,
+current misconceptions, and likely future difficulties.
+Chain-of-Thought asks the model to reason step-by-
+step through the history before producing a summary.
+Recurrent insight generation.
+Most non-
+recurrent methods generate an insight in a single pass
+over the full history window. This creates two prac-
+tical problems. First, the window length is a hyper-
+parameter whose optimal value may depend on the
+course and the data logging granularity. Second, in
+deployment, teachers need current summaries, but re-
+computing each summary from scratch is inefficient.
+Recurrent generators address both problems, follow-
+ing work on recursive and incremental summariza-
+tion of long documents (Wu et al., 2021; Chang et al.,
+2024). We split the observed history into chronologi-
+cal chunks. At each step, the generator receives the
+current insight and the next chunk of student activity
+and produces an updated insight. We evaluate re-
+current variants of Rubric-Based, Chain-of-Thought,
+and HyDE.
+To test whether recurrent methods benefit from re-
+6
+
+
+Method
+Course 1
+n = 900
+SEM ≤0.009
+Course 2
+n = 578
+SEM ≤0.013
+Course 3
+n = 762
+SEM ≤0.011
+Overall
+n = 2240
+SEM ≤0.006
+Length
+chars/student
+-
+Cost
+$/student
+SEM ≤0.001
+Full History
+0.181
+0.197
+0.179
+0.184
+86,119
+–
+Recurrent + Rubric Based
+0.141
+0.139
+0.156
+0.146
+4,872
+0.049
+Recurrent + HyDE
+0.148
+0.138
+0.144
+0.144
+4,737
+0.079
+Rubric Based
+0.127
+0.124
+0.162
+0.138
+3,519
+0.028
+Recurrent + Chain of Thought
+0.122
+0.122
+0.145
+0.130
+3,458
+0.045
+Calibrated Rewrite
+0.129
+0.128
+0.129
+0.129
+952
+0.047
+Chain of Thought
+0.121
+0.119
+0.144
+0.128
+3,459
+0.027
+HyDE
+0.123
+0.124
+0.133
+0.127
+1,619
+0.052
+HyDE + Calibration
+0.124
+0.112
+0.139
+0.126
+1,494
+0.050
+Expert Written Prompt
+0.127
+0.116
+0.128
+0.124
+1,052
+0.024
+Activity kNN Retrieval
+0.109
+0.115
+0.110
+0.111
+988
+0.025
+25% of History Only
+0.105
+0.112
+0.117
+0.111
+998
+0.007
+Prior Cohort Statistics
+0.105
+0.112
+0.110
+0.108
+994
+0.025
+Context-Free Baseline
+0.046
+0.041
+0.034
+0.041
+42
+–
+Table 1: Conceptual prediction results for a representative subset of generators. Scores are mean PromptNCE probabilities assigned
+to the true future conceptual trajectory. Each course includes three target assignments. The best compressed method outperforms
+Expert Written Prompt under bootstrap resampling, with uncorrected p = 0.001 and corrected p = 0.007. SEM values are upper
+bounds across methods within each column.
+taining information over time or simply from seeing
+recent activity, we include a 25% of History Only
+ablation that passes only the most recent 25% of
+the 7-day history to generate a summary. This is
+the same chunk available at the final recurrent up-
+date, but without the accumulated insight from earlier
+steps. The full set of generators and their purposes is
+summarized in Table 2.
+5
+Experimental Setup
+5.1
+Datasets
+We evaluate across three courses that span different
+subject matter, institution types, and student popula-
+tions. Course 1 is Code in Place (Piech et al., 2021),
+a large, online, introductory Python course designed
+for beginner programmers. Course 2 is CS109, a
+probability course at Stanford University with assign-
+ments involving probabilistic modeling, inference,
+and mathematical reasoning. Course 3 is from Fal-
+conCode (de Freitas et al., 2023), an open-access
+CS1 dataset spanning multiple course offerings. The
+first two courses contain private student data and
+cannot be released. Each setting contributes three
+target assignments, for nine course-assignment buck-
+ets and 2,240 held-out students total. We reserved
+50 students (not in the 2,240) per bucket for prompt
+development, but no reported results use these stu-
+dents.
+5.2
+Hyperparameters and Implementation
+All
+insight
+generation
+and
+evaluation
+use
+gemini-3.1-pro-preview (Google, 2026) via the
+Gemini API with flex-tier inference.
+The 7-day
+history window and 5-minute future window were
+selected based on performance on the develop-
+ment set.
+Our implementation of PromptNCE
+uses K=9 distractors per student. For recurrent
+methods, we split each student’s history into
+four chunks using event-density chunking and
+update the insight sequentially: s1 = g(chunk1)
+and si = g(si−1, chunki) for i = 2, 3, 4.
+For
+retrieval methods, support examples are drawn
+from prior course offerings, mimicking real-world
+deployment. The support example sets range from
+99 to 3,351 students per assignment. For HyDE, we
+embed Insights using gemini-embedding-2 (768
+dimensions, cosine similarity) and retrieve the top
+K=2 neighbors.
+5.3
+Use of Generative AI
+We used Claude and Claude Code to assist with
+manuscript preparation and research development,
+including polishing text for clarity and conciseness,
+generating LaTeX code for tables, assisting with the
+main overview figure, supporting our understand-
+ing of methods and related literature, and assisting
+with code development. The authors reviewed and
+7
+
+
+Generator
+Key idea
+Purpose in comparison
+Full History
+Uses the full observed history hi directly as
+the representation, without generating a sum-
+mary.
+Estimates the predictive signal available be-
+fore compression.
+Context-Free Baseline
+Returns the same generic insight for every
+student.
+Provides a lower bound for student-specific
+predictive information.
+Expert Written Prompt
+Generates an insight from the observed
+history using a hand-written teacher-style
+prompt.
+Serves as the primary prompted LLM base-
+line.
+Expert Written Prompt + As-
+signment
+Adds the target assignment description to the
+generation prompt.
+Tests whether knowing the future task im-
+proves predictive utility.
+Expert Written Prompt + 50-
+Word Cap
+Adds task context and constrains the output
+to a short summary.
+Tests whether aggressive concision improves
+predictive utility.
+Claim-Calibrated Generation
+Prompts the model to include only claims
+supported by the observed history during ini-
+tial generation.
+Tests whether evidential calibration helps
+when integrated into the generation prompt.
+Calibrated Rewrite
+First generates an insight using the Expert
+Written Prompt, then rewrites it with calibra-
+tion instructions.
+Tests whether calibration is more effective as
+a post-processing step.
+Activity kNN Retrieval
+Retrieves prior students with similar activity
+histories and includes their histories and fu-
+ture outcomes as in-context examples.
+Tests whether nearest-neighbor examples
+based on raw activity improve generation.
+Prior Cohort Statistics
+Provides aggregate statistics from prior stu-
+dents without individual retrieved examples.
+Isolates the value of population-level priors.
+Activity kNN + Prior Cohort
+Statistics
+Combines activity-based nearest-neighbor ex-
+amples with aggregate cohort statistics.
+Tests whether population priors add informa-
+tion beyond retrieved examples.
+HyDE
+Drafts an initial insight, retrieves similar prior
+students in insight-embedding space, then re-
+vises the insight using the retrieved examples.
+Tests whether retrieval over inferred learner
+states improves generation.
+HyDE + Calibration
+Combines HyDE retrieval with calibration
+instructions during the revision step.
+Tests whether summary-space retrieval and
+calibration provide complementary gains.
+Rubric Based
+Generates an insight in one call using a struc-
+tured format organized around pedagogically
+meaningful categories.
+Tests whether structured output improves pre-
+dictive utility while holding generation to a
+single pass.
+Chain of Thought
+Asks the model to reason through the history
+before producing an insight.
+Tests whether explicit reasoning improves
+single-pass insight generation.
+Recurrent + Rubric Based
+Processes the history in chronological chunks,
+updating a structured insight at each step.
+Tests whether recurrent updating preserves
+useful information from long histories.
+Recurrent + Chain of Thought
+Processes the history recurrently while using
+a chain-of-thought-style generation format.
+Tests whether recurrence helps when paired
+with explicit reasoning.
+Recurrent + HyDE
+Applies HyDE-style retrieval during recur-
+rent insight generation.
+Tests whether retrieval is more useful when
+integrated into an evolving learner state.
+Recurrent + Initial HyDE
+Uses HyDE retrieval only to seed the first
+recurrent insight state.
+Tests whether retrieval helps primarily by im-
+proving the initial recurrent state.
+25% of History Only
+Generates an insight from only the most re-
+cent 25% of the 7-day history.
+Tests whether recurrent methods help be-
+cause they preserve earlier information,
+rather than only because they emphasize re-
+cent activity.
+Table 2: Insight generators compared in our experiments. The methods instantiate different hypotheses about what improves insight
+quality, including task context, concision, calibration, retrieval, structured output, recurrent updating, and history length.
+8
+
+
+Prior Cohort
+Statistics
+Expert
+Written
+HyDE +
+Calibration
+HyDE
+Chain-of-
+Thought
+Calibrated
+Rewrite
+Rubric
+Based
+Recurrent +
+HyDE
+Recurrent +
+Rubric Based
+0.04
+0.08
+0.12
+0.16
+P(yi j si)
+Full History
+Context-Free Baseline
+Course 1
+Course 2
+Course 3
+Figure 2: Conceptual prediction scores across methods and
+courses. Black bars show the mean PromptNCE score pooled
+across all students, with error bars showing standard error of
+the mean; colored points show the mean for each course. Re-
+current structured methods score highest among compressed
+methods, with a small margin over the non-recurrent Rubric-
+Based method. Full History and the Context-Free Baseline
+define approximate upper and lower bounds.
+verified all AI-assisted content and code and take
+full responsibility for the manuscript, analyses, and
+results.
+6
+Results
+Table 1 reports average conceptual prediction scores,
+length, and cost for a representative subset of Insight
+generators. Appendix Tables 3 and 4 report the full
+conceptual results, and Appendix Table 5 reports
+exact work prediction. Figure 2 shows conceptual
+prediction by method and course. Figure 3 shows
+conceptual prediction as a function of Insight length,
+with a dashed reference line connecting the Context-
+Free Baseline to Full History in log-length space.
+Full History scores highest, with a mean Prompt-
+NCE score of 0.184, while the Context-Free Baseline
+scores 0.041. This confirms that the observed histo-
+ries contain predictive signal and gives approximate
+upper and lower reference points for compression.
+Because each candidate set contains K+2 = 11 op-
+tions (the true future, nine distractors, and OTHER),
+a uniform guess would assign about 0.09 to the true
+future. Scores are therefore best read relative to
+these two reference points: Recurrent Rubric-Based
+(0.146) closes about 73% of the gap between the
+102
+103
+104
+105
+Insight length (characters, log scale)
+0.04
+0.08
+0.12
+0.16
+0.20
+P(yi j si)
+Figure 3: Conceptual prediction score as a function of repre-
+sentation length. Length is measured in characters per student
+on a log scale. Error bars are standard error of the mean. The
+dashed line connects the Context-Free Baseline and Full History;
+methods above it preserve more predictive information than this
+reference trend. Filled markers are recurrent methods.
+Context-Free Baseline and Full History while using
+less than 6% of the Full History length.
+The best compressed methods recover much of the
+Full History signal and reduce representation size by
+more than an order of magnitude. Recurrent Rubric-
+Based reaches 0.146 on conceptual prediction and
+0.221 on exact work prediction, while reducing the
+representation from 86,119 characters per student
+to 4,872 characters at a generation cost of $0.049
+per student. Recurrent + HyDE reaches a similar
+conceptual prediction score (0.144) and exact work
+prediction score (0.216).
+On conceptual prediction, recurrent updating is the
+most consistent advantage among compressed meth-
+ods, although the margins are small. Each recurrent
+method improves over its non-recurrent counterpart
+on conceptual prediction. Recurrent Rubric-Based
+improves over Rubric-Based (0.146 vs. 0.138), Re-
+current + HyDE improves over HyDE (0.144 vs.
+0.127), and Recurrent Chain-of-Thought improves
+over Chain-of-Thought (0.130 vs. 0.128). The boot-
+strap test in Table 1 compares the best method with
+the Expert Written Prompt. We did not test each re-
+current method against its own non-recurrent counter-
+part, and for the Rubric-Based pair the gap is compa-
+rable to its standard error. On exact work prediction
+the two Rubric-Based variants are nearly tied (0.221
+9
+
+
+vs. 0.219), and on Course 3 the non-recurrent Rubric-
+Based method scores slightly higher (Appendix Ta-
+ble 3). We therefore read the recurrence effect as
+consistent in direction but modest in size. A natu-
+ral alternative explanation is that recurrent methods
+work because they emphasize recent activity, rather
+than because they preserve useful information over
+time. We test this with the 25% of History Only ab-
+lation, which gives the model only the most recent
+25% of the 7-day history. This is the same raw his-
+tory chunk available at the final recurrent update, but
+without the accumulated insight from earlier chunks.
+25% of History Only scores 0.111 on conceptual
+prediction and 0.140 on exact work prediction, far
+below the recurrent methods in both cases. This sug-
+gests that recurrence is not merely benefiting from
+recent activity and that the updated insight carries
+forward earlier evidence that remains predictive.
+Structured output helps independently of recur-
+rence. Rubric-Based scores 0.138 on conceptual
+prediction, compared to 0.128 for Chain-of-Thought
+and 0.124 for the Expert Written Prompt. Rubric-
+Based also scores 0.219 on exact work prediction,
+compared to 0.165 for Chain-of-Thought and 0.149
+for the Expert Written Prompt. Asking the model
+to organize insights around pedagogically meaning-
+ful categories appears to preserve more predictive
+information than an unconstrained summary. Rubric-
+Based is also the cheapest competitive method in
+Table 1, costing $0.028 per student, compared to
+$0.049 for Recurrent Rubric-Based and $0.079 for
+Recurrent + HyDE. In Figure 3, Rubric-Based also
+lies above the dashed reference line, suggesting that
+its advantage is not explained only by producing a
+longer insight.
+Calibration results are mixed. Calibrated Rewrite
+modestly improves over the Expert Written Prompt
+on conceptual prediction, 0.129 vs. 0.124. Claim-
+Calibrated Generation drops to 0.116. This suggests
+calibration is more useful as post-processing than as
+a constraint during initial generation.
+Retrieval and cohort-prior methods provide
+weaker gains. Activity kNN, Prior Cohort Statistics,
+and their combination score 0.111, 0.108, and 0.114,
+all below the Expert Written Prompt at 0.124. HyDE
+performs slightly better as a single-call method, but
+its main value appears when combined with recur-
+rence, where Recurrent + HyDE reaches 0.144.
+7
+Deployment: Class Summaries from
+Learner Insights
+We deployed Learner Insights in Code in Place
+(Piech et al., 2021), a large online introductory pro-
+gramming course. Volunteer teachers each meet
+weekly over Zoom with a small group of about a
+dozen students. Between meetings, students con-
+tinue working independently, but volunteer teachers
+cannot observe this work directly. Each teacher re-
+ceived a per-student Insight for every student in their
+group plus a one-paragraph group summary (prompt
+released with our code), shown on their course home-
+page before the weekly meeting. We deployed in-
+sights to 451 volunteer teachers covering 5,449 stu-
+dents over two consecutive weeks. We present this
+deployment as preliminary evidence about useful-
+ness. It measures teacher perceptions rather than
+learning outcomes, and it does not link ratings to
+prediction scores.
+Summaries appeared in three places in the
+teacher’s pre-meeting workflow: the course home-
+page, the group page, and a per-student detail page.
+The post-meeting debrief form re-surfaced the group
+summary alongside the rating items. Each insight
+was generated within 24 hours before the weekly
+meeting. Because students could continue working
+after generation, the per-student detail page also dis-
+played up-to-date completion statistics read freshly
+at page load, so teachers could see whether a student
+had made additional progress since the summary was
+written. For students with insufficient recent activity,
+we bypassed the LLM and displayed a fixed message:
+“Not enough progress over past 7 days for meaningful
+AI summary.”
+We measured teacher response using two five-
+point Likert items asking whether the summary was
+“a useful description of my students before section”
+and “an accurate description of my students before
+section.” Debrief response rates were high, with 62%
+of teachers responding in the first deployment week
+and 53% in the second. Teachers rated the summaries
+above neutral on both dimensions. Usefulness rat-
+ings were 3.85 ± 0.06 (deployment week 1, n=280)
+and 3.77 ± 0.06 (deployment week 2, n=238). Ac-
+curacy ratings were 3.60 ± 0.05 (deployment week
+1, n=278) and 3.69 ± 0.06 (deployment week 2,
+n=236).
+10
+
+
+To understand what deployed insights look like
+in practice, we sampled six group summaries from
+each of four rating categories (highly useful at ≥4,
+poorly useful at ≤2, highly accurate at ≥4, and
+poorly accurate at ≤2), for 24 summaries total. We
+coded each on five dimensions: specificity (does it
+name concrete concepts or behaviors), actionability
+(could a teacher act on it), accuracy-claim hedging
+(does it scope claims appropriately), tone, and com-
+pleteness. Summaries were broadly consistent in
+structure across rating bands. All twenty-four named
+specific Python concepts such as variables, type con-
+version, f-strings, and while-loop state. High-rated
+and low-rated summaries contained similar kinds
+of information, suggesting that this type of struc-
+tural variation did not predict teacher ratings. We
+read this negative result as informative. If format
+and specificity do not separate high-rated from low-
+rated summaries, teacher ratings may depend more
+on whether the content matches what a teacher al-
+ready knows about their students than on how the
+summary is written. Testing this directly, for exam-
+ple by relating each Insight’s conceptual prediction
+score to its teacher rating, is an important next step.
+Insights surfaced behaviors volunteer teachers had
+no way to observe between meetings. Group sum-
+maries contained phrases like “variables update them-
+selves automatically like a spreadsheet,” tracing back
+to a per-student note that the student “expect[s] vari-
+ables to continuously update like spreadsheet formu-
+las.” Another described a student who “mistakenly
+tried to translate built-in Python keywords into Span-
+ish” (importar, desde). Some summaries flagged
+students who pasted complete solutions they found
+when stuck. Others tied observations directly to up-
+coming material. For example, one noted “[a]s you
+prepare for the upcoming problem, it will be helpful
+to know that several students still confuse plain text
+with variable names.” These are the kinds of sig-
+nals that are invisible without access to intermediate
+student work and insights about students’ progress
+generated in real time.
+8
+Conclusion
+Understanding a student means being able to antic-
+ipate what they will do next. This idea has guided
+knowledge tracing for decades, and it sits at the core
+of how language models themselves learn. We in-
+troduced Learner Insight Tracing, a framework for
+generating natural-language knowledge states and
+evaluating them by whether they predict future stu-
+dent work. Across three courses, recurrent structured
+Insights preserved substantial predictive signal while
+compressing student histories by more than an order
+of magnitude, and deployment results suggest that
+these summaries can surface information teachers
+do not otherwise observe. Because prediction is the
+criterion that knowledge tracing has long used, these
+results tie natural language descriptions of students
+to an established standard in the field. Future work
+should test whether predictive utility translates into
+better teacher decisions and student outcomes, evalu-
+ate longer prediction horizons, and validate the ap-
+proach across additional models, courses, and learn-
+ing environments.
+9
+Limitations
+All insight generation and evaluation use a single
+frontier model (Gemini 3.1 Pro Preview). Results
+may not generalize to other frontier or open-source
+models. Because the same model both generates and
+scores Insights, the evaluator may also favor phrasing
+it tends to produce itself, which could inflate scores
+independently of student-specific content. Replicat-
+ing the evaluation with a different evaluator model
+on the open FalconCode data would be a direct test
+of this concern, which we leave to future work. All
+courses and student histories are in English. Two of
+the three datasets contain private student data and
+cannot be released, limiting reproducibility to the Fal-
+conCode course. Retrieval-based methods (HyDE,
+Activity kNN) require data from a prior course of-
+fering and are not fully zero-shot, though they do
+not require training a model. Our evaluation mea-
+sures predictive utility at a fixed 5-minute horizon;
+whether insights that score well here also predict stu-
+dent behavior over longer time horizons is an open
+question. Finally, we do not compare against stan-
+dard knowledge tracing models. These models pre-
+dict correctness labels and do not produce a score on
+open-ended future work that is comparable to ours.
+Comparing LIT with them on a shared correctness
+target is a natural extension.
+A high conceptual prediction score indicates that
+11
+
+
+an insight captures student-specific information, but
+does not guarantee that the insight is accurate, action-
+able, or useful to a teacher in practice. Our deploy-
+ment provides initial evidence that teachers find the
+summaries useful, but it was conducted in a single
+course and the relationship between predictive utility
+and teacher-perceived quality remains an open ques-
+tion. Measuring descriptive accuracy directly, for
+example by having experts check each claim in an In-
+sight against the student’s work, would complement
+the predictive evaluation we report here.
+Acknowledgments
+We would like to sincerely thank the Carina Foun-
+dation for making this research possible. We also
+thank the entire Code in Place team. This work was
+supported in part by Google through the Gemini
+Academic Program, which provided Google Cloud
+credits for access to Gemini models.
+References
+AI@Meta. 2024. Llama 3.1 model card.
+Antonin Berthon and Mihaela van der Schaar. 2025. Lan-
+guage bottleneck models for qualitative knowledge
+state modeling. Preprint, arXiv:2506.16982.
+Paul Black and Dylan Wiliam. 1998. Assessment and
+classroom learning. Assessment in Education: Princi-
+ples, Policy & Practice, 5(1):7–74.
+Deborah L. Butler and Philip H. Winne. 1995. Feedback
+and self-regulated learning: A theoretical synthesis.
+Review of Educational Research, 65(3):245–281.
+Yapei Chang, Kyle Lo, Tanya Goyal, and Mohit Iyyer.
+2024.
+BooookScore: A systematic exploration of
+book-length summarization in the era of LLMs. In
+The Twelfth International Conference on Learning Rep-
+resentations.
+Albert T. Corbett and John R. Anderson. 1994. Knowl-
+edge tracing: Modeling the acquisition of procedural
+knowledge. User Modeling and User-Adapted Interac-
+tion, 4:253–278.
+Adrian de Freitas, Joel Coffman, Michelle de Freitas,
+Justin Wilson, and Troy Weingart. 2023. FalconCode:
+A multiyear dataset of Python code samples from an
+introductory computer science course. In Proceedings
+of the 54th ACM Technical Symposium on Computer
+Science Education V. 1, SIGCSE 2023, page 938–944,
+New York, NY, USA. Association for Computing Ma-
+chinery.
+Grégoire
+Delétang,
+Anian
+Ruoss,
+Paul-Ambroise
+Duquenne, Elliot Catt, Tim Genewein, Christo-
+pher Mattern, Jordi Grau-Moya, Li Kevin Wenliang,
+Matthew Aitchison, Laurent Orseau, Marcus Hutter,
+and Joel Veness. 2024. Language modeling is com-
+pression. In International Conference on Learning
+Representations.
+Zhangqi Duan, Nigel Fernandez, Alexander Hicks, and
+Andrew Lan. 2024.
+Test case-informed knowl-
+edge tracing for open-ended coding tasks. Preprint,
+arXiv:2410.10829.
+Zhangqi Duan, Nigel Fernandez, Arun Balajiee Lek-
+shmi Narayanan, Mohammad Hassany, Rafaella Sam-
+paio de Alencar, Peter Brusilovsky, Bita Akram, and
+Andrew Lan. 2025. Automated knowledge compo-
+nent generation for interpretable knowledge tracing in
+coding problems. Preprint, arXiv:2502.18632.
+Theophile Gervet, Ken Koedinger, Jeff Schneider, and
+Tom Mitchell. 2020. When is deep learning the best
+approach to knowledge tracing?
+Journal of Educa-
+tional Data Mining, 12(3):31–54.
+Aritra Ghosh, Neil Heffernan, and Andrew S. Lan. 2020.
+Context-aware attentive knowledge tracing. In Pro-
+ceedings of the 26th ACM SIGKDD International Con-
+ference on Knowledge Discovery and Data Mining,
+pages 2330–2339.
+Google.
+2026.
+Gemini
+3.1
+Pro
+Preview.
+https://ai.google.dev/gemini-api/docs/
+models/gemini-3.1-pro-preview.
+Hasnain Heickal and Andrew Lan. 2025. Learning code-
+edit embedding to model student debugging behavior.
+Preprint, arXiv:2502.19407.
+Victoria R. Jacobs, Lisa L. C. Lamb, and Randolph A.
+Philipp. 2010. Professional noticing of children’s math-
+ematical thinking. Journal for Research in Mathemat-
+ics Education, 41(2):169–202.
+JongWoo Kim, SeongYeub Chu, Bryan Wong, and Mun
+Yi. 2024. Not all options are created equal: Textual
+option weighting for token-efficient LLM-based knowl-
+edge tracing. Preprint, arXiv:2410.12872.
+Pang Wei Koh, Thao Nguyen, Yew Siang Tang, Stephen
+Mussmann, Emma Pierson, Been Kim, and Percy
+Liang. 2020. Concept bottleneck models. In Proceed-
+ings of the 37th International Conference on Machine
+Learning, pages 5338–5348.
+Haoxuan Li, Jifan Yu, Yuanxin Ouyang, Zhuang Liu,
+Wenge Rong, Juanzi Li, and Zhang Xiong. 2024.
+Explainable few-shot knowledge tracing.
+Preprint,
+arXiv:2405.14391.
+12
+
+
+Runze Li, Siyu Wu, Jun Wang, and Wei Zhang. 2025.
+CIKT: A collaborative and iterative knowledge trac-
+ing framework with large language models. Preprint,
+arXiv:2505.17705.
+Naiming Liu, Zichao Wang, Richard Baraniuk, and An-
+drew Lan. 2022. Open-ended knowledge tracing for
+computer science education. In Proceedings of the
+2022 Conference on Empirical Methods in Natural
+Language Processing, pages 3849–3862, Abu Dhabi,
+United Arab Emirates. Association for Computational
+Linguistics.
+Yu Lu, Deliang Wang, Penghe Chen, Qinggang Meng,
+and Shengquan Yu. 2023. Interpreting deep learning
+models for knowledge tracing. International Journal
+of Artificial Intelligence in Education, 33:519–542.
+Rose Niousha,
+Mihran Miroyan,
+Abigail O’Neill,
+Joseph E. Gonzalez, Gireeja Ranade, John DeNero,
+and Narges Norouzi. 2026. ParaStudent: Closing the
+Sim2Real gap in user simulators for AI tutor evaluation.
+In Proceedings of the 2026 Conference on Empirical
+Methods in Natural Language Processing (EMNLP),
+pages 56493–56511. Association for Computational
+Linguistics.
+Max Norris, Kobi Gal, and Sahan Bulathwela. 2025. Next
+token knowledge tracing: Exploiting pretrained LLM
+representations to decode student behaviour. Preprint,
+arXiv:2511.02599.
+Shalini Pandey and George Karypis. 2019.
+A self-
+attentive model for knowledge tracing. In Proceedings
+of the 12th International Conference on Educational
+Data Mining.
+Chris Piech, Jonathan Huang, Andy Nguyen, Mike Phul-
+suksombati, Mehran Sahami, and Leonidas Guibas.
+2015a. Learning program embeddings to propagate
+feedback on student code. In Proceedings of the 32nd
+International Conference on Machine Learning, vol-
+ume 37 of Proceedings of Machine Learning Research,
+pages 1093–1102.
+Chris Piech, Jonathan Spencer, Jonathan Huang, Surya
+Ganguli, Mehran Sahami, Leonidas Guibas, and Jascha
+Sohl-Dickstein. 2015b.
+Deep knowledge tracing.
+Preprint, arXiv:1506.05908.
+Christopher Piech, Ali Malik, Kylie Jue, and Mehran
+Sahami. 2021. Code in Place: Online section leading
+for scalable human-centered learning. In Proceedings
+of the 52nd ACM Technical Symposium on Computer
+Science Education, pages 973–979.
+Alec Radford, Jeffrey Wu, Rewon Child, David Luan,
+Dario Amodei, and Ilya Sutskever. 2019. Language
+models are unsupervised multitask learners. Technical
+report, OpenAI.
+Alexis Ross, Megha Srivastava, Jeremiah Blanchard,
+and Jacob Andreas. 2025. Modeling student learn-
+ing with 3.8 million program traces.
+Preprint,
+arXiv:2510.05056.
+Alexander Scarlatos, Ryan S. Baker, and Andrew Lan.
+2024. Exploring knowledge tracing in tutor-student
+dialogues using LLMs. Preprint, arXiv:2409.16490.
+Martha Shaka, Diego Carraro, and Kenneth Brown. 2024.
+Error tracing in programming: A path to personalised
+feedback. In Proceedings of the 19th Workshop on
+Innovative Use of NLP for Building Educational Ap-
+plications (BEA 2024), pages 330–342, Mexico City,
+Mexico. Association for Computational Linguistics.
+Shuanghong Shen, Qi Liu, Zhenya Huang, Yonghe Zheng,
+Minghao Yin, Minjuan Wang, and Enhong Chen. 2024.
+A survey of knowledge tracing: Models, variants, and
+applications. IEEE Transactions on Learning Tech-
+nologies, 17:1898–1919.
+Aaron van den Oord, Yazhe Li, and Oriol Vinyals. 2018.
+Representation learning with contrastive predictive cod-
+ing. In NeurIPS Workshop on Relational Representa-
+tion Learning.
+Elizabeth A. van Es and Miriam Gamoran Sherin. 2002.
+Learning to notice: Scaffolding new teachers’ interpre-
+tations of classroom interactions. Journal of Technol-
+ogy and Teacher Education, 10(4):571–596.
+Ziwei Wang, Jie Zhou, Qin Chen, Min Zhang, Bo Jiang,
+Aimin Zhou, Qinchun Bai, and Liang He. 2025. LLM-
+KT: Aligning large language models with knowledge
+tracing using a plug-and-play instruction. Preprint,
+arXiv:2502.02945.
+Juliette Woodrow and Chris Piech. 2026. PromptNCE:
+Conditional probabilities and PMI using only LLMs
+and contrastive estimation prompts. In Conference on
+Language Modeling (COLM).
+Beverly Park Woolf, H. Chad Lane, Vinay K. Chaudhri,
+and Janet L. Kolodner. 2013. AI grand challenges for
+education. AI Magazine, 34(4):66–84.
+Jeff Wu, Long Ouyang, Daniel M. Ziegler, Nisan Stien-
+non, Ryan Lowe, Jan Leike, and Paul Christiano. 2021.
+Recursively summarizing books with human feedback.
+Preprint, arXiv:2109.10862.
+Shin’ya Yamaguchi and Kosuke Nishida. 2024. Toward
+explanation bottleneck models. In MINT Workshop at
+NeurIPS 2024.
+Jiani Zhang, Xingjian Shi, Irwin King, and Dit-Yan Ye-
+ung. 2017. Dynamic key-value memory networks for
+knowledge tracing. In Proceedings of the 26th Interna-
+tional Conference on World Wide Web, pages 765–774.
+13
+
+
+A
+Full Results
+Tables 3, 4, and 5 report the full conceptual prediction, length and cost, and exact-work prediction results for
+every generator.
+Method
+Course 1
+Course 2
+Course 3 (Public)
+Overall
+Full History
+0.181 ± 0.009
+0.197 ± 0.013
+0.179 ± 0.011
+0.184 ± 0.006
+Recurrent + Rubric Based
+0.141 ± 0.008
+0.139 ± 0.011
+0.156 ± 0.010
+0.146 ± 0.006
+Recurrent + HyDE
+0.148 ± 0.009
+0.138 ± 0.011
+0.144 ± 0.010
+0.144 ± 0.006
+Recurrent + Initial HyDE
+0.146 ± 0.009
+0.134 ± 0.011
+0.149 ± 0.010
+0.144 ± 0.006
+Rubric Based
+0.127 ± 0.008
+0.124 ± 0.010
+0.162 ± 0.011
+0.138 ± 0.005
+Recurrent + Chain of Thought
+0.122 ± 0.008
+0.122 ± 0.010
+0.145 ± 0.010
+0.130 ± 0.005
+Calibrated Rewrite
+0.129 ± 0.008
+0.128 ± 0.010
+0.129 ± 0.009
+0.129 ± 0.005
+Chain of Thought
+0.121 ± 0.008
+0.119 ± 0.010
+0.144 ± 0.010
+0.128 ± 0.005
+HyDE
+0.123 ± 0.008
+0.124 ± 0.010
+0.133 ± 0.009
+0.127 ± 0.005
+HyDE + Calibration
+0.124 ± 0.008
+0.112 ± 0.009
+0.139 ± 0.009
+0.126 ± 0.005
+Expert Written Prompt
+0.127 ± 0.008
+0.116 ± 0.009
+0.128 ± 0.009
+0.124 ± 0.005
+Claim-Calibrated Generation
+0.120 ± 0.008
+0.111 ± 0.009
+0.116 ± 0.008
+0.116 ± 0.005
+Activity kNN + Prior Cohort Statistics
+0.112 ± 0.008
+0.118 ± 0.010
+0.114 ± 0.009
+0.114 ± 0.005
+Activity kNN Retrieval
+0.109 ± 0.008
+0.115 ± 0.010
+0.110 ± 0.009
+0.111 ± 0.005
+25% of History Only
+0.105 ± 0.007
+0.112 ± 0.009
+0.117 ± 0.009
+0.111 ± 0.005
+Expert Written Prompt + Assignment
+0.104 ± 0.007
+0.114 ± 0.010
+0.115 ± 0.009
+0.110 ± 0.005
+Prior Cohort Statistics
+0.105 ± 0.007
+0.112 ± 0.010
+0.110 ± 0.009
+0.108 ± 0.005
+Expert Written Prompt + 50-Word Cap
+0.074 ± 0.007
+0.103 ± 0.009
+0.101 ± 0.008
+0.091 ± 0.004
+Context-Free Baseline
+0.046 ± 0.004
+0.041 ± 0.005
+0.034 ± 0.004
+0.041 ± 0.002
+Table 3: Full conceptual prediction results for all methods. Values are mean ± SEM across students. Each course includes three
+target assignments.
+Method
+Length
+Cost
+Full History
+86,119 ± 2,060
+–
+Recurrent + Rubric Based
+4,872 ± 33
+0.049 ± 0.001
+Recurrent + HyDE
+4,737 ± 28
+0.079 ± 0.001
+Recurrent + Initial HyDE
+4,800 ± 29
+0.074 ± 0.001
+Rubric Based
+3,519 ± 19
+0.028 ± 0.001
+Recurrent + Chain of Thought
+3,458 ± 20
+0.045 ± 0.001
+Calibrated Rewrite
+952 ± 2
+0.047 ± 0.001
+Chain of Thought
+3,459 ± 18
+0.027 ± 0.001
+HyDE
+1,619 ± 5
+0.052 ± 0.001
+HyDE + Calibration
+1,494 ± 5
+0.050 ± 0.001
+Expert Written Prompt
+1,052 ± 2
+0.024 ± 0.001
+Claim-Calibrated Generation
+987 ± 2
+0.024 ± 0.001
+Activity kNN + Prior Cohort Statistics
+992 ± 1
+0.025 ± 0.001
+Activity kNN Retrieval
+988 ± 1
+0.025 ± 0.001
+25% of History Only
+998 ± 2
+0.007 ± 0.000
+Expert Written Prompt + Assignment
+1,058 ± 2
+0.024 ± 0.001
+Prior Cohort Statistics
+994 ± 1
+0.025 ± 0.001
+Expert Written Prompt + 50-Word Cap
+313 ± 1
+0.023 ± 0.001
+Context-Free Baseline
+42 ± 0
+–
+Table 4: Representation length and generation cost for each method. Length is measured in characters per student, and cost is the
+average Gemini 3.1 Pro Preview generation cost per student. Values are mean ± SEM across students; Full History and Context-Free
+Baseline have no generation cost.
+14
+
+
+Method
+Course 1
+Course 2
+Course 3
+Overall
+Length (chars)
+Full History
+0.329 ± 0.013
+0.479 ± 0.018
+0.716 ± 0.014
+0.499 ± 0.009
+86,119 ± 2,060
+Recurrent + Initial HyDE
+0.185 ± 0.010
+0.180 ± 0.013
+0.294 ± 0.014
+0.221 ± 0.007
+4,800 ± 29
+Recurrent + Rubric Based
+0.178 ± 0.010
+0.189 ± 0.014
+0.296 ± 0.014
+0.221 ± 0.007
+4,872 ± 33
+Rubric Based
+0.177 ± 0.010
+0.172 ± 0.013
+0.304 ± 0.014
+0.219 ± 0.007
+3,519 ± 19
+Recurrent + HyDE
+0.182 ± 0.010
+0.187 ± 0.014
+0.279 ± 0.014
+0.216 ± 0.007
+4,737 ± 28
+Recurrent + Chain of Thought
+0.147 ± 0.010
+0.145 ± 0.012
+0.219 ± 0.013
+0.171 ± 0.007
+3,458 ± 20
+Chain of Thought
+0.131 ± 0.009
+0.141 ± 0.012
+0.222 ± 0.012
+0.165 ± 0.006
+3,459 ± 18
+HyDE
+0.150 ± 0.009
+0.139 ± 0.011
+0.166 ± 0.011
+0.153 ± 0.006
+1,619 ± 5
+Calibrated Rewrite
+0.151 ± 0.009
+0.138 ± 0.011
+0.157 ± 0.010
+0.150 ± 0.006
+952 ± 2
+Expert Written Prompt
+0.152 ± 0.009
+0.127 ± 0.011
+0.162 ± 0.011
+0.149 ± 0.006
+1,052 ± 2
+HyDE + Calibration
+0.146 ± 0.009
+0.130 ± 0.011
+0.166 ± 0.011
+0.149 ± 0.006
+1,494 ± 5
+Activity kNN Retrieval
+0.142 ± 0.009
+0.130 ± 0.011
+0.170 ± 0.011
+0.148 ± 0.006
+988 ± 1
+Activity kNN + Prior Cohort Statistics
+0.136 ± 0.009
+0.138 ± 0.012
+0.164 ± 0.011
+0.146 ± 0.006
+992 ± 1
+Prior Cohort Statistics
+0.143 ± 0.009
+0.130 ± 0.011
+0.158 ± 0.011
+0.145 ± 0.006
+994 ± 1
+Expert Written Prompt + Assignment
+0.123 ± 0.009
+0.133 ± 0.011
+0.170 ± 0.011
+0.142 ± 0.006
+1,058 ± 2
+Claim-Calibrated Generation
+0.149 ± 0.009
+0.129 ± 0.011
+0.139 ± 0.010
+0.140 ± 0.006
+987 ± 2
+25% of History Only
+0.132 ± 0.009
+0.129 ± 0.011
+0.158 ± 0.011
+0.140 ± 0.006
+998 ± 2
+Expert Written Prompt + 50-Word Cap
+0.090 ± 0.008
+0.110 ± 0.011
+0.119 ± 0.009
+0.105 ± 0.005
+313 ± 1
+Context-Free Baseline
+0.083 ± 0.005
+0.109 ± 0.009
+0.086 ± 0.006
+0.090 ± 0.004
+42 ± 0
+Table 5: Exact-work prediction results for all methods. Scores are mean PromptNCE probabilities assigned to the true future work
+trajectory, reported as mean ± SEM across students. Length is measured in characters per student.
+15

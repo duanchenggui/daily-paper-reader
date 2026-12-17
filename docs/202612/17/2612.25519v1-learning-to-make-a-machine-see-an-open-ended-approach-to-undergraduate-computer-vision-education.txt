@@ -1,0 +1,1343 @@
+Learning to Make a Machine See: An Open-Ended Approach to Undergraduate
+Computer Vision Education
+Tahiya Chowdhury
+Colby College
+Waterville, Maine, USA
+tahiya.chowdhury@colby.edu
+Abstract
+Developing AI literacy is increasingly important for students
+across computer science and STEM disciplines, particularly
+as generative AI changes how students access technical knowl-
+edge, write code, and approach computational problem solv-
+ing. These changes create a need for learning experiences that
+move beyond reproducing prescribed solutions toward prob-
+lem formulation, exploration, evaluation, and critical reflec-
+tion. This experience report presents the design, implemen-
+tation, and evaluation of an upper-level undergraduate Com-
+puter Vision course open to third and fourth year students at a
+liberal-arts college that combines scaffolded technical activi-
+ties with open-ended, project-based learning. The course was
+organized around four mini-projects and an individual final
+project in which students formulated problems and designed,
+trained, evaluated, anddemonstratedcomputer visionsystems.
+Peer assessment, public-facing artifacts, technical and societal
+readings, and responsible use of generative AI supported it-
+erative and reflective learning. To evaluate the course, we
+adapted established AI literacy frameworks to an upper-level
+technical context and administered an anonymous retrospec-
+tive post–then–pre survey measuring six constructs: Recog-
+nize, Know & Understand, Use & Apply, Evaluate, Create,
+and Navigate Ethically. Paired responses (N = 18) showed
+significant gains in self-reported confidence across all six con-
+structs (p < .001), while qualitative reflections highlighted
+the value of open-ended projects, peer learning, and oppor-
+tunities to connect technical concepts with students’ interests
+and real-world applications. We also identify challenges in-
+volving early scaffolding and balancing structure with student
+autonomy. By providing the course design, assignments, as-
+sessment approach, and lessons learned, this work offers a
+transferable model for instructors seeking to integrate tech-
+nically rigorous, reflective, and open-ended AI learning into
+undergraduate computing curricula.
+Introduction
+The rapid proliferation of generative AI (GenAI) tools has
+reshaped how students learn, write code, and approach
+problem-solving. As large language models and code gener-
+ators lower barriers to implementation, the traditional model
+of tightly scaffolded, solution-driven assignments becomes
+less effective for developing deep technical competence and
+ethical judgment.
+We argue that AI-related courses must move beyond
+scripted exercises toward open-ended, exploratory learning
+that emphasizes problem framing, iterative design, evalua-
+tion trade-offs, and responsible deployment. Inspired by un-
+supervised learning—where systems discover structure with-
+out labeled supervision—we designed an upper-level Com-
+puter Vision course around an unsupervised, open-ended
+pedagogical model: rather than being guided to canonical an-
+swers, students engage in exploratory project development,
+iterative refinement, peer critique, and public demonstration,
+with the instructor as facilitator rather than solution-provider.
+The design rests on four principles: participatory course de-
+sign with iterative adaptation; an open-ended individual final
+project with milestones and a public demonstration; struc-
+tured asynchronous peer assessment; and generative AI per-
+mitted with citation requirements, positioned as an augmen-
+tative partner rather than a shortcut.
+We report on the design and evaluation of this course
+at a small liberal arts institution (23 enrolled; 18 respon-
+dents), examining self-reported gains across six AI liter-
+acy constructs—Recognize, Know and Understand, Use and
+Apply, Evaluate, Create, and Navigate Ethically—alongside
+qualitative reflections on peer assessment, generative AI us-
+age, and open-ended projects.
+Our contributions are threefold. First, we present a trans-
+ferable model for open-ended, project-centered AI course
+design—“unsupervised” in the pedagogical sense that stu-
+dents frame problems and build solutions without predefined
+answers, supported by instructor-provided evaluation criteria
+and reflective checkpoints. To our knowledge, this is among
+the first experience reports on an undergraduate computer
+vision course at a liberal-arts institution in the post-GenAI
+era to combine an AI-literacy instrument mapped to a techni-
+cal CV curriculum with a Three Minute Thesis–style public
+demonstration in place of the traditional written report. Sec-
+ond, we map six AI literacy constructs adopted from (Long
+and Magerko 2020; Almatrafi, Johri, and Lee 2024; Ng et al.
+2021) to the technical and ethical competencies our materi-
+als target and, using a retrospective pre–post design, present
+item- and construct-level evidence of gains across all con-
+structs. Third, we offer practical guidance for integrating
+generative AI so that it augments engagement, debugging,
+and conceptual clarification without displacing problem for-
+mulation, evaluation, or ethical reasoning.
+arXiv:2612.25519v1  [cs.CY]  15 Dec 2026
+
+
+Background and Related Work
+Open-Ended Learning in Computing Education
+Open-ended learning environments support authentic prob-
+lem solving and deeper conceptual engagement in computing
+education. Blikstein (Blikstein 2011) showed that unscripted
+programming tasks surface patterns of student learning that
+structured assignments obscure, and Grover et al. (Grover,
+Basu, and Schank 2018) found that open-ended projects let
+students demonstrate diverse computational constructs and
+creative approaches. Studio-based, critique-oriented peda-
+gogies extend this with iterative refinement, peer compari-
+son, and public presentation as mechanisms for design judg-
+ment (Hundhausen et al. 2013). Our course brings these ideas
+to computer vision, emphasizing exploratory workflows over
+tightly scripted pipelines.
+Peer Assessment and Reflective Learning
+Peer review cultivates evaluative judgment and metacogni-
+tive awareness (Topping 1998). Formative assessment en-
+hances self-regulated learning by making criteria explicit
+so students internalize standards of quality (Nicol and
+Macfarlane-Dick 2006), and recent work highlights the “in-
+ternal feedback” generated when students compare their work
+with peers (Nicol 2014; Nicol and McCallum 2022). In com-
+puting, structured critique promotes conceptual understand-
+ing and iterative refinement (Hundhausen et al. 2013). We
+build on this by using structured evaluation prompts within
+an open-ended project environment, positioning peer review
+as a reflective intervention rather than purely evaluative grad-
+ing.
+AI Literacy Measures
+AI literacy frameworks emphasize competencies beyond
+technical implementation. Long and Magerko (Long and
+Magerko 2020) frame AI literacy as recognition, understand-
+ing, evaluation, and ethical awareness, while Ng et al. (Ng
+et al. 2021) and Almatrafi et al. (Almatrafi, Johri, and Lee
+2024) synthesize it into constructs spanning knowing, apply-
+ing, evaluating, creating, and navigating ethical implications.
+These inform our instrument and learning outcomes. Rather
+than adopt an instrument verbatim, we refined items to the
+technical scope of the course (e.g., image representation,
+feature extraction, model evaluation, transfer learning). Con-
+sistent with Responsible AI scholarship (Mitchell et al. 2019;
+Bender et al. 2021), we embed ethical evaluation, bias aware-
+ness, and deployment trade-offs within project work rather
+than as a standalone module.
+Generative AI and Pedagogical Implications
+LLMs pose a dual mandate for computing education: lever-
+aging their scaffolding while mitigating cognitive offloading.
+GenAI tools can scaffold code explanation and error diag-
+nosis (MacNeil et al. 2023; Kazemitabaar et al. 2023), yet
+novice over-reliance can inhibit robust mental models, pro-
+ducing an “illusion of competence” (Lau and Guo 2023).
+Emerging work therefore argues for shifting focus from code
+synthesis to critical evaluation of AI outputs (Denny et al.
+2024; Becker et al. 2023). We operationalize this by framing
+generative AI as an “augmentative partner” (Prather et al.
+2023) with citation and verification protocols, so students
+engage in higher-order reasoning rather than passive con-
+sumption of AI-generated output.
+Methodology
+Course Context
+This study took place at a small liberal arts college in the
+Northeastern United States, where the course is offered as an
+upper-level elective for third- and fourth-year CS and Data
+Science majors, both as a standalone computer vision course
+and within a CS major with an AI focus. Prerequisites are
+data structures (CS2 equivalent), linear algebra, and calculus.
+With minor changes to the scaffolding, we believe that the
+course could be adapted for other STEM majors, minors, or
+graduate students at other institutions.
+Course Description
+The course covers foundational concepts for making com-
+puters “see”—edge, corner, and feature detection and
+matching—and applies them to tasks such as object detec-
+tion, image classification, and segmentation, using PyTorch,
+OpenCV, and the standard Python scientific stack (numpy,
+pandas, scikit-learn). It was offered in the Fall (September–
+December) as a 4-credit, 13-week course meeting three times
+weekly for 50 minutes. Enrollment was capped at 25; 23 stu-
+dents enrolled and all completed the course. The instructor,
+an early-career CS faculty member with 4+ years of under-
+graduate teaching experience, was assisted by one teaching
+assistant for grading.
+Learning Outcomes
+This course emphasizes both technical and societal under-
+standing. By the end, we expect students will:
+• design, build, and evaluate computer vision systems from
+both technical and human-centered perspectives;
+• gain hands-on experience training vision models on real-
+world image and video data under application-specific
+constraints;
+• apply foundational techniques (segmentation, classifica-
+tion, tracking) while critically examining their societal
+implications in fields such as health, robotics, and acces-
+sibility;
+• collaborate to prototype human-in-the-loop solutions and
+weigh trade-offs among accuracy, interpretability, usabil-
+ity, and ethical responsibility.
+Assessment and Management
+The final grade for the course is composed of: Mini-Projects
+(25%), Quizzes (15%), Participation (10%), Peer Assess-
+ment (5%), Final Exam (15%), and a Final Individual Project
+(30%). This course follows a project-based design with em-
+phasis on hands-on problem solving which is reflected in the
+assessment criteria. The mini-projects are designed to pro-
+vide implementation experience and assess students’ learn-
+ing for each of the five major learning modules of this course
+
+
+Table 1: Week-by-week structure of the course
+Week
+Topics
+Deliverables
+1
+What is vision; Vision task taxonomy; Vision system for humans and machine
+2
+Pixels, optics, cameras; image coordinate systems; filters and convolution
+Reading Assignment 1, Quiz 1
+3
+Edge and corner detection; spatial and temporal filtering; filter banks
+Mini Project 1
+4
+Feature extraction and matching; keypoints detection; panorama stitching
+Final Project proposal, Quiz 2
+5
+Interpolation and optimization; classical machine learning; supervised learn-
+ing
+Reading Assignment 2
+6
+Model evaluation; Performance metrics; train/validation/test splits
+Mini Project 2
+7
+Neural networks; Deep Learning, Activation function and hyperparameters
+Project Milestone 1, Quiz 3
+8
+Gradient descent; backpropagation
+Reading Assignment 3
+9
+Convolutional Neural Network, Representation learning; Transfer Learning
+Mini Project 3, Quiz 4
+10
+Object detection; Image recognition and segmentation; Generative models
+Reading Assignment 4, Project Milestone 2
+11
+Diffusion & Vision-Language Models; Model Compression & Deployment
+Mini-Project 4, Quiz 5
+12
+Project workshops
+Final Exam, Reading Assignment 5
+13
+Project workshops; Final Project Demonstration
+Final Project Submission
+and can be submitted as a team of two. The final project, on
+the other hand, is an individual project that required open-
+ended, self-directed learning and is a central expected out-
+come of this course.
+We used Moodle for course management and Google
+Classroom for project submission, the latter for its Google
+Drive integration, which simplified feedback on student note-
+books and grading large project videos.
+Course Design: A Participatory Approach
+As Computer Vision is a broad topic with AI with rapid
+advancements happening in recent years, one challenge we
+experienced at the course design stage is to define the scope
+of the course. Which topics should be covered in this course?
+How do we balance the foundational concepts with adequate
+applied hands-on experience to ensure students learn both
+the technical and ethical components? While existing com-
+puter vision courses offered at other liberal arts settings use
+interdisciplinarity and project based learning (Eaton 2017;
+Lafer-Sousa and Conway 2009; Meysenburg et al. 2018) to
+define course narrative around strong conceptual grounding,
+modern state-of-the-art techniques can be under-emphasized
+in such settings, leaving students with limited experience
+with practical development, career skill development, and
+communication for career success. On the other hand, strong
+foundation in classical computer vision techniques are valu-
+able for long term success in a fast moving field.
+To address this, we adopted a participatory course de-
+sign framework (Randolph 2024), surveying students in the
+first class. The cohort was largely graduating fourth-years
+applying for entry-level roles (87%), with strong interest in
+real-world applications and case studies (87%) and hands-
+on programming (73%); career readiness and practical skills
+were the top-rated motivation for enrolling (78.3%). Students
+also expressed interest in modern deep learning architectures,
+their limits, and responsible development. We used these re-
+sponses to prioritize topics and activities for the cohort (see
+Table 1).
+Reading Assignments and Writing Reflections
+Course topics span five modules, each paired with a reading
+of 2–4 papers; students choose two and write a one-page
+reflection guided by prompts about the paper’s claims, evi-
+dence, and whether they find it convincing. Reflections are
+graded for completion with light review rather than a rigid
+rubric: in prior offerings students engaged more when the for-
+mat was open (“I liked the reading assignments. . . without
+the pressure of it having to be a certain way”), and the
+task helped them connect course concepts to real-world use.
+These grades count toward participation.
+Projects
+The course is designed around four mini-projects and one
+final project to provide hands on learning experience for stu-
+dents. The four mini-projects are based on the topics covered
+up to Week 9 and facilitate project based learning. The final
+project enables students to extend the hands-on experience
+from project 1-4 in more applied setting by combining top-
+ics from Week 10-11 via a self-directed independent project.
+We list the project titles in Table 2 along with correspond-
+ing readings. The readings were intentionally chosen to best
+match the topics of the lecture and projects that week so that
+students can gather additional understanding on how the con-
+cepts they learned are used in broader research and applied
+context through the readings.
+Reflecting students’ career-preparation goals, deliverables
+emphasized documentation and communication. In place of
+the traditional written report—and given the rise of AI writ-
+ing and coding assistants—students submitted a 5–7 minute
+screen-recorded walkthrough narrated “think-aloud,” along-
+side a code repository. Grades were assigned based on their
+ability to describe the code’s workflow, interpret results, pro-
+duce supporting visualizations, and explain unexpected be-
+havior. For Projects 3 and 4, we provided 15–20 exploratory
+questions from which students selected 7–10 to investigate
+and answer with visual evidence in their walkthrough.
+Final Project: Three Minute Demonstration
+To ensure students get the opportunity to ideate, revise, and
+implement the final project on a topic related to their per-
+
+
+Table 2: Week-by-week project and reading plan for the course
+Week
+Projects
+Readings
+1-2
+P1: Learning to manipulate images
+A Closer Look at an AI System (Crawford and Joler 2018)
+3-4
+P2: Creating a Panorama
+How does a machine group visually similar images? (Chen et al.
+2022; Guo et al. 2025; Berton and Masone 2025; Lowe 2004)
+5-6
+P3: Learning to make a machine see
+Evaluating automated system in decision making (Kapoor and
+Narayanan 2022; Demšar 2006; Rudin 2019)
+7-9
+P4: Learning Deep to make a machine see
+better
+How to align (or not to align) human and machine vision (Buo-
+lamwini and Gebru 2018; Chen et al. 2020; Koch et al. 2015; Shan
+et al. 2023; Tong et al. 2024)
+10-11
+Final Personal Project
+The future of AI, human, and nature (Narayanan 2023; Luccioni,
+Jernite, and Strubell 2024; Luccioni, Strubell, and Crawford 2025;
+Messeri and Crockett 2024; Dodge et al. 2022)
+sonal interest, they worked on it for nearly 10 weeks of the
+fall semester. The deliverables were broken into several in-
+termediate milestones (project proposal, revised proposal,
+two work-in-progress submissions, final submission). As ca-
+reer readiness was a core theme for this course and student
+cohort (demonstrated in the pre-survey), the final submis-
+sion was broken into two components: a public presentation
+and project submission. Final presentations were structured
+in the style of the Three Minute Thesis (3MT) (University
+of Queensland 2023), a widely adopted format internation-
+ally for research communication across universities. This
+required students to communicate the motivation, approach,
+and implications of their work to future employers and a
+general audience concisely.
+For final project submission, students submitted a video
+walk through, GitHub repository containing code, final ver-
+sion of their project proposal (or report), and a public dis-
+semination (a linkedin post, a HuggingFace model, or a pip
+installable library). We also ensured students made steady
+progress towards the final project throughout the semester
+by leveraging the last 10-15 minutes of class time as project
+workshop session to help students who were working on sim-
+ilar projects to get feedback from each other and the instructor
+and iterating on their solution.
+Lectures
+Each session paired a short lecture on the week’s concepts
+with in-class activities: quizzes, project-workshop time, and
+in-person feedback on final projects (see Table 1 for the
+weekly structure). We used (Torralba, Isola, and Freeman
+2024) as a freely available textbook, supplemented by pub-
+licly available browser based visualizations for abstract con-
+cepts such as backpropagation, gradient descent, and convo-
+lution.
+Peer Review for Project Feedback
+A significant challenge for us towards Week 10 and 11 was
+mentoring students’ final projects and providing substantial
+feedback to meaningfully improve its quality. The projects
+came from heterogeneous topics and many students needed
+brainstorming support for development and debugging. A to-
+tal seven topical themes emerged from an informal analysis
+of 23 student projects. To leverage getting feedback from the
+peers working on similar topics, we assigned Project Mile-
+stone 2 to be reviewed by peer classmates who were working
+on similar projects to provide feedback for improvement.
+This peer review process was modeled after peer review
+conducted in academic paper publication. Each reviewer had
+to review at least 1 (maximum 2) projects to receive the peer
+assessment grade. Peers reviewed the projects in the follow-
+ing categories: Creativity and Potential, Technical Scope,
+Problem Solving Impact, Communication and Engagement
+and rated them at three levels: Developing, Adequate, and So-
+phisticated. Reviewers could also provide specific feedback
+on strengths of the project, areas for improvement, clarity
+suggestion, and technical feedback. All peer reviewers re-
+ceived instructions that specifically asked to leave construc-
+tive feedback and use the opportunity to learn from other
+similar projects to improve their own work. We used the
+same feedback criteria to assess the final project demonstra-
+tions as well. The full Peer Review Instruction and rubric
+details are in the supplementary materials.
+Quizzes and Final Exam
+At the end of each of the five modules, students took a 10–
+15 minute quiz. To encourage open-ended problem solving,
+questions were framed in real-world contexts (e.g., selecting
+a cross-validation strategy for a highly imbalanced fraud-
+detection dataset). Although students initially found the time-
+constrained, scenario-based format challenging, their mid-
+and end-of-semester comments indicated they valued it for
+connecting concepts to practice.
+Pre-Quiz Peer Learning. A mid-semester pulse survey
+revealed that students struggled to compare computer vision
+and learning methods and select appropriate ones for their
+work. Before each of the last three quizzes, we ran a 10–
+15 minute “Think–Group–Share” activity in which groups
+of three took on roles—explainer (summarizes a concept),
+novice (asks why/how questions), and connector (links new
+topics to prior ones)—to build and relate conceptual un-
+derstanding. Grounded in Peer Instruction and Think–Pair–
+Share research (Mazur 1997; Tullis and Goldstone 2020;
+Vickrey et al. 2015; Rao and DiCarlo 2000), the activity sup-
+ported peer learning, community building, and communica-
+tion. Students’ comments about these sessions were positive,
+and average quiz scores rose from 7.2 to 9.5 out of 10 be-
+tween the quizzes before and after its introduction. Because
+
+
+quiz content varied across the term and the course included
+no controlled comparison, we report this as a descriptive
+trend rather than an effect of the activity.
+The final exam was an hour-long extended quiz in which
+students applied concepts holistically to a single real-world
+scenario (e.g., using on-device computer vision on disaster-
+response drones to detect survivors, assess damage, and seg-
+ment debris after a hurricane).
+Data
+In the final week of the course, we administered an anony-
+mous survey for students to self-reflect on their competence
+before and after the course. It collected no individually iden-
+tifiable information; students were informed of its purpose
+and could opt out (18 of 23 enrolled students responded and
+consented). The data were used for course evaluation and
+improvement.
+AI Literacy Instrument for Computer Vision
+Because the course targets AI-related learning outcomes, we
+adapted existing AI literacy frameworks (Ng et al. 2021; Al-
+matrafi, Johri, and Lee 2024)—which conceptualize AI liter-
+acy as multi-dimensional competencies spanning recogniz-
+ing AI systems, understanding core concepts, applying and
+evaluating models, and reflecting on ethical implications—
+into six constructs: Recognize, Know and Understand, Use &
+Apply, Evaluate, Create, and Navigate Ethically. Rather than
+adopt an instrument verbatim, we refined items to the tech-
+nical scope of the course (e.g., image representation, feature
+extraction, model training and evaluation) and the competen-
+cies students developed through mini-projects, the semester-
+long personal project, and peer learning. The instrument em-
+phasizes self-efficacy and perceived competence rather than
+factual recall alone, as self-efficacy indicates students’ pre-
+paredness to engage with AI beyond a single course (Bandura
+1997).
+Study Design
+We used a retrospective post–then–pre design (Howard
+et al. 1979) for two reasons. First, it accommodates the ab-
+sence of a true pre-course baseline and mitigates response-
+shift bias, whereby novices overestimate their initial ability
+given limited domain understanding (the Dunning–Kruger
+effect (Dunning 2011)), which can otherwise cause con-
+ventional pre–post self-assessments to underestimate gains.
+Second, given the small class (N = 23, 18 respondents), a
+within-subject design lets each student serve as their own ref-
+erence point, improving sensitivity relative to between-group
+comparisons. Students rated each item for the beginning of
+the semester (BEFORE) and the final week (NOW) on a
+5-point scale (1 = No ability to 5 = Very confident ability).
+Of the 23 enrolled, 18 students responded: 67% male and
+33% female (n = 6); 88.9% CS majors and the remainder
+data science majors. For 44.4%, this was their first experience
+with ML and CV.
+Figure 1: Radar plot showing median self-reported ability
+on the six AI literacy constructs, before taking the course
+and after (now), on a 5-point scale (1 = no ability, 5 = very
+confident). We observed in all six constructs an upward shift
+with largest raw median change in Create (ability to design
+and build a CV workflow end-to-end).
+Analysis and Results
+Research Questions
+Based on our course design and learning goals, we investi-
+gated the following research questions:
+• RQ1. Do students report significant gains across the six
+AI literacy constructs: Recognize, Know & Understand,
+Use & Apply, Evaluate, Create, and Navigate Ethically?
+• RQ2. Which constructs exhibit the largest self-reported
+gains?
+• RQ3. Do normalized self-reported gains differ by sub-
+group: (a) gender (Male vs. Female), (b) prior ML/CV
+experience (Yes vs. No), and (c) major (CS vs. non-CS)?
+1
+• RQ4. What themes emerge from open-ended responses
+regarding peer review experiences and Generative AI us-
+age by students?
+Quantitative Analysis
+For each respondent we averaged their item ratings within a
+construct to form a construct score; Table 3 reports the me-
+dian of these scores across the 18 respondents, with Wilcoxon
+on the paired before/now difference. Because students rated
+the same items retrospectively for the start and end of the
+course, we used Wilcoxon signed-rank tests on paired differ-
+ences (appropriate for ordinal Likert data at N = 18), paired
+Hedges’ g (correcting for small-sample bias), and per-student
+normalized gain, gnorm = (Post −Pre)/(5 −Pre). Table 3
+reports construct- and composite-level results (item level in
+the supplementary material). All six constructs shifted sig-
+nificantly upward (all p < .001; g ≈1.35–2.92, composite
+g ≈2.13). At the item level, all 24 items showed significant
+1We note that the major comparison is underpowered (non-CS
+n = 2) and is interpreted only descriptively.
+
+
+Table 3: Construct-level retrospective Pre–Post gains (N =
+18). Values are medians across the 18 respondents of each re-
+spondent’s mean item rating within the construct; item-level
+values (in supplementary) are per-item medians. p: Wilcoxon
+signed-rank; g: paired Hedges’ g; Norm.: mean normalized
+gain. The complete 24-item instrument, with construct map-
+pings, is provided in the supplementary material (Table 2)
+which also reports full item-level results.
+Construct
+Pre
+Post
+p
+g
+Norm.
+Recognize
+1.83
+4.33
+< .001
+2.92
+0.73
+Know & Understand
+2.00
+4.40
+< .001
+1.80
+0.71
+Use & Apply
+1.90
+4.10
+< .001
+1.80
+0.66
+Evaluate
+2.20
+4.10
+< .001
+1.70
+0.61
+Create
+1.33
+4.00
+< .001
+2.47
+0.65
+Navigate Ethically
+2.17
+4.50
+< .001
+1.35
+0.68
+Overall
+1.92
+4.21
+< .001
+2.13
+0.68
+positive shifts (22 at p < .001; 2 at p = .001; g ≈1.09–
+3.22). By normalized gain, the largest normalized gains were
+in Recognize (0.73) and Know & Understand (0.71). Raw
+median change instead ranks Create highest, as it began from
+the lowest baseline (median 1.33); we report normalized gain
+as the primary metric for RQ2 because it adjusts for differing
+starting levels. We interpret these as large self-reported gains
+in confidence and self-efficacy (see Figure 1) rather than di-
+rect measures of performance: retrospective post-then-pre
+designs reduce response-shift bias but can also inflate appar-
+ent gains, so the effect-size magnitudes should be read with
+caution.
+Subgroup Comparisons
+Mann–Whitney U tests on nor-
+malized gains (independent samples, unequal group sizes)
+showed no significant gender differences (all p > .4). Stu-
+dents with prior ML/CV experience showed slightly smaller
+gains on some constructs (Evaluate, p ≈.068; Use & Apply,
+p ≈.091), consistent with ceiling effects but not significant
+at α = .05. The CS vs. non-CS comparison was underpow-
+ered (non-CS n = 2) and is descriptive only. Overall, gains
+were broadly consistent across subgroups.
+Qualitative Analysis
+To address RQ4, we analyzed students’ open-ended survey
+responses on peer review and generative AI use. One au-
+thor conducted inductive thematic analysis, coding responses
+into recurring patterns and grouping them into higher-level
+themes; representative quotes are reported verbatim. Because
+coding was performed by a single rater, we treat the qual-
+itative findings as illustrative insights rather than as inter-
+rater–validated categories.
+Peer Review for Reflective Learning:
+All 18 respondents
+indicated at least some benefit from peer review; we present
+the themes below.
+Exposure to diverse ideas and implementations. Several
+students noted that reviewing peers’ work allowed them to
+“have some awareness of others’ projects” and to encounter
+“concepts that went beyond our course’s scope.” This aligns
+with prior research suggesting that peer review exposes stu-
+dents to multiple comparative cases, expanding their under-
+standing of possible approaches (Nicol and McCallum 2022).
+Reflective comparison. Many described comparing “my
+strategies and tools to theirs” and seeing “a different perspec-
+tive on the techniques I was using.” Nicol (Nicol, Thomson,
+and Breslin 2014) argues that peer review is particularly pow-
+erful because it activates internal feedback processes: when
+students apply criteria to peer work, they simultaneously re-
+fine their own internal standards of quality. Such evaluative
+judgement has been shown to promote metacognitive aware-
+ness and self-regulation (Nicol and Macfarlane-Dick 2006;
+Topping 1998).
+Creative inspiration. Students characterized the experi-
+ence as “creatively helpful,” “inspiring,” and “interesting,”
+noting that exposure to others’ work generated ideas they
+“hadn’t previously thought about.” Prior work indicates that
+constructing feedback requires students to invoke and apply
+criteria explicitly, thereby deepening conceptual engagement
+beyond surface-level evaluation (Nicol, Thomson, and Bres-
+lin 2014).
+Opportunities for iterative improvement. Finally, one
+student recommended conducting peer review earlier in the
+semester to allow more time to incorporate feedback. In this
+offering, peer feedback was scheduled during Project Mile-
+stone 2 (Week 11). In future offerings, we plan to move this
+activity to approximately Week 9 to better support iterative
+refinement.
+Overall, students’ comments reflected that peer assess-
+ment functioned not merely as an evaluative exercise, but as
+a mechanism for reflective, iterative, and creative learning
+within an open-ended project environment.
+Student Use of Generative AI Tools:
+All 18 survey re-
+spondents (78% of enrolled) reported using generative AI
+tools such as ChatGPT, Gemini, Claude, or NotebookLM.
+Asked for their primary use, 55.6% (n = 10) chose explain-
+ing concepts, 22.2% (n = 4) debugging code, and 22.2%
+(n = 4) writing code for projects. We inductively coded the
+accompanying open-ended descriptions, illustrated below.
+On-demand debugging. 22.2% of respondents used
+GenAI for debugging and resolving implementation errors
+(e.g., dependency conflicts, TypeErrors, library usage con-
+fusion). Rather than generating complete solutions, students
+described AI as an on-demand debugging assistant: “I used
+ChatGPT to help me debug my code. I would research the
+concepts on the [inter]net first, and tried to follow examples
+to help me understand the concept. Once I wrote up the code
+and tried running the program, and would use Chat to help
+me debug errors.”
+Conceptual clarification. 55.6% of respondents used AI
+as a secondary explanatory channel, particularly for advanced
+topics such as homography, SIFT, convolutional layers, and
+model architectures: “It was helpful for explaining confusing
+topics and giving a different explanation in a different way
+if I couldn’t wrap my head around certain things.” Another
+student described it as “a very quick and easy way to clear
+up confusion and problems when I ran into them.”
+Code generation for project implementation. 22.2% of
+
+
+respondents primarily used AI to write project code, such
+as boilerplate or unfamiliar library syntax: “I found it was
+great for generating convolutional layers when I was not up
+to speed with the different libraries like pytorch and keras.”
+Students described keeping ownership of the learning itself:
+“I used it for most of the repetitive tasks. I made sure that
+when it came to actually learning the stuff, I took time to
+actually understand the concepts.” Others used it for tasks
+peripheral to the core vision work, such as “CAD instructions
+and networking configurations to connect my Raspberry pi
+to wifi.”
+Study support. Beyond these primary uses, several stu-
+dents used tools such as NotebookLM for review and quiz
+preparation, for example to “input the class slides and my
+class notes into NotebookLM and use that to help me study
+for the quizzes.”
+Overall, AI tools functioned as scaffolding within an open-
+ended pedagogical structure rather than as substitutes for
+independent reasoning. Our institution provides access to
+Google Gemini and related tools via an institutional license.
+Discussion
+Professional Identity and Career Preparation
+Students entered this course citing career preparation and
+real-world relevance as primary motivations, and their re-
+flections suggest the design met these: many named the final
+project the most meaningful component, valuing the chance
+to build a system “from scratch,” and several connected it
+to robotics or applied-AI goals. The public, demonstration-
+based presentation—mirroring research-lab and industry de-
+sign reviews—extended the course beyond technical com-
+petence toward communication and external evaluation. To-
+gether, the self-reported gains and reflections suggest open-
+ended, demonstration-centered structures can support both
+conceptual growth and professional identity formation.
+Lessons Learned and Recommendations
+Student feedback also mentioned a tension between auton-
+omy provided and scaffolding needed for their projects. Some
+students felt “lost at the start” during dense, technical topics
+(panorama stitching, backpropagation, model compression),
+and several noted that more detailed project grading rubrics
+would clarify expectations, underscoring the value of adap-
+tive iteration for a first offering. We distill the following
+transferable recommendations:
+• Scaffold early, open up later: Provide structured low-
+level coding exercises and visual concept summaries be-
+fore transitioning to exploratory independence.
+• Staged project ownership: Introduce the open-ended
+project through graduated milestones rather than all at
+once.
+• Move peer review earlier: We scheduled it at Milestone 2
+(Week 11) and would move it to ∼Week 9 or earlier in
+the future to leave adequate time to act on feedback.
+• Use
+scalable,
+low-overhead
+mechanisms:
+Asyn-
+chronous peer review via web forms, demonstration-
+based assessment (via parallel or poster sessions; or public
+blog posts) for larger cohorts, and generative AI framed as
+a citation-mandatory augmentative tool in course policy.
+While run at a single liberal-arts institution (N = 18 of
+the 23 enrolled), these components are structurally transfer-
+able; larger or graduate offerings would need added teaching
+support, clearer rubrics, and structured peer grouping, and
+could raise final-project expectations toward replication or
+benchmarking.
+Limitations and Future Work
+Our work has several limitations. First, the study was con-
+ducted at a single liberal-arts institution with a modest sample
+(N = 18 of 23 enrolled), and subgroup analyses were under-
+powered, limiting generalizability. Second, learning gains are
+self-reported: the retrospective post-then-pre design reduces
+response-shift bias but remains perception-based rather than
+performance-based, and such designs can also inflate appar-
+ent gains, so the large effect sizes should be read as gains
+in confidence and self-efficacy rather than measured com-
+petence. Future work could triangulate self-reports with ex-
+ternal evaluation of project artifacts or grades. Third, this
+was the course’s first offering; several reflections pointed to
+evolving clarity, and longitudinal evaluation across iterations
+would better characterize its effects.
+Future directions include comparing open-ended AI
+courses with more traditional structured models, examin-
+ing longer-term outcomes such as internships and research
+engagement, and studying how generative AI usage patterns
+evolve across offerings.
+Conclusion
+In the era of widespread generative AI, traditional instruction
+centered on reproducing labeled solutions may be insufficient
+for preparing technically competent and ethically grounded
+computer scientists. This course explored an alternative: an
+“unsupervised” open-ended pedagogical model in which stu-
+dents designed individual computer vision systems, demon-
+strated their work publicly, engaged in structured peer as-
+sessment, and used generative AI as a documented augmen-
+tative tool. Quantitative results indicate significant gains in
+self-reported confidence across all six constructs. Qualitative
+reflections suggest that the project-based structure fostered
+professional identity development, creative exploration, and
+reflective comparison. At the same time, student feedback
+underscores the need for deliberate scaffolding and grad-
+ing clarity in open-ended AI instruction. Rather than elimi-
+nating structure, effective implementation requires thought-
+ful calibration between autonomy and support. While con-
+ducted in a liberal arts context, the underlying design prin-
+ciples—participatory course refinement, open-ended system
+building, reflective peer evaluation, and responsible AI inte-
+gration—offer a transferable framework for AI and computer
+vision education that can be useful in diverse institutional
+settings.
+Acknowledgments
+We thank Prof. Sara Beery (MIT) and the other instructors of
+MIT’s Advances in Computer Vision course, whose lecture
+
+
+slides were used with permission, and the authors of the open-
+access ebook Foundations of Computer Vision (Torralba,
+Isola, and Freeman 2024), whose materials greatly shaped
+this course. We are grateful to the students of CS366 at Colby
+Computer Science for their thoughtful feedback to improve
+this course, and to the Henry Luce Foundation for its support.
+References
+Almatrafi, O.; Johri, A.; and Lee, H. 2024. A Systematic
+Review of AI Literacy Conceptualization, Constructs, and
+Implementation and Assessment Efforts (2019–2023). Com-
+puters and Education Open, 5: 100152.
+Bandura, A. 1997. Self-Efficacy: The Exercise of Control.
+W. H. Freeman.
+Becker, B. A.; Denny, P.; Finnie-Ansley, J.; Luxton-Reilly,
+A.; Prather, J.; and Santos, E. A. 2023. Programming Is
+Hard - Or at Least It Used to Be: Educational Opportunities
+and Challenges of AI Code Generation. In Proceedings of
+the 54th ACM Technical Symposium on Computer Science
+Education V. 1, SIGCSE 2023, 500–506. New York, NY,
+USA: Association for Computing Machinery.
+Bender, E. M.; Gebru, T.; McMillan-Major, A.; and
+Shmitchell, S. 2021. On the dangers of stochastic parrots:
+Can language models be too big? In Proceedings of the 2021
+ACM Conference on Fairness, Accountability, and Trans-
+parency (FAccT ’21), 610–623.
+Berton, G.; and Masone, C. 2025. MegaLoc: One Retrieval
+to Place Them All. In 2025 IEEE/CVF Conference on Com-
+puter Vision and Pattern Recognition Workshops (CVPRW),
+2852–2858.
+Blikstein, P. 2011. Using learning analytics to assess stu-
+dents’ behavior in open-ended programming tasks. In Pro-
+ceedings of the 1st International Conference on Learning
+Analytics and Knowledge (LAK ’11), 110–116.
+Buolamwini, J.; and Gebru, T. 2018. Gender Shades: Inter-
+sectional Accuracy Disparities in Commercial Gender Clas-
+sification. In Friedler, S. A.; and Wilson, C., eds., Proceed-
+ings of the 1st Conference on Fairness, Accountability and
+Transparency, volume 81 of Proceedings of Machine Learn-
+ing Research, 77–91. PMLR.
+Chen, H.; Luo, Z.; Zhou, L.; Tian, Y.; Zhen, M.; Fang,
+T.; McKinnon, D.; Tsin, Y.; and Quan, L. 2022. ASpan-
+Former: Detector-Free Image Matching with Adaptive Span
+Transformer. In Computer Vision – ECCV 2022: 17th Euro-
+pean Conference, Tel Aviv, Israel, October 23–27, 2022, Pro-
+ceedings, Part XXXII, 20–36. Berlin, Heidelberg: Springer-
+Verlag.
+Chen, T.; Kornblith, S.; Norouzi, M.; and Hinton, G. 2020. A
+simple framework for contrastive learning of visual represen-
+tations. In Proceedings of the 37th International Conference
+on Machine Learning, ICML’20. JMLR.org.
+Crawford, K.; and Joler, V. 2018. Anatomy of an AI System:
+The Amazon Echo As An Anatomical Map of Human Labor,
+Data and Planetary Resources. AI Now Institute and SHARE
+Lab.
+Demšar, J. 2006. Statistical Comparisons of Classifiers over
+Multiple Data Sets. Journal of Machine Learning Research,
+7: 1–30.
+Denny, P.; Prather, J.; Becker, B. A.; Finnie-Ansley, J.; Hellas,
+A.; Leinonen, J.; Luxton-Reilly, A.; Reeves, B. N.; Santos,
+E. A.; and Sarsa, S. 2024. Computing Education in the Era
+of Generative AI. Commun. ACM, 67(2): 56–67.
+Dodge, J.; Prewitt, T.; Tachet des Combes, R.; Odmark, E.;
+Schwartz, R.; Strubell, E.; Luccioni, A. S.; Smith, N. A.;
+DeCario, N.; and Buchanan, W. 2022. Measuring the car-
+bon intensity of AI in cloud instances. In Proceedings of
+the 2022 ACM conference on fairness, accountability, and
+transparency, 1877–1894.
+Dunning, D. 2011. The Dunning–Kruger effect: On being ig-
+norant of one’s own ignorance. In Advances in experimental
+social psychology, volume 44, 247–296. Elsevier.
+Eaton, E. 2017. Teaching integrated AI through interdisci-
+plinary project-driven courses. AI magazine, 38(2): 13–21.
+Grover, S.; Basu, S.; and Schank, P. 2018. What we can
+learn about student learning from open-ended programming
+projects in middle school computer science. In Proceedings
+of the 49th ACM Technical Symposium on Computer Science
+Education (SIGCSE ’18), 999–1004.
+Guo, X.; Wang, M.; Wu, H.; Zhou, W.; and Li, H. 2025.
+Detector-free Image Matching with Lightweight Backbone
+and Feature Filtering. In Proceedings of the IEEE/CVF Con-
+ference on Computer Vision and Pattern Recognition (CVPR)
+Workshops, 2866–2873.
+Howard, G. S.; Ralph, K. M.; Gulanick, N. A.; Maxwell,
+S. E.; Nance, D. W.; and Gerber, S. K. 1979. Internal Inva-
+lidity in Pretest–Posttest Self-Report Evaluations and a Re-
+Evaluation of Retrospective Pretests. Applied Psychological
+Measurement, 3(1): 1–23.
+Hundhausen, C. D.; Agrawal, A.; Fairbrother, D.; and Tre-
+visan, M. 2013. Studio-based learning in computer science:
+A pedagogical model and empirical evaluation. ACM Trans-
+actions on Computing Education (TOCE), 13(3): 1–28.
+Kapoor, S.; and Narayanan, A. 2022. Leakage and the Repro-
+ducibility Crisis in Machine-Learning-Based Science. Pat-
+terns, 3(8): 100554.
+Kazemitabaar, M.; Chow, J.; Ma, C. K. T.; Ericson, B. J.;
+Weintrop, D.; and Grossman, T. 2023. Studying the effect
+of AI Code Generators on Supporting Novice Learners in
+Introductory Programming. In Proceedings of the 2023 CHI
+Conference on Human Factors in Computing Systems, CHI
+’23. New York, NY, USA: Association for Computing Ma-
+chinery.
+Koch, G.; Zemel, R.; Salakhutdinov, R.; et al. 2015. Siamese
+neural networks for one-shot image recognition. In ICML
+deep learning workshop, volume 2, 1–30. Lille.
+Lafer-Sousa, R.; and Conway, B. R. 2009. Vision and art: An
+interdisciplinary approach to neuroscience education. Jour-
+nal of Undergraduate Neuroscience Education, 8(1): A10.
+Lau, S.; and Guo, P. 2023. From "Ban It Till We Understand
+It" to "Resistance is Futile": How University Programming
+
+
+Instructors Plan to Adapt as More Students Use AI Code Gen-
+eration and Explanation Tools such as ChatGPT and GitHub
+Copilot. In Proceedings of the 2023 ACM Conference on
+International Computing Education Research - Volume 1,
+ICER ’23, 106–121. New York, NY, USA: Association for
+Computing Machinery.
+Long, D.; and Magerko, B. 2020. What is AI literacy? Com-
+petencies and design considerations. In Proceedings of the
+2020 CHI Conference on Human Factors in Computing Sys-
+tems, 1–16.
+Lowe, D. G. 2004. Distinctive Image Features from Scale-
+Invariant Keypoints. International Journal of Computer Vi-
+sion, 60(2): 91–110.
+Luccioni, A. S.; Strubell, E.; and Crawford, K. 2025. From
+Efficiency Gains to Rebound Effects: The Problem of Jevons’
+Paradox in AI’s Polarized Environmental Debate. In Pro-
+ceedings of the 2025 ACM Conference on Fairness, Account-
+ability, and Transparency, FAccT ’25, 76–88. New York, NY,
+USA: Association for Computing Machinery.
+Luccioni, S.; Jernite, Y.; and Strubell, E. 2024. Power Hun-
+gry Processing: Watts Driving the Cost of AI Deployment?
+In Proceedings of the 2024 ACM Conference on Fairness,
+Accountability, and Transparency, FAccT ’24, 85–99. New
+York, NY, USA: Association for Computing Machinery.
+MacNeil, S.; Tran, A.; Hellas, A.; Kim, J.; Sarsa, S.; Denny,
+P.; Bernstein, S.; and Leinonen, J. 2023. Experiences from
+Using Code Explanations Generated by Large Language
+Models in a Web Software Development E-Book. In Pro-
+ceedings of the 54th ACM Technical Symposium on Computer
+Science Education V. 1, SIGCSE 2023, 931–937. New York,
+NY, USA: Association for Computing Machinery.
+Mazur, E. 1997. Peer instruction: Getting students to think
+in class. In AIP conference proceedings, 981–988. IOP IN-
+STITUTE OF PHYSICS PUBLISHING LTD.
+Messeri, L.; and Crockett, M. J. 2024. Artificial intelligence
+and illusions of understanding in scientific research. Nature,
+627(8002): 49–58.
+Meysenburg, M.; Durham Brooks, T.; Burks, R.; Doyle, E.;
+and Frey, T. 2018. DIVAS: Outreach to the Natural Sci-
+ences through Image Processing. In Proceedings of the 49th
+ACM Technical Symposium on Computer Science Education,
+SIGCSE ’18, 777–782. New York, NY, USA: Association for
+Computing Machinery.
+Mitchell, M.; Wu, S.; Zaldivar, A.; Barnes, P.; Vasserman, L.;
+Hutchinson, B.; Spitzer, E.; Raji, I. D.; and Gebru, T. 2019.
+Model cards for model reporting.
+In Proceedings of the
+Conference on Fairness, Accountability, and Transparency
+(FAT* ’19), 220–229.
+Narayanan, A. 2023. AI as Normal Technology. Blog post.
+Ng, D. T. K.; Leung, J. K. L.; Chu, S. K. W.; and Qiao, M. S.
+2021. Conceptualizing AI Literacy: An Exploratory Review.
+Computers and Education: Artificial Intelligence, 2: 100041.
+Nicol, D. 2014. Guiding principles for peer review: Unlock-
+ing learners’ evaluative skills. In Kreber, C.; et al., eds., Ad-
+vances and Innovations in University Assessment and Feed-
+back, 197–224. Edinburgh University Press.
+Nicol, D.; and McCallum, S. 2022. Making internal feed-
+back explicit: Exploiting the multiple comparisons that occur
+during peer review. Assessment & Evaluation in Higher Ed-
+ucation, 47(3): 424–443.
+Nicol, D.; Thomson, A.; and Breslin, C. 2014. Rethinking
+feedback practices in higher education: a peer review per-
+spective. Assessment & Evaluation in Higher Education,
+39(1): 102–122.
+Nicol, D. J.; and Macfarlane-Dick, D. 2006. Formative as-
+sessment and self-regulated learning: A model and seven
+principles of good feedback practice. Studies in Higher Ed-
+ucation, 31(2): 199–218.
+Prather, J.; Denny, P.; Leinonen, J.; Becker, B. A.; Albluwi,
+I.; Craig, M.; Keuning, H.; Kiesler, N.; Kohn, T.; Luxton-
+Reilly, A.; MacNeil, S.; Petersen, A.; Pettit, R.; Reeves, B. N.;
+and Savelka, J. 2023. The Robots Are Here: Navigating the
+Generative AI Revolution in Computing Education. In Pro-
+ceedings of the 2023 Working Group Reports on Innovation
+and Technology in Computer Science Education, ITiCSE-
+WGR ’23, 108–159. New York, NY, USA: Association for
+Computing Machinery.
+Randolph, T. 2024. Participatory Governance in the Com-
+puter Science Theory Classroom. In Proceedings of the 55th
+ACM Technical Symposium on Computer Science Education
+V. 1, 1091–1097.
+Rao, S. P.; and DiCarlo, S. E. 2000. Peer instruction improves
+performance on quizzes. Advances in physiology education,
+24(1): 51–55.
+Rudin, C. 2019. Stop Explaining Black Box Machine Learn-
+ing Models for High Stakes Decisions and Use Interpretable
+Models Instead. Nature Machine Intelligence, 1(5): 206–215.
+Shan, S.; Cryan, J.; Wenger, E.; Zheng, H.; Hanocka, R.;
+and Zhao, B. Y. 2023. Glaze: protecting artists from style
+mimicry by text-to-image models.
+In Proceedings of the
+32nd USENIX Conference on Security Symposium, SEC ’23.
+USA: USENIX Association.
+Tong, S.; Liu, Z.; Zhai, Y.; Ma, Y.; LeCun, Y.; and Xie, S.
+2024. Eyes Wide Shut? Exploring the Visual Shortcomings
+of Multimodal LLMs. 9568–9578.
+Topping, K. 1998.
+Peer assessment between students in
+colleges and universities. Review of Educational Research,
+68(3): 249–276.
+Torralba, A.; Isola, P.; and Freeman, W. 2024. Foundations
+of Computer Vision. Adaptive Computation and Machine
+Learning series. MIT Press.
+Tullis, J. G.; and Goldstone, R. L. 2020. Why does peer in-
+struction benefit student learning? Cognitive research: prin-
+ciples and implications, 5(1): 15.
+University of Queensland. 2023.
+Three Minute Thesis
+(3MT®). Research communication format.
+Vickrey, T.; Rosploch, K.; Rahmanian, R.; Pilarz, M.; and
+Stains, M. 2015. Research based implementation of peer
+instruction: A literature review. CBE—Life Sciences Educa-
+tion, 14(1): es3.
+
+
+Supplementary Material
+Final Project Rubric and Peer-Review Prompts
+The rubrics are presented in Table 4. Note that we use the
+same rubrics for collecting numeric votes from the audience
+of the final project demonstration and for peer review (1: De-
+veloping, 2 : Adequate, 3: Sophisticated). We then aggregate
+them for each of the four categories along with an overall
+rating (1-5) to recognize student efforts. We collected some
+additional data from the reviewers for providing constructive
+feedback to the project developers, which we outline below.
+Constructive Feedback
+Instructions
+• Leave short constructive feedback for the following ques-
+tions to help improve the work.
+• Please remain professional and constructive in your feed-
+back.
+• Use ‘this project’ or ‘the developer’ instead of directing
+your response using ‘you’ (e.g., the project did..., the
+maker/developer/author tried...)
+• Use bullet points to make it specific, yet concise.
+• Provide actionable recommendations that the developer
+can use to improve their work.
+Strengths. What are the strongest aspects of this project?
+Areas for Improvement. What specific improvements
+would most strengthen the project?
+Clarity Suggestions. What parts of the report/proposal were
+unclear or confusing?
+Technical Feedback. What technical aspects (method, eval-
+uation, results) could be improved or clarified with the time
+left before submission?
+Impact Suggestions. Are there other applications, datasets,
+or extensions the developers might explore?
+Video Feedback. What could make the video demo even
+more engaging or effective to communicate the work?
+Figure 2: Radar plot showing median student preference rat-
+ings to pre survey items. We observed that students find it
+most important that course helps them in preparing for fu-
+ture career and gaining experience in real world applications.
+Interdisciplinary applications were also important to them
+with moderate interest in opportunities for research within
+the course.
+
+
+Table 4: Final Project Rubric Used for Peer and Audience Evaluation
+Category
+Developing (1)
+Adequate (2)
+Sophisticated (3)
+Imagination & Origi-
+nality
+Shows limited use of imagination
+and originality.
+Shows effort toward imaginative or
+original work.
+Demonstrates strong imagination and
+originality.
+Communication
+Presentation does not effectively
+communicate ideas.
+Presentation shows effort towards
+communicating ideas clearly.
+Presentation effectively communicates
+ideas to the audience.
+Technical Scope
+Demonstrates limited knowledge of
+course concepts.
+Demonstrates adequate knowledge
+of course concepts.
+Demonstrates strong technical knowl-
+edge and extends beyond course mate-
+rial.
+Real-World Impact
+Limited contribution to real-world
+application or problem.
+Potential to contribute but requires
+further development.
+Clear contribution to a real-world
+problem or application.
+Table 5: Item-level retrospective Pre–Post gains grouped by the six AI literacy constructs. Pre and Post values are medians (from
+5-point Likert). p from Wilcoxon signed-rank tests on paired differences; g is paired Hedges’ g on difference scores; Norm. Gain
+is mean normalized gain across students.
+AI Literacy Construct & Items (N = 18)
+N
+Pre
+Post
+p
+g
+Norm. Gain
+Recognize
+18
+1.83
+4.33
+< .001
+2.92
+0.73
+1. Identify major computer vision tasks (classification, detection, segmentation)
+18
+2
+5
+< .001
+3.22
+0.86
+2. Recognize when supervised vs. transfer vs. self-supervised learning is appropriate
+18
+2
+4
+< .001
+1.68
+0.65
+3. Recognize when model compression (pruning, distillation, quantization) is needed
+for deployment
+18
+1
+4
+< .001
+2.1
+0.64
+Know & Understand
+18
+2
+4.4
+< .001
+1.8
+0.71
+4. Explain the steps of the ML workflow (data →preprocessing →modeling →
+evaluation)
+18
+3
+5
+< .001
+1.35
+0.79
+5. Describe how convolutional neural networks extract features
+18
+1.5
+5
+< .001
+1.37
+0.76
+6. Understand how different hyperparameters affect model behavior
+18
+2
+4
+< .001
+1.36
+0.66
+7. Explain the difference between supervised, transfer, and self-supervised learning
+18
+2
+4
+< .001
+1.58
+0.7
+8. Understand how compression techniques conceptually reduce model size or com-
+pute cost
+18
+1
+4
+< .001
+1.99
+0.62
+Use & Apply
+18
+1.9
+4.1
+< .001
+1.8
+0.66
+9. Load, preprocess and visualize image datasets using OpenCV library
+18
+2
+4.5
+< .001
+1.34
+0.7
+10. Train an image classification model using scikit-learn or a deep learning library
+(e.g., PyTorch/Keras/TensorFlow)
+18
+2
+4
+< .001
+1.58
+0.73
+11. Interpret learning curves (loss, accuracy) to diagnose model issues
+18
+3
+4
+0.001
+1.28
+0.63
+12. Apply transfer learning or self-supervised models to a new dataset
+18
+2
+4
+< .001
+1.78
+0.69
+13. Estimate compute, memory, or energy costs for model training and inference
+18
+1.5
+4
+< .001
+1.76
+0.58
+Evaluate
+18
+2.2
+4.1
+< .001
+1.7
+0.61
+14. Choose appropriate performance metrics (accuracy, F1, IoU) appropriate for a
+computer vision task
+18
+1
+4
+< .001
+1.53
+0.65
+15. Interpret modelerrorsusingconfusion matricesor visually inspecting misclassified
+examples
+18
+2
+4
+< .001
+1.29
+0.62
+16. Diagnose model overfitting and underfitting issues visually using plots
+18
+3
+5
+0.001
+1.09
+0.68
+17. Compare different learning paradigms based on performance
+18
+2
+4
+< .001
+1.88
+0.64
+18. Evaluate trade-offs between accuracy, compute cost, and environmental impact
+18
+2
+4
+< .001
+1.38
+0.54
+Create
+18
+1.33
+4
+< .001
+2.47
+0.65
+19. Design an end-to-end computer vision workflow for an open-ended problem
+18
+1
+4
+< .001
+2.43
+0.69
+20. Select and implement modifications to improve a model’s performance or effi-
+ciency
+18
+2
+4
+< .001
+1.79
+0.69
+21. Build and assess compressed models for deployment constraints
+18
+1
+3.5
+< .001
+1.99
+0.56
+Navigate Ethically
+18
+2.17
+4.5
+< .001
+1.35
+0.68
+22. Identify ethical risks in computer vision deployments (privacy, surveillance)
+18
+2.5
+4
+< .001
+1.35
+0.72
+23. Explain how dataset composition can introduce bias and fairness issues, and cause
+harm
+18
+3
+4.5
+< .001
+1.34
+0.72
+24. Communicate societal and environmental impacts of CV models to a general
+audience
+18
+2
+4
+< .001
+1.18
+0.61
+Overall
+18
+1.92
+4.21
+< .001
+2.13
+0.68
