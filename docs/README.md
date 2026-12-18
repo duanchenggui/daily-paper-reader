@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-17</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-18</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 5 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 7 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
-    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>2 次</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
     <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>4</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>1</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>3</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-17 22:33:11 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-18 22:45:05 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,7 +69,9 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今天完成5篇论文筛选，其中4篇精读、1篇速读，聚焦开放学习与教育技术。最值得关注的是两篇8.0分精读：开放式本科计算机视觉教育，以及开放式学习环境中的多模态学习分析。普通读者可优先读这两篇，再结合6.0分的写作自调节研究，反思自己的学习节奏。</p>
+<p>今日精选 7 篇 AI 教育论文，其中 4 篇精读聚焦教学智能体与备课中的人机协作。</p>
+<p>最值得看：EduAgent 用视觉反馈教新手学 Python，以及数学讲座备课中人类与 AI 工作流的实证案例，均获 9.0 分高分。</p>
+<p>建议普通读者优先精读这两篇，再速读生成式 AI 融入学术工作那篇，了解落地路径。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -81,7 +83,7 @@
     <strong class="dpr-home-dashboard-count">4 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Learning to Make a Machine See: An Open-Ended Approach to Undergraduate Computer Vision Education">Learning to Make a Machine See: An Open-Ended Approach to Undergraduate Computer Vision Education</span></li><li><span class="dpr-home-dashboard-paper-title" title="Multimodal Learning Analytics in Open-Ended Learning Environments">Multimodal Learning Analytics in Open-Ended Learning Environments</span></li><li><span class="dpr-home-dashboard-paper-title" title="From Macro to Micro: Intent-Aware Micro-Assessment Generation">From Macro to Micro: Intent-Aware Micro-Assessment Generation</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="EduAgent: A Visual Feedback Agent for Teaching Python to Novices">EduAgent: A Visual Feedback Agent for Teaching Python to Novices</span></li><li><span class="dpr-home-dashboard-paper-title" title="An Empirical Case Study of Human-AI Workflow in Mathematics Lecture Preparation">An Empirical Case Study of Human-AI Workflow in Mathematics Lecture Preparation</span></li><li><span class="dpr-home-dashboard-paper-title" title="Evaluating the Potential of Small Language Models to Support Mathematics Education">Evaluating the Potential of Small Language Models to Support Mathematics Education</span></li></ul>
   </div>
   <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>4</strong></span></div>
 </section>
@@ -91,12 +93,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">1 篇</strong>
+    <strong class="dpr-home-dashboard-count">3 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Examining Temporality in Self-Regulated Writing Relative to Learners&#x27; Own Pace">Examining Temporality in Self-Regulated Writing Relative to Learners&#x27; Own Pace</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Where Does AI Fit? Integrating Generative AI into Academic Work">Where Does AI Fit? Integrating Generative AI into Academic Work</span></li><li><span class="dpr-home-dashboard-paper-title" title="Teaching Artificial Intelligence through Physical Robot Path Planning without Prior ROS Knowledge">Teaching Artificial Intelligence through Physical Robot Path Planning without Prior ROS Knowledge</span></li><li><span class="dpr-home-dashboard-paper-title" title="What Should Students of Machine Learning Still Learn?">What Should Students of Machine Learning Still Learn?</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>3</strong></span></div>
 </section>
 </div>
 

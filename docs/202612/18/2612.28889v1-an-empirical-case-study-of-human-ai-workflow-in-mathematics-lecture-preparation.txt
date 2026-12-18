@@ -1,0 +1,388 @@
+An Empirical Case Study of Human-AI Workflow
+in Mathematics Lecture Preparation
+Dimitrios Chiotis*
+London, United Kingdom
+d.chiotis@qmul.ac.uk
+Matina Trachana**
+London, United Kingdom
+mtrachana@outlook.com
+Abstract—Generative artificial intelligence (GenAI) offers op-
+portunities to support educators in developing digital teaching
+materials, but converting handwritten mathematical notes into
+lecture presentations requires human review. This paper in-
+vestigates a human-AI workflow for producing LaTeX Beamer
+presentations across six lectures comprising 18 hours of teaching
+material. A retrospective case study examines differences between
+initial and final source files, supported by preserved lecturer-
+GenAI conversations. Recorded interventions are classified into
+mathematical, pedagogical, visual and technical categories. The
+analysis identified 174 unique interventions receiving 220 over-
+lapping category assignments. Pedagogical, visual and mathe-
+matical interventions occurred at comparable frequencies, with
+fewer technical adjustments. Of 46 interventions assigned two
+categories, 45 combined mathematical and pedagogical purposes.
+The conversations illustrate iterative prompting and lecturer
+review. The study contributes a four-category taxonomy for
+classifying revisions and a proposed framework for lecturer
+review of GenAI-generated presentations. The findings describe
+the lecturer’s role in adapting content for teaching while retaining
+responsibility for the final material.
+Index Terms—Generative artificial intelligence, human-AI col-
+laboration, engineering education, human-in-the-loop, LaTeX
+Beamer, mathematical education
+I. INTRODUCTION
+Generative artificial intelligence (GenAI) is increasingly
+being explored as a tool for supporting the creation, transfor-
+mation and organization of educational and technical content.
+Large language models (LLMs) can generate explanations,
+reorganize information and produce structured documents,
+offering potential opportunities to support the preparation
+of university teaching materials [1]. However, their applica-
+tion to higher-education mathematics presents challenges, as
+mathematical content requires precision in notation, logical
+reasoning, derivations and conceptual interpretation. In this
+context, the usefulness of GenAI depends also on the extent
+to which its outputs can be critically evaluated and refined.
+Recent research has begun to investigate the use and
+implications of GenAI in university mathematics, including
+mathematical modeling, mathematical reasoning and human-
+AI interaction in mathematical activity [2].
+Iannone et al. [3] explored research priorities relating to
+GenAI in undergraduate mathematics, identifying questions
+concerning both students’ and teachers’ interactions with these
+technologies. Their work provides a broader perspective on the
+emerging research agenda for GenAI in university mathemat-
+ics. Nevertheless, the specific use of GenAI by lecturers to
+transform existing mathematical lecture material into digital
+presentations remains comparatively underexplored.
+A. Related Work
+Research on GenAI in higher-education mathematics has
+explored mathematical reasoning, problem-solving, modeling
+and human-AI interaction [2], [4], [5].
+Although LLMs can support mathematical exploration and
+explanation, Rizos and Gkrekas [4] stress that human supervi-
+sion remains important for maintaining the accuracy and depth
+of mathematical work, as AI cannot fully substitute for human
+intuition and problem-solving approaches.
+Digital presentation tools also play an important role in
+how mathematical content is visually structured and delivered
+in university lectures. Examining tablet-based mathematics
+instruction, Chiotis [6] provides empirical evidence that clear
+presentation and step-by-step exposition of handwritten con-
+tent support student comprehension and active engagement.
+Achieving this level of visual clarity when converting exist-
+ing lecture material into digital slides, however, introduces
+representational and technical challenges. Truong et al. [7]
+discuss the challenges involved in recognizing handwritten
+mathematical expressions and converting them into digital
+representations, while benchmarks such as TeXpert examine
+the capabilities and limitations of LLMs in generating LaTeX
+code [8].
+Educator-in-the-loop approaches have also been explored in
+AI-assisted development of educational materials. Das et al.
+[9] present an educator-in-the-loop workflow for AI-assisted
+LaTeX development of technical lecture materials in engineer-
+ing education.
+The present study complements this work by analyzing
+lecturer revisions to GenAI-generated Beamer presentations
+using a four-category taxonomy: mathematical, pedagogical,
+visual and technical. The analysis draws on LaTeX source-file
+comparisons and preserved lecturer-GenAI interactions.
+B. Research Gap and Contribution
+The transformation of mathematics lecture material into
+presentation-ready digital resources involves challenges ex-
+tending beyond mathematical correctness. Mathematical ex-
+pressions should be accurately encoded into valid markup [7],
+[8] and explanations should preserve the pedagogical meaning
+This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version may no longer be
+accessible.
+arXiv:2612.28889v1  [cs.AI]  17 Dec 2026
+
+
+[9]. Furthermore, generating LaTeX-based presentations intro-
+duces technical considerations associated with syntax, docu-
+ment structure, formatting and compilation [8], [9]. Addressing
+these challenges requires the lecturer to actively evaluate,
+modify and refine GenAI-generated content, highlighting the
+importance of an educator-in-the-loop approach throughout the
+development process [4], [9].
+Although recent research has explored GenAI in univer-
+sity mathematics, including mathematical modeling, reasoning
+and human-AI interaction [2], [4], [5], comparatively little
+empirical attention has been given to the lecturer’s use of
+GenAI to transform existing mathematics lecture material
+into presentation-ready digital resources. While research on
+mathematical expression recognition [7] and LaTeX genera-
+tion [8] addresses aspects of the technical transformation of
+mathematical content, these perspectives do not fully capture
+the range of interventions involved in an actual lecturer-
+GenAI workflow. In particular, the nature and distribution of
+human interventions across mathematical, pedagogical, visual
+presentation and technical dimensions remain insufficiently
+characterized in the context of university mathematics lecture
+development.
+The present paper addresses this gap through a retrospective
+case study of a university mathematics lecturer’s use of GenAI
+to transform existing lecture material corresponding to approx-
+imately 18 hours of teaching into LaTeX Beamer presenta-
+tions. The analysis draws primarily on comparisons between
+initial and final LaTeX source files, supported by preserved
+lecturer-GenAI conversations, as detailed in the methodology.
+Within an educator-in-the-loop context, the study identifies
+and analyzes recorded revisions using a four-category tax-
+onomy: mathematical, pedagogical, visual and technical. By
+characterizing these revisions and examining selected lecturer-
+GenAI exchanges, the study provides insights into the role of
+human expertise in preparing mathematical presentations. It
+also proposes a framework for lecturer review based on the
+taxonomy.
+II. WORKFLOW AND METHODOLOGY
+The study considered six mathematical lectures, each com-
+prising three hours of teaching material (18 hours in total). The
+handwritten lecture notes prepared for the lectures, containing
+mathematical definitions, equations, derivations and worked
+examples, provided the mathematical content and intended
+teaching sequence. GenAI was used to convert these notes
+into editable LaTeX Beamer presentations.
+The lecturer reviewed and refined the generated slides
+through additional GenAI interactions and direct local La-
+TeX file editing. Interventions addressed mathematical cor-
+rectness, pedagogical suitability, visual quality and technical
+functionality. Refinements included adding worked examples,
+progressive answer reveals, phantom elements and graphical
+illustrations. This iterative process was followed across all six
+lectures, with the lecturer retaining responsibility for the final
+teaching materials.
+A. Study Design and Data
+A
+retrospective
+comparative
+case-study
+approach
+was
+adopted across the six lectures. The dataset comprised the orig-
+inal handwritten notes, initial GenAI-generated Beamer files,
+final presentations used in teaching, and preserved human-
+GenAI conversations. Human interventions were identified
+primarily by comparing the initial and final LaTeX source files
+using Python’s difflib, which highlighted LaTeX additions,
+deletions and replacements. The differences were examined to
+identify distinct revisions, excluding changes caused solely by
+file restructuring or extraction artifacts. The interventions were
+recorded in a ledger for further analysis.
+The presentations and interactions used ChatGPT-6.1 Sol in
+Light and Medium models. The preserved conversations were
+also examined to identify the lecturer’s instructions, requests
+for revision and mathematical questions about the GenAI-
+generated material. Selected exchanges were used to illustrate
+iterative prompting and the lecturer’s review of mathematical
+content, teaching arrangements and technical issues. This qual-
+itative examination complemented the source-file comparisons.
+Prompts were not counted as separate interventions.
+B. Classification of Human Interventions
+A four-category taxonomy (Fig. 1) was developed to classify
+the interventions according to their purpose:
+(a) mathematical (M), covering changes to mathematical
+content, notation and arguments,
+(b) pedagogical (P), covering explanations, worked exam-
+ples, teaching activities and progressive disclosure,
+(c) visual presentation (V), covering visual appearance, high-
+lighting and layout,
+(d) and technical (T), covering LaTeX infrastructure, config-
+uration and functionality.
+Each distinct change was counted as one intervention,
+irrespective of the number of lines affected. Separate changes
+within the same slide were counted individually. Changes
+serving more than one purpose were assigned to multiple
+categories, but counted only once in the total number of
+interventions. An added frame was counted as one interven-
+tion, with separate counts for any added pauses or reveal
+specifications.
+The proposed framework in Fig. 1 incorporates these cat-
+egories into lecturer review and revision of GenAI-generated
+presentations.
+III. RESULTS AND DISCUSSION
+A. Nature of the Recorded Interventions
+Mathematical interventions involved changes to equations,
+notation, assumptions and arguments. These included adding
+explanations and revising mathematical expressions and state-
+ments. Pedagogical interventions concerned how the material
+was used in teaching, such as leaving answers for classroom
+completion, adding worked examples and revealing solutions
+in stages.
+
+
+Fig. 1. Proposed framework for lecturer review of GenAI-generated lecture presentations, incorporating the four-category intervention taxonomy.
+Visual interventions addressed the appearance and readabil-
+ity of the slides through changes to layout, spacing, highlight-
+ing and wording. Technical interventions concerned LaTeX
+packages and document settings, including the configuration
+of handout versions.
+These purposes sometimes overlapped. Removing a sup-
+plied answer to leave a gap for classroom completion, for
+example, changed both the mathematical content displayed
+and the way it was presented for teaching. Such changes were
+counted in both the mathematical and pedagogical categories.
+Mathematical interventions therefore included teaching adap-
+tations and did not necessarily indicate errors in the generated
+material.
+B. Iterative Prompting and Lecturer Review
+The preserved conversations provide further context for
+these interventions by showing how the lecturer’s requests
+developed during preparation. Initial instructions specified
+staged reveal through pauses, phantom elements and empha-
+sis. Subsequent requests concerned illustrative examples and
+graphical support for unboundedness and alternative optima.
+Further exchanges addressed PDF compilation and ques-
+tioned the use and accuracy of certain calculations. Earlier
+presentations also served as references for subsequent requests,
+allowing the lecturer to retain an established format.
+C. Distribution of Interventions
+Across the six lectures, 174 unique interventions received
+220 category assignments because some revisions served more
+than one purpose. Fig. 2 shows category counts by lecture,
+while Fig. 3 presents overall category frequencies.
+Pedagogical interventions were most frequent (75; 43.1%
+of unique interventions), followed closely by visual (68;
+39.1%) and mathematical interventions (67; 38.5%). Technical
+interventions were less frequent (10; 5.7%). The comparable
+frequencies of the three largest categories show that recorded
+refinement extended across teaching design, presentation and
+mathematical content.
+Fig. 2.
+Intervention category counts across six lectures. Categories may
+overlap.
+The heatmap in Fig. 2 shows that the overall pattern was not
+repeated in every lecture. Visual changes were more frequent
+in some lectures, while mathematical or pedagogical changes
+were more frequent in others. The recorded revisions therefore
+varied in both number and type across the six lectures.
+These findings are consistent with Das et al. [9]. Their
+examples include educator revisions to notation, explanations,
+formatting and diagrams, corresponding to several of the inter-
+vention types recorded here. The present study complements
+their account by classifying and counting net revisions across
+six mathematical lectures.
+
+
+M
+P
+V
+T
+0
+20
+40
+60
+80
+67
+75
+68
+10
+Number of interventions
+Fig. 3.
+Intervention frequency totals across six lectures. 220 category
+assignments represent 174 unique interventions.
+D. Mathematical and Pedagogical Adaptation
+Of the 46 interventions assigned two categories, 45 com-
+bined mathematical and pedagogical purposes. These 45 in-
+terventions accounted for 60.0% of the 75 pedagogically
+labeled interventions. Counting each revision once, 97 of the
+174 interventions (55.7%) involved mathematics, pedagogy or
+both.
+This overlap suggests that, within this workflow, the lec-
+turer’s adaptation of mathematical content was closely con-
+nected to decisions about its intended classroom use. The
+recorded changes included selecting which answers to display,
+extending explanations and controlling the disclosure of mate-
+rial. Mathematical interventions therefore encompassed teach-
+ing adaptations as well as changes to notation and arguments.
+These should not be interpreted collectively as corrections of
+AI errors.
+IV. APPLYING THE FOUR-CATEGORY FRAMEWORK
+The four categories could guide the review of GenAI-
+generated lecture presentations. Lecturers could examine
+mathematical content and notation, the suitability of explana-
+tions and activities, the appearance and readability of slides,
+and the functionality of the LaTeX source. The framework
+shown in Fig. 1 brings these aspects together while allowing
+a revision to serve more than one purpose.
+Revisions could be made through further GenAI interactions
+or direct source editing. Recording their purpose could help
+lecturers identify recurring changes and make their require-
+ments more explicit in subsequent prompts. The categories
+provide a framework for review, while individual decisions are
+dependent on the material and the lecturer’s teaching approach.
+The framework is proposed as a guide for reviewing and de-
+scribing interventions. Its usefulness across different lecturers,
+subjects and presentation formats remains to be determined.
+V. LIMITATIONS
+The study concerns one lecturer’s preparation of six math-
+ematical lectures. Initial prompts requested conversion of
+handwritten notes into LaTeX Beamer presentations without
+a general prompting framework or systematic comparison
+of alternative prompts. The findings therefore relate to this
+particular workflow.
+Revisions reflect the lecturer’s judgment and teaching pref-
+erences. Mathematical changes included both independently
+checkable matters, such as calculations, and choices about
+notation, explanation and content. They should not be treated
+as counts of established errors.
+Classification and grouping involved judgement. Pauses and
+reveal specifications were counted separately, while the main
+content of an added frame was counted once. Frequencies
+do not measure effort, severity or educational importance.
+Comparison scopes differed between lectures, and Lecture 6
+used a reconstructed initial baseline.
+Source-file comparisons capture net changes and exclude
+revisions later reversed. No independent assessment of mathe-
+matical correctness, preparation-time comparison or evaluation
+of student learning was conducted.
+VI. CONCLUSION
+This paper examined a human-AI workflow for converting
+handwritten mathematical notes into Beamer presentations
+across six lectures. It identified 174 unique interventions, with
+comparable frequencies of pedagogical, visual and mathemat-
+ical changes and fewer technical adjustments.
+The mathematical-pedagogical overlap connected content
+revisions with decisions about classroom use. Preserved con-
+versations illustrated the lecturer’s role in specifying require-
+ments and questioning output, alongside direct source editing.
+The four-category taxonomy classifies these revisions, while
+the proposed framework could guide lecturer review. Further
+work could examine their usefulness across lecturers, subjects
+and prompting approaches.
+REFERENCES
+[1] B. Ogunleye, K. I. Zakariyyah, O. Ajao, O. Olayinka, and H. Sharma, “A
+systematic review of generative AI for teaching and learning practice,”
+Education Sciences, vol. 14, no. 6, p. 636, 2024.
+[2] M. C. Borba, A. P. C. Lopes, D. L. P. Souto et al., “Collectives of humans-
+with-GenAI in university mathematical modelling: Different forms of
+human-ai interaction in the production of mathematical knowledge,”
+ZDM-Mathematics Education, vol. 58, pp. 979–991, 2026.
+[3] P. Iannone, I. Biza, B. Davies, G. Kinnear, and J. H. Nieminen, “Towards
+a research agenda for generative AI in university mathematics education,”
+in Proceedings of the Fourteenth Congress of the European Society for
+Research in Mathematics Education (CERME14), 2025, pp. 2261–2268.
+[4] I. Rizos and N. Gkrekas, “The impact of LLMs on mathematics education
+and research at the university,” Social Sciences & Humanities Open,
+vol. 12, p. 101969, 2025.
+[5] H. Yoon, J. Hwang, K. Lee, K. H. Roh, and O. N. Kwon, “Students’ use
+of generative artificial intelligence for proving mathematical statements,”
+ZDM–Mathematics Education, vol. 56, no. 7, pp. 1531–1551, 2024.
+[6] D. Chiotis, “Student perceptions of tablet-based teaching and learning in
+TNE undergraduate mathematics,” in 2026 IEEE Digital Education and
+MOOCs Conference (DEMOcon), 2026.
+[7] T.-N. Truong, C. T. Nguyen, R. Zanibbi, H. Mouch`ere, and M. Nakagawa,
+“A survey on handwritten mathematical expression recognition: The rise
+of encoder-decoder and GNN models,” Pattern Recognition, vol. 153, p.
+110531, 2024.
+[8] S. Kale and V. Nadadur, “TeXpert: A multi-level benchmark for eval-
+uating LaTeX code generation by LLMs,” in Proceedings of the Fifth
+Workshop on Scholarly Document Processing (SDP 2025), 2025, pp. 7–
+16.
+[9] S. Das, Y. Kim, C. Della, and J. A. Shah, “Educator-in-the-loop: AI-
+assisted LaTeX workflows for rapid development of technical lecture ma-
+terials in engineering education,” in 2025 IEEE International Conference
+on Teaching, Assessment, and Learning for Engineering (TALE), 2025.
+* Dimitrios Chiotis: Queen Mary University of London, London, United Kingdom. d.chiotis@qmul.ac.uk
+** Matina Trachana: Independent Researcher, London, United Kingdom. mtrachana@outlook.com

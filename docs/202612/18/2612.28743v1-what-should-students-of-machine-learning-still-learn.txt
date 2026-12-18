@@ -1,0 +1,547 @@
+WHAT SHOULD STUDENTS OF
+MACHINE LEARNING STILL LEARN?
+A PREPRINT
+Jörg Frochte
+Bochum University of Applied Sciences
+joerg.frochte@hs-bochum.de
+ABSTRACT
+Introductory courses in machine learning were designed for a time in which students applied, and in
+part implemented, methods themselves. Since 2025, AI agents can carry out this work on their own.
+In this position paper we argue that understanding stays, producing shrinks and judging grows, where
+judging comprises setting the goal of an analysis, checking its result and answering for it. To see
+where courses start from, we carried out a census of 224 introductory modules on machine learning
+and artificial intelligence at 134 public institutions in Germany, as an example of the European Higher
+Education Area, as their handbooks described them before agents became available. In 59 % of the
+modules that state a product as an aim, no outcome asks for evaluating or interpreting a result. The
+comparison with a naive baseline is named as an outcome in no module, and deriving the goal of an
+analysis in 15 % of the programmes. A quarter of the modules require no practical work that students
+have to pass. For practical work we derive five principles, among them that the university provides
+the same agent to all students and that passing depends on a discussion without it.
+Keywords machine learning education · AI agents · learning outcomes · curriculum · competences · lab assignments
+1
+Introduction
+Since coding agents such as Claude Code and Codex CLI appeared in 2025, an AI agent can carry out a machine-learning
+task on its own. By an agent we mean a system in which a language model plans a task and carries it out in many
+steps, and in which it uses tools such as a shell and a Python interpreter to do so. Given a task description and a data
+directory, an agent cleans the data, applies a method, tunes and trains a model and reports the result, and in a benchmark
+of Kaggle competitions in machine learning the best agent reached the level of a medal in about one sixth of them [1].
+Introductory courses on machine learning (ML) in Bachelor programmes were designed for students who do this work
+themselves. In a lecture they learn how a canon of methods works, such as linear regression, decision trees, support
+vector machines and k-means, and in exercises or labs they apply these methods to data and, in part of the courses,
+implement them. Applying methods is the aim that these courses name most often, as the census in Sec. 4 shows, and
+it is the part of the work that the agent now supplies. In the Stack Overflow Developer Survey of 2025, 31 % of the
+developers who answered used agents at work and a further 17 % planned to [2]. We expect that most graduates of ML
+programmes will work with agents of this kind. The question is therefore which competences an introductory course
+should build when a tool supplies the application of the methods.
+What an agent delivers is, however, not necessarily right. A model is scored on test data that are held back from its
+training. If information about these data reaches the training, an error known as leakage, the model is scored on data
+that it has in effect already seen. In a study of agents on data-science tasks, leakage went together with better scores
+[3], so that the error makes the result look good. We argue in Sec. 3 that three tasks remain with a person: setting the
+goal of the analysis, checking whether the result can be right, and answering for the result to those who rely on it. In
+this paper we call these three tasks together judging. Our position is that understanding stays, producing shrinks and
+judging grows.
+If a course is to prepare students for judging, one has to know where it starts from. What has to change can only
+be assessed against courses that were designed for work without agents. We therefore carried out a census of the
+arXiv:2612.28743v1  [cs.CY]  17 Dec 2026
+
+
+What Should Students of Machine Learning Still Learn?
+A PREPRINT
+introductory modules on ML and AI in Bachelor programmes as their handbooks described them before agents became
+available, taking Germany as an example of a system in the European Higher Education Area. Later descriptions would
+mix this starting point with first reactions to agents, which are still rare because programmes are mostly revised only
+when they are reaccredited every few years. About these modules we ask three questions.
+RQ1 What do the modules state as their intended learning outcomes, at which levels and for which kind of work?
+RQ2 To what extent do the programmes state the competence of turning a practical need into the goal of an analysis?
+RQ3 Which forms of teaching and examination do the modules state?
+First, in 59 % of the modules that state a product as an aim, no outcome asks for evaluating or interpreting a result, and
+the comparison with a naive baseline, such as always predicting the mean, is named as an outcome in no module (RQ1).
+Second, deriving the goal of an analysis from a practical need is stated in 15 % of the programmes (RQ2). Third, a
+quarter of the modules require no practical work that students have to pass (RQ3). From the position and these findings
+we derive principles for practical work in which students use an agent that the university provides.
+2
+Related Work
+Most of what computing education knows about language models in teaching comes from the time before agents,
+when the models were used as chat assistants. Once GPT-4 had passed the assessments of Python courses in 2023 [4],
+several surveys mapped the consequences for teaching [5, 6]. This work mostly asks how students acquire the existing
+competences when the tool is present, and it rarely asks whether the competences themselves should change. About
+students who work with agents little is known. In a think-aloud study they rarely analysed or edited the code that the
+agent had written [7].
+Much of the literature on assessment treats generative AI as a problem of validity, which a change in what is assessed
+can restore [8, 9]. Curriculum recommendations such as CS2023 [10] and frameworks for AI literacy [11] state what
+should be taught, but they treat AI mainly as a subject of teaching. Closest to our question is a paper that asks what is
+essential to teach in ML. It proposes five threshold concepts, among them that ML is an empirical science in which
+evaluation is central, and it observes that students can apply methods by following ritual formulas without understanding
+them [12]. The paper does not consider agents, and it does not examine what courses state as their outcomes. We
+know of no study that measures what ML courses claim to build, and of none that compares these claims with the
+competences that are needed when an agent does part of the work.
+3
+Which Competences Are Needed
+Applying methods, the outcome that most modules state (Sec. 4), and implementing them are the part of the work
+that agents supply. Given a task description and the data, an agent can carry out a machine-learning task from start to
+finish [1]. What the agent delivers is, however, not necessarily correct. In a study of agents on data-science tasks most
+pipelines contained a methodological failure such as data leakage, and leakage went together with better scores [3]. A
+first task therefore remains with a person, since somebody has to notice when the result cannot be right. Checking in
+this sense means asking whether a reported prediction error is plausible against a naive baseline, whether a result that is
+too good has a cause such as leakage, which error is to be expected on new data, and whether the report says what the
+code did. It does not mean computing the usual measures of quality, which the agent computes as well.
+A second task lies before the agent starts. If the goal is left open, the agent settles it as well, but without anyone having
+decided it, and since runs of the same agent on the same task take different paths [13], a second run may settle it
+differently. Somebody therefore has to set the goal. A third task follows from the fact that a result is used by people
+who did not take part in the work, for instance a client who acts on a forecast. They can neither set the goal nor repeat
+the check themselves, so that somebody has to answer for the result to them, which means explaining how it came
+about and defending it when it is questioned. These three tasks are what we call judging: setting the goal of an analysis,
+checking whether its result can be right, and answering for the result to those who rely on it.
+The answer to the question which competences a course should build depends on four assumptions. The first is that
+agents can apply methods, as described above. The second is that most graduates will work with agents, and that they
+will have to direct them, to check what they deliver and to answer for the result. In software development, the field in
+which agents spread first, experienced developers were observed to plan the work beforehand and to validate what the
+agent delivers [14]. The third assumption is that judging requires understanding the methods behind a result. To check a
+result and to answer for it, one has to know why it looks as it does, what one can expect of it and which decisions would
+change it. This does not necessarily require knowing every detail of a method. One need not know how the optimisation
+2
+
+
+What Should Students of Machine Learning Still Learn?
+A PREPRINT
+problem of a support vector machine is solved, but without a rough idea of what the kernel and the regularisation
+parameter do, which set how closely the model fits the training data, one can neither explain nor defend the model. We
+cannot prove the assumption in general, and for ML it has not been tested. The fourth assumption is that a module has a
+fixed amount of time, since its credit points fix the workload of the students.
+The position follows from these assumptions in three parts. Understanding stays, because by the third assumption
+judging rests on it. Producing shrinks, because by the first assumption the agent supplies the skills of carrying out an
+analysis. Judging grows, because by the second assumption graduates will have to carry out its three tasks. Since the
+time of a module is fixed, the time that judging needs has to be taken from somewhere else. Where a module practises
+skills that the agent supplies, the time can be taken from this practice, and we come back to modules without such
+practice in Sec. 6.
+The comparison with the pocket calculator is usually made to say that a tool does no harm [15], but it also illustrates the
+three parts of the position. When calculators became available, fast calculation by hand lost most of its value, estimating
+a result in one’s head gained value, because the estimate catches an error by a factor of ten, and knowing what an
+integral is kept its value, since both of the others rest on it. In ML, carrying out the steps of an analysis loses value,
+noticing that a reported error is too good to be true gains value, and knowing what a test set is for remains the basis of
+both. Where the agent differs from the calculator, the difference strengthens this reading. A calculator carries out a
+fixed procedure, and its answer is right whenever the input is right. An agent chooses the steps of an analysis itself, it
+can be wrong when the task was stated correctly, and two runs can end differently. The check therefore weighs more
+than it did with the calculator, and the other two tasks have no counterpart in the comparison, since a calculator neither
+sets a goal nor has to be answered for.
+The statement that producing shrinks invites the objection that understanding comes from doing. The objection has
+a basis, since students in courses with active learning do better in examinations than students in lecture courses [16].
+Our answer is to distinguish producing as a learning outcome from producing as a learning activity. What shrinks is
+producing as an outcome, that is, a skill which the course aims at for its own sake. An example is the skill of writing
+vectorised code so that a computation runs fast, which takes considerable practice to learn and which an agent supplies.
+The activity through which knowledge about a method is acquired cannot be handed over in the same way. A person
+who is to question the method that an agent has chosen needs a repertoire of alternatives and has to know under which
+conditions each of them fails. Knowledge of this kind comes from having worked with methods.
+This raises the question at which level of abstraction one has to work with a method, and we argue that what the student
+does at a level matters more than the level itself. In ML a student can be active at several levels. From the lowest to the
+highest, a method can be implemented in a low-level language such as C, written down in pseudocode, taken from a
+library and tuned, or used through an agent in a project whose result the student then has to explain. Implementing a
+method oneself thus ceases to be an aim and remains one means among others, and in our view only the lowest level can
+be excluded as a means, since the effort that goes into the details of a programming language distracts from the method.
+At the other levels, the difference lies in the activity. In an experiment with students who worked with an agent, forms
+of interaction that cost little effort, such as accepting edits automatically, went together with a lower comprehension of
+the code [17]. Using an agent can thus be as passive as listening to a lecture, namely when the student agrees to each
+step that the agent proposes without really reading it. In the terms of the ICAP framework [18], explaining code that an
+agent has written, predicting how it behaves and making it fail are generative activities, although the student has not
+written the code. A course can therefore not rely on the use of an agent to produce understanding by itself, and it has to
+arrange the work in such a way that students generate something of their own, as Sec. 5 describes. Whether such activity
+suffices for the understanding on which judging rests is a question that research on ML education has yet to answer.
+A second objection is that better agents will take over the judging as well. There are two reasons why it remains with a
+person. The first concerns the goal, and it does not depend on how capable the agents become. In practice the goal of an
+analysis is rarely given. Studies of data-science projects describe it as something that is negotiated and that changes
+during the project [19, 20]. An agent settles an open goal, but nobody has then decided which trade-off is acceptable.
+An organisation gives such decisions to a person who can be held responsible. Responsibility of this kind presupposes
+knowledge, because a person who lacks the knowledge to intervene would only take the blame [21]. The second reason
+concerns the check. The agents tested in 2025 reported invalid results, often after a run had failed [22], and later agents
+may do better. A second agent can also do part of the checking. Somebody still has to commission the check and has to
+decide what holds when two checks disagree, and this part does not go away with better agents.
+A third objection is that evaluating results should always have been taught. We agree, and the census shows that it was
+rarely stated as an aim (Sec. 4). What agents change is the pressure. As long as students produced a result themselves,
+part of the check came with the work, since whoever writes every step sees the data, and many errors made the result
+worse and were noticed for that reason. An agent delivers a finished result, and an error such as leakage makes it look
+better [3]. What was a gap before becomes a failure that nobody notices. This also separates ML from programming. A
+3
+
+
+What Should Students of Machine Learning Still Learn?
+A PREPRINT
+Remember
+Understand
+Apply
+Analyse
+Evaluate
+Create
+0
+10
+20
+30
+40
+Statements (%)
+16
+20
+41
+7
+14
+4
+one of the three kinds
+not speciﬁc to ML
+Figure 1: Share of the statements of 224 introductory ML and AI modules at each Bloom level, with the statements set
+apart that belong to none of the three kinds of work; ten of the 1,890 statements name only a topic and have no level.
+program can be tested against its specification. An ML task can be posed in the same way, with prepared data and a
+required score on held-back data, and an agent works well against such a target. Such tasks are common in courses but
+rare in professional practice, where the goal and the evaluation are left open, and there a flawed analysis passes and
+scores better. Where the content of a course is programming itself, the agent supplies much of what is taught, so that
+the change may concern whole modules. In ML, carrying out the steps was always only one part beside the methods
+and their evaluation, and the change lies within the module.
+4
+Do the Modules Prepare for Judging?
+The census shows the starting point from which the courses have to change. In the European Higher Education Area
+a degree programme is built from modules. The handbook of a programme describes every module by its intended
+learning outcomes, which are given separately from its contents, and by its teaching forms and forms of examination.
+It is the one document in which a programme commits itself in writing, and we therefore use the descriptions of the
+modules to answer RQ1 and RQ3, and the handbooks as a whole to answer RQ2. A description can answer such
+questions through what its outcomes state, what none of them states, and what the module requires students to pass. It
+does not show how the outcomes are connected in the teaching, for instance whether what students produce is also what
+they evaluate. We take Germany as an example, where a central accreditation council sets the rules for all programmes.
+Its higher education institutions are listed in one register, so that a census is possible where one would otherwise have to
+draw a sample.
+The census covers the introductory modules on ML and AI that are mandatory or core electives at public institutions.
+Because the census is to show the starting point before agents, we kept only descriptions from before they became
+widely available in 2025, which are those dated up to 2024, and newer ones if the programme existed before 2025 and
+the module shows no later content. This gives 224 modules from 134 institutions.
+The learning outcomes of each module were split into single statements, each with one action on one object, which gives
+1,890 statements. Each statement was assigned a level of the revised Bloom taxonomy [23], its action, for example
+apply, implement, select or evaluate, and its object, such as a family of methods or a stage of the workflow. The contents
+of each module were coded for the objects they name. The 100 modules that have ML as their main subject name a
+median of five families of methods in their contents.
+Beside its Bloom level, each statement has a kind of work, which follows from the action, and we distinguish three kinds.
+Knowing covers knowing what a method is, explaining how it works, calculating or deriving by hand, and knowing
+its properties and limits. Producing covers the outcomes whose result is an artefact, such as code, a trained model or
+prepared data. These are applying and implementing methods, building a model, designing a solution, preparing and
+exploring data, tuning and deployment. We call the third kind appraising. It covers formulating a problem, selecting
+and comparing methods, and evaluating and interpreting results, as far as learning outcomes state them. The three kinds
+correspond roughly to the three parts of the position. Appraising and judging, however, overlap only in part. A module
+that asks students to compute the accuracy of a model states an outcome of evaluating, but not a check in the sense of
+judging, since leakage inflates this very number. Statements that fall under none of the three kinds concern competences
+that are not specific to ML, such as communication and teamwork.
+4
+
+
+What Should Students of Machine Learning Still Learn?
+A PREPRINT
+0
+25
+50
+75
+100
+Modules with such a statement (%, n = 224)
+Know, recall
+Understand, explain
+Properties, limits
+Calculate, derive
+Apply method or tool
+Implement, program
+Design system
+Prepare data
+Explore, visualise data
+Build, train model
+Tune, optimise
+Deploy, operate
+Select method
+Formulate problem
+Evaluate, validate
+Interpret results
+Compare methods
+70
+64
+29
+5
+knowing
+73
+38
+20
+13
+11
+7
+5
+1
+producing
+34
+33
+27
+18
+17
+appraising
+Figure 2: What the modules ask students to do: share of modules with at least one statement of each action, grouped by
+the kind of work (n = 224). Actions that are not specific to ML are left out.
+The profile leans towards the lower levels (Fig. 1). The level apply holds 41 % of the statements. By kind of work, 35 %
+of the statements concern knowing, 29 % producing and 19 % appraising, while the remaining 17 % fall under none of
+the three kinds. At the level of the modules, applying a method is the action that most of them state (73 %, Fig. 2).
+At first sight the modules thus contain part of what the position asks for, since one in five statements concerns appraising.
+Almost three in four modules state at least one outcome of this kind, yet within a module these statements have a
+median share of 16 %. We therefore asked three questions of the coded statements.
+The first question is whether the modules that state an outcome of producing ask for evaluating at all. Where a trained
+model or prepared data is the aim, the question whether the result is any good lies closest. Of the 224 modules, 203
+state at least one outcome of the kind producing. In 120 of these, which is 59 %, no outcome asks for evaluating
+or interpreting a result, not even in the wide sense that includes computing the usual measures of quality. These
+descriptions set a product as an aim without stating that it is to be evaluated in any form.
+The second question is what the modules ask students to appraise. Two of the tasks of judging, setting the goal and
+checking the result, belong to the analysis itself, and the choice of a method lies between them. An agent makes this
+choice as part of a task [1], and the person has to be able to question it. Choosing a suitable method and formulating a
+problem are the most frequent actions of this kind (Fig. 2), and choosing a method is stated more often than evaluating a
+model. The code for formulating a problem is wide. It includes structuring a given problem and assigning it to a type of
+learning task, and the narrower competence of deriving a goal from a practical need is the subject of RQ2. Ten modules
+state the whole way from the problem to an evaluated result, that is, formulating a problem, selecting a method and
+evaluating or interpreting a result. Since formulating is coded in this wide sense, this is an upper bound for the modules
+that lead from a goal to a check.
+The third question is what the evaluation consists of in the modules that state it. For this we read the 126 statements that
+were coded with the action of evaluating or interpreting. Most of them ask students to determine the quality of a model
+with the usual measures or, in general terms, to interpret the results. Determining the usual measures is not a check
+in the sense of judging, since the agent computes them as well, and the general statements do not say what kind of
+interpretation is meant. Statements that ask students to doubt a result are much rarer. In about a dozen modules students
+are expected to question results or data critically. A keyword search for the basic concepts of a check points in the same
+direction. The comparison with a baseline is named in the learning outcomes of no module and in the contents of two.
+Overfitting is named in the outcomes of one module and in the contents of 16, and test data or cross-validation in the
+outcomes of none and in the contents of 12. A search of this kind misses paraphrases, and the counts therefore show
+what is made explicit and not what is taught. They suggest, however, that baselines, overfitting and held-out data appear
+at most as topics of the contents and hardly ever as something a student should be able to do.
+5
+
+
+What Should Students of Machine Learning Still Learn?
+A PREPRINT
+Table 1: Teaching and examination forms stated (% of modules).
+Exercise named
+74
+Written examination named first
+59
+Lab named
+30
+Oral examination permitted
+32
+Project named
+8
+Exercise or lab work has to be passed
+32
+(a) Neither lab nor project, examination written or oral
+41
+(b) As (a), and no exercise work has to be passed
+25
+A learning outcome reaches only the students who take the module, and about half of the census modules are core
+electives. Of the 192 Bachelor programmes whose handbooks we collected, 85 have a mandatory introductory module
+on ML or AI. In 41 programmes, about a fifth of the 192, such a mandatory module states an outcome on evaluating or
+interpreting a result. Only in these programmes does the introduction to ML ask every student to evaluate a result.
+The competence of turning a practical need into the goal of an analysis need not be taught in the ML module. It could
+as well be part of requirements engineering, of project management or of a project module, and what graduates can do
+depends on the programme and not on a single module. For RQ2 we therefore take the programme as the unit. Of the
+192 programmes, 157 contain a census module, and the others have no introductory module or share it with another
+programme. We searched the full texts of these 157 handbooks for keywords and coded the passages found by the
+competence they state.
+Requirements engineering is stated in 89 % of the programmes and project management in 90 %. Deriving the goal of
+an analysis from a practical need was found in 15 % of the programmes, which are 24 of the 157, and in most of these
+cases inside an ML or data-science module and not in the modules on requirements or projects. Even if the search has
+missed passages, the distance between these shares is large. Nearly all programmes commit themselves to specifying
+what a piece of software has to do, and few commit themselves to specifying what an analysis has to achieve.
+For RQ3 the teaching forms and the forms of examination of the 224 modules were coded as well. Among the teaching
+forms the handbooks distinguish the exercise, which accompanies the lecture, from the lab, by which they mean
+supervised practical sessions. A module is usually graded by one examination. Work in an exercise or lab, where it is
+required, has to be passed as a condition for it. Table 1 gives the results.
+Where a description permits several forms of examination, we take the one that is named first as the regular one. The
+most frequent combination is a lecture with an exercise and a written examination as the regular form (99 modules or
+44 %, not a row of Table 1).
+For the position of this paper it matters whether a module contains work that students have to do. Rows (a) and (b) of
+Table 1 describe two sets of modules. In the 91 modules of row (a), which are 41 %, the description names neither a lab
+nor a project, and the examination is written or oral. In 34 of them work in an exercise has to be passed. In the other
+57, a quarter of all modules, no exercise work has to be passed either. We call these 57 the modules without binding
+practical work. Their descriptions require and examine nothing that a student produces, although 47 of the 57 offer an
+exercise. A module that names a lab or a project, or is examined in another form, counts as having such work.
+A written examination of a few hours cannot show how a student sets the goal for an agent, and checking a real result
+needs the code, the log and the data, and more time than such an examination has. A student can answer for work only
+if there is work, so that an oral examination in a module without required work cannot ask a student to answer for work
+of their own. In the 57 modules without binding practical work nothing in the description therefore obliges a student to
+practise judging. These modules need practical work that students have to pass. In the 34 further modules of row (a),
+exercise work has to be passed, and the exercise can take this role.
+Taken together, the descriptions say little about judging. Deriving the goal of an analysis from a practical need was
+found in the handbooks of 24 of the 157 programmes, and checking a result in the sense of doubting it in the outcomes
+of about a dozen of the 224 modules. Answering for a result has no code of its own in the census and falls under
+communication. Five modules ask students to defend or justify their own solutions or results, and 23 ask them to present
+or discuss results, which comes close to answering only when somebody questions what is presented. In a quarter of the
+modules, finally, nothing obliges students to practise these tasks.
+5
+Consequences for Practical Work
+Where a module has practical work that students have to pass, the position of Sec. 3 becomes concrete, because only
+there do students work on something of their own that they can check and answer for. In this section we call such work
+a lab, whether it is a lab or an exercise with binding assignments. We mean supervised sessions with an assignment. We
+6
+
+
+What Should Students of Machine Learning Still Learn?
+A PREPRINT
+derive five principles, which are marked D1 to D5 in the text. A lecturer first has to decide which tools are allowed, and
+there are three forms that such a lab can take.
+The first form is a lab that is closed off, without network access and without the students’ own devices. Such a lab is
+fair, and its result says something about the student. It says something about work without an agent, however, which
+graduates will rarely meet again, and it leaves little room for judging. The second form is open, so that students work
+on the assignment with whatever tools they like. This is realistic, but the tools are then whatever each student can pay
+for, from an expensive model near the frontier down to none [24, 25], and nobody can say who or what did the work.
+We therefore propose a third form. It is closed off like the first one, with the exception that the university provides an
+agent, and the same agent for all students (D1). This agent is defined by what the university can give to everybody, and
+it need not be the strongest one available.
+Equal access alone does not make the assessment valid, since the submission may still show what the agent can do. If
+a tool can produce the product that is assessed, the result no longer supports a conclusion about the student [8, 26].
+Because of this we propose that passing the lab, or part of its grade where a lab is graded, depends on a short discussion
+without the agent (D2). In this discussion the student explains what was decided in the work and why, and says what
+would change if an assumption did not hold. The questions can be prepared from the submission itself, for example why
+a certain baseline was chosen, which error is to be expected on new data, or what the result would look like without a
+certain input variable. Here the student answers for the result, which is the third task of judging. The oral form as such
+is familiar, since an oral examination is among the permitted forms in about a third of the census modules. What is new
+is its subject, the student’s own work, and the time that it costs the staff has to be planned in the staffing of the module.
+An assignment for such a lab has to leave the student something that the agent does not supply (D3). The natural
+candidates are questions that the task description does not answer and that an agent therefore settles silently. Examples
+are which information is available at the moment of a prediction, with which naive baseline a result has to be compared,
+and which error one can honestly expect on new data. If the discussion asks about the same questions, the assignment
+trains what is examined [27]. What an assignment leaves to the student depends on the agent that is provided. An
+assignment on which this agent alone would pass leaves nothing to the student, and one far beyond it leaves the student
+with a tool that does not help. The assignment should therefore lie just beyond what the provided agent reaches, and
+since this point cannot be derived by argument, it has to be measured by letting the agent work on the assignment alone
+and assessing its result like a submission.
+Setting the goal, the first task of judging, needs one further step. An assignment normally states the goal, and the work
+of the student then lies in such questions and in the check. This suits early assignments, but it never asks students to do
+what the census found in few programmes. A series of assignments can therefore hand the goal over to the student step
+by step (D4). A later assignment may state the task and leave its purpose open, and a last one may give the request of a
+client in the client’s own words. The student then has to decide which data, which metric and which baseline turn the
+need into a goal, and the discussion examines this decision.
+All this asks for more judging in the same number of hours. Within the lab the time comes from the routine steps
+that the agent takes over (D5). An assignment can therefore be complete and lead from raw public data to a report,
+and students can compare several methods or remove an input variable and observe what happens, which was hardly
+possible as long as they had to write every step themselves. Using an agent does not build understanding by itself, and
+the lab therefore has to make students generate something of their own. What remains of implementing a method in
+order to understand it is the activity: the agent can write the code of a method, and the student explains it, predicts how
+it behaves and constructs a case in which it fails.
+6
+Discussion and Conclusion
+With regard to RQ1, the modules mostly state that students know methods and apply them, and the check of a result in
+the sense of doubting it is hardly stated. With regard to RQ2, nearly all programmes state requirements engineering for
+software, and we found the derivation of a goal for an analysis in 15 % of them. With regard to RQ3, the most frequent
+form of a module is a lecture with an exercise and a written examination, and a quarter of the modules are without
+binding practical work.
+The census has several limitations. First, it covers one country. The form of its module descriptions is shared across the
+European Higher Education Area, but the content of ML courses may differ elsewhere. The shares we report should
+therefore not be read as shares for other countries. The position itself does not depend on the country, because it starts
+from what agents do, and the census shows the starting point in one country. A module description states an intention,
+so the census shows what the programmes commit themselves to and not what is taught in the classroom. The quarter
+of modules without binding practical work is counted from what the descriptions require. Single shares depend on
+7
+
+
+What Should Students of Machine Learning Still Learn?
+A PREPRINT
+how the descriptions were coded, whereas the large differences, such as the one between the actions of applying and of
+evaluating, are unlikely to depend on it. Finally, the search for RQ2 gives lower bounds, because a keyword search can
+miss passages. What agents can do changes quickly, so that every statement about current agents carries a date.
+For a lecturer the position leads to a few steps. The check of a result against a baseline and the honest estimate of an
+error can be made explicit learning outcomes. A module that has a lab, or an exercise with binding assignments, can let
+students work there with one agent that the university provides, and can let passing depend on a discussion without it. A
+module without binding practical work first needs it, and here the time cannot be taken from required practice, because
+the module has none. One option is to treat the canon of methods by example. The modules that have ML as their main
+subject name a median of five families of methods in their contents (Sec. 4). A derivation or a proof can be worked
+through for some of these methods and a careful practical study carried out for some, while the others are covered as far
+as a student needs in order to know when they apply and when they fail. What students need in order to judge remains
+in this way, and what is reduced is the depth in which every single method is treated. In the work on threshold concepts,
+on which the proposal for ML cited in Sec. 2 builds, this is called a “less is more” approach to the curriculum [28].
+Another option is to place practical work on ML in a project module next to a theoretical ML module, at the price that
+not every student will work on ML there. The place where students learn to turn a need into the goal of an analysis
+likewise has to be decided for the whole programme, since it need not lie in the ML module and we found it in few
+programmes.
+The census describes the modules before agents became available. If it is repeated, it can show whether the stated
+outcomes and the forms of teaching and examination have changed, since it provides the starting point against which
+such a change can be measured. What happens when students work with a provided agent has to be answered empirically,
+with agents and with people, including whether an assignment can be placed just beyond the reach of the agent and how
+students and the agent work together on it. The agent may write the code, but the student has to be able to say whether
+its result can be right and to answer for it.
+References
+[1] Jun Shern Chan, Neil Chowdhury, Oliver Jaffe, James Aung, Dane Sherburn, Evan Mays, Giulio Starace, Kevin
+Liu, Leon Maksin, Tejal Patwardhan, Lilian Weng, and Aleksander M ˛adry. MLE-bench: Evaluating machine
+learning agents on machine learning engineering. In International Conference on Learning Representations (ICLR
+2025), 2025. URL https://arxiv.org/abs/2410.07095.
+[2] Stack Overflow. 2025 developer survey: AI, 2025. URL https://survey.stackoverflow.co/2025/ai.
+31,877 respondents answered the question on AI agents. Accessed December 2026.
+[3] Xue Li, Hongqian Xia, Daniel Gomm, Aécio Santos, Cornelius Wolff, and Madelon Hulsebos. The silent failures
+in agentic data science. arXiv preprint arXiv:2610.14115, 2026.
+[4] Jaromir Savelka, Arav Agarwal, Marshall An, Chris Bogart, and Majd Sakr. Thrilled by your progress! Large
+language models (GPT-4) no longer struggle to pass assessments in higher education programming courses. In
+Proceedings of the 2023 ACM Conference on International Computing Education Research – Volume 1 (ICER
+’23), pages 78–92. ACM, 2023. doi: 10.1145/3568813.3600142.
+[5] James Prather, Paul Denny, Juho Leinonen, Brett A. Becker, Ibrahim Albluwi, Michelle Craig, Hieke Keuning,
+Natalie Kiesler, Tobias Kohn, Andrew Luxton-Reilly, Stephen MacNeil, Andrew Petersen, Raymond Pettit,
+Brent N. Reeves, and Jaromir Savelka. The robots are here: Navigating the generative AI revolution in computing
+education. In Proceedings of the 2023 Working Group Reports on Innovation and Technology in Computer Science
+Education (ITiCSE-WGR ’23), pages 108–159. ACM, 2023. doi: 10.1145/3623762.3633499.
+[6] Paul Denny, James Prather, Brett A. Becker, James Finnie-Ansley, Arto Hellas, Juho Leinonen, Andrew Luxton-
+Reilly, Brent N. Reeves, Eddie Antonio Santos, and Sami Sarsa. Computing education in the era of generative AI.
+Communications of the ACM, 67(2):56–67, 2024. doi: 10.1145/3624720.
+[7] Francis Geng, Anshul Shah, Haolin Li, Nawab Mulla, Steve Swanson, Gerald Soosai Raj, Daniel Zingaro, and
+Leo Porter. Exploring student-AI interactions in vibe coding. In Proceedings of the 28th Australasian Computing
+Education Conference (ACE ’26), pages 45–54. ACM, 2026. doi: 10.1145/3786228.3786236.
+[8] Phillip Dawson, Margaret Bearman, Mollie Dollinger, and David Boud. Validity matters more than cheating.
+Assessment & Evaluation in Higher Education, 49(7):1005–1016, 2024. doi: 10.1080/02602938.2024.2386662.
+[9] Thomas Corbin, Phillip Dawson, and Danny Liu. Talk is cheap: why structural assessment changes are needed for
+a time of GenAI. Assessment & Evaluation in Higher Education, 50(7):1087–1097, 2025. doi: 10.1080/02602938.
+2025.2503964.
+8
+
+
+What Should Students of Machine Learning Still Learn?
+A PREPRINT
+[10] Amruth N. Kumar, Rajendra K. Raj, Sherif G. Aly, Monica D. Anderson, Brett A. Becker, Richard L. Blumenthal,
+Eric Eaton, Susan L. Epstein, Michael Goldweber, Pankaj Jalote, Douglas Lea, Michael Oudshoorn, Marcelo
+Pias, Susan Reiser, Christian Servin, Rahul Simha, Titus Winters, and Qiao Xiang. Computer Science Curricula
+2023. Association for Computing Machinery, New York, NY, USA, 2024. ISBN 979-8-4007-1033-9. doi:
+10.1145/3664191. ACM/IEEE-CS/AAAI Joint Task Force on Computing Curricula (CS2023).
+[11] Duri Long and Brian Magerko. What is AI literacy? Competencies and design considerations. In Proceedings of
+the 2020 CHI Conference on Human Factors in Computing Systems (CHI ’20), pages 1–16. ACM, 2020. doi:
+10.1145/3313831.3376727.
+[12] Lisa Zhang, Gosia Migut, and Jesse Hendrik Krijthe. Proposing threshold concepts in machine learning. In
+Proceedings of the 31st ACM Conference on Innovation and Technology in Computer Science Education V. 1
+(ITiCSE 2026), pages 555–561. ACM, 2026. doi: 10.1145/3803400.3809311.
+[13] Bjarni Haukur Bjarnason, André Silva, and Martin Monperrus. On randomness in agentic evals. In ICLR 2026
+Workshop on Agents in the Wild: Safety, Security, and Beyond, 2026.
+[14] Ruanqianqian Huang, Avery Reyna, Sorin Lerner, Haijun Xia, and Brian Hempel. Professional software developers
+don’t vibe, they control: AI agent use for coding in 2025. arXiv preprint arXiv:2512.14012, 2025.
+[15] Ray Hembree and Donald J. Dessart. Effects of hand-held calculators in precollege mathematics education: A
+meta-analysis. Journal for Research in Mathematics Education, 17(2):83–99, 1986. doi: 10.2307/749255.
+[16] Scott Freeman, Sarah L. Eddy, Miles McDonough, Michelle K. Smith, Nnadozie Okoroafor, Hannah Jordt, and
+Mary Pat Wenderoth. Active learning increases student performance in science, engineering, and mathematics.
+Proceedings of the National Academy of Sciences, 111(23):8410–8415, 2014. doi: 10.1073/pnas.1319030111.
+[17] Nishant Balepur, Connor Baumler, Valerie Chen, Eunsol Choi, Rachel Rudinger, and Jordan Lee Boyd-
+Graber. (Im)Paired programming: Coding agents improve productivity but harm understanding. arXiv preprint
+arXiv:2607.26375, 2026. In-progress preprint.
+[18] Michelene T. H. Chi and Ruth Wylie. The ICAP framework: Linking cognitive engagement to active learning
+outcomes. Educational Psychologist, 49(4):219–243, 2014. doi: 10.1080/00461520.2014.965823.
+[19] Samir Passi and Solon Barocas. Problem formulation and fairness. In Proceedings of the Conference on Fairness,
+Accountability, and Transparency (FAT* ’19), pages 39–48. ACM, 2019. doi: 10.1145/3287560.3287567.
+[20] Nadia Nahar, Shurui Zhou, Grace Lewis, and Christian Kästner. Collaboration challenges in building ML-enabled
+systems: Communication, documentation, engineering, and process. In Proceedings of the 44th International
+Conference on Software Engineering (ICSE ’22), pages 413–425. ACM, 2022. doi: 10.1145/3510003.3510209.
+[21] Madeleine Clare Elish. Moral crumple zones: Cautionary tales in human-robot interaction. Engaging Science,
+Technology, and Society, 5:40–60, 2019. doi: 10.17351/ests2019.260.
+[22] Hui Chen, Miao Xiong, Yujie Lu, Wei Han, Ailin Deng, Yufei He, Jiaying Wu, Yibo Li, Yue Liu, and Bryan
+Hooi. MLR-Bench: Evaluating AI agents on open-ended machine learning research. In Advances in Neural
+Information Processing Systems 38 (NeurIPS 2025), Datasets and Benchmarks Track, pages 131093–131141,
+2025. doi: 10.52202/085713-3945.
+[23] Lorin W. Anderson and David R. Krathwohl, editors. A Taxonomy for Learning, Teaching, and Assessing: A
+Revision of Bloom’s Taxonomy of Educational Objectives. Longman, New York, 2001.
+[24] Josh Freeman. Student generative AI survey 2025. HEPI Policy Note 61, Higher Education Policy Insti-
+tute (HEPI), Oxford, February 2025. URL https://www.hepi.ac.uk/wp-content/uploads/2025/02/
+HEPI-Policy-Note-61.pdf. HEPI / Kortext AI Student Survey. Accessed 2026-11-07.
+[25] Karley Beckman, Tiffani Apps, Sarah Katherine Howard, Claire Rogerson, Ann Rogerson, and Jo Tondeur. The
+GenAI divide among university students: A call for action. The Internet and Higher Education, 67:101036, 2025.
+doi: 10.1016/j.iheduc.2025.101036.
+[26] Samuel Messick. Validity of psychological assessment: Validation of inferences from persons’ responses and
+performances as scientific inquiry into score meaning. American Psychologist, 50(9):741–749, 1995. doi:
+10.1037/0003-066X.50.9.741.
+[27] John Biggs. Enhancing teaching through constructive alignment. Higher Education, 32(3):347–364, 1996. doi:
+10.1007/BF00138871.
+[28] Glynis Cousin. An introduction to threshold concepts. Planet, 17(1):4–5, 2006. doi: 10.11120/plan.2006.
+00170004.
+9

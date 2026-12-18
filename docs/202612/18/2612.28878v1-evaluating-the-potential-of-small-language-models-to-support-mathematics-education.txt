@@ -1,0 +1,1621 @@
+ 
+1 
+Evaluating the Potential of Small Language 
+Models to Support Mathematics Education 
+Eleni A. Dimitriadou [0000-0001-9257-0999]  Michail N. Giannakos [0000-0002-8016-6208] 
+Learner-Computer Interaction lab 
+Faculty of Information Technology and Electrical Engineering 
+Department of Computer Science 
+Norwegian University of Science and Technology, Trondheim, Norway. 
+eleni.a.dimitriadou@ntnu.no , michailg@ntnu.no 
+ 
+Abstract 
+ 
+Small Language Models (SLMs) offer opportunities for resource-efficient AI applications in education, yet 
+their capacity to support pedagogically meaningful tasks remains underexplored. Grounded in formative 
+feedback and conceptual change theories, this study evaluates three SLMs in mathematical problem solving 
+and explaining students’ misconceptions. Using parameter-efficient fine-tuning, we assessed model 
+performance on 1,319 mathematical problems and conducted a blinded evaluation in which 30 mathematics 
+educators assessed explanations of 29 incorrect-answer cases. Results showed that SLMs achieved up to 
+92.19% accuracy in mathematical problem solving. However, performance in explaining misconceptions 
+differed substantially, with Llama achieving the highest educator acceptance despite lower problem-solving 
+accuracy. All three models performed significantly below the reference misconception explanations. These 
+findings highlight that mathematical problem-solving accuracy does not necessarily translate into the ability 
+to provide diagnostically appropriate explanations. The study contributes empirical evidence on the potential 
+and limitations of SLMs for mathematics education, suggesting that resource-efficient models could support 
+teachers in interpreting students’ misconceptions, provided their outputs are subject to educator verification 
+and pedagogically informed integration. 
+ 
+Keywords 
+Small Language Models, Mathematics Education, Generate Answers, Explain Misconceptions, Human-
+Centred AI. 
+Introduction 
+Large language models (LLMs) have demonstrated considerable potential in education, supporting 
+applications such as intelligent tutoring, question answering, automated assessment, and educational 
+content generation (Al Faraby et al. 2024; Al-Abri 2025; Liu et al. 2025a; Wang et al. 2025b; Zimotti 
+2026). Recent advances have also demonstrated their capacity to perform domain-specific educational 
+tasks, including assessing students’ written responses and solving mathematical problems (Latif and Zhai 
+2024; Zhang et al. 2025a). However, the substantial computational and infrastructural requirements of 
+many LLMs present challenges for their widespread adoption, particularly in educational environments 
+
+
+2 
+with limited technical and financial resources. Deploying such models may require dedicated computing 
+infrastructure, ongoing operational costs, and reliance on external services, raising concerns about 
+accessibility, scalability, and student data privacy (Wang et al. 2025a; Van Nguyen et al. 2025; Fawzi et 
+al. 2024). These challenges highlight the need to explore more resource-efficient AI solutions that can 
+support educational practices without requiring extensive computational infrastructure. 
+Small Language Models (SLMs) have emerged as a promising alternative, offering useful language 
+generation and reasoning capabilities with substantially fewer parameters and lower computational 
+requirements (Wei et al. 2025a; Marco et al. 2025). Unlike larger general-purpose models, SLMs can be 
+adapted to specific tasks through techniques such as parameter-efficient fine-tuning, potentially enabling 
+their deployment on local or resource-constrained devices (Van Nguyen et al. 2025; UNESCO 2024). 
+Recent research has demonstrated that appropriately trained SLMs can achieve promising performance 
+in mathematical reasoning and other domain-specific tasks (Mitra et al. 2024; Guan et al. 2025; via 
+Ensembles 2025). These capabilities are particularly relevant for education, where local deployment may 
+improve accessibility, reduce dependence on external services, and provide institutions with greater 
+control over student data. Nevertheless, computational efficiency alone does not establish educational 
+usefulness. An important question is whether SLMs can reliably support tasks that require not only 
+generating correct answers but also interpreting students’ difficulties and providing pedagogically 
+meaningful explanations. 
+Because of their efficiency and scalability, SLMs can potentially operate on local devices without 
+requiring continuous Internet connectivity (UNESCO 2024). This capability is particularly relevant for 
+promoting equitable access to AI-powered educational tools in resource-constrained environments (Wei 
+et al. 2025a). Previous studies suggest that further training or fine-tuning SLMs in educational contexts 
+can yield promising results across several domains (Bulathwela et al. 2024), including mathematics 
+education (via Ensembles 2025). Nevertheless, empirical evidence on their effectiveness in pedagogically 
+meaningful tasks remains limited. Recent research has demonstrated that LLMs can effectively solve 
+mathematical problems and perform reasoning tasks (Guan et al. 2025). However, relatively few studies 
+have explored whether smaller models can provide sufficiently effective support in mathematics 
+education, particularly under realistic deployment constraints. If effective, SLMs could support both 
+teachers and students by providing step-by-step explanations, personalized guidance, and assistance with 
+problem solving (Li et al. 2022; Yu et al. 2025). For instance, recent work on models such as OrcaMath 
+suggests that SLMs can achieve strong performance on mathematical tasks (Mitra et al. 2024). 
+Nevertheless, comprehensive and comparative studies investigating the role of SLMs in mathematics 
+education remain limited. 
+From a learning sciences perspective, understanding and addressing students’ misconceptions is central 
+to effective mathematics education. Rooted in conceptual change theory (Vosniadou 2020), 
+misconceptions are typically defined as intuitive but incorrect mental models that must be revised to 
+achieve a scientifically accurate understanding. In mathematics, such misconceptions often arise from 
+the misapplication of concepts or procedures (Ozdemir and Toker¨ 2025). Addressing these 
+misconceptions requires timely, targeted feedback, which is closely linked to improved learning 
+outcomes (Foster 2018). However, providing high-quality feedback at scale remains a persistent 
+challenge in educational settings. 
+In this context, SLMs may function as scalable formative feedback mechanisms, supporting both 
+procedural problem-solving and the diagnosis and explanation of misconceptions. However, their 
+
+
+ 
+3 
+reliability and pedagogical adequacy—particularly in comparison to human experts—remain 
+underexplored. To address this gap, this study investigates whether SLMs can effectively support two 
+key educational tasks in mathematics education: (1) generating solutions to mathematical questions and 
+(2) identifying and explaining students’ misconceptions. Accordingly, the study is guided by the following 
+research questions (RQs): 
+ 
+• RQ1: How accurately can SLMs generate answers to students’ mathematics questions? 
+• RQ2: To what extent can SLMs generate diagnostically appropriate explanations of 
+mathematical misconceptions, as evaluated by mathematics educators? 
+To answer these questions, we conceptualize SLMs as resource-efficient tools for delivering formative 
+feedback and evaluate three widely used models—Llama 3.2 3B Instruct, Phi-4 Mini Instruct, and Qwen 
+2.5 7B Instruct. The models are fine-tuned using parameter-efficient techniques and evaluated on two 
+mathematics-focused datasets: GSM8K for problem solving and EEDI Mining Misconceptions in 
+Mathematics for misconception explanation. Model performance is assessed through a combination of 
+automated evaluation and human judgment, including a blind evaluation conducted by mathematics 
+educators. 
+This study makes three contributions to learning technology research. First, it provides empirical 
+evidence on the capabilities and limitations of resource-efficient language models across two distinct 
+mathematics-related tasks. Second, it demonstrates the importance of evaluating mathematical problem-
+solving accuracy separately from the diagnostic appropriateness of misconception explanations, 
+highlighting the limitations of relying exclusively on conventional performance benchmarks when 
+assessing educational AI. Third, it provides implications for the development of teacher-facing AI tools 
+that can support the interpretation of students’ mathematical errors while maintaining educators’ 
+responsibility for verifying and contextualizing AI-generated explanations. Together, these contributions 
+advance our understanding of the potential and limitations of SLMs for supporting mathematics 
+education and inform the pedagogically responsible integration of resource-efficient AI technologies. 
+Related Works 
+Mathematical problem solving 
+Problem-solving is particularly important in the field of mathematics, and is also considered one of the 
+most important 21st-century skills that a student should possess (Khalid et al. 2020). The main objective 
+of teaching and learning mathematics is to develop the ability to solve complex problems, interpret 
+diagrams, prove theorems, etc. (Wilson et al. 1993). Teaching mathematics through problem-solving 
+means that students solve problems in order to learn mathematics, and not just to apply the mathematics 
+they have learned. The importance of problem-solving in mathematics stems from the belief that 
+mathematics is primarily about reasoning rather than memorization (Szabo et al. 2020). Indeed, the 
+National Council of Teachers of Mathematics defines problem-solving in mathematics education as 
+”engaging in a task for which the solution method is not known in advance” (2000, p. 52). That is, when 
+solving problems, students use their knowledge to find a solution to a problem, which leads to new 
+discovery and mathematical understanding while at the same time they develop their way of thinking 
+(Khalid et al. 2020). 
+
+
+4 
+Various problem-solving models have been developed so far to help students. For example, Sternberg’s 
+seven-step approach which includes problem identification, definition, strategy formulation, information 
+organisation, resource allocation, monitoring and evaluation (Sternberg et al. 2009). However, the 
+generality of this model may affect its effectiveness in specific areas that require targeted approaches 
+(Zhou et al. 2025). In addition, a more specialised model is offered by PISA 2022, which divides the 
+problem-solving process into three stages: formulation, application and interpretation. This model 
+provides a structured approach tailored to mathematics, thus offering clearer criteria for assessing 
+students’ performance (Pisa 2022). However, despite the usefulness of the above models, students still 
+face significant difficulties in solving mathematical problems (Lawson et al. 2020). 
+Recent technological developments have led to the emergence of computational tools that can support 
+students in problem-solving and facilitate the transfer of knowledge acquired through solving different 
+mathematical problems (Liljedahl and Cai 2021). One example is GeoGebra, where Santos-Trigo and 
+Moreno-Armella (2016) found that GeoGebra enables students, while solving problems, to verify 
+examples, look for counter examples and investigate special cases. Furthermore, Ng and Cui (2021) 
+examined the collaborative problem-solving practices of a group of students in the fifth and sixth grades 
+of primary school, where the students were asked to solve a series of mathematical problems using a 
+block-based programming language. The authors found that the digital environment supported the 
+students’ algorithmic thinking (Ng and Cui 2021). Furthermore, language models have been recognised 
+as powerful tools that can enhance problem-solving, increase students’ interest, and enrich the learning 
+experience (Chohan and Khan 2024). On the other hand, incorrect answers may cause confusion, while 
+over-reliance on them may not foster students’ critical thinking and problem-solving skills.  
+Mathematics Students’ Misconceptions 
+Students’ misconceptions are a central theme in mathematics education and is closely linked to theories 
+of conceptual change. According to this perspective, learners interpret new information through the lens 
+of their prior knowledge and everyday experiences (Tomita 2008). While some prior conceptions support 
+learning, others may conflict with formal mathematical understanding and require restructuring or 
+replacement (Goris and Dyrenfurth 2010). These misconceptions are often robust and can persist over 
+time if not explicitly addressed. 
+In mathematics education, misconceptions are widely documented across domains and educational 
+levels (Ojose 2015). For example, misconceptions in arithmetic and algebra are often rooted in the misuse 
+of rules or overgeneralization of procedures (Ojose 2015). When left unaddressed, such 
+misunderstandings can negatively affect future learning and limit students’ ability to develop deeper 
+conceptual knowledge (Woodward and Howard 1994). Consequently, effective teaching requires not only 
+identifying incorrect answers but also diagnosing and addressing the underlying misconceptions (Holmes 
+et al. 2013). Mathematics is considered one of the most difficult subjects to learn as it requires strong 
+reasoning ability and abstract thinking. Earlier research studies have shown that mathematics is a 
+particularly demanding subject and that students’ performance in terms of their grades and their 
+substantive understanding of the subject is not particularly satisfactory (Mohyuddin and Khalil 2016). 
+Students’ difficulties in learning mathematics are mainly influenced by perceptions of mathematics, 
+teachers’ teaching strategy and the difficulty of materials (Subanji 2015). A misconception is one of the 
+learning problems in which the concepts explained by teachers are not fully understood or accepted by 
+
+
+ 
+5 
+students. In particular, a misconception is an inaccurate definition of a concept, the use of an erroneous 
+concept, or a connection between erroneous concepts (Maryati and Priatna 2018). According to El Walida 
+and Hasana (2020) the learning of mathematics is ”cumulative” that is, the new knowledge acquired by 
+the student is linked to the previous knowledge. Therefore, if a student is unable to assimilate and 
+accommodate the new knowledge, then a gap in the understanding of the concept is created which leads 
+to misunderstandings or mathematical misconceptions. Misconceptions can be caused by teachers, 
+students themselves, teaching styles, textbooks, the learning context (Suparno 2013), students’ cognitive 
+development, limitations of thinking and reasoning, as well as students’ interest in learning specific 
+concepts (El Walida and Hasana 2020). Previous studies have suggested that errors and misconceptions 
+can occur at any stage in the formation of a concept. Specifically, Kshetree et al. (2021) report that 
+misconceptions can arise through interiorization, condensation of newly acquired concepts with older 
+ones and reification of a concept. An in-depth analysis of misconceptions is required in order to identify 
+the types of misconceptions in a timely manner. In particular, teachers should focus on three important 
+areas which are (a) the categories of misconceptions and mistakes, (b) the reasons that cause mistakes 
+and misconceptions and on (c) measures and strategies for dealing with mistakes and misconceptions 
+(Kshetree et al. 2021). However, there are several ways to detect students’ misconceptions such as (a) 
+conducting a diagnostic test at the beginning of the lesson, (b) providing well-structured tasks, (c) 
+providing immediate feedback, (d) using flipped questions, (e) asking direct questions to students (El 
+Walida and Hasana 2020). Furthermore, there are tools in the literature that guide the identification of 
+student misconceptions, such as the SOLO (Structure of the Observed Learning Outcome) model. The 
+SOLO model assesses students’ intellectual abilities, which includes learning rate, reasoning, abstract 
+thinking, and the ability to make connections between ideas (Abakah and Brijlall 2024). 
+A substantial body of research has examined the nature and causes of mathematical misconceptions. 
+Recent work by Kuserawati et al. (2025), based on a systematic review of 30 studies, identified several 
+contributing factors, including weak foundational knowledge, ineffective instructional approaches, 
+limited learning resources, and insufficient teacher feedback. Similarly, Aleifat and Tabieh (2025) 
+conducted a comprehensive literature review and identified 23 types of misconceptions, which they 
+categorized into general mathematics, algebra, trigonometry, and calculus. However, much of this 
+research has focused primarily on identifying misconceptions rather than developing effective strategies 
+for explaining and correcting them (Ay 2017). 
+Empirical studies further highlight the prevalence and impact of misconceptions. For instance, 
+Mohyuddin and Khalil (2016) report widespread misunderstandings among primary school students 
+across multiple mathematical domains. Specifically, Mohyuddin and Khalil (2016) used the mathematics 
+curriculum from class 1 to 4 to develop a test that covered all the conceptual areas of mathematics 
+concerning those grades. The study involved 248 fifth-grade students from 12 schools in the Faisalabad 
+district. The results of their study showed that all conceptual areas (Fractions, Operations on Fractions, 
+Numbers, Operations on Numbers, Decimals, Measurement, Information Handling, and Geometry) 
+exhibited a large number of misconceptions and errors (Mohyuddin and Khalil 2016). In parallel, research 
+on teacher knowledge demonstrates that targeted professional development can improve educators’ 
+ability to diagnose misconceptions and provide appropriate instructional interventions (Holmes et al. 
+2013). 
+Despite this extensive body of work, relatively few empirical studies have explored scalable 
+approaches for generating high-quality explanations of misconceptions (Mohyuddin and Khalil 2016; 
+
+
+6 
+Holmes et al. 2013). Providing timely and pedagogically effective feedback remains a significant 
+challenge, particularly in large or resource-constrained educational settings. This limitation motivates the 
+exploration of AI-based approaches, such as SLMs, as potential tools for supporting the diagnosis and 
+explanation of students’ misconceptions. In this study, we address this gap by empirically evaluating the 
+ability of SLMs to generate explanations that align with expert teacher judgments. 
+Resource-Efficient Educational AI 
+There is an urgent need for a change in the way GenAI is developed and expanded, as the current 
+trajectory focuses on creating larger and more complex models that create barriers to innovation, 
+accessibility and resource-constrained environments. In addition, training large models requires huge 
+amounts of energy, slows down performance and increases emissions. A key strategy for optimisation is 
+to replace LLMs with smaller, fine-tuned models that have been optimised for specific tasks (Verdadero 
+et al. 2025). 
+SLMs are increasingly recognized as a resource-efficient alternative to LLMs, offering advantages in 
+terms of computational cost, energy consumption, and deployability (UNESCO 2024). These 
+characteristics make SLMs particularly attractive for educational institutions seeking to implement 
+scalable and locally deployable AI systems. In contrast to LLMs, SLMs can operate effectively on less 
+powerful hardware, enabling on-device processing and greater control over student data. Moreover, when 
+combined with techniques such as pattern-exploiting training, SLMs can achieve performance 
+comparable to larger models on specific tasks (Schick and Schutze¨ 2021). However, there is a limited 
+number of surveys investigating the performance of SLMs in education. Dikici and Bilgin (2026) 
+conducted a review of the applications of SLMs in various educational fields (programming, 
+mathematics, science education, medical and health education, financial literacy, and language 
+instruction). Through the analysis of the current situation, the authors concluded that the most important 
+architectures include CodeLlama for programming education, Llama 2 for medical education and EBERT 
+for mathematics education (Dikici and Bilgin 2026). 
+Recent research has begun to explore the role of SLMs in educational contexts, particularly within 
+STEM domains. Ghorbani and Fattahi (2025) demonstrate how SLMs can support physics and photonics 
+education in low-infrastructure environments through offline tutoring systems, highlighting their 
+potential to reduce educational inequalities. Similarly, Scaria et al. (2025) analyze the reasoning 
+capabilities of SLMs in high-school physics and find that, although models often produce correct 
+answers, their reasoning processes may be incomplete or inconsistent, raising concerns about their 
+reliability for instructional use. Complementary work by Srivastava et al. (2025) further examines the 
+limits of SLM reasoning, showing that correct outputs do not necessarily reflect robust underlying 
+understanding, particularly in multi-step problem-solving tasks. 
+Recent literature shows increased interest in SLMs in education as an alternative to LLMs. More 
+recently, Koutcheme et al. (2026) investigated how a trained SLM with 3B parameters (Qwen-2.5Coder-
+3B) can generate diagnostic feedback with similar performance to larger models. The authors applied the 
+model to an online programming course and its feedback quality was compared to the Llama3.1-8B and 
+GPT-4.1 models. The evaluation process, however, was carried out by 53 teaching assistants as well as 
+through automated evaluation with an LLM. The results of their study showed that SLMs can provide 
+targeted feedback in large-scale educational settings even though LLMs still outperform in a more 
+
+
+ 
+7 
+comprehensive and in-depth diagnostic feedback (Koutcheme et al. 2026). Moreover, Lane and Kageler 
+(2026) presented CSTutorBench, a benchmark for evaluating language models as IT teachers which 
+included 17 questions based on different scenarios. Responses were collected through Ollama and scored 
+using Claude Sonnet 4 (LLM-as-judge) and a human reviewer. Lane and Kageler (2026) showed that the 
+number of parameters is not the main factor for SLM performance as 4B gemma4:e4b exceeded 27B 
+gemma3 in performance (72% and 69% respectively). Furthermore, Reza et al. (2025) introduced a 
+teacher-centric architecture, utilizing 3B–7B parameter SLMs (Llama 3.2 3B, Neural-Chat 7B, Qwen2.5 
+7B, and Gemini 2.5 Pro) and locally deployable LLMs to generate physics instructional content and assist 
+in scoring processes. The authors conducted a qualitative assessment using Gemini 1.5 Flash as a proxy 
+for a human expert to evaluate generated exercises (Reza et al. 2025). Reza et al. (2025) showed that 
+SLMs can provide useful performance for targeted educational tasks. This conclusion complements the 
+study by Koutcheme et al. (2026) who showed that the performance of SLMs is often limited without 
+targeted training in order to be effective in classrooms. Another study by Garcia (2025) demonstrated 
+that the use of SLM LLaMA-3.1-8B with RAG can help educators identify student challenges in the 
+lesson through topic modelling, thus enabling data-driven course improvement. In particular, Garcia 
+(2025) focused on analysing reflections from the whole class to help teachers in curriculum design and 
+intervention strategies. 
+In the context of mathematical reasoning, recent studies have demonstrated that SLM performance can 
+be substantially improved through targeted training strategies. Guan et al. (2025) show that small models 
+can approximate advanced reasoning behaviors when combined with search-based techniques and reward 
+modeling, while Mitra et al. (2024) introduce Orca-Math, illustrating how iterative preference learning 
+with relatively small datasets can enhance mathematical reasoning performance. Additional work 
+indicates that SLMs can achieve competitive results on benchmark datasets, with models such as Qwen 
+1.5B reaching high levels of accuracy (Lightman et al. 2023). Importantly, recent findings emphasize that 
+data quality and diversity, rather than scale alone, play a critical role in improving reasoning capabilities 
+(Ye et al. 2025; Muennighoff et al. 2025). Another important study is by Zhu et al. (2024) who examined 
+the dissemination of LLMs’ capabilities to SLMs in terms of mathematical reasoning capabilities. For 
+this purpose, the authors used the Equation-of-Thought Distillation technique (EoTD) which represented 
+the process of reasoning through equations (Zhu et al. 2024). The results of their study showed that EoTD 
+significantly improved the reasoning capabilities of SLMs. Similarly, Fu et al. (2023) investigated the 
+improvement of the math reasoning capabilities of SLMs using the GSM8K dataset (as seed dataset). 
+The authors concluded that although smaller models (less than 10b parameters) have limited capacity if 
+this capacity is specialized in a particular task, SLMs can achieve significant improvements in 
+performance (Fu et al. 2023). 
+Despite these advances, important challenges remain. In particular, evaluating the correctness and 
+reliability of model-generated reasoning becomes increasingly difficult as models grow more capable 
+(Azerbayev et al. 2023). Moreover, existing work has largely focused on benchmark performance, with 
+limited attention to pedagogically meaningful tasks such as providing feedback or explaining students’ 
+misconceptions. As a result, there is a lack of empirical evidence on how SLMs perform in authentic 
+mathematics education scenarios. This study addresses this gap by providing a comprehensive evaluation 
+of SLMs in both problem-solving and the explanation of students’ misconceptions. 
+
+
+8 
+Research Design Overview 
+Our experimental design is intended to assess the performance of SLMs in two complementary 
+educational tasks, namely mathematical problem solving and the explanation of students’ misconceptions. 
+Specifically, our study consisted of two stages. Stage 1 (addressing RQ1) examines the performance of 
+SLMs in solving mathematical problems, whilst Stage 2 (addressing RQ2) investigates the performance 
+of SLMs in explaining students’ misconceptions in mathematical problems through evaluation by human 
+experts. In our study, we conducted experiments using mathematical word problems (Stage 1) and 
+misconceptions in mathematics dataset (Stage 2), GSM8K (Cobbe et al. 2021) and EEDI (Jules King 
+2024) respectively and evaluated the performance of three widely used open-source SLMs: (a) Llama 3.2 
+3B Instruct (Touvron et al. 2023), (b) Phi-4 Mini Instruct (Maillard 2025), and (c) Qwen 2.5 7B Instruct 
+(Ghorbani and Fattahi 2025; Maillard 2025). These models were selected because they represent recent 
+instruction-tuned SLMs with relatively small parameter sizes while demonstrating strong reasoning and 
+mathematical capabilities (Liu et al. 2025b). In addition, their open-source nature and modest 
+computational requirements make them suitable candidates for deployment in resource constrained 
+educational environments. This section describes the datasets and foundational models used in our study, 
+provides an overview of the proposed pipeline, and describes the approach followed for the evaluation. 
+Datasets 
+GSM8K dataset (Cobbe et al. 2021) is one of the most widely used benchmarks for evaluating the 
+mathematical reasoning capabilities of language models due to the quality and diversity of its problems 
+(Liu et al. 2023). The dataset consists of elementary-level mathematical word problems that require multi-
+step reasoning and knowledge of basic mathematical operations (He et al. 2024). Unlike datasets that 
+require advanced mathematical knowledge, GSM8K focuses on problems that can be solved using 
+fundamental mathematical concepts, making it particularly suitable for evaluating reasoning processes 
+rather than specialized domain knowledge (Lu et al. 2023; He et al. 2024). As language models 
+increasingly approach human-level performance on several tasks, reliable benchmarks are essential for 
+assessing their strengths and limitations (Phan et al. 2025). In this study, we use GSM8K to evaluate the 
+ability of SLMs to generate correct answers to mathematical problems, which reflects their potential to 
+support content creation and problem-solving assistance in mathematics education. The performance of 
+the SLMs was assessed on the 1,319 questions included in the publicly available GSM8K test set. 
+In addition, we used the EEDI Mining Misconceptions in Mathematics dataset (Jules King 2024), 
+which contains annotated distractors to multiple-choice questions together with annotated 
+misconceptions. This dataset is particularly valuable for educational research, as it provides insight into 
+common conceptual misunderstandings encountered by learners. By including incorrect student answers 
+and their associated misconceptions (see Figure 1), EEDI enables the evaluation of whether AI models 
+can identify and explain students’ mistakes—an important capability for intelligent tutoring systems and 
+AI-assisted learning tools. In our study, we focused on evaluating explanations for 29 student 
+misconceptions, which were assessed by mathematics teachers through a human evaluation process. 
+Human evaluation is widely considered one of the most reliable approaches for assessing the pedagogical 
+quality of AI-generated explanations, although it requires significant time and domain expertise 
+(Huidrom and Belz 2025). 
+ 
+
+
+ 
+9 
+Foundational models 
+Our study includes the following foundational models: 
+• 
+Llama 3.2 3B Instruct (Touvron et al. 2023) is an SLM developed by Meta AI. As part of the third 
+generation of the Llama family, it demonstrates improved instruction-following and reasoning 
+capabilities compared to earlier versions (Mansha 2025). Llama 3.2 3B Instruct is a lightweight, text 
+only, instruction-tuned model with 3 billion parameters, trained on multilingual dialogue and general text 
+data. Its compact architecture allows efficient deployment on devices with limited computational 
+resources, such as edge or mobile hardware (Meta 2024). 
+• 
+Phi-4 Mini Instruct (Maillard 2025; Abouelenin et al. 2025) is a fourth-generation Phi model 
+released by Microsoft in 2024 (Maillard 2025). The model contains approximately 3.8 billion parameters 
+and is designed to provide strong instruction-following and reasoning capabilities while maintaining low 
+computational requirements. Its training process combines synthetic data with curated public web data, 
+followed by instruction tuning to improve alignment, safety, and response quality (Abouelenin et al. 
+2025). Due to its strong reasoning abilities and efficiency, Phi-4 Mini Instruct is well-suited for tasks 
+involving mathematics, coding, and logical reasoning. 
+• 
+Qwen 2.5 7B Instruct (Ghorbani and Fattahi 2025; Yang et al. 2024; Maillard 2025) developed by 
+Alibaba Group (Yang et al. 2024). With 7 billion parameters, it represents a balance between 
+computational efficiency and model capability. Qwen 2.5 7B Instruct is instruction-tuned for multilingual 
+generation and reasoning tasks and supports 29 languages (Team 2024). Its strong reasoning performance 
+and multilingual capabilities make it a suitable candidate for evaluating the effectiveness of SLMs in 
+educational contexts. 
+ 
+Pipeline 
+Our experimental pipeline uses prompt templates to generate answers to mathematical problems from 
+the EEDI (see Figure 2) and GSM8K datasets using open-source models that were fine-tuned and 
+executed on an NVIDIA DGX Spark AI supercomputer (see Figure 3). We fine-tuned the foundational 
+models with zero-shot Chain-of-Thought (CoT) prompting (Kojima et al. 2022). The models were trained 
+on mathematical problems from the GSM8K training set (see Figure 6) and on explanations of 
+mathematical misconceptions from the EEDI training set (see Figure 2). Each model was fine-tuned 
+separately on the GSM8K and EEDI datasets. 
+    To adapt the models to the target tasks, we employed parameter-efficient fine-tuning techniques, 
+specifically QLoRA (Dettmers et al. 2023). QLoRA extends the Low-Rank Adaptation (LoRA) approach 
+by quantizing model weights to 4-bit precision, significantly reducing memory requirements while 
+maintaining model performance (Hu et al. 2022). In LoRA-based training, the original model weights 
+remain frozen while low-rank adaptation matrices are introduced into the attention layers. This approach 
+enables efficient fine-tuning of large models under limited computational resources (Mansha 2025). All 
+three models were fine-tuned with QLoRA for 1,500 steps on a NVIDIA DGX Spark. For GSM8K, the 
+target output was the final numeric answer to each problem, while for EEDI, the target output was an 
+explanation of the misconception corresponding to the incorrect answer. Training on EEDI took 1 h 20 
+min for Llama 3.2 3B, 1h 23 minutes for Phi-4-mini and 2 h 26 min for Qwen2.5 7B, while training on 
+GSM8K took 1 h 40 min, 1 h 39 min and 2 h 58 min, respectively. During finetuning, Llama, Phi and 
+Qwen reached a peak GPU memory usage of 7 GB, 9 GB and 12 GB, respectively, and generated 35, 30 
+and 15 tokens/second during inference. Llama, Phi and Qwen required roughly 6, 7 and 13 seconds per 
+
+
+10 
+GSM8K question, respectively, and about 1–2.5 seconds per question on the EEDI dataset. Training used 
+a sequence length of 4096 tokens, a learning rate of 0.0001, a batch size of 16, 5 epochs, the Paged 
+AdamW optimizer, and a LoRA rank of 64. The fine-tuned GSM8K model was trained on the 7,473 
+examples from the training split and evaluated on the test split, and hence, no evaluation questions were 
+used during training. The fine-tuned EEDI model was trained on 5,364 examples from an external train 
+dataset and evaluated on the held-out test set. In both datasets, models were trained with an effective 
+batch size of 16 for 1,500 and checkpoints saved every 200 steps. The final checkpoint was used for all 
+evaluations. For evaluation, we used greedy decoding (no sampling and no beam search) with a maximum 
+of 512 new tokens and a batch size of 1. All runs used a fixed random seed of 42. Based on the method 
+of Eimler et al. (2026) for evaluating all three SLMs for one example, the total computational cost was 
+14 TFLOPS which resulted in approximately a total carbon intensity of 0.085 grams of CO2 while for a 
+90B LLM 0.546 grams of CO2 and 180 TFLOPS are needed. 
+ 
+ 
+Figure 1. Examples of EEDI questions including correct/incorrect student answers (A, B, C, D) and their associated 
+misconceptions. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 2. Example of the questions and answers in EEDI training dataset. The figure shows examples of the prompt 
+templates used (system, user and assistant prompts). 
+
+
+ 
+11 
+Evaluation 
+The evaluation of the fine-tuned models on the GSM8K dataset was performed automatically using the 
+correctness of the final numeric answers generated by the models. For both GSM8K and EEDI tasks, we 
+employed a zero-shot prompt template during inference, as this approach provides a strong baseline 
+performance while reducing the risk of overfitting (He et al. 2024). 
+The evaluation of the models on the EEDI dataset was conducted through a human expert assessment 
+involving thirty mathematics educators. Participants engaged in a blind evaluation process in which they 
+assessed 29 model-generated explanations associated with randomly selected mathematical problems and 
+corresponding student misconceptions. The evaluation was administered through an online questionnaire 
+that collected demographic information (country, gender, teaching experience, and educational level) and 
+included 29 items. For each item, participants were presented with: (a) a description of a mathematical 
+problem, and (b) an incorrect student response (both from the EEDI dataset), and (c) four explanations 
+of the underlying misconception (one ground-truth explanation and three model-generated explanations 
+produced by Qwen 2.5 7B Instruct, Llama 3.2 3B Instruct, and Phi-4 Mini Instruct) (see Figure 4). 
+Educators were asked to select all explanations that correctly identified the student’s misconception. The 
+participant group consisted of 24 educators from Cyprus and six from Sweden. Fifteen participants were 
+male, and fifteen were female. Most educators (76.7%) had between 5 and 10 years of mathematics 
+teaching experience, while 10% reported more than 20 years of experience. Three participants had 14 
+years of experience and one had less than one year of experience teaching mathematics. In terms of 
+educational background, the majority (70%) held a master’s degree, whereas six participants (20%) held 
+doctoral degrees in mathematics-related fields. Overall, the sample represents a group of educators with 
+substantial teaching experience and strong academic backgrounds. The mean questionnaire completion 
+time was 52 minutes and 15 seconds. 
+ 
+ 
+Figure 3. Overview of the pipeline for our small language models. 
+
+
+12 
+ 
+Figure 4. Example of a question from the questionnaire regarding the EEDI dataset together with the four potential answers 
+are presented (the ground truth, and three generated answers from Qwen 2.5 7B Instruct, Llama 3.2 3B Instruct, Phi 4 mini 
+Instruct). 
+ 
+Participants were informed in writing about the purpose and procedures of the study, and informed 
+consent was obtained prior to participation. All participants were assured of the confidentiality and 
+anonymity of their data, and were informed of their right to withdraw from the study at any time without 
+providing a reason.  
+ 
+Stage 1: Validation of SLMs’ mathematical reasoning abilities (RQ1). 
+Data Analysis 
+To examine SLMs’ ability to generate answers, we evaluated the performance of the fine-tuned models 
+with 1,319 questions from the GSM8K test set. Since the answers provided by the SLMs were numerical, 
+an automatic evaluation of their performance was conducted. 
+Results 
+The results indicate that Qwen 2.5 7B Instruct and Phi-4 Mini Instruct achieve comparable performance, 
+with accuracies of 92.19% and 88.70%, respectively, while Llama 3.2 3B Instruct exhibits the lowest 
+performance (see Table 1). This outcome is consistent with its smaller model size (3B parameters), which 
+may limit its capacity for complex reasoning tasks. In comparison with the LLM versions of the models 
+in our study, such as Llama 3.1 405B Instruct, Qwen 2.5 72B Instruct, and Phi 3.5 MoE 60B Instruct, 
+report accuracies of 96.8%, 95.8% and 88.70%, respectively, in the GSM8K dataset 1. We observe that 
+the performance of the fine-tuned Phi-4 mini is identical to that of the Phi 3.5 MoE 60B which suggests 
+that in some cases SLMs can match the performance of LLMs on specific educational tasks, such as 
+mathematical problem solving. 
+Figure 5 shows the confusion matrices regarding the models’ performance in the GSM8K test set. 
+Llama 3.2 3B had the lowest performance as it answered wrongly on 265 questions compared to 103 and 
+ 
+1 https://llm-stats.com/benchmarks/gsm8k 
+
+
+ 
+13 
+149 questions for Qwen and Phi respectively. Only 64 questions were answered wrongly by Phi and 
+Qwen. Overall, these findings support RQ1, indicating that SLMs—particularly Qwen 2.5 7B Instruct 
+can effectively generate answers to students’ mathematics questions, achieving solid performance despite 
+their relatively small size, as well as the need for further research to improve the models’ ability in 
+mathematical reasoning. 
+ 
+ 
+Figure 5. Confusion matrices illustrating the inter-rater agreement and disagreement between Llama 3.2 3B, Phi-4-mini, 
+and Qwen 2.5 7B on the GSM8K test set (N = 1,319). 
+Table 1. Performance evaluation of the foundational and fine-tuned models on the GSM8K dataset. 
+ 
+Correct 
+Accuracy 
+Llama 3.2 3B (foundational) 
+1042/1319 
+79.00% 
+Llama 3.2 3B (fine-tuned) 
+1054/1319 
+79.91% 
+Phi-4-mini (foundational) 
+1178/1319 
+89.31% 
+Phi-4-mini (fine-tuned) 
+1170/1319 
+88.70% 
+Qwen 2.5 7B (foundational) 
+1197/1319 
+90.75% 
+Qwen 2.5 7B (fine-tuned) 
+1216/1319 
+92.19% 
+
+
+14 
+ 
+Figure 6. Example of the questions and answers in GSM8K training dataset. The figure shows examples of the prompt 
+templates used (system, user, and assistant prompts). 
+Stage 2: Human-based evaluation of SLMs for explaining students’ misconceptions 
+in mathematics (RQ2). 
+Data Analysis 
+To examine SLMs’ ability to identify and explain students’ misconceptions in mathematics (EEDI 
+dataset), we fitted a linear mixed-effects model with educator ID as a random intercept; the dependent 
+variable was the number of explanations each educator accepted across the 29 items, and the independent 
+variable was explanation source (the three SLMs and the dataset reference), with the dataset reference 
+serving as the reference category. We then identified statistically significant effect estimates and 
+interpreted them as the average change in total score for each SLM relative to the dataset reference. 
+Additionally, we computed the human majority responses (Wei et al. 2025b) for each item, defining an 
+answer as positive when at least fifteen participants rated it positively, and compared these majority 
+judgments between the models and the reference explanations. Thirty educators took part in a blind 
+evaluation process, assessing 29 randomly selected mathematical problems consisting of 29 associated 
+misconceptions and 87 model-generated explanations in a randomized order, resulting in 3,480 binary 
+judgments. These 29 items were not used to fine-tune the models. Inter-rater agreement was assessed 
+using Gwet’s AC1, which is less sensitive to imbalanced category prevalence than kappa-based measures 
+
+
+ 
+15 
+(Wongpakaran et al. 2013); the agreement was at an acceptable level (AC1 = 0.73, 95% CI [0.67, 0.80]). 
+Furthermore, based on the human responses, we analyzed the performance of each model across four 
+branches of mathematics: arithmetic, algebra, statistics, and geometry. 
+Results 
+Accuracy of SLMs on students’ misconceptions in mathematics. The corresponding mean scores 
+for Llama 3.2 3B Instruct, Qwen 2.5 7B Instruct, and Phi-4 Mini Instruct were 19.87 (SD = 4.3), 15.9 
+(SD = 3.4), and 7.37 (SD = 3.7), respectively. Figure 7 demonstrates the total score distribution across 
+the generating models. To examine differences between the models’ generated explanations and the 
+reference explanation, we conducted inferential statistical analysis. The significance level was set at α = 
+0.05. The null hypothesis was not rejected when the p-value was greater than or equal to 0.05, and rejected 
+otherwise. 
+• H0: There is no statistically significant difference between the performance of SLMs and the 
+reference explanation. 
+• H1: There is a statistically significant difference between the performance of SLMs and the 
+reference explanation. 
+The linear mixed-effects analysis showed that all three models received significantly lower acceptance 
+scores than the dataset reference explanations at α = 0.05 (see Table 2). The estimated differences were -
+5.60 explanations for Llama (95% CI [-7.48, -3.72]), -9.57 for Qwen (95% CI [-11.45, -7.68]), and -18.10 
+for Phi (95% CI [-19.98, -16.22]). These findings indicate that, although educators accepted many model-
+generated explanations, all three models fell below the reference explanations in educator-judged 
+correctness. However, Llama 3.2 3B Instruct showed the smallest estimated effect (-5.60) compared to 
+Qwen 2.5 7B Instruct and Phi-4 Mini Instruct (see Table 2). We observe that Qwen 2.5 7B Instruct 
+achieves the highest accuracy on GSM8K, whereas Llama 3.2 3B, the smallest model and the weakest 
+on that benchmark, produced the misconception explanations that educators accepted most often. The 
+performance of the models therefore changed across the two tasks, suggesting that benchmark accuracy 
+alone is not a reliable guide to selecting a model for diagnostic feedback (see Table 3). 
+Figure 8 presents pairwise comparisons in terms of wins, draws, and losses across models. When 
+comparing Llama 3.2 3B Instruct with Phi-4 Mini Instruct, both models produced identical outcomes in 
+31.1% of the questions. Phi-4 Mini Instruct outperformed Llama 3.2 3B Instruct in 12.9% of cases, and 
+Llama 3.2 3B Instruct achieved correct answers in 56% of cases while Phi-4 Mini Instruct failed. In the 
+comparison between Qwen 2.5 7B Instruct and Llama 3.2 3B Instruct, both models produced the same 
+answer in 50% of the questions. Llama 3.2 3B Instruct outperformed Qwen 2.5 7B Instruct in 31.8% of 
+cases, while Qwen 2.5 7B Instruct outperformed Llama 3.2 3B Instruct in 18.2% of cases. Finally, when 
+comparing Qwen 2.5 7B Instruct with Phi-4 Mini Instruct, the models agreed on 52.4% of the questions. 
+Phi-4 Mini Instruct outperformed Qwen 2.5 7B Instruct in 9.1% of cases, whereas Qwen 2.5 7B Instruct 
+achieved correct answers in 38.5% of cases where Phi-4 Mini Instruct failed. 
+ 
+ 
+ 
+
+
+16 
+Table 2. Results of the inferential statistics. *** indicates p < .001. 
+Estimated Effect (95%CI) 
+p-value 
+Qwen 2.5 7B Instruct 
+-9.57 (-11.45, -7.68) 
+<.001*** 
+Llama 3.2 3B Instruct 
+-5.60 (-7.48, -3.72) 
+<.001*** 
+Phi 4 mini Instruct 
+-18.10 (-19.98, -16.22) 
+<.001*** 
+ 
+ 
+ 
+Table 3. Final-answer accuracy on GSM8K and educator acceptance of explanations by fine-tuned model. 
+Fine-tuned model 
+Correct final answer on 
+GSM8K 
+Mean explanations accepted 
+per educator (out of 29) 
+Qwen 2.5 7B 
+92.19% 
+15.90 (55%) 
+Phi-4 Mini 
+88.70% 
+7.37 (25%) 
+Llama 3.2 3B 
+79.91% 
+19.87 (69%) 
+EEDI reference 
+— 
+25.47 (88%) 
+ 
+ 
+Figure 7. Total score distribution across generating models. Among all SLMs, Llama demonstrates higher mean total 
+score compared to the other models. Phi shows the lowest mean total score among the models. 
+
+
+ 
+17 
+ 
+Figure 8. Win, loss and tie ratio between the fine-tuned models on the EEDI dataset. 
+Teachers’ insights. More than 24 educators accepted explanations from all three models for Q1, which 
+concerned the order of operations. In Q1, the explanations linked the incorrect response to a 
+misunderstanding of brackets and operation order. This example illustrates the potential of SLMs to 
+generate initial interpretations of incorrect answers. Table 4 presents selected explanations, educator 
+acceptance counts, and our analysis of their diagnostic specificity. In addition, Table 5 shows the odd 
+ratios from the item level logistic mixed model with item and educators as random intercepts. Our 
+findings indicate that the Lama model was associated with significantly higher odds of acceptance than 
+Qwen (OR = 1.65, 95% CI [1.35, 2.03], p < .001), whereas the Phi model was associated with 
+significantly lower odds (OR = 0.34, 95% CI [0.27, 0.41], p < .001). The baseline estimate for Qwen 
+was 1.16 [0.87, 1.56] with a p = 0.308, indicating that the odds of acceptance are not different that the 
+odds of rejection. Table 6 shows the results regarding the difficulty level of the questions according to 
+the models. According to the educators, Q5, Q6, Q7, Q9, Q10, Q11, Q19, Q20, Q22, and Q23 were not 
+different in difficulty than Q1 for the Qwen, Llama, and Phi models (see Table 6, Appendix). 
+Almost all of the educators (29 out of 30) accepted Llama’s explanations for Q9, Q10, and Q11. 
+Notably, Q10 and Q11 shared the same question about the area of a trapezium but included different 
+incorrect units. Llama associated these responses with a failure to use square units and confusion between 
+area and volume, respectively. This suggests that the model could distinguish between plausible 
+misunderstandings associated with different responses to the same question illustrating its diagnostic 
+specificity. Such explanations could help teachers formulate diagnostic follow-up questions, although the 
+study did not examine their use in practice. 
+Almost all of the educators (28 out of 30) also reached consensus on Qwen’s explanations for Q9, Q11, 
+Q14, Q20, Q21 and Q25. Q9 and Q25 identified a misunderstanding of square units and the omission of 
+the parallel-lines condition when reasoning about alternate angles, respectively. The latter illustrates the 
+potential instructional relevance of a specific diagnosis: identifying the missing condition could prompt 
+a teacher to contrast examples involving parallel and non-parallel lines. This is a possible application of 
+the explanation rather than an observed instructional outcome. For Q20 regarding the transformation 
+from y = f(x) to y = f(x −3), with the incorrect answer “Translation by the vector (0, 3)”, Qwen recognizes 
+
+
+18 
+that in the incorrect answer the direction of the translation is upwards instead of to the rightwards. 
+Regarding Qwen’s explanation for Q14 and Q25 please refer to Table 4. 
+The majority judgments in Figure 9, based on acceptance by at least fifteen educators, nevertheless 
+show that model-generated explanations were not consistently accepted. This variability highlights the 
+need for teachers to verify generated interpretations before using them to inform instruction. Moreover, 
+educator acceptance indicates that an explanation was judged appropriate for the response; it does not 
+establish that the explanation captures the reasoning of an individual learner. 
+Table 7 presents the error patterns that emerged from the thematic analysis. Thematic analysis was 
+selected because is considered important to summarize key features (Braun and Clarke 2006). The words 
+and sentences that had similar conceptual meaning and were important for the research, were classified 
+in groups, while the data of secondary importance have been split from the aforementioned contents. The 
+results from the thematic analysis are presented in Table 7. Figure 10 shows the distribution of the error 
+patterns that emerged from our analysis across models. The error patterns emerged from the 
+acceptance/rejection analysis from the majority of the educators. According to our results, most wrong 
+explanations for the incorrect answers from the models were related to incorrect interpretation. In this 
+study the codification process was performed by two coders, who repeated the process to confirm the 
+validity and credibility of codification. However, in a future study we aim to perform a more rigorous 
+analysis by involving additional coders to assist in the large data analysis process. 
+ 
+ 
+Figure 9. Confusion matrices illustrating the agreement and disagreement between the majority responses of teachers for 
+the correct answers and each model’s outputs. 
+Accuracy of SLMs across the four branches of mathematics. Subsequently, the questions were 
+categorized into four branches of mathematics: Arithmetic, Algebra, Statistics, and Geometry in order to 
+examine the performance of each SLM across different mathematical domains (see Table 8). Table 8 
+reports the proportion of explanations judged correct for each model within each domain, together with 
+the corresponding number of educator ratings. The results of the human evaluation indicate that model 
+performance varies across domains. Acceptance rates varied across models and domains, suggesting 
+possible differences in their relative strengths. These comparisons are exploratory, but indicate that there 
+is a possible need to develop different small models for different mathematical domains. For instance, 
+
+
+ 
+19 
+Qwen 2.5 7B Instruct demonstrates relatively better performance in statistics and geometry, whereas 
+Llama 3.2 3B Instruct shows consistently robust performance across all four domains. 
+ 
+Table 4. Examples of randomly selected questions with corresponding incorrect answer, reference misconception, 
+successful and unsuccessful explanations from the models, and teacher acceptance and analysis. 
+Example Question 
+Incorrect 
+Answer 
+Reference 
+Misconception 
+Successful Model Explanation 
+Unsuccessful Explanation 
+Teacher Acceptance and 
+Analysis 
+Question 12: Convert 
+this percentage to a 
+fraction: 62%. 
+ 
+62/10 
+Does not understand that 
+a percentage is out of 
+100. 
+Llama: Misunderstands how to 
+convert a percentage to a fraction, 
+thinking it is simply a matter of 
+dividing by 10. 
+Qwen: Thinks percentages 
+can be directly converted to 
+fractions 
+without 
+simplification. 
+Phi: Incorrectly simplifies 
+the 
+fraction 
+instead 
+of 
+reducing it to its simplest 
+form. 
+Qwen (3.3%): Fails to identify 
+that the misconception concerns 
+the meaning of “%” as “out of 
+100.” 
+ 
+Phi (3.3%): Focuses on the 
+simplification process rather than 
+the meaning of percentage. 
+Question 14: 
+43.2÷10= ... 
+0.432 
+Divided by 100 rather 
+than 10. 
+Qwen: When dividing by 10, 
+incorrectly moves the decimal 
+point too far to the left. 
+Phi: Confuses the operation 
+of 
+division 
+with 
+multiplication, thinking that 
+dividing by 10 results in a 
+smaller number. 
+ 
+Llama: Misunderstands the 
+placement of the decimal 
+point after division. 
+Phi 
+(6.7%): 
+Interprets 
+the 
+incorrect answer as 432 instead of 
+0.432, resulting in an incorrect 
+explanation of multiplication by 10 
+instead of division by 10. 
+ 
+Llama 
+(43.3%): 
+Provides 
+a 
+generally correct explanation, but 
+does not specify that the decimal 
+point was moved too far to the left. 
+Question 19: What 
+should replace the star 
+in the equation 4/5 - 
+1/3 = ⋆/15. 
+3 
+Does not find a common 
+denominator when 
+adding/subtracting 
+fractions 
+Qwen: Thinks that the numerator 
+can be directly subtracted without 
+finding a common denominator. 
+ 
+Llama: Incorrectly assumes that 
+the answer can be found by simply 
+subtracting the numerators without 
+considering the denominators. 
+Phi: Incorrectly adds the 
+numerators without finding a 
+common denominator. 
+Phi (13.3%): Confuses addition 
+with subtraction of the numerators 
+even though it can identify the 
+general misconception.  
+(common denominator). 
+Question 25: Tom and 
+Katie 
+are 
+arguing 
+about alternate angles. 
+Tom says angles p and 
+q are alternate. Katie 
+says angles p and q are 
+equal. Who is correct? 
+ 
+Both Tom     
+and Katie 
+ 
+Thinks alternate angles 
+are always equal. 
+Qwen: Believes alternate angles 
+can be equal without considering 
+the parallel-lines condition. 
+ 
+Phi: Assumes alternate angles    
+are always equal, without   
+considering the lines’ relationship. 
+Llama: Does not understand 
+the definition of alternate 
+angles. 
+Llama 
+(16.7%): 
+Provides 
+a 
+generally correct explanation, but 
+does not specify the underlying 
+misconception. 
+ 
+ 
+Table 5. Results of the item-level logistic mixed model, with explanation acceptance/rejection as the outcome, 
+explanation source as the predictor, and educator and item random intercepts. *** p< .001. 
+ 
+Variable 
+Estimate (95% CI) 
+p-value 
+Qwen 2.5 7B Instruct (Reference) 
+1.16 (0.87, 1.56) 
+0.308 
+Llama 3.2 3B Instruct 
+1.65 (1.35, 2.03) 
+<.001*** 
+Phi 4 mini Instruct 
+0.34 (0.27, 0.41) 
+<.001*** 
+ 
+ 
+ 
+ 
+
+
+20 
+Overall, these findings highlight that SLM performance is domain-dependent, with no single model 
+consistently outperforming others across all areas. This variability suggests that the selection of an 
+appropriate SLM should be informed by the specific mathematical domain. Our results provide important 
+insights about the SLM performance in solving mathematical problems across different mathematical 
+domains. 
+ 
+Table 7. The six main error patterns and their explanations. 
+Themes 
+Codes–Questions (Model) 
+Code explanation 
+Overgeneralization (O) 
+Q3 (Phi), Q5 (Llama), Q16 (Phi) 
+Generalizes the rule to more cases 
+than it actually applies to (AlBaldawi 
+and Saidat 2011). 
+General explanation (GE) 
+Q2 (Llama), Q2 (Phi), Q4 (Phi),  
+Q14 (Llama), Q19 (Phi), Q21 (Phi), 
+Q22 (Phi), Q23 (Llama), Q24 (Qwen), 
+Q26 (Phi), Q27 (Phi) 
+The explanation of the misconception 
+is generic and not specified (Rowland 
+1998). 
+Conceptualconfusion (CC) 
+Q5 (Llama), Q16 (Phi), Q16 (Qwen) 
+Confuses the different mathematical 
+concepts (Liu et al. 2022). 
+Incorrect interpretation (II) 
+Q4 (Qwen), Q9 (Phi), Q10 (Phi), Q11 
+(Phi), Q12 (Phi), Q12 (Qwen), Q13 
+(Phi), Q13 (Qwen), Q14 (Phi), Q15 
+(Phi), Q15 (Qwen), Q17 (Llama), Q17 
+(Qwen), Q20 (Phi), Q24 (Phi),  
+Q25 (Llama), Q26 (Qwen), Q27 
+(Qwen), Q28 (Qwen), Q29 (Phi) 
+Does not understand the incorrect 
+response and the data (Onwuegbuzie 
+and Daniel 2003). 
+Partially correct (PC) 
+Q8 (Phi),  Q18 (Llama),  
+Q18 (Phi), Q18 (Qwen), Q19 (Phi) 
+The final explanation is not complete 
+as it does not provide sufficient 
+information (Kolikant and Mussai 
+2008). 
+Misidentification (M) 
+Q7 (Phi), Q8 (Llama), Q28 (Phi),  
+Q29 (Qwen) 
+Incorrectly identifies a mathematical 
+element and answers based on this 
+incorrect 
+identification 
+(Sianturi 
+2025). 
+ 
+ 
+Figure 10. Distribution of the error patterns across models among the wrong explanations according to the 
+acceptance/rejection analysis from the educator majority analysis. 
+
+
+ 
+21 
+Table 8. Performance evaluation for each SLM of four branches of mathematics. 
+ 
+Qwen 2.5 
+Phi-4 Mini Llama 3.2 3B 
+Rating 
+    7B Instruct 
+Instruct 
+Instruct 
+Denominator 
+Arithmetic 
+40% 
+23% 
+60.3% 
+300 
+Algebra 
+56.7% 
+21.5% 
+71.5% 
+270 
+Statistics 
+75.6% 
+64.4% 
+56.7% 
+90 
+Geometry 
+64.8% 
+17.1% 
+81.4% 
+210 
+Discussion 
+This study examined the potential of SLMs to support mathematics education, focusing on two 
+pedagogically relevant tasks: generating answers to mathematical problems and explaining students’ 
+misconceptions. While LLMs have demonstrated strong reasoning capabilities, their increasing scale 
+introduces substantial computational, financial, and infrastructural challenges that may limit their 
+applicability in educational settings, particularly in resource-constrained environments (Zhang et al. 
+2025b). Moreover, deploying large models on local or edge devices raises additional concerns related to 
+latency, privacy, and data security. Against this backdrop, the present study investigated whether smaller 
+and more resource-efficient models can provide practically useful support for mathematics learning and 
+feedback generation. To address this objective, we evaluated three instruction-tuned SLMs—Qwen 2.5 
+7B Instruct, Phi-4 Mini Instruct, and Llama 3.2 3B Instruct—across two mathematics-related tasks. The 
+findings contribute to the growing body of research examining the role of resource-efficient AI systems 
+in education and provide insights into the trade-offs between computational efficiency and reasoning 
+performance in the context of mathematics education. 
+SLMs are able to generate coherent answers, but may produce inaccurate information, which makes it 
+necessary to critically evaluate their results. Even advanced models can produce false information, which 
+is particularly problematic in problems that require multi-step reasoning, as just one logical error can 
+derail a complex problem-solving process (Lightman et al. 2024). According to our results, Llama 3.2 
+3B had the lowest performance in solving mathematical problems, while it outperformed the other models 
+in explaining the misconceptions behind incorrect answers. This indicates that models that produce 
+accurate numerical answers do not necessarily produce diagnostically appropriate interpretations of 
+incorrect answers. Consequently, the evaluation of models for formative assessment requires specialised 
+measurement indicators, tailored to the tasks in question, which reflect not only mathematical 
+correctness, but also the relevance, specificity and pedagogical suitability of the explanations generated. 
+Deriving a mathematically correct answer, formulating a convincing explanation of a misconception, and 
+providing feedback that improves understanding are different aspects of the learning process and require 
+appropriate skills from both teachers and models. In order to explain misconceptions in math problems, 
+a model should first understand the incorrect answer and identify reasoning flaws, which is a different 
+application than solving math problems (Macina et al. 2023). There are the following three possible roles 
+for successful problem-solving that teachers can take into account when using SLMs: teaching about 
+problem-solving (use of heuristic methods and problem-solving steps), teaching for problem-solving (use 
+of problems as application exercises), and teaching through problem-solving (as a teaching method) 
+(Schroeder and Lester 1989). 
+
+
+22 
+Furthermore, educators should know the capabilities and the limitations of the models to judge whether 
+they are suitable for carrying out a specific activity (Jacinto and Carreira 2023). A primary source of 
+difficulty for students lies in the dual cognitive demands of word problems, which require them to decode 
+the linguistic structure of a problem and, at the same time, to apply the appropriate mathematical 
+operations. Effective problem solving with verbal problems depends to a large extent on reading 
+comprehension skills (Liu et al. 2025a). For gaps in basic mathematics, it can generate targeted solved 
+exercises to improve students’ learning. Models excel in various tasks based on problem-solving and 
+specialised challenges, thus highlighting their potential in interactive learning environments (Hocky and 
+White 2022). However, according to the results of our study, there is a need for teachers to apply SLMs 
+carefully, i.e., to avoid misusing them, as they may lead to insincere answers (Smart et al. 2024). Overuse 
+of models can increase the risk of students learning very little and teachers being unable to adapt their 
+teaching to students’ needs (Rudolph et al. 2023). 
+Experienced educators are valuable resources for identifying and explaining reasoning errors and 
+misconceptions. These instructors have the knowledge and experience to spot mistakes and provide 
+personalised feedback to improve learning outcomes (Smart et al. 2024). According to the results of the 
+thematic analysis that have emerged from the assessments of the experienced educators in our study, 
+SLMs can be used in mathematics teaching when the explanations for incorrect answers are not general 
+explanations, overgeneralisation, incorrect interpretation, conceptual confusion, misidentification and 
+partially correct. Error patterns often provide clues to internal problem-solving processes, and 
+investigating them can provide important information (see Figure 10). The Phi-4 Mini model used in our 
+study showed the lowest performance in explaining misconceptions, which means that SLMs are not 
+necessarily the best representatives for explaining incorrect answers. However, prompt feedback, i.e. at 
+the time it happens, can be of great value compared to waiting for feedback. SLMs are able to make this 
+process easier and perhaps better (Smart et al. 2024). In this way artificial intelligence can aid the teaching 
+process while teachers keep their judgment and teaching skills (Kasneci et al. 2023). 
+ 
+RQ1: How accurately can SLMs generate answers to students’ mathematics questions? 
+ 
+Regarding the first research question, the findings indicate that fine-tuned SLMs can achieve solid 
+performance in solving mathematical problems. Our findings align with prior studies showing that 
+domain-specific fine-tuning can substantially enhance the mathematical reasoning capabilities of smaller 
+models (via Ensembles 2025; Liu et al. 2023). 
+Thus, the results suggest that SLMs can effectively support procedural and multi-step mathematical 
+reasoning tasks despite operating under substantially lower computational requirements than larger 
+models. This finding is particularly important for educational contexts where access to advanced 
+computational infrastructure may be limited. From a practical perspective, SLMs could support students 
+by providing immediate assistance, step-by-step explanations, and supplementary practice opportunities, 
+while also supporting educators in content generation and tutoring-related activities. 
+At the same time, the findings highlight important limitations. Although the models achieved relatively 
+high accuracy, incorrect or unreliable outputs were still observed, reinforcing concerns about the 
+trustworthiness of AI-generated educational content (Zhou et al. 2026; Gregorcic and Pendrill 2023). In 
+mathematics education, where problems often require precise and verifiable solutions, even occasional 
+inaccuracies may negatively affect learning if students rely solely on model outputs and uncritically. Prior 
+
+
+ 
+23 
+research suggests that students may struggle to identify incorrect AI-generated responses, particularly 
+when explanations appear coherent or authoritative (Gregorcic and Pendrill 2023). Consequently, the 
+educational value of language models depends not only on their ability to generate correct answers, but 
+also on learners’ and educators’ capacity to critically evaluate these outputs, and the context in which 
+those models were put into practice. 
+This challenge underscores the continued importance of teacher involvement and critical thinking in 
+AI-supported learning environments. In the second stage of the study, mathematics educators were 
+therefore included in the evaluation process to assess the pedagogical quality and correctness of the 
+generated explanations. Such human oversight remains essential, as critical evaluation skills are 
+necessary to distinguish reliable information from misleading or inaccurate model outputs (Lorencova et 
+al.´ 2019). Rather than replacing teachers, the findings suggest that SLMs are better conceptualized as 
+assistive tools that can augment instructional practices and support scalable formative feedback when 
+integrated within pedagogically informed learning designs. 
+ 
+RQ2: To what extent can SLMs generate diagnostically appropriate explanations of 
+mathematical misconceptions, as evaluated by mathematics educators? 
+ 
+Regarding the second research question, the findings suggest that fine-tuned SLMs can generate 
+pedagogically meaningful explanations of students’ misconceptions in mathematics, although 
+performance varies across models and mathematical domains. Following fine-tuning on the EEDI 
+dataset, 29 model-generated explanations were evaluated by thirty mathematics education experts 
+through a blind assessment process. Our findings suggest that SLMs can generate plausible 
+interpretations of incorrect answers, but their correctness remains inconsistent. 
+The illustrative cases highlight the importance of diagnostic specificity. Accepted explanations 
+identified misunderstandings involving operation order, measurement units, and conditions governing 
+mathematical relationships. Such interpretations could help teachers formulate follow-up questions or 
+select contrasting examples to investigate learners’ difficulties. Furthermore, regarding the accepted 
+explanations, in most cases, the models provided different justifications for the incorrect answers but still 
+had the same correct explanation. However, the evaluation established educator-judged correctness rather 
+than improvements in teachers’ understanding or instructional practice. Generated explanations should 
+therefore be treated as diagnostic hypotheses requiring verification, consistent with approaches that 
+position AI as complementary to teacher expertise (Jeon and Lee 2023). 
+For teacher-facing learning analytics, these findings emphasise the need to evaluate the interpretations 
+communicated to educators. Research on conversational dashboards and explainable assessment 
+demonstrates the potential of AI to make learning data more accessible and support evidence-based 
+reasoning (Wang et al. 2025c; Wei et al. 2026). Our study complements this work by examining whether 
+compact models produce explanations that educators judge to correctly identify mathematical 
+misconceptions. 
+Nevertheless, occasional inaccuracies and inconsistencies were observed, which are likely associated 
+with limitations in the reasoning capabilities of current SLM architectures (Han et al. 2024). Despite 
+these limitations, educators reported that many of the generated explanations aligned closely with valid 
+mathematical reasoning and pedagogically appropriate interpretations of students’ misconceptions. In 
+
+
+24 
+particular, Llama 3.2 3B Instruct and Qwen 2.5 7B Instruct demonstrated the strongest alignment with 
+expert judgments, matching the reference explanations in 21 and 16 cases, respectively. In 8, 13, and 24 
+cases, Llama 3.2 3B Instruct, Qwen 2.5 7B Instruct, and Phi-4 Mini Instruct, respectively, provided 
+incorrect explanations. In most of these cases, the explanations they provided involved incorrectly 
+understanding the incorrect answer, resulting in wrong explanations (see Figure 10). Furthermore, the 
+results further revealed substantial variation across mathematical domains, including arithmetic, algebra, 
+geometry, and statistics. 
+From an educational perspective, these findings highlight the potential of SLMs to function as scalable 
+formative feedback tools capable of supporting conceptual understanding and misconception diagnosis. 
+This enables educators to gain insight into what students know and how they think, and subsequently use 
+this knowledge to make more effective instructional decisions that enhance student learning (Davis and 
+McGowen 2007). Their relatively low computational requirements make them particularly suitable for 
+deployment in low-resource or edge-device environments, such as smartphones and offline learning 
+systems (Samal et al. 2025). Furthermore, their adaptability through parameter-efficient fine-tuning 
+enables the development of domain-specific educational applications tailored to specialized learning 
+contexts (Koutcheme et al. 2026). 
+At the same time, the findings also underscore important limitations. Although SLMs performed well 
+in several tasks, their effectiveness declined in situations requiring deeper conceptual reasoning or more 
+sophisticated explanatory capabilities. This variability suggests that SLM-generated feedback should be 
+interpreted cautiously and supported by human oversight, particularly in high-stakes educational 
+contexts. Consequently, rather than viewing SLMs as replacements for teachers or larger AI systems, the 
+results support a complementary perspective in which SLMs, LLMs, and human educators each 
+contribute distinct strengths within hybrid educational ecosystems (Chang et al. 2024). In such settings, 
+SLMs may provide efficient and scalable feedback, while human teachers and larger models continue to 
+play a critical role in supporting deeper conceptual understanding and pedagogical judgment. Our 
+findings align with Chan and Tsi (2024), who argue that educators should seek to integrate these models 
+effectively into their teaching practice, without regarding these tools as a substitute for their own role. 
+Limitations and Future Works 
+ 
+Despite the contributions of this study, certain limitations should be taken into consideration. First, the 
+evaluation was conducted using a relatively small sample of 29 randomly selected questions and three 
+fine-tuned SLMs. Consequently, the findings may have been influenced by specific design choices, 
+including the selection of models, datasets, prompting strategies, and fine-tuning procedures. Second, the 
+human evaluation involved thirty experienced mathematics educators, which may limit the 
+generalizability of the results and the robustness of the pedagogical assessment. Although these 
+methodological decisions were carefully justified, particularly the use of widely adopted open-source 
+SLMs and established benchmark datasets, future research should examine a broader range of models, 
+datasets, and educational contexts. 
+Furthermore, our findings do not provide evidence regarding the long-term educational impact of SLM 
+generated feedback on students’ conceptual understanding, engagement, or achievement. Future work 
+could therefore incorporate classroom-based interventions, student-centered evaluations, and 
+
+
+ 
+25 
+longitudinal designs to better assess the pedagogical effectiveness of SLM-supported learning 
+environments. 
+Despite these limitations, the findings highlight the potential of SLMs as resource-efficient tools for 
+providing scalable and timely support in mathematics education, particularly in low-resource or 
+infrastructure-constrained settings. Future research should extend this work by evaluating additional 
+SLM architectures, conducting large-scale comparative studies across diverse mathematical domains, 
+and exploring hybrid human–AI instructional approaches. Further investigation into the pedagogical 
+quality, reliability, and explainability of SLM-generated feedback will also be important for supporting 
+the responsible integration of AI systems into educational practice. 
+ 
+Conclusions 
+ 
+In this study, we investigated whether fine-tuned SLMs can effectively support mathematics education 
+by generating answers to mathematical problems and explaining students’ misconceptions. To this end, 
+we evaluated three instruction-tuned SLMs—Llama 3.2 3B Instruct, Phi-4 Mini Instruct, and Qwen 2.5 
+7B Instruct—fine-tuned on the GSM8K and EEDI datasets. The GSM8K dataset was used to assess 
+mathematical problem-solving performance, whereas the EEDI dataset was used to evaluate the models’ 
+ability to identify and explain students’ misconceptions. 
+When it comes to the first RQ, the findings indicate that SLMs can achieve strong performance in 
+generating answers to students’ mathematical questions, particularly when fine-tuned on domain-specific 
+datasets. Concerning the second RQ, the results suggest that SLMs could be considered as viable tools 
+for supporting formative feedback in mathematics education. The findings demonstrate that SLMs can 
+produce plausible diagnostic interpretations, while variation in educator acceptance highlights the need 
+for teacher verification. Moreover, the results of the study contribute to teacher-facing learning analytics 
+by examining the correctness of generated interpretations that could inform teachers’ understanding of 
+learners’ difficulties. However, performance varied across mathematical domains and task complexity, 
+with the models demonstrating better effectiveness in procedural tasks than in conceptually demanding 
+explanations. 
+Overall, the findings highlight the potential of SLMs as resource-efficient and scalable AI tools for 
+mathematics education, while also underscoring the importance of human oversight and pedagogically 
+informed integration when deploying such systems in educational contexts. 
+ 
+Acknowledgments 
+The authors would like to express their deepest gratitude to the participants of the research study for their 
+assistance. This work is funded by the Research Council of Norway (RCN) through the AI Centre for the 
+Empowerment of Human Learning (AI LEARN) with a project number 357493 and the European 
+Union’s Horizon Europe research and innovation programme under the Marie Skłodowska-Curie grant 
+agreement No 101210859. 
+ 
+Author contributions 
+Eleni A. Dimitriadou & Michail Giannakos: Writing – review & editing – original draft. Both authors 
+read and approved the final manuscript. 
+ 
+
+
+26 
+Corresponding Author 
+Correspondence to Eleni A. Dimitriadou (eleni.a.dimitriadou@ntnu.no).   
+ 
+Funding 
+This work is funded by the Research Council of Norway (RCN) through the AI Centre for the 
+Empowerment of Human Learning (AI LEARN) with a project number 357493 and the European 
+Union’s Horizon Europe research and innovation programme under the Marie Skłodowska-Curie grant 
+agreement No 101210859. 
+ 
+Data availability 
+Data will be made available on request. 
+ 
+Declarations 
+ 
+Ethics approval and consent to participate 
+ 
+The study was approved by the Norwegian Agency for Shared Services in Education and Research 
+(SIKT) (Reference number 782234), ensuring compliance with established ethical standards. The study 
+was conducted in accordance with the principles of the Declaration of Helsinki and all applicable national 
+guidelines and regulations for research involving human participants and it followed the Norwegian 
+Guidelines for Research Ethics in the Social Sciences and Humanities (NESH) (guidelines-for-research-
+ethics-in-the-social-sciences-and-the-humanities.pdf) which explicitly cover educational research. 
+Written informed consent was obtained from all participants prior to their participation in the study. 
+Participants were assured that their data would be treated confidentially and were informed of their right 
+to withdraw from the study at any time without providing a reason.  
+ 
+Consent for publication 
+Not applicable. The manuscript contains no identifiable personal information, images or videos of 
+individual participants. 
+Declaration of originality  
+The authors declares that this manuscript is original work. It has not been published previously, either 
+in whole or in part, and is not under consideration for publication elsewhere.  
+Competing interests  
+The authors declare no competing interests. 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+27 
+Appendix  
+ 
+Table 6. Results of the logistic mixed model, with explanation acceptance/rejection as the outcome, explanation source 
+and item as the predictors, and educator as intercept. * p < .05, ** p < .01, and *** p< .001. 
+ 
+Variable  
+Estimate (95% CI)  
+p-value 
+Reference (Qwen, Question 1) 
+3.34 (2.01, 5.55)  
+<.001*** 
+Llama 3.2 3B Instruct 
+1.67 (1.36, 2.04)  
+<.001*** 
+Phi 4 mini Instruct 
+0.33 (0.27, 0.41)  
+<.001*** 
+Question 2 
+0.38 (0.20, 0.73)  
+0.004** 
+Question 3 
+0.52 (0.27, 0.99) 
+0.048* 
+Question 4 
+0.30 (0.15, 0.57)  
+<.001*** 
+Question 5 
+0.75 (0.38, 1.46)  
+0.395 
+Question 6 
+1.00 (0.51, 1.97) 
+1.000 
+Question 7 
+0.54 (0.28, 1.05)  
+0.068 
+Question 8 
+0.24 (0.13, 0.46) 
+<.001*** 
+Question 9 
+0.89 (0.45, 1.74)  
+0.730 
+Question 10 
+0.64 (0.33, 1.23) 
+0.180 
+Question 11 
+0.57 (0.30, 1.10)  
+0.096 
+Question 12 
+0.15 (0.08, 0.29)  
+<.001*** 
+Question 13 
+0.20 (0.10, 0.38) 
+<.001*** 
+Question 14 
+0.33 (0.17, 0.63) 
+<.001*** 
+Question 15 
+0.10 (0.05, 0.21) 
+<.001*** 
+Question 16 
+0.20 (0.10, 0.38)  
+<.001*** 
+Question 17 
+0.23 (0.12, 0.44)  
+<.001*** 
+Question 18 
+0.08 (0.04, 0.16)  
+<.001*** 
+Question 19 
+0.64 (0.33, 1.23) 
+0.180 
+Question 20 
+0.60 (0.31, 1.17)  
+0.133 
+Question 21 
+0.40 (0.21, 0.77)  
+0.006** 
+Question 22 
+0.57 (0.30, 1.10)  
+0.096 
+Question 23 
+0.79 (0.41, 1.55)  
+0.495 
+Question 24 
+0.33 (0.17, 0.63) 
+<.001*** 
+Question 25 
+0.18 (0.09, 0.34)  
+<.001*** 
+Question 26 
+0.16 (0.08, 0.31) 
+<.001*** 
+Question 27 
+0.27 (0.14, 0.51)  
+<.001*** 
+Question 28 
+0.23 (0.12, 0.44) 
+<.001*** 
+Question 29 
+0.22 (0.11, 0.42) 
+<.001*** 
+ 
+ 
+
+
+28 
+References 
+ 
+Abakah F and Brijlall D (2024) Misconceptions of mathematical concepts vis-a-vis how they pose as barriers to` 
+developing students’ conceptual understanding. Gulf Journal of Mathematics 16(2): 81–99. 
+Abouelenin A, Ashfaq A et al. (2025) Phi-4-mini technical report: Compact yet powerful multimodal language 
+models via mixture-of-loras. arXiv preprint arXiv:2503.01743 . 
+Al-Abri A (2025) Exploring chatgpt as a virtual tutor: A multi-dimensional analysis of large language models in 
+academic support. Education and Information Technologies 30(12): 17447–17482. 
+Al-Baldawi WN and Saidat AM (2011) Linguistic overgeneralization: A case study. International Journal of 
+Academic Research in Business and Social Sciences 1(1): 1–4. 
+Al Faraby S, Romadhony A et al. (2024) Analysis of llms for educational question classification and generation. 
+Computers and Education: Artificial Intelligence 7: 100298. 
+Aleifat RJ and Tabieh AA (2025) A bibliometric analysis of scientific articles on mathematics misconceptions. 
+International Electronic Journal of Mathematics Education 20(1). 
+Ay Y (2017) A review of research on the misconceptions in mathematics education. Education Research Highlights 
+in Mathematics, Science and Technology 2017: 21–31. 
+Azerbayev Z, Schoelkopf H, Paster K, Santos MD, McAleer S, Jiang AQ, Deng J, Biderman S and Welleck S (2023) 
+Llemma: An open language model for mathematics. arXiv preprint arXiv:2310.10631 . 
+Braun V and Clarke V (2006) Using thematic analysis in psychology. Qualitative research in psychology 3(2): 
+77–101. 
+Bulathwela S, Perez-Ortiz M, Holloway C, Cukurova M and Shawe-Taylor J (2024) Artificial intelligence alone will´ 
+not democratise education: On educational inequality, techno-solutionism and inclusive tools. Sustainability 
+16(2): 781. 
+Chan CKY and Tsi LH (2024) Will generative ai replace teachers in higher education? a study of teacher and student 
+perceptions. Studies in Educational Evaluation 83: 101395. 
+Chang Y, Wang X, Wang J, Wu Y, Yang L, Zhu K, Chen H, Yi X, Wang C, Wang Y et al. (2024) A survey on evaluation 
+of large language models. ACM transactions on intelligent systems and technology 15(3): 1–45. 
+Chohan I and Khan I (2024) Enhancing mathematics education with chatgpt-4 personalized problem-solving and 
+consistent learning. In: 2024 2nd International conference on computing and data analytics (ICCDA). IEEE, 
+pp. 1–6. 
+Cobbe K, Kosaraju V, Bavarian M, Chen M, Jun H, Kaiser L, Plappert M, Tworek J, Hilton J, Nakano R et al. (2021) 
+Training verifiers to solve math word problems. arXiv preprint arXiv:2110.14168 . 
+Davis GE and McGowen MA (2007) Formative feedback and the mindful teaching of mathematics. Australian 
+Senior Mathematics Journal 21(1): 19–30. 
+Dettmers T, Pagnoni A, Holtzman A and Zettlemoyer L (2023) Qlora: Efficient finetuning of quantized llms. 
+Advances in neural information processing systems 36: 10088–10115. 
+Dikici S and Bilgin TT (2026) Small language models in educational contexts: Applications, trends, and future 
+implications. Proceedings of the International Conference on Teaching, Learning and Education URL https: 
+//api.semanticscholar.org/CorpusID:285734659. 
+Eimler SC, Erle L, Flood D, Haiman A, Hackert L, Helgert A, McGinness L and Yapici B (2026) The environmental¨ 
+cost of llms in aied: Reporting and practices. In: International Conference on Artificial Intelligence in Education. 
+
+
+ 
+29 
+Springer, pp. 397–410. 
+El Walida S and Hasana SN (2020) The identification of students’ misconceptions in mathematical induction. Journal 
+of Education and Learning Mathematics Research (JELMaR) 1(2): 50–57. 
+Fawzi F, Balan S, Cukurova M, Yilmaz E and Bulathwela S (2024) Towards human-like educational question 
+generation with small language models. In: International Conference on Artificial Intelligence in Education. 
+Springer, pp. 295–303. 
+Foster E (2018) The importance of understanding student misconceptions. The Learning Professional 39(3): 16–19. 
+Fu Y, Peng H, Ou L, Sabharwal A and Khot T (2023) Specializing smaller language models towards multi-step 
+reasoning. In: International Conference on Machine Learning. PMLR, pp. 10421–10430. 
+Garcia FL (2025) Llm+ rag driven topic modeling. In: Proceedings of the 56th ACM Technical Symposium on 
+Computer Science Education V. 2. pp. 1754–1754. 
+Ghorbani A and Fattahi H (2025) Bridging the digital divide: Small language models as a pathway for physics and 
+photonics education in underdeveloped regions. arXiv preprint arXiv:2506.12403 . 
+Goris T and Dyrenfurth M (2010) Students’ misconceptions in science, technology, and engineering. In: ASEE 
+Illinois/Indiana section conference. pp. 1–16. 
+Gregorcic B and Pendrill AM (2023) Chatgpt and the frustrated socrates. Physics Education 58(3): 035021. 
+Guan X, Zhang LL, Liu Y, Shang N, Sun Y, Zhu Y, Yang F and Yang M (2025) rstar-math: Small llms can master 
+math reasoning with self-evolved deep thinking. arXiv preprint arXiv:2501.04519 . 
+Han H, Liang J, Shi J, He Q and Xiao Y (2024) Small language model can self-correct. In: Proceedings of the AAAI 
+Conference on Artificial Intelligence, volume 38. pp. 18162–18170. 
+He C, Luo R, Bai Y, Hu S, Thai Z, Shen J, Hu J, Han X, Huang Y, Zhang Y et al. (2024) Olympiadbench: A 
+challenging benchmark for promoting agi with olympiad-level bilingual multimodal scientific problems. In: 
+Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long 
+Papers). pp. 3828–3850. 
+Hocky GM and White AD (2022) Natural language processing models that automate programming will transform 
+chemistry research and teaching. Digital discovery 1(2): 79–83. 
+Holmes VL, Miedema C, Nieuwkoop L and Haugen N (2013) Data-driven intervention: Correcting mathematics 
+students’ misconceptions, not mistakes. The Mathematics Educator 23(1). 
+Hu EJ, Shen Y, Wallis P, Allen-Zhu Z, Li Y, Wang S, Wang L, Chen W et al. (2022) Lora: Low-rank adaptation of 
+large language models. ICLR 1(2): 3. 
+Huidrom R and Belz A (2025) Ask me like i’m human: Llm-based evaluation with for-human instructions correlates 
+better with human evaluations than human judges. In: Proceedings of the 4th Table Representation Learning. 
+pp. 98–108. 
+Jacinto H and Carreira S (2023) Knowledge for teaching mathematical problem-solving with technology: An 
+exploratory study of a mathematics teacher’s proficiency. European Journal of Science and Mathematics 
+Education 11(1): 105–122. 
+Jeon J and Lee S (2023) Large language models in education: A focus on the complementary relationship between 
+human teachers and chatgpt. Education and information technologies 28(12): 15873–15892. 
+Jules 
+King 
+LBea 
+(2024) 
+Eedi-mining 
+misconceptions 
+in 
+mathematics 
+URL 
+https://kaggle.com/ competitions/eedi-mining-misconceptions-in-mathematics. 
+
+
+30 
+Kasneci E, Seßler K, Kuchemann S, Bannert M, Dementieva D, Fischer F, Gasser U, Groh G, G¨ 
+unnemann S,¨ 
+Hullermeier E et al. (2023) Chatgpt for good? on opportunities and challenges of large language models for¨ 
+education. Learning and individual differences 103: 102274. 
+Khalid M, Saad S, Hamid SRA, Abdullah MR, Ibrahim H and Shahrill M (2020) Enhancing creativity and problem 
+solving skills through creative problem solving in teaching mathematics. Creativity studies 13(2): 270–291. 
+Kojima T, Gu SS, Reid M, Matsuo Y and Iwasawa Y (2022) Large language models are zero-shot reasoners. 
+Advances in neural information processing systems 35: 22199–22213. 
+Kolikant YBD and Mussai M (2008) “so my program doesn’t run!” definition, origins, and practical expressions of 
+students’(mis) conceptions of correctness. Computer Science Education 18(2): 135–151. 
+Koutcheme C, Woodrow J and Piech C (2026) Aligning small language models for programming feedback: towards 
+scalable coding support in a massive global course. In: Proceedings of the 57th ACM Technical Symposium on 
+Computer Science Education V. 1. pp. 610–616. 
+Kshetree MP, Acharya BR, Khanal B, Panthi RK and Belbase S (2021) Eighth grade students’ misconceptions and 
+errors in mathematics learning in nepal. European Journal of Educational Research 10(3): 1101–1121. 
+Kuserawati AA, Riyadi R and Sudiyanto S (2025) Factors causing misconceptions among students in mathematics 
+subjects. In: Social, Humanities, and Educational Studies (SHES): Conference Series, volume 8. pp. 349–348. 
+Lane HC and Kageler B (2026) Cstutorbench: Benchmarking small language models as tutors for block-based 
+programming. arXiv preprint arXiv:2607.05571 . 
+Latif E and Zhai X (2024) Fine-tuning chatgpt for automatic scoring. Computers and Education: Artificial 
+Intelligence 6: 100210. 
+Lawson D, Grove M and Croft T (2020) The evolution of mathematics support: a literature review. International 
+Journal of Mathematical Education in Science and Technology 51(8): 1224–1254. 
+Li S, Chen J, Shen Y, Chen Z, Zhang X, Li Z, Wang H, Qian J, Peng B, Mao Y et al. (2022) Explanations from large 
+language models make small reasoners better. arXiv preprint arXiv:2210.06726 . 
+Lightman H, Kosaraju V, Burda Y, Edwards H, Baker B, Lee T, Leike J, Schulman J, Sutskever I and Cobbe K (2023) 
+Let’s verify step by step. In: The twelfth international conference on learning representations. 
+Lightman H, Kosaraju V, Burda Y, Edwards H, Baker B, Lee T, Leike J, Schulman J, Sutskever I and Cobbe K (2024) 
+Let’s verify step by step. In: International Conference on Learning Representations, volume 2024. pp. 
+39578–39601. 
+Liljedahl P and Cai J (2021) Empirical research on problem solving and problem posing: A look at the state of the 
+art. ZDM–Mathematics Education 53(4): 723–735. 
+Liu B, Bubeck S, Eldan R, Kulkarni J, Li Y, Nguyen A, Ward R and Zhang Y (2023) Tinygsm: achieving¿ 80% on 
+gsm8k with small language models. arXiv preprint arXiv:2312.09241 . 
+Liu HB, Ye XM, Liu JB and Ding SJ (2022) Mathematical concepts of numerical value and variable in the 
+interpretation of measurement theory. Journal of Nonlinear and Convex Analysis 23(9): 2021–2034. 
+Liu J, Sun D, Sun J, Wang J and Yu PLH (2025a) Designing a generative ai enabled learning environment for 
+mathematics word problem solving in primary schools: Learning performance, attitudes and interaction. 
+Computers and Education: Artificial Intelligence 9: 100438. 
+Liu W, Hu H, Zhou J, Ding Y, Li J, Zeng J, He M et al. (2025b) Mathematical language models: A survey. ACM 
+Computing Surveys 58(6): 1–37. 
+
+
+ 
+31 
+Lorencova H, Jaro´ sovˇ a E, Avgitidou S and Dimitriadou C (2019) Critical thinking practices in teacher education´ 
+programmes: a systematic review. Studies in Higher Education 44(5): 844–859. 
+Lu P, Qiu L, Yu W, Welleck S and Chang KW (2023) A survey of deep learning for mathematical reasoning. In: 
+Proceedings of the 61st annual meeting of the association for computational linguistics (volume 1: long papers). 
+pp. 14605–14631. 
+Macina J, Daheim N, Chowdhury S, Sinha T, Kapur M, Gurevych I and Sachan M (2023) Mathdial: A dialogue 
+tutoring dataset with rich pedagogical properties grounded in math reasoning problems. In: Findings of the 
+Association for Computational Linguistics: EMNLP 2023. pp. 5602–5621. 
+Maillard S (2025) Evaluating phi-4: A benchmark against small language models in education. In: 2025 3rd 
+International Conference on Artificial Intelligence, Blockchain, and Internet of Things (AIBThings). IEEE, pp. 
+1–5. 
+Mansha I (2025) Resource-efficient fine-tuning of llama-3.2-3b for medical chain-of-thought reasoning. arXiv 
+preprint arXiv:2510.05003 . 
+Marco G, Rello L and Gonzalo J (2025) Small language models can outperform humans in short creative writing: A 
+study comparing slms with humans and llms. In: Proceedings of the 31st International Conference on 
+Computational Linguistics. pp. 6552–6570. 
+Maryati I and Priatna N (2018) Analysis of statistical misconception in terms of statistical reasoning. Journal of 
+Physics: Conference Series 1013(1): 012206. DOI:10.1088/1742-6596/1013/1/012206. URL https: 
+//doi.org/10.1088/1742-6596/1013/1/012206. 
+Meta A (2024) Llama 3.2: Revolutionizing edge ai and vision with open, customizable models. 
+Meta AI Blog. 
+Retrieved December 20: 2024. 
+Mitra A, Khanpour H, Rosset C and Awadallah A (2024) Orca-math: Unlocking the potential of slms in grade school 
+math. arXiv preprint arXiv:2402.14830 . 
+Mohyuddin RG and Khalil U (2016) Misconceptions of students in learning mathematics at primary level. Bulletin 
+of Education and Research 38(1): 133–162. 
+Muennighoff N, Yang Z, Shi W, Li XL, Fei-Fei L, Hajishirzi H, Zettlemoyer L, Liang P, Candes E and Hashimoto 
+TB` (2025) s1: Simple test-time scaling. In: Proceedings of the 2025 Conference on Empirical Methods in 
+Natural Language Processing. pp. 20286–20332. 
+Ng OL and Cui Z (2021) Examining primary students’ mathematical problem-solving in a programming context: 
+Towards computationally enhanced mathematics education. ZDM–Mathematics Education 53(4): 847–860. 
+Norwegian Guidelines for Research Ethics in the Social Sciences and Humanities (NESH): Guidelines 
+for 
+Research 
+Ethics 
+in 
+the 
+Social 
+Sciences 
+and 
+the 
+Humanities 
+(2023). 
+https://www.forskningsetikk.no/globalassets/dokumenter/4-publikasjoner-som-pdf/guidelines-for-
+research-ethics-in-the-social-sciences-and-the-humanities.pdf. 
+Ojose B (2015) Students’ misconceptions in mathematics: Analysis of remedies and what research says. Ohio Journal 
+of School Mathematics (72). 
+Onwuegbuzie AJ and Daniel LG (2003) Typology of analytical and interpretational errors in quantitative and 
+qualitative educational research. Current issues in Education 6. 
+Ozdemir AZ and Toker Z (2025) Analysis of distractors in mathematics questions and their potential to lead¨ 
+misconceptions. Thinking Skills and Creativity 56: 101730. 
+
+
+32 
+Phan L, Gatti A, Han Z, Li N, Hu J, Zhang H, Zhang CBC, Shaaban M, Ling J, Shi S et al. (2025) Humanity’s last 
+exam. arXiv preprint arXiv:2501.14249 . 
+Pisa O (2022) Mathematics framework (draft). Retrieved from PISA . 
+Reza Z, Mazur A, Dugdale MT and Ray-Chaudhuri R (2025) Small models, big support: A local llm framework for 
+educator-centric content creation and assessment with rag and cag. arXiv preprint arXiv:2506.05925 . 
+Rowland T (1998) Conviction, explanation and generic examples. ISSN ISSN-0771-100X PUB DATE 1998-00-00 
+NOTE 366p.; For volumes 1-3, see SE 062 271-273; for the 1998 : 78. 
+Rudolph J, Tan S and Tan S (2023) War of the chatbots: Bard, bing chat, chatgpt, ernie and beyond. the new ai gold 
+rush and its impact on higher education. Journal of Applied Learning & Teaching 6(1): 364–389. 
+Samal N, Kaswan S, Reshma, Bagga R, Goyal P and Yugal L (2025) Small but mighty: A comparative review of 
+small language models and their advantages. In: Intern. Conference on AI Systems and Sustainable Technologies. 
+pp. 293–303. 
+Santos-Trigo M and Moreno-Armella L (2016) The use of digital technology to frame and foster learners’ 
+problemsolving experiences. In: Posing and solving mathematical problems: Advances and new perspectives. 
+Springer, pp. 189–207. 
+Scaria N, Kennedy SJJ, Agarwal K, Seth D and Subramani D (2025) Dissecting physics reasoning in small language 
+models: A multi-dimensional analysis from an educational perspective. arXiv preprint arXiv:2505.20707 . 
+Schick T and Schutze H (2021) It’s not just size that matters: Small language models are also few-shot learners.¨ In: 
+Proceedings of the 2021 conference of the North American chapter of the association for computational 
+linguistics: Human language technologies. pp. 2339–2352. 
+Schroeder TL and Lester FK (1989) Developing understanding in mathematics via problem solving. New directions 
+for elementary school mathematics 31: 42. 
+Sianturi IAJ (2025) Charting the Mathematical Mind: Future Educators’ Number Sense, Spatial Ability, 
+ProblemSolving Strategies, Problem-Solving Orientations, and Confidence in Solution Accuracy. PhD Thesis, 
+Indiana University. 
+Smart F, Bos ND and Bos JT (2024) Can large language models recognize and respond to student misconceptions? 
+In: International Conference on Human-Computer Interaction. Springer, pp. 288–299. 
+Srivastava G, Cao S and Wang X (2025) Towards reasoning ability of small language models. arXiv preprint 
+arXiv:2502.11569 . 
+Sternberg RJ, Sternberg K, Mio J et al. (2009) Cognitive psychology. wadsworth, Belmont, CA. 
+Subanji S (2015) Teori kesalahan konstruksi konsep dan pemecahan masalah matematika. Universitas Negeri 
+Malang . 
+Suparno P (2013) Miskonsepsi & perubahan konsep dalam pendidikan fisika. Gramedia Widiasarana. 
+Szabo ZK, Kortesi P, Guncaga J, Szabo D and Neag R (2020) Examples of problem-solving strategies in 
+mathematics¨ education supporting the sustainability of 21st-century skills. Sustainability 12(23): 10113. 
+Team Q (2024) Qwen/qwen2. 5-7b-instruct. 
+Tomita M (2008) Examining the influence of formative assessment on conceptual accumulation and conceptual 
+change (dissertation). 
+Touvron H, Lavril T et al. (2023) Llama: Open and efficient foundation language models. arXiv preprint 
+arXiv:2302.13971 . 
+UNESCO (2024) Small language models (slms): A cheaper, greener route into ai. URL https://www.unesco. 
+
+
+ 
+33 
+org/en/articles/small-language-models-slms-cheaper-greener-route-ai. 
+Accessed: 2026-04-05. 
+Van Nguyen C, Shen X et al. (2025) A survey on small language models. In: Proceedings of the 15th International 
+Conference on Recent Advances in Natural Language Processing-Natural Language Processing in the 
+Generative AI Era. pp. 807–821. 
+Verdadero L, Drobnjak I, Bosilkovski H, Wu Z, Fischer E and Perez Ortiz M (2025) Smarter, smaller, stronger: 
+resource-efficient generative al & the future of digital transformation . 
+via Ensembles L (2025) Boosting math problem solving in small. In: Intelligent Computer Mathematics: 18th 
+International Conference, CICM 2025, Brasilia, Brazil, October 6–10, 2025, Proceedings. p. 300. 
+Vosniadou S (2020) Students’ misconceptions and science education. In: Oxford research encyclopedia of education. 
+Oxford University Press. 
+Wang F, Lin M, Ma Y, Liu H, He Q, Tang X, Tang J, Pei J and Wang S (2025a) A survey on small language models 
+in the era of large language models: Architecture, capabilities, and trustworthiness. In: Proceedings of the 31st 
+ACM SIGKDD Conference on Knowledge Discovery and Data Mining V. 2. pp. 6173–6183. 
+Wang P, Yin K, Zhang M, Zheng Y, Zhang T, Kang Y and Feng X (2025b) The effect of incorporating large language 
+models into the teaching on critical thinking disposition: An “ai+ constructivism learning theory” attempt. 
+Education and Information Technologies 30(9): 11625–11647. 
+Wang Z, Lin W and Hu X (2025c) Self-service teacher-facing learning analytics dashboard with large language 
+models. In: Proceedings of the 15th International Learning Analytics and Knowledge Conference. pp. 824–830. 
+Wei Y, Carvalho P and Stamper J (2025a) Small but significant: On the promise of small language models for 
+accessible aied. arXiv preprint arXiv:2505.08588 . 
+Wei Y, Stamper J and Carvalho PF (2025b) Generate-then-validate: A novel question generation approach using 
+small language models. arXiv preprint arXiv:2512.10110 . 
+Wei Y, Wang F, Zhang Y, Y Lim B and Jiang B (2026) Beyond scores: Explainable intelligent assessment strengthens 
+pre-service teachers’ assessment literacy. In: Proceedings of the 2026 CHI Conference on Human Factors in 
+Computing Systems. pp. 1–26. 
+Wilson JW, Fernandez ML and Hadaway N (1993) Mathematical problem solving. Research ideas for the classroom: 
+High school mathematics 57: 78. 
+Wongpakaran N, Wongpakaran T, Wedding D and Gwet KL (2013) A comparison of cohen’s kappa and gwet’s ac1 
+when calculating inter-rater reliability coefficients: a study conducted with personality disorder samples. BMC 
+medical research methodology 13(1): 61. 
+Woodward J and Howard L (1994) The misconceptions of youth: Errors and their mathematical meaning. 
+Exceptional Children 61(2). 
+Yang A, Yang B, Hui B, Zheng B and et al BY (2024) Qwen2 technical report. arXiv preprint arXiv:2407.10671 . 
+Ye Y, Huang Z, Xiao Y, Chern E, Xia S and Liu P (2025) Limo: Less is more for reasoning. arXiv preprint 
+arXiv:2502.03387. 
+Yu Z, Liu S, Denny et al. (2025) Integrating small language models with retrieval-augmented generation in 
+computing education: Key takeaways, setup, and practical insights. In: Proceedings of the 56th ACM Technical 
+Symposium on Computer Science Education V. 1. pp. 1302–1308. 
+Zhang F, Li C, Henkel O, Xing W, Baral S, Heffernan N and Li H (2025a) Math-llms: Ai cyberinfrastructure with 
+pre-trained transformers for math education. International Journal of Artificial Intelligence in Education 35(2): 
+
+
+34 
+509–532. 
+Zhang Q, Liu Z and Pan S (2025b) The rise of small language models. IEEE Intelligent Systems 40(1): 30–37. 
+Zhou R, He X, Fan Q, Li Y, Li Y, Xiao X and Fang J (2025) Exploring chatgpt-facilitated scaffolding in 
+undergraduates’ mathematical problem solving. Journal of Computer Assisted Learning 41(4): e70077. 
+Zhou T, Medina J and Chawla S (2026) Can llms detect their confabulations? estimating reliability in 
+uncertaintyaware language models. In: Proceedings of the AAAI Conference on Artificial Intelligence, volume 
+40. pp. 
+38164–38172. 
+Zhu X, Li J, Liu Y, Ma C and Wang W (2024) Distilling mathematical reasoning capabilities into small language 
+models. Neural Networks 179: 106594. 
+Zimotti, G. (2026). Local language models for Spanish L2 writing assessment: human baselines, RAG, and fine-
+tuning. Journal of Computers in Education, 1-23.  

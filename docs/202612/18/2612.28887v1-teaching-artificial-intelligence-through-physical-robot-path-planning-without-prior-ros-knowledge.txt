@@ -1,0 +1,534 @@
+Teaching Artificial Intelligence through Physical
+Robot Path Planning without Prior ROS Knowledge
+Fabr´ıcio Jailson Barth
+INSPER
+S˜ao Paulo, Brazil
+fabriciojb@insper.edu.br
+Diego Pavan Soler
+INSPER
+S˜ao Paulo, Brazil
+DiegoPS@insper.edu.br
+Rafael Corsi Ferr˜ao
+INSPER
+S˜ao Paulo, Brazil
+rafael.corsi@insper.edu.br
+Abstract—Teaching search algorithms through physical robots
+can help students connect AI concepts to real-world appli-
+cations, but introducing robotics middleware such as ROS 2
+often shifts the learning focus from AI to software integration.
+This paper presents and evaluates a path-planning activity
+for undergraduate Artificial Intelligence courses that enables
+students to experience realistic robotic navigation while avoiding
+the complexity of robotics middleware. Students implement
+an A∗based path planner through a single Python interface
+integrated with an instructor-maintained ROS 2 infrastructure,
+allowing them to address authentic path-planning challenges,
+including partial observability, obstacle clearance, replanning,
+and trajectory smoothing, without interacting directly with ROS
+2. We describe the design of the activity and report student
+perceptions of learning, workload, and the educational value of
+abstracting the robotics infrastructure, based on a questionnaire
+completed by 26 of 40 students (65%) in a single course offering
+at one institution. Respondents generally perceived the approach
+as allowing them to focus on AI concepts while still engaging
+with important constraints of physical robotic systems.
+Index Terms—Robotics, AI, Search Algorithms
+I. INTRODUCTION
+Search and planning algorithms, a core component of intro-
+ductory AI curricula [1], are typically taught in discrete, fully
+observable, and deterministic simulated environments. These
+settings allow students to focus on algorithmic reasoning with-
+out dealing with the complexity of physical systems. However,
+they also make it easy for students to remain unaware of how
+those algorithms behave when facing real-world constraints.
+Robotic platforms offer a natural bridge between theory
+and practice. A robot navigating a physical maze must plan a
+path, account for obstacles, reason under partial observability,
+and produce smooth trajectories that physical actuators can
+execute. These properties distinguish a meaningful engineer-
+ing challenge from a textbook exercise. At the same time,
+integrating a physical robot into an undergraduate AI course is
+non-trivial. Robotic middleware such as ROS 2 [2] introduces
+a steep learning curve that is unrelated to the course objec-
+tives. When students must learn message-passing architectures,
+sensor drivers, and coordinate transformations in addition to
+the AI algorithms, they risk spending most of their effort on
+infrastructure rather than on reasoning.
+979-8-3195-6846-5/26/$31.00©2026 IEEE
+Several approaches can mitigate this tension. Simulation
+frameworks such as Gazebo [3] and Webots provide realistic
+robotic environments without requiring physical hardware,
+but they cannot fully reproduce the variability and failure
+modes of physical deployment. Full robotics courses typically
+devote substantial time to the robotic software stack before
+introducing AI techniques; this model is appropriate when
+robotics is the primary learning objective, but it is difficult to
+accommodate in a general AI course. A third approach, which
+we adopt, is to provide a pre-built robotic infrastructure while
+exposing students only to a narrow, well-defined interface for
+the AI component.
+This paper presents a path-planning activity designed around
+this third approach. Students in an undergraduate AI course
+implement an A∗based path planner as a single Python class,
+which is integrated with an instructor-maintained ROS 2 sys-
+tem running on a physical robot. A∗is a pathfinding algorithm
+that finds the lowest-cost route by combining the cost already
+traveled with an estimate of the remaining distance to the goal.
+Students do not interact with ROS 2 directly.
+The activity retains partial observability, obstacle clearance,
+replanning, and trajectory smoothing without requiring stu-
+dents to interact with ROS 2. The activity was first deployed
+in 2023 and has been offered in subsequent semesters. We
+describe the design and report questionnaire-based student
+perceptions of learning, workload, and the educational value
+of this abstraction from the 2026.1 offering.
+II. BACKGROUND
+Educational robotics can make abstract computing concepts
+tangible, and prior reviews report benefits for learning, motiva-
+tion, creativity, and engagement, though outcomes depend on
+instructional design [4,5]. In higher education, mobile robots
+and project-based robotics activities have been associated with
+positive perceptions, motivation, and learning outcomes, but
+can also introduce stress when the technical scope is too open-
+ended [6,7]. This motivates robotics activities that preserve
+authentic constraints while keeping the learning target focused.
+Physical robotics and autonomous-systems curricula expose
+students to uncertainty, debugging, sensing, planning, control,
+and risk [8,9]. ROS-based courses and platforms show the
+http://www.cyberbotics.com
+arXiv:2612.28887v1  [cs.RO]  17 Dec 2026
+
+
+value of modern robotics infrastructure for navigation, model-
+ing, embedded systems, and project-based development [10]–
+[12], but they often make robotics middleware a major learning
+objective. For a general AI course, this overhead can distract
+from search and planning. Simulation can reduce that over-
+head: Gazebo supports high-fidelity robotic experimentation
+[3], and both simulated and physical projects can support
+motivation, with physical robots perceived as somewhat more
+engaging [13].
+III. EDUCATIONAL CONTEXT
+The activity was conducted in the course Artificial Intel-
+ligence and Robotics, a required third-semester course for
+undergraduate Computer Science students at Insper, a private
+higher-education institution in S˜ao Paulo, Brazil. The course
+is a required component of the Computer Science curriculum
+and is typically taken in the third semester. Students enrolling
+in the course have prior knowledge of Python programming
+and basic data structures [14], as all activities and projects are
+implemented in Python. No prior knowledge of robotics or
+ROS is assumed.
+The course is structured around the textbook Artificial
+Intelligence: A Modern Approach by Russell and Norvig [1],
+which serves as the primary reference for both the theo-
+retical concepts and the sequencing of topics. Over a 13-
+week semester, students study: (1) introduction to artificial
+intelligence and autonomous agents; (2) state-space search,
+including uninformed search algorithms such as breadth-
+first search, depth-first search, and uniform-cost search; (3)
+heuristic search, including greedy best-first search and A∗;
+(4) constraint satisfaction problems; (5) adversarial search in
+competitive environments through the minimax algorithm, and
+(6) reinforcement learning, with emphasis on Q-learning and
+SARSA, supported by hands-on exercises using the OpenAI
+Gym framework [15].
+The robotics activity takes place at the end of the semester,
+in the final instructional block. Before starting the activity,
+students have completed all six content blocks listed above and
+have submitted an intermediate project involving A∗applied
+to a combinatorial planning problem, a path planning problem
+in a grid environment, or any other related problem. They
+have also attended a single introductory lecture covering basic
+robotics concepts. Beyond that lecture, students have no prior
+exposure to robot localization, mapping, or low-level motor
+control. Students have no prior exposure to ROS or any
+specific robotics middleware.
+The path planning activity is the final project of the course.
+Teams of three students are given three class sessions to
+implement and test their solution in a physical maze envi-
+ronment as illustrated at Figure 1. Consequently, the activity
+challenges students to apply search algorithms learned earlier
+in the course to a realistic robotic path-planning problem.
+A. Activity Design
+The educational objective of the activity is to enable stu-
+dents to apply the search algorithms studied earlier in the
+course to a realistic robotic path-planning problem while
+avoiding the additional cognitive load associated with robotics
+middleware. Rather than learning ROS, students are expected
+to reason about how classical search algorithms must be
+adapted to deal with incomplete maps, obstacle clearance,
+replanning, and trajectory simplification.
+The central design decision was to abstract away the
+robotic infrastructure so that students could focus exclusively
+on the AI problem. ROS, sensor drivers, localization, and
+motor control are handled by an instructor-maintained system
+running on a TurtleBot3 Burger with ROS 2 Humble, using
+Cartographer/Nav2 for mapping and navigation and data from
+odometry and laser scans. Students interact with this system
+through a single, well-defined interface: a Python class that
+receives a map and start/goal coordinates and returns a planned
+path.
+This abstraction keeps the cognitive load bounded and
+avoids situations where students spend most of the available
+time debugging middleware rather than reasoning about search
+algorithms. At the same time, the activity preserves several
+properties of real robotic deployment that are absent from
+purely simulated exercises: partial observability of the environ-
+ment, a safety requirement to keep distance from obstacles, the
+need for smooth trajectories, and the possibility of replanning
+when new regions of the map become visible.
+Students receive a GitHub Classroom repository containing
+a single Python file, astar.py, along with five test maps
+in PGM format (map1.pgm through map5.pgm) and a
+requirements.txt. The test maps have 150 × 73 cells;
+with a resolution of 0.05m/cell, each cell encodes three types
+of features: free space (pixel value 254), obstacles (pixel value
+0), and unknown/unexplored regions (pixel value 205).
+The file defines a single class, AStarPathfinder, with
+the following interface already implemented: the construc-
+tor, which receives the map array, start and goal coordi-
+nates, and two tunable parameters (wall_influence and
+buffer_factor); a prep_map() utility function, which
+loads and normalizes the PGM file into a NumPy array;
+a plot_path() method for visualization; and a run()
+method that orchestrates the full pipeline. The run() method
+is called by the instructor-maintained robot navigation system
+and is responsible for invoking all student-implemented meth-
+ods in sequence, then returning the simplified path to the robot
+controller. The navigation wrapper then converts the returned
+grid waypoints into world coordinates and sends them one at a
+time to Nav2 as NavigateToPose goals in the map frame.
+Students first implement and test their solution locally on
+their own computers using the five provided PGM test maps.
+Only after their implementation successfully solves all test
+cases are they allowed to deploy and evaluate it on the physical
+robot in the maze environment. Although the laboratory is
+equipped with multiple robots, only one physical maze is
+available. Consequently, teams take turns testing their imple-
+https://github.com/Insper/ia robotica
+https://github.com/Insper/ai ros2 task
+
+
+Fig. 1: Physical maze environment for the path planning activity.
+mentations on the robot. As part of the project deliverables,
+each team is required to record a video of the robot completing
+the task and submit the video together with their source code.
+The activity was graded according to the following rubric,
+assessed during a live test session with the physical robot
+navigating a maze built as a physical corridor environment and
+represented in the same PGM/occupancy-grid format used by
+the planner: Grade A: The robot navigates from start to goal
+on the physical robot, maintains safe clearance from walls,
+produces smooth motion, and successfully passes through
+narrow corridors, including those with additional obstacles;
+Grade B: Same as A, but the robot fails to navigate through
+narrow passages; Grade C: The robot reaches the goal on the
+physical robot, but passes too close to the walls and exhibits
+abrupt, jerky movement; Grade D: The algorithm produces a
+coherent path in simulation only; the physical robot test was
+not successful, and Grade I: The implementation does not
+produce a valid path even in simulation, or the student was
+absent in more than one of the three lab sessions.
+This activity was first offered in 2023, when the use of
+AI coding assistants was not yet widespread among students.
+At that time, it was reasonable to assume that the submitted
+implementations reflected the students’ own reasoning. Since
+then, the availability of large language models capable of
+generating functional Python code has made this assumption
+unreliable. To address this, the course adopted a mandatory
+oral examination component. Between the submission deadline
+and one week afterward, any student could be called to explain
+their implementation in a one-on-one session with the instruc-
+tor. Students who could not explain the code they submitted
+received a grade of I, regardless of how the robot performed
+during the live test. This measure was introduced not to
+prohibit the use of AI tools, but to ensure that students could
+demonstrate understanding of the algorithms they submitted,
+which remains the core learning objective of the activity.
+IV. EVALUATION
+The evaluation aimed to investigate how students perceived
+the proposed path-planning activity and whether the design
+choices adopted in the project effectively supported the in-
+tended learning objectives. To collect evidence, we admin-
+istered an anonymous post-activity questionnaire to students
+who did the project during the 2026.1 offering of the course. A
+total of 26 students completed the questionnaire, correspond-
+ing to 65% of the enrolled class. All participants signed an
+informed consent form before taking part in the study. The
+questionnaire was administered online, and participants were
+given a one-week period to submit their responses after the
+completion of the activity.
+The questionnaire was therefore designed to evaluate
+whether students perceived improvements in their understand-
+ing of search algorithms, recognized the practical constraints
+introduced by physical robots, and considered the abstraction
+of the robotics infrastructure beneficial to their learning. The
+questionnaire combined Likert-scale items and an open-ended
+question. The Likert-scale items were rated on a five-point
+scale ranging from strongly disagree to strongly agree.
+The questionnaire was organized into seven dimensions:
+learning outcomes, motivation, perceived benefits of abstrac-
+tion, perceived costs of abstraction, workload, interest in
+extending the activity and use of Generative AI during the
+activity. The questions were: (Q1) The activity helped me
+better understand AI search algorithms; (Q2) The activity
+increased my interest in robotics and applied AI; (Q3) The
+project helped me recognize practical limitations of real-
+world robots; (Q4) Working with an incomplete map made
+path-planning challenges clearer; (Q5) Providing a project
+
+
+with only a single class (file) to complete allowed me to
+focus on the most important concepts of the activity; (Q6)
+Hiding ROS and robot-control details facilitated my learning;
+(Q7) I would have liked greater exposure to the internal
+components of the robotic system; (Q8) Providing a project
+with only a single file to complete made the activity feel
+artificial or disconnected from a real robotic system; (Q9)
+The difficulty level of the activity was appropriate for my
+level of knowledge; (Q10) The technical complexity of the
+activity was well balanced; (Q11) The activity required more
+software-integration effort than algorithmic reasoning; (Q12)
+I would be interested in implementing additional components
+of the robotic system (e.g., localization, mapping, or control);
+(Q13) Adding computer vision components would make the
+activity more interesting; (Q14) Adding more components to
+the project would likely reduce the focus on path-planning
+algorithms, and (Q15) I would have been able to complete the
+project without the use of AI/LLM tools.
+Besides the Likert-scale items, an open-ended question
+was included to gather qualitative feedback, suggestions, and
+reflections that could not be captured through predefined
+response options. The open-ended question was: “Do you
+have any additional comments, suggestions, or experiences
+you would like to share that could help improve this activity
+or the course in future semesters?”
+A. Results
+Internal consistency was assessed using Cronbach’s alpha
+for dimensions containing three items and inter-item cor-
+relations for dimensions containing two items. Statements
+Q1, Q3, and Q4 were grouped into the learning outcomes
+dimension. This set of items demonstrated high internal con-
+sistency (Cronbach’s α = 0.82), providing evidence that they
+measure a common underlying construct related to students’
+perceived learning. Questions Q9 and Q10 were grouped into
+the workload dimension. The Spearman correlation coefficient
+between these items was 0.79, indicating a strong positive
+association and supporting their use as measures of the same
+underlying workload construct. Statements Q12 and Q13 were
+grouped into the interest in increased realism dimension. The
+Spearman correlation coefficient between these items was
+0.60, indicating a moderate positive association and suggesting
+that they capture a common interest in extending the activity
+with additional robotic components and capabilities. Those al-
+lowed us to calculate the mean of the items in each dimension,
+resulting in three new variables: learning outcomes, interest in
+increased realism, and workload.
+In the Figure 2 we present the histograms of the values
+for each dimension. The histograms show that the majority of
+the students reported positive learning outcomes. The interest
+in increased realism dimension shows a more balanced dis-
+tribution, indicating that while some students are interested
+in extending the activity, others may not be as motivated.
+The workload dimension shows that most students found the
+activity to be of appropriate difficulty, with a few reporting
+higher levels of perceived workload.
+The workload dimension has a strong positive correlation
+with item Q5 (Spearman ρ = 0.78), which is related to the per-
+ceived benefits of abstraction. This suggests that students who
+reported a manageable workload also recognized the benefits
+of abstraction in the activity (Figure 3). The same dimension
+also has a moderate positive correlation with the learning
+outcomes dimension (Spearman ρ = 0.55), indicating that
+students who reported a manageable workload also reported
+positive learning outcomes (Figure 4).
+The learning outcomes dimension has a moderate corre-
+lation with question Q5 (Spearman ρ = 0.57), which is
+related to the perceived benefits of abstraction. This suggests
+that students who reported positive learning outcomes also
+recognized the benefits of abstraction in the activity.
+Figure 5 presents the distribution of responses for each
+questionnaire item. Three results stand out. First, 16 students
+(62%) selected agree or strongly agree for Q2 (The activity
+increased my interest in robotics and applied AI), suggesting
+that the activity had a positive impact on students’ motivation
+and interest in the subject. Second, 17 students (65%) selected
+disagree or strongly disagree for Q15 (I would have been able
+to complete the project without the use of AI/LLM tools),
+indicating that a substantial portion of the class perceived AI-
+assisted tools as important for completing the activity.
+A third notable result concerns Q14 (Adding more compo-
+nents to the project would likely reduce the focus on path-
+planning algorithms). Responses were divided into two simi-
+larly sized groups. Twelve students (46%) agreed or strongly
+agreed that increasing the scope of the project would reduce
+its focus on search algorithms, whereas eleven students (42%)
+selected the neutral option. This distribution suggests that,
+although many students recognized the pedagogical value of
+keeping the project narrowly focused, a substantial proportion
+were uncertain about the potential trade-off between increasing
+the realism of the activity and maintaining emphasis on the
+intended learning objectives.
+Only seven participants responded to the open-ended ques-
+tion. Their comments clustered around three main topics:
+insufficient time for the project, difficulty understanding and
+implementing the complete solution without AI/LLM tools,
+and the activity’s proximity to the end of the semester,
+which further complicated time management. For example,
+one student noted that “the deadline was very short during
+a particularly critical week” and that the one-week duration
+made it difficult to dedicate sufficient time to the work rather
+than “simply do it to submit it.” Another participant stated that,
+given the limited time, “I honestly would not have been able to
+apply everything without the help of an LLM/AI,” while also
+characterizing the activity as “excellent” for broadening their
+understanding of how a search algorithm can solve a maze.
+V. DISCUSSION AND CONCLUSION
+The results indicate that the proposed activity achieved its
+primary educational objectives. Most participants reported that
+the activity improved their understanding of AI search algo-
+rithms and increased their interest in robotics and applied AI.
+
+
+Fig. 2: Histograms of the values for each dimension: learning outcomes, interest in increased realism, and workload.
+Fig. 3: Relation between Q5 and workload dimension
+Fig. 4: Relation between learning outcomes and perceived
+calibration of difficulty
+These findings are consistent with previous studies reporting
+that educational robotics can enhance student motivation and
+engagement when supported by an appropriate instructional
+design [4,5]. Together, these results suggest that exposing
+students to authentic robotic constraints, while abstracting
+away the underlying robotics infrastructure, can provide a
+meaningful bridge between theoretical AI concepts and their
+practical application.
+Students who reported stronger learning outcomes also
+tended to perceive the abstraction of the ROS 2 infras-
+tructure positively and considered the workload appropriate.
+This relationship supports the central design decision of the
+activity: reducing the cognitive load associated with robotics
+middleware appears to have allowed students to concentrate on
+the intended AI concepts. Although a few students reported
+stress associated with the activity, the qualitative responses
+indicate that this was primarily related to the limited project
+duration and its proximity to the end of the semester rather
+than to the technical scope itself. This differs from previous
+reports, where student stress was mainly attributed to the open-
+ended nature of robotics projects [6,7].
+The questionnaire also provides evidence regarding the ap-
+propriate scope of the activity. Responses to Q7, Q14, and the
+Interest in Increased Realism dimension do not provide clear
+evidence that students wished to interact directly with ROS
+or substantially increase the technical scope of the project.
+Instead, responses suggest that many students either preferred
+the current level of abstraction or were uncertain about the
+educational benefits of exposing additional robotics compo-
+nents. This finding reinforces the rationale for maintaining the
+activity focused on AI algorithms within a general Artificial
+Intelligence course. Students interested in deeper exposure to
+robotics software infrastructure would likely benefit more from
+a dedicated robotics course, as also suggested in previous work
+on ROS-based curricula [10]–[12].
+One result deserves particular attention: most students re-
+ported that they would not have been able to complete the
+activity without the assistance of AI-based coding tools. This
+finding raises broader questions about the role of generative AI
+in programming-intensive educational activities. Rather than
+attempting to prohibit the use of such tools, future offerings
+should investigate how they can be incorporated into the
+instructional design while ensuring that students continue to
+develop a genuine understanding of the underlying algorithms.
+This study is limited to a single cohort at a single institution.
+Of the 40 enrolled students, 26 (65%) voluntarily completed
+the questionnaire; therefore, the responses may be affected
+by self-selection, potentially overrepresenting more engaged
+students. The study also did not include a control or com-
+parison condition. Moreover, the empirical evidence reported
+
+
+Fig. 5: Histograms of responses to selected survey questions (Q2, Q5–Q8, Q11, Q14–Q15)
+here consists solely of students’ self-reported perceptions, and
+no direct learning outcome was measured. Accordingly, the
+findings should be interpreted as evidence of perceived benefits
+of the activity rather than of demonstrated improvements in
+students’ understanding of AI search algorithms.
+This work contributes an educational activity that enables
+undergraduate AI students to experience realistic robotic path-
+planning problems without requiring prior knowledge of ROS
+or robotics middleware. More broadly, it demonstrates that
+carefully abstracting the robotics infrastructure can preserve
+authentic engineering challenges while maintaining the in-
+structional focus on AI search algorithms. The evaluation sug-
+gests that this design promotes positive learning experiences
+and motivation while keeping the workload manageable. To
+facilitate adoption and replication, we also make the com-
+plete AI ROS 2 Path Planning Activity publicly available as
+an open-source educational resource, including the instructor
+framework and student template.
+REFERENCES
+[1] S. J. Russell and P. Norvig, Artificial Intelligence: A Modern Approach,
+4th ed.
+Pearson, 2020. [Online]. Available: http://aima.cs.berkeley.edu/
+[2] S. Macenski, T. Foote, B. Gerkey, C. Lalancette, and W. Woodall, “Robot
+operating system 2: Design, architecture, and uses in the wild,” Science
+Robotics, vol. 7, no. 66, p. eabm6074, 2022.
+[3] N. Koenig and A. Howard, “Design and use paradigms for Gazebo,
+an open-source multi-robot simulator,” in 2004 IEEE/RSJ International
+Conference on Intelligent Robots and Systems (IROS), vol. 3, Sep. 2004,
+pp. 2149–2154 vol.3.
+[4] F. B. V. Benitti, “Exploring the educational potential of robotics in
+schools: A systematic review,” Computers & Education, vol. 58, no. 3,
+pp. 978–988, Apr. 2012.
+[5] S. Anwar, N. A. Bascou, M. Menekse, and A. Kardgar, “A Systematic
+Review of Studies on Educational Robotics,” Journal of Pre-College
+Engineering Education Research (J-PEER), vol. 9, no. 2, Jul. 2019.
+[6] T. M. Santos, J. S. Amorim, M. M. d. O. Carneiro, V. F. Campos,
+A. G. Manh˜aes, J. Lima, and M. F. Pinto, “The Impact of Educational
+Robots as Learning Tools in Specific Technical Classes in Undergrad-
+uate Education,” in 2023 Latin American Robotics Symposium (LARS),
+2023 Brazilian Symposium on Robotics (SBR), and 2023 Workshop on
+Robotics in Education (WRE), Oct. 2023, pp. 631–636.
+[7] I. Jormanainen, S. Yigzaw, and M. Tukiainen, “Intensive Robotics
+Course Projects Improve Higher Education Students’ Intrinsic Moti-
+vation and Learning Outcomes,” in Robotics in Education, R. Balogh,
+D. Obdrˇz´alek, and M. Fislake, Eds. Cham: Springer Nature Switzerland,
+2024, pp. 29–41.
+[8] B. Ikeda, J. Hoelscher, R. Alterovitz, and D. Szafir, “Guiding the
+Development of Undergraduate Educational Robotics,” in Proceedings of
+the ACM Conference on Global Computing Education Vol 1. Hyderabad
+India: ACM, Dec. 2023, pp. 71–77.
+[9] A. Agnihotri, M. O’Kelly, R. Mangharam, and H. Abbas, “Teaching
+Autonomous Systems at 1/10th-scale: Design of the F1/10 Racecar,
+Simulators and Curriculum,” 2020.
+[10] M. F. Pinto, L. L. Carvalho, L. C. Sousa, J. S. Amorim, Y. S.
+Nascimento, and G. G. R. Castro, “A ROS2-Based Robotics Course
+for Undergraduate Program,” in 2025 Brazilian Symposium on Robotics
+(SBR) and 2025 Workshop on Robotics in Education (WRE), Oct. 2025,
+pp. 308–313.
+[11] L. S. C. Lima, I. S. Montagner, A. A. Viana Junior, F. R. Miranda, and
+R. B. Cuenca, “Upgrading a TurtleBot3 robotics platform to support
+a project-based computational robotics course,” in PAEE/ALE’2023,
+International Conference on Active Learning in Engineering Education,
+vol. 13, 2023, pp. 285–293.
+[12] J. D. F. J´unior, J. P. Da Silva Fonseca, and J. J. P. Z. De Souza Tavares,
+“Attabot 2.0: An Open-Source Educational Robot for Mechatronics and
+Robotics Studies,” in 2023 Latin American Robotics Symposium (LARS),
+2023 Brazilian Symposium on Robotics (SBR), and 2023 Workshop on
+Robotics in Education (WRE), Oct. 2023, pp. 603–608.
+[13] I. Jormanainen, S. Yigzaw, L. Uwu-khaeb, and M. Tukiainen, “Simu-
+lation vs. Reality: Does It Matter? Investigating Student Motivation in
+Robotics Course Projects in Hybrid Learning Setting,” in Robotics in
+Education, R. Balogh, D. Obdrˇz´alek, and N. Fachantidis, Eds.
+Cham:
+Springer Nature Switzerland, 2025, vol. 1544, pp. 418–430.
+[14] I. dos Santos Montagner, R. Corsi Ferr˜ao, A. Kurauchi, M. Silva,
+and C. Zilles, “Evaluating mastery-oriented grading in an intensive
+cs1 course,” in Proceedings of the 55th ACM Technical Symposium
+on Computer Science Education V. 1, ser. SIGCSE 2024.
+New York,
+NY, USA: Association for Computing Machinery, 2024, p. 303–309.
+[Online]. Available: https://doi-org.proxy2.library.illinois.edu/10.1145/
+3626252.3630841
+[15] F. Foundation et al., “Gymnasium: A standard interface for reinforce-
+ment learning environments,” arXiv preprint arXiv:2407.17032, 2024.

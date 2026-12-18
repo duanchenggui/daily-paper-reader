@@ -1,0 +1,888 @@
+EduAgent: A Visual Feedback Agent for Teaching Python to Novices
+Jinyu Cai*
+Xinling Du†
+Guang Yang‡
+Liu Yang§
+Lijie Yao¶
+Xi’an Jiaotong-Liverpool University
+1
+Confidence calibration
+2
+Misconception elicitation
+3
+Progressive hint and diagnosis
+4
+Self-explanation and teach-back
+a
+b
+Program Foundations  (10 nodes)
+Types and Values  (13 nodes)
+Collections and Access  (16 nodes)
+Control Flow  (13 nodes)
+Functions and Modules  (13 nodes)
+Errors, Files and Classes  (18 nodes)
+c
+(a) Student-visible knowledge path
+(b) Ranked and verifiable RAG evidence
+d
+e
+(1)
+(2)
+(3)
+(4)
+f1
+f2
+f3
+f4
+f
+(a)
+(b)
+g1
+g2
+g
+Figure 1: EduAgent integrates guided tutoring, structured knowledge grounding, and verifiable learning evidence for Python
+learners. Panel (a) shows confidence calibration, misconception elicitation, and guided dialogue. Panel (b) presents the Learning
+Chat pipeline from a learner question through question understanding, knowledge-path grounding, evidence retrieval, and guided
+response. Panel (c) displays the global knowledge graph of 83 concepts in six categories. Panel (d) shows a student-visible local
+knowledge path with ranked, traceable RAG evidence. Panel (e) illustrates the Collections and Access knowledge world with
+category-level explanations and an explorable concept graph. Panel (f) presents four representative question formats: multiple-
+choice, output-prediction, debugging, and transfer. Panel (g) shows the Test Center integrating guided code debugging, topic-
+based practice, and visible token-budget feedback.
+ABSTRACT
+We implemented EduAgent, an educational agent that teaches
+Python to beginners and supports their self-directed learning, and
+conducted a pilot study to explore learners’ interaction experiences
+and identify improvements needed for the current prototype. Teach-
+ing large-scale programming courses with 700+ students is chal-
+lenging, as teaching staff cannot answer every question immedi-
+ately.
+AI agents can provide scalable, on-demand support, but
+general-purpose tools may give answers too readily, limiting ac-
+tive reasoning and problem-solving.
+This motivates educational
+agents to scale support while preserving learner autonomy and pro-
+viding pedagogically grounded guidance. We first conducted a for-
+mative study with 40 participants to understand how students use
+AI for programming and what they expect from an educational
+agent, identifying needs for guided tutoring, structured knowledge
+grounding, and visual learning feedback. We then developed Edu-
+Agent, an agent for Python novices to support self-directed learning
+in teaching activities such as tutorials, and evaluated it in a pilot
+study with 6 undergraduates. Our ultimate goal is to deploy Edu-
+Agent on campus to support large-scale introductory Python teach-
+ing.
+Index Terms:
+Educational agents, Knowledge graph, Program-
+ming.
+*These authors contributed equally, listed in alphabetical order. e-mail:
+tokisaka23@gmail.com
+†These authors contributed equally, listed in alphabetical order. e-mail:
+xinlingdu77@gmail.com
+‡e-mail: guangyang9811@gmail.com
+§e-mail: olyangliu@gmail.com
+¶Corresponding author, e-mail: yaolijie0219@gmail.com
+1
+INTRODUCTION
+Delivering large-scale introductory programming courses is chal-
+lenging, especially in providing timely support without undermin-
+ing independent learning. Novices often need immediate help un-
+derstanding concepts, interpreting errors, and developing debug-
+ging strategies. However, in courses with 700+ students, a limited
+number of professors and teaching assistants are not able to answer
+every question promptly.
+Delayed feedback may leave students
+stuck, while overly direct answers can bypass the reasoning needed
+for independent problem-solving. Large-scale programming edu-
+cation, therefore, needs on-demand support that guides, rather than
+replaces, students’ thinking.
+An AI agent may be helpful, whereas general-purpose program-
+ming agents often prioritize task completion and may provide solu-
+tions before students understand the underlying concepts. This dif-
+fers from our pedagogical goal, in which students need to learn, un-
+derstand, and ultimately master programming concepts rather than
+simply complete exercises. Teaching-oriented agents have there-
+fore explored scaffolding and progressive prompting to encourage
+reasoning and problem solving [22, 13]. Yet, their pedagogical de-
+cisions are often opaque to learners. Previous work suggests that
+exposing knowledge paths and retrieved evidence can help learners
+evaluate AI output, understand conceptual relationships, and stay
+actively engaged in reasoning [5, 1, 10, 21], motivating visual feed-
+back that makes the concepts and evidence underlying AI guidance
+inspectable while keeping learners actively involved in reasoning.
+This motivates our research question: How can visual feedback
+support Python novices in inspecting AI guidance while preserv-
+ing learner autonomy?
+To fill this gap, we adopt a design process based on students’
+needs, and develop an educational agent, EduAgent, for Python
+beginners. We first conducted a formative study, from which we
+elicited a set of requirements for our agent. We next implemented
+EduAgent, which does not provide direct answers to learners but
+asks them guided questions, points them to relevant knowledge, and
+arXiv:2612.28067v1  [cs.HC]  17 Dec 2026
+
+
+provides corresponding exercises. We then conducted a task-based
+pilot study with 6 undergraduates to examine interaction experience
+and improvements, not learning effectiveness. Our ultimate goal is
+to support practical large-scale Python teaching for first-year under-
+graduates with no prior programming experience.
+2
+RELATED WORK
+Previous work shows that AI can provide personalized guidance,
+immediate feedback, adaptive learning, knowledge tracking, code
+explanation, and multi-level hints [17, 5, 3, 22]. However, general-
+purpose assistants often prioritize task completion over autonomous
+learning. Building on self-directed learning [7] and instructional as-
+sistance [9], our agent supports conceptual learning through guided
+dialogue and inspectable evidence.
+AI assistants can undermine learning by providing direct or
+overly complex solutions that encourage students to bypass rea-
+soning and debugging [14]. Students also report concerns about
+reduced educational value, social interaction, and transferable
+skills [2].
+Prior work emphasizes structured guidance, such as
+strategic hints [16], multi-level support [22], scaffolding [13], and
+cognitive forcing [19].
+Reliability is equally important.
+RAG
+grounds responses in external knowledge [10], knowledge graphs
+expose conceptual relationships [1], verifiable search and RAG vi-
+sualization make evidence more inspectable [11, 21], and structured
+agents can reduce hallucinations [25]. Building on these directions,
+we implement a structured AI agent for pedagogically guided and
+verifiable programming support.
+Research in the visualization community explored making the
+agent’s “black-box” process visible to users. ChartGPT exposes in-
+termediate output throughout its step-by-step chart-generation pro-
+cess [18] and Data Formulator enables users to inspect and refine
+AI-generated results [20]. We integrate knowledge paths and trace-
+able RAG evidence into pedagogical guidance, enabling learners to
+inspect the agent’s grounding during interaction.
+3
+FORMATIVE STUDY
+To ground our agent’s design in real students’ programming learn-
+ing experiences, we conducted a formative study with students. Our
+study explores three questions: How do students use generative AI
+for programming? What benefits and risks do they perceive? What
+support do they expect from a responsible programming agent? We
+received ethics approval for our study from our institution’s ethics
+review board (XJTLU, №ER-LRR-11000180720260527155133).
+3.1
+Participants
+We recruited participants through our institution’s student commu-
+nities and the authors’ networks. We had 40 validated participants
+(24 ♂, 13 ♀, 2 non-binary, and 1 prefer not to identify their gen-
+der; aged 18-34, with the
+38/40 being between 18 and 24,
+and
+2/40 are from 25 to 34.). Most
+39/40 were STEM
+majors and undergraduates (
+35/40). All participants had pro-
+gramming experience, with Python and Java being the most com-
+mon among them (
+36/40). Additionally, nearly all had used
+general-purpose AI assistants for programming (
+39/40) and
+programming-specific agents (
+33/40), with over half having
+over one year of experience (
+21/40).
+Most used them fre-
+quently—daily (
+17/40), or 2–6 times per week(
+16/40).
+3.2
+Study Procedure & Analysis Method
+Study Procedure: Participants were first provided with informed
+consent, and only those who agreed continued and provided de-
+mographic information, background information on programming
+and AI usage. Afterward, participants rated their actual AI-using
+experience with programming assignments through validated edu-
+cational 5-point Likert scales [8, 23]. Next, participants were also
+asked to rate and explain their perceived AI usefulness, cost and
+responsible AI risk, AI acceptance in their programming learning,
+and how and to what extent AI can help with their programming
+learning through validated 5-point Likert scales [17, 2, 12]. Par-
+ticipants were also asked an open-ended question on how AI tools
+could be improved to assist their programming learning. The full
+questionnaire is available in supp. materials.
+Analysis Method: For the quantitative data, such as ratings on Lik-
+ert scales, we calculated the mean, standard deviation, and score
+distribution for each Likert item and summarized them by item
+structure. For the qualitative data, i.e., the explanations of their
+ratings and responses to the open-ended question, we conducted in-
+ductive thematic analysis, coding responses descriptively and merg-
+ing related codes into themes.
+3.3
+Results
+Dependency behaviors
+15.0%
+72.5%
+Negative consequences
+29.4%
+50.6%
+1 = Strongly disagree
+2
+3
+4
+5 = Strongly agree
+(a) Distribution of AI dependency behaviors in programming
+Perceived usefulness
+4.5%
+89.0%
+Responsible risks
+46.2%
+35.6%
+Helpfulness
+2.5%
+90.0%
+Continued use
+0.0%
+90.0%
+Frequent use
+0.0%
+92.5%
+Recommendation
+2.5%
+95.0%
+Correct code
+5.0%
+90.0%
+Answer questions
+5.0%
+82.5%
+Code examples
+2.5%
+87.5%
+Advice/resources
+5.0%
+82.5%
+Explain concepts
+0.0%
+92.5%
+1 = Strongly disagree
+2
+3
+4
+5 = Strongly agree
+(b) Perceptions and attitudes toward AI tools in programming learning
+Figure 2: Formative-study Likert results.
+Regarding the participants actual AI-using experinece wth progam-
+ming assignments (Fig. 2a), they reported frequent dependency-
+related behaviors (M = 3.89, SD = 1.11) and moderate perceived
+negative consequences (M = 3.34, SD = 1.33), showing that stu-
+dents’ overall acceptance of AI programming tools is high, but
+with the worry of over-reliance. Participants reported the perceived
+AI usefulness in their programming learning is high (M = 4.32,
+SD = 0.79), as well as high perceived cost and responsible AI risks
+(M = 2.86, SD = 1.30) (Fig. 2b). Ratings for AI acceptance in par-
+ticipants’ programming learning and how and to what extent AI can
+help with their programming learning are overall positive.
+Participants expressed their expectations and requirements in
+open-ended responses (see Appendix Table 1). Participants asked
+for AI guidance, responsible use, context awareness, verifiable out-
+put, and better integration with the programming learning environ-
+ment. They also expected AI agents to provide guided, trustworthy,
+and context-aware support that preserves learner agency. These ex-
+pectations suggest that supporting self-directed learning needs to
+involve both maintaining learners’ engagement in problem solving
+and enabling them to evaluate the guidance they receive.
+3.4
+Design Considerations
+Our findings connect independent problem solving [7, 9] with in-
+spection of AI guidance, motivating our design of guided tutoring
+with visible conceptual context and supporting sources. We thus
+categorize design requirements into 5 goals ( G1 - G5 ). In our
+current work, we implemented G1 - G3 in our EduAgent (see
+Sec. 4.2), and discuss the remaining G4 G5 in Sec. 6.
+
+
+Student Question
+Start
+Query Understanding
+KG Grounding
+1
+Session Gateway
+Recent Dialogue
+Learner Memory
+Topic State
+Intent
+Rewritten Query
+Concept Hints
+Risk Flag
+Load
+Produce
+No
+KG Path
+Found?
+RAG Evidence
+Yes
+Pedagogical Policy
+Yes
+2
+Yes
+Use Concept Hints
++ Mark KG Gap
+No
+Retrieve More
+Evidence
+No
+3
+Should Ask
+Before Answer?
+E.g., List->Index->
+Valid Range->IndexError
+Search
+Python docs
+Think Python
+Python for Everybody
+Runoob
+Retrieve
+Hint Ladder
+Confidence Check
+Retrieve-first Gate
+Teach Back
+Error Coaching
+Select
+Guided Hint
+Evidence Logging
+& Memory Update
+Visualization Review Panels
+Next Learner Turn
+Source-grounded Explanation
+No
+Yes
+Storage
+Evidence
+Sufficient?
+Direct Answer 
+Risk?
+Figure 3: The EduAgent pipeline comprises three stages: (1) learner
+context construction, (2) responsible grounding and teaching deci-
+sion, and (3) guided response with a visual feedback.
+G1 Learner Autonomy and Guided Tutoring: Students are con-
+cerned that AI may weaken independent thinking. Meanwhile, our
+thematic analysis indicates that students expect guidance, step-by-
+step tips, opportunities to try before receiving assistance, and So-
+cratic questions. Therefore, the agent should first ask users to try,
+then gradually upgrade the help to protect learners’ autonomy.
+G2 Evidence-Grounded Responsible AI Assistance: Partici-
+pants raised concerns about AI illusion, accuracy and reliability, as
+well as the need for source verification. This shows that the agent
+should be able to display evidence retrieval process to help students
+judge whether the AI’s answer is credible.
+G3 Interactive Programming Tutoring and Support: Many par-
+ticipants use AI tools for debugging, error localization, examples,
+notes, exercises, and project level programming. This suggests that
+the agent should not function as a one-time code generation, but as
+an interactive coaching workflow.
+G4 Personalized Learner Growth and Collaboration: Several
+codes also show that students are not only concerned about ”ask-
+and-answer” mode of interaction, but also about the impact of AI
+on the long-term learning process. Therefore, the AI agent should
+provide students with personalized learning planning and monitor
+progress. Additionally, multi person collaborative learning scenar-
+ios should be supported to ensure peer interaction.
+G5 Context-Aware AI Improvement and Integration: Partici-
+pants also expect the agent to understand the project context, code
+base status, software version, local running environment, program-
+ming terms and course knowledge.
+Therefore, agent should be
+context-aware so that it can provide explanations and suggestions
+consistent with learners’ actual projects and environments.
+4
+EduAgent DESIGN AND IMPLEMENTATION
+Based on the results of our formative study, we designed and imple-
+mented our own educational AI agent, which we call EduAgent, fo-
+cused on teaching Python to first-year undergraduate students. Be-
+low, we first introduce the architecture of EduAgent, followed by
+the concrete functions that align with part of our goals.
+4.1
+Agent Architecture
+To preserve the students’ learning process instead of copy & paste
+answers, we designed EduAgent as a constrained AI agent which
+does not directly forward questions and provide direct answers, but
+decomposes user inputs into several intermediate steps (Fig. 3),
+including learner context construction, responsible grounding &
+teaching decision, and the guided response & visual feedback:
+Learner Context Construction: Learner context is constructed
+once a student’s question is entered.
+Specifically, the student’s
+question, recent dialogue, learner memory [24], and topic state
+are packaged so that the AI agent can access previous questions
+asked by the student, comprehend knowledge gaps, as well as
+identify current learning topics. Besides, EduAgent enables multi-
+layer memory storage with memory update operations (ADD, UP-
+DATE, DELETE, and NONE) [4] and decay-inspired memory scor-
+ing based on memory retention [26].
+Responsible Grounding & Teaching Decision: After question-
+rewriting in the former stage, our knowledge graph (KG) ground-
+ing module [1] then searches related Python-learning knowledge
+paths describing how knowledge is correlated with upstream foun-
+dations and downstream extensions. Retrieval-Augmented Gener-
+ation (RAG) evidence retrieval [10] is conducted over four Python
+learning materials [27] before pedagogical-policy skills [19, 22] are
+selected and incorporated into the agent workflow based on KG /
+RAG evidence (Fig. 1b). This stage distinguishes EduAgent by cou-
+pling pedagogical guidance with learner-visible knowledge paths
+and retrieved evidence, rather than exposing these components sep-
+arately. We introduce it in detail in Sec. 4.2.
+Guided Response & Visual Feedback: In the last stage, we gen-
+erated guided responses and wrote the teaching decisions for this
+turn back to the learning process, which serves the next dialogue
+turn and visual feedback displaying in the front-end [16, 19]. We
+recorded relevant information, including dialogue context, cen-
+tral knowledge graph node, knowledge graph path, and confidence
+score, and advanced the learning progress according to the self-test
+status across 20 exercise sets (details in Sec. 4.2 G3 ), after which
+we repeated such process.
+4.2
+Agent Workspace
+G1 Learner Autonomy and Guided Tutoring: In the formative
+study, we found that participants worried that heavy reliance on AI
+could weaken their independent thinking ability. Therefore, we did
+not directly give answers by default. Instead, our EduAgent requires
+learners to attempt answering first. When users were stuck at some
+stages, our EduAgent gradually provided more assistance according
+to the hint level. For example, when a Python beginner encountered
+an IndexError, our agent first asked the learner to identify the spe-
+cific code and then to separate sections. Finally, a smaller example
+is produced for attempting. EduAgent does not explain the solution
+directly, but at a high-level hint. In addition, we used the guardrail
+to control whether the agent could give complete solutions and im-
+plemented teach-back to detect whether the learner fully understood
+the point rather than simply copying correct answers (Fig. 1a).
+G2 Evidence-Grounded Responsible AI Assistance: Through
+the questionnaire analysis, we also found that accuracy, reliability,
+and hallucination were crucial concerns. We thus mapped users’
+queries into concepts in the knowledge graph before executing se-
+mantic retrieval and reranking to acquire related external evidence.
+Within the local knowledge graph Fig. 1d, we visualized the sys-
+tem using a focus-plus-context approach [6]. We emphasized the
+current concept node using a bigger orange circle. We represented
+the upstream concepts in gray and depicted the downstream con-
+cepts in green. We retained first-hop neighbors at a comparatively
+lower opacity as context. We used color encoding to distinguish
+different node types. Specifically, the current node is orange, while
+the upstream and downstream concept nodes are represented in gray
+and green, respectively. We also leveraged the character distribution
+to help learners identify focal points and avoid distraction from too
+many visual elements.
+The graph provides three interactive levels: Knowledge World,
+a focused overview, and a detailed network (Fig. 1e). It contains
+83 beginner-level concepts curated from official Python documen-
+tation [15], grouped into 6 clusters (Fig. 1c). Candidate relations
+were automatically extracted from four Python learning resources
+with source evidence retained; key prerequisite and semantic rela-
+tions were manually curated. Completeness and relation correct-
+
+
+ness remain unvalidated by independent experts. We used the link
+force to maintain connections representing knowledge relations and
+the collision force to reduce overlapping situations. Moreover, we
+used category-aware positional forces to pull nodes into their cor-
+responding regions. For user interaction, we enabled learners to
+select nodes by search or filter relations by type. We also enabled
+scaling, translation, and dragging operations on the map.
+Our design showed the invisible grounding procedure as check-
+able visual feedback [21, 11]. We also enabled learners to directly
+click on a specific node and ask relevant questions in case they did
+not know the exact Python terminology.
+G3 Interactive Programming Tutoring and Support: We com-
+bined interactive programming tutoring with a Test Center in Edu-
+Agent. For queries containing code or error messages, we initially
+recognized intents such as debugging, concept questions, and syn-
+tax questions and then asked diagnostic questions to help students
+locate problems step by step. In the Test Center, we included 20
+sets of exercises on different topics (Fig. 1g). We also show learn-
+ers’ current exercise progress through progress bars. Besides, we
+assigned each participant a direct-answer token budget of 24,000
+tokens per 24-hour cycle. We displayed the remaining token budget
+using a sequential color scale, with one color for each 20-percent
+interval: green, teal, yellow, orange, and red (from 100% to 0%).
+We included 10 question types (multiple choice, terminology,
+syntax, code reading, output prediction, fill-in-the-blank, scenario,
+debugging, correction, and transfer) in our exercise sets (we de-
+picted 4 representative question types in Fig. 1f). We configured
+the EduAgent to judge answers directly and not provide standard
+solutions when an answer was incorrect. Through interactive diag-
+nosis, adaptive testing, and visible process feedback, we designed
+the workspace to help learners program independently.
+5
+PILOT STUDY
+We then conducted a pilot study to examine the current version of
+EduAgent and to understand what can be improved.
+5.1
+Participants
+We recruited 6 participants through the authors’ network. All par-
+ticipants were undergraduate students aged 18 to 24 (3 in computer
+science, 2 in other STEM, and 1 in business). Our participants
+were not familiar with Python (
+4/6 are self-reported as low,
+1 as moderate, and 1 as high). Their programming experience was
+diverse: 3 had less than six months, and the other 3 had more than
+one year.
+4/6 participants used AI-assisted programming tools
+and agents before, whereas
+2/6 had never used.
+5.2
+Study Procedure
+Participants were first given informed consent. Those who agreed
+to the consent form completed a pre-questionnaire, followed by
+two guided Python programming tasks.
+In task 1, participants
+were asked to examine a list-indexing question, submit a prepared
+prompt, complete two rounds of self-directed dialogue, and inspect
+the knowledge path and relevant nodes in Knowledge World. Task
+2 involved diagnosing an IndexError, following a procedure sim-
+ilar to Task 1. After each task, participants rated EduAgent and
+the knowledge graph separately and explained their ratings. They
+then completed a 5-point Likert scale and two open-ended ques-
+tions about how the agent supported their programming learning
+and what should be improved. Participants spent approximately
+15-18 minutes completing our pilot.
+5.3
+Preliminary Results
+The overall performance ratings for EduAgent were positive
+4
+5
+3
+4
+5
+T1
+T2
+1 , and so they are for the ratings of knowledge graph
+1Full results of ratings on 5-point Likert scales: the value on a bar slice
+represents the Likert point, and the length of the bar slice shows the number
+4
+5
+4
+5
+T1
+T2
+. According to participants’ explanations for their rat-
+ings,
+5/6 participants found that our EduAgent explains ques-
+tions clearly and adaptively (P1–P5).
+6/6 participants found
+that the Python knowledge graph implemented in our agent was
+useful for concept association and knowledge organization.
+Regarding our design goals, for G1 Learner Autonomy and
+Guided Tutoring,
+5/6 participants agreed that the agent
+guided their thinking before giving the answer ( 3 4
+5
+); for G2
+Evidence-Grounded Responsible AI Assistance, all
+6/6 par-
+ticipants agreed the agent helped assess explanation reliability
+(
+4
+5 ); for G3 Interactive Programming Tutoring and Sup-
+port, again all
+6/6 participants agreed that agents helped un-
+derstand programming concepts or errors (
+4
+5 ).
+For overall evaluation,
+5/6 rated their interaction experience
+positively ( 3 4
+5
+) and all
+6/6 participants said they would use
+EduAgent in their future learning ( 4
+5
+). Participants reported
+that EduAgent helped them build a knowledge system of Python
+(P1, P3, P6) and understand its concepts (P1-P6). P1 highlighted
+the clear explanations of EduAgent, its level-appropriate guidance,
+and knowledge organization. P6 mentions the overall value of the
+knowledge graph and links to official documentation.
+Participants also left us general comments and further expressed
+their expectations. P1 suggested targeted exercises according to the
+current dialog error points. P3 noted that the agent occasionally
+failed to interpret the intent behind a follow-up question. P6 rec-
+ommended adding section labels and visual guides to the knowl-
+edge graph. Other feedback involved language switching and the
+optimization of confidence level questioning methods.
+6
+DISCUSSION, LIMITATIONS, AND CONCLUSION
+Our ultimate goal is to implement a responsible tutoring agent
+to support the delivery of Python teaching for first-year students.
+While for our current version of EduAgent, we did not fully realize
+the following two goals identified in our formative study:
+G4 Personalized Learner Growth and Collaboration: At the
+current stage, we did not implement a user account system or per-
+manent server storage. Therefore, we stored memory locally in
+testers’ browsers.
+Long-term weakness tracking and individual
+learner profiles are limited. Besides, we did not support collabo-
+rative study. Students cannot share their study paths with peers,
+and teachers cannot observe common mistakes.
+G5 Context-Aware AI Improvement and Integration: Apart
+from that, we did not integrate a real running environment for
+Python or related development tools. Specifically, we did not im-
+plement a built-in Python interpreter for students to interact with.
+Meanwhile, we only implemented limited context understanding in
+the prototype.
+Besides, feedback from our pilot participants indicates areas for
+improvement, including targeted exercises, better follow-up intent
+recognition, clearer knowledge-graph navigation, consistent lan-
+guage use, and refined confidence questions.
+In conclusion, we presented EduAgent, a preliminary version
+of an educational agent for teaching delivery support to Python
+novices. We conducted a formative study to elicit the agent de-
+sign requirements, implemented EduAgent with visual feedback for
+the knowledge graph, and conducted a pilot study to examine it.
+Our preliminary results showed that EduAgent could be further up-
+graded. Future work can be conducted mainly in two aspects. On
+the one hand, a safe, executable coding environment for focusing on
+specific code fragments and supporting visual debugging that accu-
+rately locates lines of code is required. On the other hand, more vi-
+sual representations, such as flow charts, could be integrated to help
+learners memorize the concepts, relationships, and connections of
+technical stacks.
+of participants who rated it.
+
+
+SUPPLEMENTAL MATERIALS
+We provide the following supplemental materials to support our
+work: (a) An appendix of detailed descriptions of questionnaire
+analysis results.
+(b) An OSF repository where we uploaded all
+the related materials for the formative study, EduAgent system, and
+the pilot study. Our OSF repository is at https://doi.org/10.
+17605/OSF.IO/FUVKD.
+ACKNOWLEDGMENTS
+We acknowledge all participants. We used a large language model
+(ChatGPT) to help polish language and improve clarity during the
+writing process. This work is partially funded by the XJTLU TDF,
+grant №TDF2425-R30-283 and №TDFEASE-R1-2526-42.
+REFERENCES
+[1] Q. U. Ain, M. A. Chatti, K. G. C. Bakar, S. Joarder, and R. Ala-
+trash. Automatic construction of educational knowledge graphs: A
+word embedding-based approach. Information, 14(10):526, 2023. doi:
+10.3390/info14100526 1, 2, 3
+[2] C. K. Y. Chan and W. Zhou.
+An expectancy value theory (EVT)
+based instrument for measuring student perceptions of generative AI.
+Smart Learning Environments, 10:64, 2023. doi: 10.1186/s40561-023
+-00284-4 2
+[3] E. Chen, R. Huang, H.-S. Chen, Y.-H. Tseng, and L.-Y. Li. GPTu-
+tor: A ChatGPT-powered programming tool for code explanation. In
+Artificial Intelligence in Education, vol. 1831 of Communications in
+Computer and Information Science, pp. 321–327, 2023. doi: 10.1007/
+978-3-031-36336-8 50 2
+[4] P. Chhikara, D. Khant, S. Aryan, T. Singh, and D. Yadav. Mem0:
+Building production-ready AI agents with scalable long-term memory,
+2025. doi: 10.48550/arXiv.2504.19413 3
+[5] Z. Chu, S. Wang, J. Xie, et al. LLM agents for education: Advances
+and applications. In Findings of the Association for Computational
+Linguistics: EMNLP, pp. 13782–13810, 2025. doi: 10.18653/v1/2025
+.findings-emnlp.743 1, 2
+[6] A. Cockburn, A. Karlson, and B. B. Bederson.
+A review of
+overview+detail, zooming, and focus+context interfaces. ACM Com-
+puting Surveys, 41(1):1–31, 2009. doi: 10.1145/1456650.1456652 3
+[7] D. R. Garrison.
+Self-directed learning: Toward a comprehensive
+model.
+Adult Education Quarterly, 48(1), 1997. doi:
+10.1177/
+074171369704800103 2
+[8] A. Y. H. Goh, A. Hartanto, and N. M. Majeed. Generative artificial
+intelligence dependency: Scale development, validation, and its moti-
+vational, behavioral, and psychological correlates. Computers in Hu-
+man Behavior Reports, 20:100845, 2025. doi: 10.1016/j.chbr.2025.
+100845 2
+[9] K. R. Koedinger and V. Aleven. Exploring the assistance dilemma in
+experiments with cognitive tutors. Educational Psychology Review,
+19:239–264, 2007. doi: 10.1007/s10648-007-9049-0 2
+[10] P. Lewis, E. Perez, A. Piktus, et al. Retrieval-augmented generation for
+knowledge-intensive NLP tasks. In Advances in Neural Information
+Processing Systems, vol. 33, pp. 9459–9474, 2020. 1, 2, 3
+[11] N. Liu, T. Zhang, and P. Liang. Evaluating verifiability in genera-
+tive search engines. In Findings of the Association for Computational
+Linguistics: EMNLP, pp. 7001–7025, 2023. doi: 10.18653/v1/2023.
+findings-emnlp.467 2, 4
+[12] B. Ma, L. Chen, and S. Konomi. Exploring student perception and
+interaction using ChatGPT in programming education. In Proceed-
+ings of the International Conference on Cognition and Exploratory
+Learning in the Digital Age, pp. 35–42, 2024. 2
+[13] J. Nathaniel, S. S. Oyelere, J. Suhonen, and M. Tedre. Investigating
+the impact of generative AI integration on the sustenance of higher-
+order thinking skills and understanding of programming logic. Com-
+puters and Education: Artificial Intelligence, 9:100460, 2025. doi: 10
+.1016/j.caeai.2025.100460 1, 2
+[14] J. Prather, P. Denny, J. Leinonen, B. A. Becker, I. Albluwi, M. Craig,
+H. Keuning, N. Kiesler, T. Kohn, A. Luxton-Reilly, S. MacNeil, A. Pe-
+terson, R. Pettit, B. N. Reeves, and J. Savelka. The robots are here:
+Navigating the generative AI revolution in computing education. In
+Proceedings of the Working Group Reports on Innovation and Tech-
+nology in Computer Science Education, pp. 108–159. Association for
+Computing Machinery, New York, NY, USA, 2023. doi: 10.1145/
+3623762.3633499 2
+[15] Python Software Foundation. The python tutorial. https://docs.
+python.org/3.14/tutorial/, 2026.
+Python 3.14.6 documenta-
+tion, accessed August 14, 2026. 3
+[16] A. Scarlatos, N. Liu, J. Lee, R. Baraniuk, and A. Lan.
+Training
+LLM-based tutors to improve student learning outcomes in dialogues.
+In Artificial Intelligence in Education, vol. 15877 of Lecture Notes
+in Computer Science, pp. 251–266, 2025. doi: 10.1007/978-3-031
+-98414-3 18 2, 3
+[17] D. Sun, A. Boudouaia, C. Zhu, and Y. Li. Would ChatGPT-facilitated
+programming mode impact college students’ programming behaviors,
+performances, and perceptions? An empirical study. International
+Journal of Educational Technology in Higher Education, 21:14, 2024.
+doi: 10.1186/s41239-024-00446-5 2
+[18] Y. Tian, W. Cui, D. Deng, X. Yi, Y. Yang, H. Zhang, and Y. Wu.
+ChartGPT: Leveraging LLMs to generate charts from abstract natural
+language. IEEE Transactions on Visualization and Computer Graph-
+ics, 31(3):1731–1745, 2025. doi: 10.1109/TVCG.2024.3368621 2
+[19] B.-T. Tran-Le, P. Thomas, N. M. Stiffler, and T. N. Nguyen. How does
+llm-powered coding assistance shape incidental learning? Exploring
+cognitive forcing strategies in programming education. Proceedings of
+the AAAI Conference on Artificial Intelligence, 40(48):40880–40888,
+2026. doi: 10.1609/aaai.v40i48.42121 2, 3
+[20] C. Wang, J. Thompson, and B. Lee. Data formulator: AI-powered
+concept-driven visualization authoring. IEEE Transactions on Visu-
+alization and Computer Graphics, 30(1):1128–1138, 2024. doi: 10.
+1109/TVCG.2023.3326585 2
+[21] T. Wang, J. He, and C. Xiong.
+RAGViz: Diagnose and visualize
+retrieval-augmented generation. In Proceedings of the Conference on
+Empirical Methods in Natural Language Processing: System Demon-
+strations, pp. 320–327, 2024. doi: 10.18653/v1/2024.emnlp-demo.33
+1, 2, 4
+[22] R. Xiao, X. Hou, J. Stamper, A. Savelka, and M. Sakr. Exploring how
+multiple levels of GPT-generated programming hints support or dis-
+appoint novices. In Extended Abstracts of the Conference on Human
+Factors in Computing Systems, pp. 1–10, 2024. doi: 10.1145/3613905
+.3650937 1, 2, 3
+[23] H. Zhang, Y. Yang, Y. Zhang, et al. Generative AI dependency on
+programming among university students: A scale development and
+validation study. BMC Psychology, 2026. doi: 10.1186/s40359-026
+-05011-5 2
+[24] Z. Zhang, Q. Dai, X. Bo, C. Ma, R. Li, X. Chen, J. Zhu, Z. Dong,
+and J.-R. Wen. A survey on the memory mechanism of large lan-
+guage model based agents. ACM Transactions on Information Sys-
+tems, 43(6):1–47, 2025. doi: 10.1145/3748302 3
+[25] J. Zhao and L. Yao. Structured ai agents for reliable visualization re-
+port generation. In IEEE Visualization Conference Workshop on Gen-
+erative AI, Agents, and the Future of Visualization. Vienna, Austria,
+Nov. 2025. 2
+[26] W. Zhong, L. Guo, Q. Gao, H. Ye, and Y. Wang. MemoryBank: En-
+hancing large language models with long-term memory. vol. 38, pp.
+19724–19731, 2024. doi: 10.1609/aaai.v38i17.29946 3
+[27] S. Zhou, U. Alon, F. F. Xu, Z. Jiang, and G. Neubig. DocPrompting:
+Generating code by retrieving the docs. In The International Confer-
+ence on Learning Representations, 2023. 3
+
+
+APPENDIX
+A
+QUALITATIVE ANALYSIS DETAILS
+Table 1: Themes, Representative Codes, Quotes, and Participants
+Theme
+Sub-theme / Coding
+Representative Quotes
+Participants
+AI as a Practical Learning and
+Programming Support Tool
+Speeds up task completion
+“AI can help me save a lot of time and improve efficiency, such as quickly
+generating code, so that I can focus on other important things.”
+P28
+Debugs errors
+“Before, I had to search error messages one by one, and one error could
+take half an hour. Now I can give the problem to an agent, and it can
+debug and correct errors by itself.”
+P13
+AI as a Personalized Conceptual
+Learning Companion
+Explains programming concepts
+“AI explains programming concepts in a more understandable way, and
+the examples make them more concrete.”
+P15
+Simplifies complex knowledge
+“It can transform complex textbook knowledge into simple language.”
+P12
+Concerns about Dependency and Skill
+Development
+Dependency seems unavoidable
+“AI is so powerful that it may tempt me to keep using it.”
+P6
+Skill stagnation or ability decline
+“Over-reliance on AI will weaken my independent thinking ability.”
+P24
+Responsible and Strategic Use of AI
+Guide instead of giving answers
+“AI should not directly complete the whole project for me, but should
+provide problem-solving clues so that I can still practice debugging and
+optimizing code independently.”
+P40
+Human motivation matters
+“It can help, but you need self-discipline.”
+P40
+Trust, Accuracy, and Verification
+Concerns
+Accuracy or reliability concern
+“Current AI tools are not perfect and may make mistakes, so they can
+still be insufficient when answering programming questions or explain-
+ing concepts.”
+P4
+Hallucination concern
+“AI has obvious hallucination problems. In real scenarios, human verifi-
+cation and intervention are still necessary.”
+P16
+Guided and Responsible Learning
+Support
+Guide instead of giving answers
+“It should guide users to think rather than directly give the answer.”
+P28
+Limit direct answer generation
+“Provide ideas instead of directly giving answers.”
+P31
+Personalized and Context-aware
+Programming Support
+Project or codebase context awareness
+“I hope it can better understand the whole project architecture. If it could
+directly read the codebase or complex backend database design to trou-
+bleshoot problems, that would be ideal.”
+P37
+Version or environment awareness
+“Some AI-generated code reports errors because of software version is-
+sues. I hope AI can recognize the software version or programming en-
+vironment and provide suitable code.”
+P9
+Conceptual Explanation and Practice
+Support
+Add comments and explanations
+“It should add more trustworthy comments and solutions for local
+projects.”
+P22
+Generate exercises or quizzes
+“After each main section, it could provide a short review quiz or struc-
+tured summary.”
+P16
+Trustworthy and Verifiable AI
+Assistance
+Hallucination reduction
+“Reduce hallucinations.”
+P12
+Source citation or verification
+“The tool should clearly mark uncertain content that needs manual veri-
+fication.”
+P24
+Usability, Access, and Integration
+Improvement
+Better intent understanding
+“AI should better understand users’ needs and avoid misunderstanding
+the core meaning of a question.”
+P30
+Token cost or quota improvement
+“Lower the token cost.”
+P21
