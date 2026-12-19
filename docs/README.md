@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-18</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-19</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 7 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 2 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
     <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>4</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>3</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>1</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>1</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-18 22:45:05 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-19 22:00:40 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,9 +69,7 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今日精选 7 篇 AI 教育论文，其中 4 篇精读聚焦教学智能体与备课中的人机协作。</p>
-<p>最值得看：EduAgent 用视觉反馈教新手学 Python，以及数学讲座备课中人类与 AI 工作流的实证案例，均获 9.0 分高分。</p>
-<p>建议普通读者优先精读这两篇，再速读生成式 AI 融入学术工作那篇，了解落地路径。</p>
+<p>今日精选 2 篇论文：精读数学教育多模态错误诊断模型 LAM-MathDiag（9.0 分），速读日本大学生对 AI 输出原文照交行为的调查（7.0 分）。最值得关注的是：LAM-MathDiag 能把错误诊断落到具体证据上，教育类 AI 正从“给答案”转向“讲清错在哪”；另一篇调查则提示，学生直接提交 AI 原文这一现象与态度和行为因素相关。建议读者先读精读论文，看模型如何用证据约束诊断结论，再对照速读调查反思教学中对 AI 使用方式的引导。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -80,12 +78,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">4 篇</strong>
+    <strong class="dpr-home-dashboard-count">1 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="EduAgent: A Visual Feedback Agent for Teaching Python to Novices">EduAgent: A Visual Feedback Agent for Teaching Python to Novices</span></li><li><span class="dpr-home-dashboard-paper-title" title="An Empirical Case Study of Human-AI Workflow in Mathematics Lecture Preparation">An Empirical Case Study of Human-AI Workflow in Mathematics Lecture Preparation</span></li><li><span class="dpr-home-dashboard-paper-title" title="Evaluating the Potential of Small Language Models to Support Mathematics Education">Evaluating the Potential of Small Language Models to Support Mathematics Education</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="LAM-MathDiag: A Large Multimodal Model for Evidence-Grounded Error Diagnosis in Math Education">LAM-MathDiag: A Large Multimodal Model for Evidence-Grounded Error Diagnosis in Math Education</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>4</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -93,12 +91,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">3 篇</strong>
+    <strong class="dpr-home-dashboard-count">1 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Where Does AI Fit? Integrating Generative AI into Academic Work">Where Does AI Fit? Integrating Generative AI into Academic Work</span></li><li><span class="dpr-home-dashboard-paper-title" title="Teaching Artificial Intelligence through Physical Robot Path Planning without Prior ROS Knowledge">Teaching Artificial Intelligence through Physical Robot Path Planning without Prior ROS Knowledge</span></li><li><span class="dpr-home-dashboard-paper-title" title="What Should Students of Machine Learning Still Learn?">What Should Students of Machine Learning Still Learn?</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Attitudinal and Behavioral Correlates of Verbatim AI-Output Submission: A Survey of 535 Japanese University Students">Attitudinal and Behavioral Correlates of Verbatim AI-Output Submission: A Survey of 535 Japanese University Students</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>3</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
 </section>
 </div>
 

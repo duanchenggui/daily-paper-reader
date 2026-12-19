@@ -1,0 +1,1042 @@
+Title: LAM-MathDiag: A Large Multimodal Model for Evidence-Grounded Error Diagnosis in Math Education
+
+URL Source: https://arxiv.org/pdf/2612.28730v1
+
+Published Time: Fri, 18 Dec 2026 03:26:37 GMT
+
+Number of Pages: 31
+
+Markdown Content:
+TECHNICAL REPORT 
+
+# LAM-MathDiag: A Large Multimodal Model for Evidence-Grounded Error Diagnosis in Math Education 
+
+Hao Wu, Zhenhong Zhou, Zherui Li, Tianlong Xu, Haoyang Li, Xing Fan, Qingsong Wen †
+
+Squirrel Ai Learning 
+
+December 2026 | †Correspondence: qingsongedu@gmail.com 
+
+Abstract Multimodal mathematical error diagnosis and instructional feedback remain challenging for frontier large language models: despite strong problem-solving accuracy, existing models struggle to ground error localization in visible handwritten work and diagrams, deliver targeted remediation, and undergo verifiable pedagogical evaluation. To address these gaps, we introduce PRECDU , a six-dimension, 18-criterion evaluation framework with full-score gates; MathTrace, a multimodal benchmark of 1,419 real-world K–12 student submissions; and LAM-MathDiag, a 27B multimodal model specialized for mathematical error diagnosis. LAM-MathDiag combines Evidence-First SFT 
+
+to establish a fact-anchored five-field diagnostic schema, HG-PRECDU-GRPO to strengthen dual verification and transferable prevention rules via local symbolic and rubric verification without external APIs, and Harness-in-the-Loop Data RSI to mine and repair residual failures offline before distilling them into standalone weights. Across a six-benchmark, 8,718-problem dual-judge suite (GLM-5.3-Flash and DeepSeek-V4.1-Flash, validated by a 1,230-item human audit with over 95% approval for both judges), LAM-MathDiag achieves a 72.8 dual-judge average—ranking second among 18 models and outperforming the strongest open-source baseline by 22.0 points—sweeps first place across all four featured views under GLM-5.3-Flash (77.9 overall), and ranks first under both judges on DrawEduMath (63.0, +8.1 over second place) and MathTrace (81.1). 
+
+Keywords Mathematics education; error diagnosis; learning feedback; vision-language model; large language models 
+
+Homepage https://ai-for-edu.github.io/LAM-MathDiag/ | GitHub ai-for-edu/LAM-MathDiag 
+
+Hugging Face https://huggingface.co/easylearning/LAM-MathDiag | Demo LAM-MathDiag-Demo PRECDU Diagnostic Leaderboard  Top-6 Models · 6-Benchmark Suite (n = 8,718) · 0–100 Scale (Y-axis from 30)  LAM-MathDiag highlighted in brand blue       
+
+> LAM-MathDiag (Ours) Claude-Fable-5.1 GPT-6-Astra Gemini-4-Argon Kimi-K3 GLM-5.3-Flash
+> a
+
+GLM-5.3-Flash Judge  #1 across all four featured views · +8.9 on DrawEduMath      
+
+> 30
+> 50
+> 70
+> 90
+> 77.9 77.6 76.3 74.5 70.0 68.4
+
+Overall Average     
+
+> 68.8
+> 59.9 58.3 57.6 51.8 53.5
+
+DrawEduMath      
+
+> 85.0 84.8 84.5 81.6 79.2 74.5
+
+MathTrace      
+
+> 83.4 82.8 81.7 80.8 75.1 74.0
+
+ErrorRadar  
+
+> b
+
+DeepSeek-V4.1-Flash Judge  #1 on DrawEduMath (+7.4) & MathTrace · #2 Overall      
+
+> 30
+> 50
+> 70
+> 90
+> 67.7 69.4 67.5 66.4 62.6 61.1
+
+Overall Average     
+
+> 57.3
+> 49.9 48.6 47.2 43.2 45.1
+
+DrawEduMath      
+
+> 77.2 77.1 76.3 74.4 72.9 68.7
+
+MathTrace      
+
+> 73.5 75.5 73.4 73.8 67.9 66.7
+
+ErrorRadar 
+
+Figure 1: PRECDU mathematical error diagnosis leaderboard (0–100 scale, 𝑛 = 8,718) under (a) GLM-5.3-Flash and (b) DeepSeek-V4.1-Flash judges, showing the top-6 models on the six-benchmark overall average, DrawEduMath, MathTrace, and ErrorRadar. 1arXiv:2612.28730v1 [cs.AI] 17 Dec 2026 Technical Report 
+
+## 1 Introduction 
+
+Large language models (LLMs) and multimodal foundation models achieve remarkable progress in mathematical reasoning and competition problem solving, driving growing adoption across homework grading, worked-error analysis, and personalized tutoring. In mathematics education, however, what determines whether a student actu-ally masters a concept is rarely whether an AI tutor can compute the standard solution on its own, but whether it can inspect the student’s actual work, pinpoint where and why reasoning breaks down, and deliver feedback that supports self-correction and transfer (Daheim et al., 2024). Compared with forward problem solving, mathemati-cal error diagnosis serves as the critical bridge from models that solve mathematics to models that teach effectively. Strong problem-solving accuracy does not automatically translate into reliable error diagnosis (Imran & Bu-lathwela, 2026). Whereas problem solving searches forward from complete premises to a correct answer, error diagnosis requires reconstructing a learner’s reasoning backward from partial, noisy, and often handwritten multimodal submissions. Even frontier proprietary systems exhibit three recurring failure modes on authentic student work: ❶ ungrounded attribution , where models bypass the student’s scratchwork to solve the problem independently, fabricate unseen intermediate steps, or falsely flag valid work as wrong; ❷ coarse localization ,where models note only that the final answer is incorrect without isolating the earliest verifiable deviation and its underlying mechanism; and ❸ low instructional utility , where responses present a generic worked solution with-out testing why the student’s original answer fails or offering a reusable rule to prevent future mistakes. When inputs move from clean text to handwritten scratchwork paired with problem diagrams, these limitations inten-sify sharply: on DrawEduMath (Baral et al., 2025), general-purpose frontier models experience a steep drop in performance, and a gap of more than 20 points separates open-source baselines from leading proprietary systems. This capability gap reflects two structural bottlenecks in evaluation and post-training. On the evaluation side, existing benchmarks largely rely on coarse error-category labels, holistic single-scalar ratings, or item-specific checklists that do not generalize across problems (Yan et al., 2026; Chen et al., 2026a; Srinivasa et al., 2025), making it difficult to verify whether an explanation covers the full instructional chain from evidence grounding to error verification and transfer; moreover, large-scale multimodal benchmarks drawn from authentic classroom submis-sions remain scarce. On the training side, naive supervised fine-tuning (SFT) on free-form explanations encour-ages ungrounded speculation while full-parameter updates risk eroding fine-grained handwritten perception. In reinforcement learning (RL), scalar rewards are easily exploited by fluent yet inaccurate rhetoric, high-order revi-sion behaviors rarely emerge under standard exploration, and unconstrained thinking traces frequently drift into length truncation; meanwhile, repeated optimization on a static problem pool quickly hits variance saturation. To address these challenges systematically, we establish a unified framework spanning verifiable evaluation, authentic multimodal benchmarking, and evidence-grounded post-training. For evaluation, we introduce  
+
+> PRECDU
+
+(Section 3), a structured diagnostic rubric that follows a teacher’s instructional workflow across six dimensions ( Understanding U , Diagnosis D , Correctness C , Explanation E , Revision R , and Presentation  
+
+> P
+
+), comprising 18 criteria scored on a unified 0–4 hierarchy with explicit full-score gates ( G1 /G2 ). Along-side PRECDU , we construct MathTrace, a multimodal benchmark of 1,419 real-world K–12 student sub-missions spanning 37 fine-grained error categories, and combine it with five public benchmarks into an 8,718-problem evaluation suite (7,656 multimodal and 1,062 text-only items). To ensure reliable, low-bias automated grading at scale, every model output is scored independently by two judge families (GLM-5.3-Flash and DeepSeek-V4.1-Flash), validated through a stratified human audit of 1,230 paired items (2,460 human–judge reviews) achieving over 95% expert approval for both judges. For model development, we build LAM-MathDiag atop Qwen3.8-27B (a dense vision-language model with 27B language parameters), specializing it for mathematical error diagnosis via a three-stage post-training pipeline (Section 4): ❶ Evidence-First SFT partitions raw candidates through an independent three-way fact audit (adopt, rewrite, hold out) and trains vision-frozen low-rank adapters under assistant-only supervision to emit an ordered five-field diagnostic JSON ( answer_status → observed_evidence → first_error → correction 
+
+→ student_explanation ), anchoring judgments in visible work while preserving native <think> deliberation; 
+
+❷ HG-PRECDU-GRPO combines a four-round curriculum annealing guided scaffolds into pure on-policy rollouts, zero-API local symbolic and frozen rubric verification, an anti-hallucination evidence-gated advantage circuit 
+
+> 2Technical Report
+
+that caps positive pedagogical credit whenever status or format fails, deficit-adaptive channel weighting, and asymmetric token-level DAPO updates to strengthen dual verification ( R2 ) and transferable prevention rules ( R3 ) while curbing redundant thinking and truncation; and ❸ Harness-in-the-Loop Data RSI mines residual failure modes offline using visual cropping ( crop_zoom ), formal scene binding ( scene_bind ), and a  
+
+> SymPy
+
+execution sandbox to synthesize paired buggy-versus-control frontier variants that pass an anti-collapse gate and distill back into standalone policy weights with zero deployment tool overhead. Systematic evaluation across 18 proprietary and open-source models (Figure 1 and Table 2) demonstrates the effectiveness of this approach. On the 8,718-problem dual-judge suite, LAM-MathDiag achieves an overall average of 72.8, ranking second among all 18 models, surpassing the strongest open-source baseline by 22.0 points, outperforming GPT-6-Astra and Gemini-4-Argon, and closing to within 0.7 points of Claude-Fable-5.1. Under GLM-5.3-Flash, LAM-MathDiag sweeps first place across the overall average (77.9) and all four featured views; under the stricter DeepSeek-V4.1-Flash judge, it ranks second overall (67.7) while retaining first place on both DrawEduMath (63.0 dual-judge mean, +8.1 over second place) and MathTrace (81.1 dual-judge mean). In the human consistency audit, LAM-MathDiag further attains 97.6% joint human approval and 100.0% inter-judge audit agreement. These results confirm that aligning multimodal models directly around visible diagnostic evidence and fine-grained pedagogical value enables open-scale systems to rival or surpass frontier proprietary models on authentic mathematical error diagnosis. Our main contributions are summarized as follows: • Verifiable diagnostic evaluation framework and leaderboard: We introduce the six-dimension, 18-criterion PRECDU rubric with hierarchical 0–4 scoring and full-score gates, benchmark 18 frontier and open-source models across 8,718 problems under dual LLM judges, and validate grading reliability via a 1,230-item human audit (Section 3). • Authentic multimodal classroom benchmark: We construct and release MathTrace, comprising 1,419 real-world K–12 multimodal student submissions with paired problem figures, handwritten work, and 37 fine-grained error categories (Section 5). • Evidence-grounded post-training pipeline and specialized model: We develop LAM-MathDiag (27B) via Evidence-First SFT, HG-PRECDU-GRPO, and Harness-in-the-Loop Data RSI, achieving frontier-tier performance overall and state-of-the-art results on handwritten multimodal error diagnosis (Sec-tion 4). 
+
+## 2 Related Work 
+
+2.1 AI for Education 
+
+Educational AI research extends subject-knowledge assessment to the study of instructional behavior (Lu et al., 2022; Das et al., 2024; Ye et al., 2026). One line of work adapts language models for teaching, shifting the training objective from producing answers toward supporting learning through dialogue (Wang et al., 2026b; Dan et al., 2023; Team et al., 2025; Liu et al., 2024b; Macina et al., 2023; Liang et al., 2026). Agent-based approaches place this instructional behavior within tutoring interactions, where teaching decisions depend on the learner (Chu et al., 2025; Kong et al., 2026; Xu et al., 2024; Maidment et al., 2026; Chen et al., 2026c; Lee et al., 2026a; Li et al., 2026). This shift motivates rubric-based evaluation of how models support learners rather than whether they answer correctly (Macina et al., 2025; Srinivasa et al., 2025; Maurya et al., 2025; Liu et al., 2026; Yang et al., 2026). The validity of such evaluation depends on how well the interaction setting represents learners and how its scores measure teaching quality (Scarlatos et al., 2026; Choi & Kim, 2026; Sharma, 2026). Studies of learning in educational settings provide a complementary perspective by examining learner outcomes beyond model performance (Wang et al., 2026a; Bastani et al., 2025; Deslauriers et al., 2019; Koedinger et al., 2023; Berkowitz et al., 2015). The field thus moves toward interactive tutoring evaluated in terms of student learning outcomes. 
+
+> 3Technical Report
+
+2.2 Mathematical Capabilities 
+
+Research on mathematical language models develops reasoning procedures that can be trained or checked beyond the final answer (Cobbe et al., 2021; Wei et al., 2023; Lewkowycz et al., 2022; Shao et al., 2024; Gao et al., 2023). Benchmarks assess the resulting competence across levels of mathematical difficulty, extending from school mathematics to research problems (Hendrycks et al., 2021; He et al., 2024; Liu et al., 2024a; Chen et al., 2023; Glazer et al., 2025). Multimodal evaluation adds the challenge of grounding mathematical reasoning in visual input, including students’ handwritten work (Lu et al., 2024; Wang et al., 2024a; 2025; Baral et al., 2025). For educational use, the scope also extends from solving given problems to relating mathematical tasks to instructional content (Lucy et al., 2024; Zhang et al., 2026a). Formal and symbolic approaches pursue verifiable reasoning by constraining how mathematical derivations are constructed and checked (Trinh et al., 2024; Chervonyi et al., 2025; Zheng et al., 2022; Ren et al., 2025; Hubert et al., 2025). Mathematical discovery moves beyond solving specified problems to searching for mathematical relationships or procedures (Davies et al., 2021; Romera-Paredes et al., 2023; Fawzi et al., 2022). Process-oriented evaluation examines how solutions are obtained, while robustness studies test whether success reflects the underlying mathematics (Lightman et al., 2023; Zheng et al., 2025; Mirzadeh et al., 2025; Qiao et al., 2025). Mathematical competence therefore requires valid and verifiable reasoning steps, which final-answer accuracy alone cannot fully establish. 
+
+2.3 Student Error Diagnosis 
+
+Student diagnosis treats observed performance as evidence about underlying knowledge rather than a complete measure of understanding (Wang et al., 2020; Banerjee et al., 2025; Reyna & Brainerd, 2023). One evaluation approach identifies where reasoning fails in student work (McNichols et al., 2023; Yan et al., 2026; Nath et al., 2025; Li et al., 2024; Park et al., 2026; Song et al., 2026; Chen et al., 2026a; Kim et al., 2026). Misconception-oriented approaches instead examine the reasoning patterns that can explain those failures (Sonkar et al., 2024; Rittle-Johnson et al., 2025; Chen et al., 2026b; Zhang et al., 2026b). Diagnostic methods incorporate pedagogical knowledge during inference or through training supervision (Jiang et al., 2025; Yan et al., 2025; Duc et al., 2025; Mitton et al., 2026; Ross & Andreas, 2025). Feedback-oriented research connects diagnosis to remediation by grounding instructional responses in an analysis of the student’s solution (Daheim et al., 2024; Wang et al., 2024b; Srivatsa et al., 2025). Evaluation studies nevertheless show that apparent task success can obscure failures to interpret student reasoning, making diagnosis sensitive to how evidence is processed and scored (Imran & Bulathwela, 2026; Lucy et al., 2026; Seong et al., 2026; Lee et al., 2026b). To this end, we believe that it is very important to address these evaluation concerns with a novel structured rubric for mathematical error diagnosis. 
+
+## 3 Diagnostic Evaluation 
+
+Error diagnosis is an important task in mathematics education. However, a comprehensive evaluation is still needed to better assess the mathematics error diagnoses produced by LLMs. We introduce the PRECDU 
+
+(Presentation, Revision, Explanation, Correctness, Diagnosis, and Understanding) evaluation rubric, which provides a coverage structure of six dimensions encompassing eighteen criteria to ensure breadth of eval-uation. We further design a multi-level scoring scheme for verifiable diagnosis quality assessment. With  
+
+> PRECDU
+
+, we evaluate existing state-of-the-art open-source and closed-source models and construct a com-prehensive leaderboard across K–12 and college mathematical error diagnosis tasks. 
+
+3.1 Mathematical Error Diagnosis 
+
+When a student’s solution contains an error, diagnosing it requires mathematical effort beyond solving the prob-lem itself. A worked solution can describe how to obtain the correct answer while leaving open why the student fails to do so, whereas targeted diagnostic feedback directly affects student learning progress. The same principle can be transferred to AI tutoring: a strong model may solve the problem correctly, yet offer feedback that does not reflect the knowledge points that students are really unclear about (Daheim et al., 2024). This gap motivates our central question: how can we design a rubric to comprehensively evaluate the quality of mathematical 
+
+> 4Technical Report
+
+error diagnosis in LLM-based mathematics education? To answer this question, we first examine the diagnostic setting in mathematics education and then formalize the error-diagnosis task for large language models. 
+
+3.1.1 Diagnostic Setting 
+
+In mathematics education, diagnosing a student’s error requires distinguishing where a solution goes wrong from why it happens. While written work shows the exact step where a student’s reasoning breaks down (Movshovitz-Hadar et al., 1987), previous diagnostic studies reveal that errors can come from very different difficulties, such as misinterpreting the problem versus making a procedural mistake (Clements, 1980). For example, a mistake that appears in a calculation may actually originate from how the student understood the problem. If a teacher only corrects a student’s calculation error, that underlying misunderstanding of the relevant mathematical knowledge points remains unaddressed and can easily resurface. Identifying a possible cause requires the teacher to reconstruct enough of the student’s thought to explain how it produces the observed result. This requires knowledge of the mathematics underlying the student’s procedure, including procedures the teacher would not use to solve the problem (Ball et al., 2008). An error taxonomy can typically guide this interpretation: difficulty extracting information from a representation has different implica-tions from applying a familiar rule beyond its conditions of validity (Radatz, 1979). However, simply assigning a predefined category is not enough to improve students’ mastery of knowledge points and avoid making similar mistakes again. Furthermore, different reasoning processes can lead to the same observed mistake (Resnick et al., 1989). Therefore, diagnosis must go beyond coarse labels to offer case-specific analysis of the student’s work. Turning such case-specific diagnosis into effective feedback is equally critical for helping students learn. Studies of teacher noticing show that how a teacher responds depends strongly on how well they interpret the student’s strategy (Jacobs et al., 2010). High-quality diagnostic feedback returns to the exact point where the student’s reasoning broke down, explains why the original step fails, and bridges what remains valid in the student’s work to the correct path (Säfström et al., 2024). In addition, effective feedback goes beyond fixing the current problem by helping students verify the correction and avoid repeating similar mistakes (Shute, 2008). In this sense, better error diagnosis enables more effective feedback, helping students understand their mistakes and deepen their mastery of the underlying mathematical concepts and problem-solving methods. 
+
+3.1.2 Task Formulation 
+
+In the context of AI for Education (AI4Edu), a language model 𝑀 takes on the teacher’s role in the mathematical error diagnosis task described in Section 3.1.1. Prior work has discussed locating an error in a solution and explaining how it arose (Yan et al., 2026; Song et al., 2026). This diagnosis can then inform the feedback given to the student (Daheim et al., 2024; Chen et al., 2026a). In the current AI4Edu setting, although a student’s mistake stems from an unobserved underlying cause ℎ∗, the model receives only the mathematics problem 𝑞 and the available student solution 𝑠 , trying to diagnose the errors and give personalized guidelines. Conceptually, we formalize this diagnostic mapping from inputs to structured outputs as 
+
+(𝑞, 𝑠 ) 𝑀 
+
+−−→ ( 𝑒, H𝑒 , 𝑓 ).
+
+Here, 𝑒 denotes the error identified in the solution, and H𝑒 denotes the set of possible causes the model proposes to capture ℎ∗ based on the student’s problem-solving process. In practice, the model communicates these diagnostic components through 𝑓 , the complete explanation addressed to the student, which also aims to guide the student to revise the solution and verify the correction. Accordingly, we evaluate the complete student-facing explanation 𝑓 directly against the original problem 𝑞 and the student solution 𝑠 . Because open-ended diagnostic explanations must simultaneously identify the error, explain its cause, and support student revision, evaluating 
+
+𝑓 reliably across diverse problems requires a structured rubric that goes beyond coarse category labels or a single holistic feedback score (Yan et al., 2026; Chen et al., 2026a; Srinivasa et al., 2025). 
+
+> 5
+
+Technical Report a Pedagogical Coverage  6 Dimensions · 18 Criteria  Teaching Flow: U → D → C → E → R → P  
+
+> U
+
+Understanding  10%     
+
+> U1 Information accuracy
+> U2 Student reasoning
+> U3 Diagnostic basis
+> D
+
+Diagnosis  20%     
+
+> D1 Error localization
+> D2 Error mechanism
+> D3 Coverage & priority
+> C
+
+Correctness  20%     
+
+> C1 Concepts & rules
+> C2 Calculation & steps
+> C3 Corrected results
+> E
+
+Explanation  20%     
+
+> E1 Why student fails
+> E2 Why revision works
+> E3 Link orig. & revised
+> R
+
+Revision  25%     
+
+> R1 Self-correction support
+> R2 Original-error verify ↓
+> R3 Transfer & prevention
+> P
+
+Presentation  5%           
+
+> P1 Clarity & structure
+> P2 Difficulty & scope fit
+> P3 Respect & support
+> Composite Score Weights: U 10% D 20% C 20% E 20% R 25% (Highest) P 5%
+> b
+
+Scoring Resolution  Universal 0–4 Scale & Full-Score Gates  Zoom-in on R2 · Original-Error Verification  
+
+> WORKED STUDENT MISTAKE RESALE PRICE ≠ ORIGINAL COST
+
+Problem:  Ben's new car costs 
+
+2X  (twice his old car's original cost 
+
+X). He sells the old car for $1,800 toward it and still owes $2,000. Find 
+
+X.
+
+Student Work:  Sets 
+
+X = $1,800  in Step 2 (confusing resale with original cost), yet writes 
+
+2X − 1,800 = 2,000  → leaves $1,800 owed (  $200 short  ).   
+
+> ANNOTATED FULL-SCORE EXPLANATION (R2 ELEMENTS) FULL SCORE: 4 / 4
+> Check Fix (2)
+
+Substitute revised 
+
+X = $1,900  into the debt equation: 
+
+2($1,900) − $1,800 = $2,000 ✓ (matches problem).  
+
+> Dual Test (3)
+
+Substitute student's 
+
+X = $1,800  into the debt equation: 
+
+2($1,800) − $1,800 = $1,800 ✗ ($200 short of $2,000).  
+
+> Gate G1 (4)
+
+Why check works:  With $1,800 fixed, changing 
+
+X shifts both car price and debt, so only $1,900 satisfies the $2,000 debt.  
+
+> Gate G2 (4)
+
+Action on failure:  Return to Step 2, separate resale ($1,800) from original cost 
+
+X,and solve Step 3's equation directly.  
+
+> UNIVERSAL 0–4 HIERARCHICAL PROGRESSION G1 + G2 REQUIRED FOR SCORE 4
+
+0 Missing / Omitted 
+
+> Solves for $1,900 with no verification step.
+
+1 Superficial Check 
+
+> Merely repeats the same arithmetic without testing conditions.
+
+2 Clear Baseline  ANCHOR 
+
+> Checks revised $1,900 against the $2,000 debt, but leaves the student's error untested.
+
+3 Student-Targeted Value      
+
+> Evaluates both values side by side: ✓$1,900 passes vs. ✗$1,800 fails ($200 short) .
+
+4
+
+Deep Teaching Value  G1 + G2     
+
+> Satisfies both full-score gates: G1 explains why the check works and G2 gives a concrete recovery step on failure.
+
+Figure 2: Overview of the PRECDU diagnostic evaluation framework. (a) Pedagogical Coverage: six weighted evaluation dimensions refined into eighteen criteria along the teaching flow U → D → C → E → R → Pwith proportional composite weights. (b) Scoring Resolution: universal 0–4 hierarchical scale with G1 /G2 
+
+full-score gates, illustrated on criterion R2 ( original-error verification ) for a worked student error. 
+
+3.2 Rubric Design 
+
+To clearly and verifiably evaluate open-ended diagnostic explanations 𝑓 , the rubric must consider two closely related assessing dimensions: what teaching functions should be covered, and what level of instructional quality should be included. Comprehensive coverage ensures that critical steps of mathematical error diagnosis are not overlooked, while fine-grained scoring separates only the correct answers from guidance that helps students learn. Below, we will introduce the PRECDU rubric from these two perspectives, detailing its evaluation coverage, its hierarchical scoring resolution, and the final diagnostic scoring framework. 
+
+3.2.1 Pedagogical Coverage 
+
+When multiple diagnoses of the same incorrect solution all offer the right answer, evaluating their quality requires differentiating their teaching value. Accordingly, excellent evaluation should focus on how an explanation uses mathematical knowledge to guide the student based on their specific solution, thereby helping them avoid repeat-ing the same mistakes in the future. Existing LLM error diagnosis benchmarks only partially capture this process: holistic feedback scores compress distinct instructional functions into a single rating (Chen et al., 2026a), while problem-specific checklists vary in coverage across items (Srinivasa et al., 2025). To construct a unified and com-prehensive standard, we design six sequential dimensions following the workflow of a teacher addressing a stu-dent’s mistake (Figure 2), each refined into three criteria according to the core instructional questions it addresses. 
+
+U Understanding . The model must first figure out the given mathematics problem and accurately read the student’s incorrect response. Consequently, we further expand this dimension and evaluate U1 information 
+
+6Technical Report 
+
+accuracy in extracting problem and solution details, U2 student reasoning in reconstructing the problem-solving process, and U3 diagnostic basis in grounding the diagnosis in the student’s written work.  
+
+> D
+
+Diagnosis . From the gathered evidence, the model identifies where and why the student fails, assessing  
+
+> D1
+
+error localization of the invalid step, D2 error mechanism of how the mistake arises, and D3 coverage and priority across error relationships to guide subsequent targeted instructional remediation.  
+
+> C
+
+Correctness . The diagnosis itself must be mathematically valid and solve the problem accurately, covering  
+
+> C1
+
+concepts and rules for soundness, C2 calculation and reasoning across intermediate steps, and C3 corrected results to verify the mathematical accuracy and completeness of the final answer.  
+
+> E
+
+Explanation . After building a valid solution, the model should explain the mathematics clearly to the student beyond merely providing the correct reference answer. It examines E1 why the student method fails in clarifying the student’s original error, E2 why the correct method works in justifying the valid approach, and  
+
+> E3
+
+linking original and revised reasoning to bridge the student’s thought process to the correction.  
+
+> R
+
+Revision . To maximize the educational value of diagnosis, the model should guide the student to correct the mistake and avoid repeating it. Viewed from the student’s perspective, the revision dimension evaluates R1 
+
+self-correction support on the current problem, R2 original-error verification to confirm the student’s mistake is resolved, and R3 transfer and prevention to help prevent similar errors in future problems.  
+
+> P
+
+Presentation . Finally, the explanation must be delivered clearly without causing confusion, evaluat-ing P1 clarity and organization of the response structure, P2 difficulty and scope fit for the learner, and P3 
+
+respect and support in maintaining a constructive and encouraging instructional tone. Together, these six dimensions and eighteen criteria cover the full instructional chain from interpreting student work to supporting error prevention, ensuring PRECDU captures effective teaching functions. 
+
+3.2.2 Scoring Resolution 
+
+Once the evaluation dimensions determine what should be assessed, a natural next question is how to judge 
+
+how well an explanation performs on each criterion and assign scores accordingly. When designing the scoring tiers, the core principle of good error diagnosis is to specify observable differences between adjacent levels so that explanations of varying quality are separated step by step. Given explaining a problem clearly is no longer difficult for current LLMs, we anchor this clear baseline uniformly at a score of 2 across all criteria. Explanations that are incomplete, unclear, or fail to address the criterion fall into levels 0 and 1, whereas those that offer more targeted help and deeper instructional value rise into levels 3 and 4. Every criterion in PRECDU follows this unified 0–4 progression, as illustrated in Figure 2(b). Figure 2(b) illustrates this progression on R2 (original-error verification ), where explanations of the same incorrect student solution diverge sharply across score levels. At levels 0 and 1, diagnoses stay plain and mechanical, either giving the right answer without any check or repeating the original calculation to confirm it. Moving up to level 2 introduces a genuine check of the revised answer against the problem conditions, though it leaves the student’s original value untested. Teaching value becomes much clearer at levels 3 and 4. Under the same debt check, a level-3 response tests both values side by side to expose why the student’s answer fails while the revised one holds, and a level-4 response builds on this check so the student knows how to interpret it and recover from a mismatch. Comparing these tiers directly shows what extra support a student receives at each step, confirming that top scores reward actionable learning help beyond a clear explanation. To keep discrimination at the top end stable and well-defined, we introduce explicit full-score gates between levels 3 and 4 so that meaningful differences in teaching value at the highest tier are clearly captured. To avoid relying on a holistic impression, an explanation must satisfy the criterion’s required gate conditions to advance from a 3 to a 4. In the R2 case shown in Figure 2(b), for example, these gates require explaining 
+
+> 7Technical Report
+
+why the verification check works ( G1 ) and specifying what concrete recovery step to take when the check fails ( G2 ). With such gates in place, every full score carries a clear, verifiable meaning, allowing evaluators to inspect exactly what diagnostic support an explanation accomplished to earn a 4. 
+
+3.2.3 Diagnostic Scoring Framework 
+
+Combining the six-dimension pedagogical coverage with the universal 0–4 scoring scale yields a unified diagnostic scoring framework under PRECDU . For every student-facing explanation, all eighteen criteria receive an integer score from 0 to 4, and each dimension 𝑑 ∈ { U, D, C, E, R, P} takes the arithmetic mean of its three constituent criteria, ¯ 𝑠 𝑑 = 13∑︁ 3 
+
+> 𝑖 =1
+
+𝑠 𝑑,𝑖 . We then aggregate the six dimension means into an overall score on a 0–100 scale using the instructional weights shown in Figure 2(a), 
+
+𝑆 =∑︁       
+
+> 𝑑 ∈ { U,D,C,E,R,P}
+
+𝑤 𝑑 · ¯𝑠 𝑑 
+
+4 ,
+
+where (𝑤 U, 𝑤 D, 𝑤 C, 𝑤 E, 𝑤 R, 𝑤 P) = (10 , 20 , 20 , 20 , 25 , 5). Weighting Revision highest (25%) alongside Diagnosis, Correctness, and Explanation (20% each) prioritizes lasting error resolution and prevention. Aggregating these weighted dimensions supports cross-model comparison, while the eighteen item scores and rationales pinpoint concrete diagnostic weaknesses for targeted model optimization. 
+
+3.3 Model Evaluation 
+
+Using the PRECDU rubric, we compare representative proprietary and open-source LLMs alongside LAM-MathDiag on a suite combining five existing benchmarks with MathTrace, which we construct from real student submissions. Below, we detail the evaluation setup, report cross-benchmark performance, and validate automated scoring through a large-scale human consistency audit across the public benchmarks. 
+
+3.3.1 Evaluation Setup 
+
+Table 1: Overview of the 8,718-problem diagnostic suite across six mathematical error benchmarks.                         
+
+> Benchmark Total Multimodal Text-Only
+> ErrorRadar 2,376 2,376 0DrawEduMath 2,030 2,030 0ScratchMath 1,720 1,720 0MathTrace 1,419 1,419 0StepVerify 1,002 01,002 TutorBench 171 111 60
+> Total 8,718 7,656 1,062
+
+To comprehensively test diagnostic generalization across languages, input modalities, educational stages, and problem formats, we evaluate every model across six mathematical error-diagnosis benchmarks total-ing 8,718 problems (Table 1). Specifically, this suite spans 7,656 multimodal items pairing problem figures or handwritten student work with text alongside 1,062 text-only items. ErrorRadar (2,376), DrawEduMath (2,030), and ScratchMath (1,720) test visual grounding on K–12 diagrams and handwritten scratchpads, while MathTrace (1,419) adds real-world Chinese K–12 multi-modal student mistakes spanning 37 fine-grained error categories with paired problem figures and handwritten work. StepVerify (1,002) probes text-based stepwise verification, and TutorBench (171) extends coverage to college-level calculus and statistics across both text and multimodal tutoring. All images are standardized to orientation-corrected RGB PNGs at original resolution for consistent generation and evaluation. For each item, the evaluated model receives the problem statement, any available student answer, written steps, and image under a unified prompt. It first judges whether a diagnosable error exists and then outputs a structured JSON explanation covering the error cause, solution, final answer, and verification check. To reduce single-judge bias, every explanation is scored independently by two LLM judges, DeepSeek-V4.1-Flash and GLM-5.3-Flash, using our PRECDU evaluation rubric (Appendix A). Before scoring, we precompute a shared, model-agnostic mathematical verification of each problem to serve as a consistent factual refer-ence for the judges, while extracting only the student-facing explanation text from each model response. Figure 1 displays top-6 rankings separately under each judge, Table 2 averages both judges across all six benchmarks, and overall scores reflect exact sample-level means across all 8,718 problems. 
+
+8Technical Report 
+
+Table 2: Overall PRECDU scores across 18 models on six mathematical error-diagnosis benchmarks (0–100 scale, 
+
+𝑛 = 8,718, dual-judge mean), with best scores per column in bold and second-best underlined.                                                                                                                                      
+
+> Individual Benchmarks Model Overall MathTrace ErrorRadar DrawEduMath ScratchMath StepVerify TutorBench
+> Proprietary & Frontier Models
+> Claude-Fable-5.1 73.5 80.9 79.2 54.9 75.0 84.0 78.2
+> GPT-6-Astra 71.9 80.4 77.6 53.5 74.7 78.7 73.5 Gemini-4-Argon 70.4 78.0 77.3 52.4 71.3 77.7 73.7 Kimi-K3 66.3 76.0 71.5 47.5 67.8 75.1 71.8 GLM-5.3-Flash 64.7 71.6 70.4 49.3 65.4 70.3 69.5 Grok-4.7 62.3 70.3 67.3 42.1 65.7 73.0 69.8 DeepSeek-V4.1-Flash 57.0 63.9 61.5 42.7 56.1 65.4 59.5
+> Open-Source Models
+> Omni-Edu-27B 50.8 57.3 58.0 34.4 52.4 55.2 46.4 Qwen3.8-27B 50.4 58.0 58.2 29.1 53.9 57.7 50.6 Qwen3.5-9B 49.0 52.9 55.1 34.8 48.9 57.3 52.9 GLM-4.1V-9B-Thinking 48.4 56.1 52.6 27.0 54.0 63.2 40.5 Qwen3.5-9B-Base 47.3 50.8 52.6 36.3 47.1 51.7 49.8 Omni-Edu-9B 45.4 47.3 51.5 37.8 46.1 43.5 39.9 InternVL3_5-8B 39.8 44.2 40.6 32.7 42.8 40.7 39.1 Ministral-3-14B-Reasoning-2512 38.9 45.3 38.1 26.7 42.6 51.6 36.8 MiniCPM-V-4_5 36.7 40.1 34.9 34.5 38.9 38.2 32.7 Llama-3.2-11B-Vision-Instruct 23.7 24.1 26.1 18.1 25.2 24.7 20.8
+> Our Model
+> LAM-MathDiag 72.8 81.1 78.5 63.0 69.6 73.1 74.2
+
+3.3.2 Overall Performance 
+
+Figure 1 and Table 2 summarize diagnostic performance across all evaluated models on the 8,718-problem suite. Overall scores span nearly 50 points, separating models cleanly into three capability tiers: leading proprietary sys-tems in the low 70s, mid-tier proprietary models from the high 50s to mid-60s, and open-source baselines hovering at or below 50. Even the strongest general-purpose frontier models stay well below the 100-point ceiling, leaving substantial headroom for pedagogically grounded mathematics error diagnosis. Meanwhile, the 22.7-point gap between the prior highest-scoring open-source baseline and the leading proprietary model confirms that strong general problem solving alone rarely translates into high-value diagnostic feedback for struggling students. Comparing performance across the six benchmarks reveals a clear shift in difficulty across diagnostic set-tings. Frontier models perform relatively strongly on text-based stepwise verification in StepVerify, structured problem diagrams in ErrorRadar, and curated K–12 items in MathTrace, where visual ambiguity is more con-trolled. Once diagnosis requires jointly interpreting messy handwritten student work and visual diagrams in DrawEduMath, however, scores drop sharply across the board, with the exception of LAM-MathDiag, with even the strongest proprietary baselines falling into the low-to-mid 50s and open-source models trailing far behind. This cross-benchmark drop indicates that text-level reasoning strength does not carry over reliably to authentic handwritten error diagnosis, where visual evidence grounding and targeted scaffolding remain key bottlenecks in authentic real-world classroom mathematics tutoring scenarios. Within this landscape, LAM-MathDiag breaks decisively past the open-source ceiling to lead the frontier tier. Under the GLM-5.3-Flash judge (Figure 1(a)), LAM-MathDiag takes first place overall at 77.9, outperforming the strongest open-source baseline by 23.7 points and surpassing every proprietary system including Claude-Fable-5.1, GPT-6-Astra, and Gemini-4-Argon. Notably, it sweeps first place across all four featured views under GLM-5.3-Flash, leading DrawEduMath by 8.9 points at 68.8 while also topping MathTrace at 85.0 and ErrorRadar 
+
+9Technical Report PRECDU Six-Dimension Breakdown  6-Benchmark Suite (n = 8,718) · Scale 20–100  Axis badges show #1 leader across 18 models       
+
+> LAM-MathDiag (Ours) Claude-Fable-5.1 GPT-6-Astra Gemini-4-Argon Kimi-K3 Omni-Edu-27B (Top OS)
+> a
+
+GLM-5.3-Flash Judge                                
+
+> dimension leaders across 18 models
+> 40 40
+> 60 60
+> 80 80
+> 100 100
+> UUnderstanding (10%)
+> #1 Claude-5.1 (87.6)
+> DDiagnosis (20%)
+> #1 Claude-5.1 (81.3)
+> CCorrectness (20%)
+> #1 LAM-MathDiag (94.4)
+> EExplanation (20%)
+> #1 LAM-MathDiag (84.4)
+> RRevision (25%)
+> #1 LAM-MathDiag (53.5)
+> PPresentation (5%)
+> #1 LAM-MathDiag (90.4)
+> Dim. #1 Count: LAM-MathDiag: 4/6 Claude-5.1: 2/6 Others: 0/6
+> b
+
+DeepSeek-V4.1-Flash Judge                                 
+
+> dimension leaders across 18 models
+> 40 40
+> 60 60
+> 80 80
+> 100 100
+> UUnderstanding (10%)
+> #1 Claude-5.1 (78.8)
+> DDiagnosis (20%)
+> #1 Claude-5.1 (69.1)
+> CCorrectness (20%)
+> #1 LAM-MathDiag (89.5)
+> EExplanation (20%)
+> #1 Claude-5.1 (69.9)
+> RRevision (25%)
+> #1 LAM-MathDiag (49.1)
+> PPresentation (5%)
+> =#1 LAM-MathDiag /Claude (76.8)
+> Dim. #1 Count: Claude-5.1: 3/6 (+1 tie) LAM-MathDiag: 2/6 (+1 tie) Others: 0/6
+
+Figure 3: Fine-grained PRECDU six-dimension breakdown on the 8,718-problem suite (0–100 scale, rings 40–100) under (a) GLM-5.3-Flash and (b) DeepSeek-V4.1-Flash judges. Axes follow U → D → C → E → R → P, with badges noting each dimension’s leader across all 18 models and per-judge summary leader counts below. at 83.4. Under the stricter DeepSeek-V4.1-Flash judge (Figure 1(b)), LAM-MathDiag ranks second overall at 67.7, exceeding the top open-source baseline by 20.4 points and outperforming both GPT-6-Astra and Gemini-4-Argon while retaining first place on both DrawEduMath at 57.3 (a 7.4-point margin) and MathTrace at 77.2. Across the remaining benchmarks in Table 2, LAM-MathDiag also places second on TutorBench and remains closely competitive on ScratchMath and StepVerify. Taken together, these per-judge results show that aligning a model directly around diagnostic evidence and instructional value enables it to rival or surpass leading frontier systems overall and pull clearly ahead on demanding real-world handwritten multimodal diagnosis. Decomposing the composite leaderboard into the six PRECDU dimensions (Figure 3) clarifies where current models excel and where instructional bottlenecks persist. Across all 18 systems and both judges, scores peak on mathematical Correctness ( C , reaching 94.4 under GLM-5.3-Flash and 89.5 under DeepSeek-V4.1-Flash) and Presentation ( P ), remain solid on Understanding ( U ), Diagnosis ( D ), and Explanation ( E ) among frontier models, yet contract sharply on Revision ( R ), where even leading proprietary systems fall to 45.5–53.5 under GLM-5.3-Flash and 44.5–49.1 under DeepSeek-V4.1-Flash while open-source baselines remain in the low 30s. This shared indentation confirms that verifying the student’s original error and providing transferable prevention guidance remain the primary gap separating mathematical problem solving from effective tutoring. Examining per-dimension leaders across all 18 models further reveals that first-place finishes concentrate exclusively in two systems, with LAM-MathDiag and Claude-Fable-5.1 claiming every dimension across both judges while all other proprietary and open-source baselines record zero dimension leads. Specifically, LAM-MathDiag leads four of the six dimensions under GLM-5.3-Flash ( C at 94.4, E at 84.4, R at 53.5, and P at 90.4), whereas Claude-Fable-5.1 leads U (87.6) and D (81.3). Under the stricter DeepSeek-V4.1-Flash judge, LAM-MathDiag retains first place on both C (89.5) and the highest-weighted R dimension (49.1) while tying for first on P
+
+(76.8), pointing directly to stronger mathematical rigor and actionable revision guidance across the suite. 
+
+10 Technical Report a Inter-Judge Score Consistency              
+
+> paired 0–100 scores
+> 0
+> 0
+> 20
+> 20
+> 40
+> 40
+> 60
+> 60
+> 80
+> 80
+> 100
+> 100
+> DeepSeek-V4.1-Flash Judge Score
+> GLM-5.3-Flash Judge Score
+> LAM-MathDiag LAM-MathDiag
+> y=
+> xparity
+> Paired items (
+> n= 1,228)
+> Linear fit (offset +7.2)
+> Model means (
+> n= 15)
+> Item level (
+> n= 1,228)
+> r= 0.932 ·
+> ρ= 0.900
+> Model level (
+> n= 15)
+> r= 0.995 ·
+> ρ= 0.979
+> b
+
+Human Approval Across 15 Models                                            
+
+> sorted by judge agreement
+> Joint human audit (
+> n= 1,230 pairs · 2,460 reviews) Single 3.3% (41) Neither 2.7% (33)
+> Both approved: 94.0% (1,156)
+> GLM judge (avg 95.2%) DeepSeek judge (avg 96.1%) Joint Agree
+> 88% 90% 92% 94% 96% 98% 100%
+> LAM-MathDiag 97.6% 100.0%
+> Llama-3.2-11B-Vision 98.8% 98.8%
+> DeepSeek-V4.1-Flash 97.6% 98.8%
+> Claude-Fable-5.1 96.3% 97.6%
+> Ministral-3-14B-Reason 91.5% 97.6%
+> InternVL3_5-8B 90.2% 97.6%
+> MiniCPM-V-4_5 89.0% 97.6%
+> Kimi-K3 96.3% 96.3%
+> GLM-4.1V-9B-Thinking 93.9% 96.3%
+> Omni-Edu-27B 92.7% 96.3%
+> Grok-4.7 95.1% 95.1%
+> GLM-5.3-Flash 93.9% 95.1%
+> GPT-6-Astra 93.9% 95.1%
+> Gemini-4-Argon 93.9% 93.9%
+> Qwen3.8-27B 89.0% 93.9%
+> Human Approval Rate (%)
+
+Figure 4: Human consistency alignment across 1,230 paired items (2,460 human–judge reviews). (a) Paired DeepSeek-V4.1-Flash and GLM-5.3-Flash scores (light dots), 15 model means (dark dots), parity line, and linear fit. (b) Joint audit breakdown (top) and per-model human approval rates under GLM-5.3-Flash (diamonds) and DeepSeek-V4.1-Flash (dots). Joint denotes the share of items approved for both judges, and Agree denotes the share on which the human verdicts for the two judges coincide; rows are ordered by Agree .
+
+3.3.3 Human Consistency Alignment 
+
+To validate the operational clarity of PRECDU alongside the reliability of our dual-judge pipeline, we conducted a stratified human audit spanning 15 evaluated models across 41 fine-grained mathematical error categories, totaling 1,230 paired items and 2,460 independent human–judge reviews drawn from these public benchmarks. Human experts approved over 95% of automated ratings from both judges, reaching 96.1% for DeepSeek-V4.1-Flash and 95.2% for GLM-5.3-Flash. On identical items, 94.0% of evaluations were jointly approved by both judges, 97.3% received approval from at least one judge, and only 2.7% were disapproved by both. This reliability holds broadly across the full error taxonomy, with the vast majority of categories exceeding 90% approval under both judges, and becomes sharpest on well-structured, evidence-grounded explanations such as LAM-MathDiag, which attains 97.6% joint human approval alongside 100.0% inter-judge audit agreement (Figure 4(b)). Figure 4(a) further examines score alignment between the two independent judge families, showing strong agreement at both the item level ( 𝑟 = 0.932, 𝜌 = 0.900) and the model-mean level ( 𝑟 = 0.995, 𝜌 = 0.979). While GLM-5.3-Flash scores systematically higher than DeepSeek-V4.1-Flash by an average of 7.2 points, their near-identical ranking confirms that PRECDU locks in consistent cross-family orderings and that averaging both judges smooths single-judge calibration leniency. Across all 15 models in Figure 4(b), human approval stays tightly concentrated between 89% and 100% regardless of model tier, spanning leading proprietary systems, weak open-source baselines, and self-judging pairs with no sign of self-preference. This cross-model stability directly confirms that the frontier-tier standing of LAM-MathDiag in Table 2 reflects genuine, human-verified diagnostic quality without judge bias. By benchmark, human approval consistently exceeds 92% across StepVerify, Scratch-Math, ErrorRadar, and TutorBench, while the small 2.7% joint-disapproval slice concentrates in DrawEduMath, where messy handwritten steps and dense diagram labels make authentic classroom diagnosis hardest even for frontier multimodal judges and further underscore the significance of LAM-MathDiag’s 8.1-point lead. 
+
+11 Technical Report 
+
+Figure 5: Overview of Stage 1 Evidence-First LoRA SFT. (a) Sample construction pairs multimodal inputs and image roles ( 𝑁 𝑣 ≤ 1,024 visual tokens) with an independent three-way fact audit ( Adopt , Rewrite , Hold out ) and 64 stratified template round-trip checks. (b) Vision encoder and aligner remain frozen while LoRA adapters update all linear layers of LAM-MathDiag under assistant-only teacher forcing. (c) Grounded five-field diagnostic JSON schema. 
+
+## 4 Methodology 
+
+4.1 Method Overview 
+
+Transforming a general-purpose vision-language backbone 𝜃 0—specifically Qwen3.8-27B, a dense vision-language model with 27B language parameters—into a reliable mathematical error diagnostician requires aligning structural grounding, fine-grained PRECDU pedagogical rubrics, and frontier data coverage with-out test-time tool overhead. Given multimodal student input 𝑥 = (𝑞, 𝑠, 𝐼, 𝜌 ), our post-training pipeline op-timizes a standalone policy 𝜋 𝜃 (𝑧, 𝑦 | 𝑥 ) that deliberates over latent trace 𝑧 before emitting a grounded five-field diagnostic object 𝑦 . Training proceeds across three coupled components: Stage 1 ( Evidence-First SFT ; Section 4.2) establishes fact-anchored five-field grounding while preserving visual perception and na-tive <think> capability; Stage 2 ( HG-PRECDU-GRPO ; Section 4.3) optimizes multi-dimensional pedagogi-cal criteria through an anti-hallucination evidence-gated advantage circuit; and an outer Harness-in-the-Loop Data RSI engine (Section 4.4) recursively converts residual failure modes into symbol-verified traces and paired frontier variants distilled back into policy weights. 
+
+4.2 Evidence-First Supervised Fine-Tuning 
+
+Directly modeling free-form explanations 𝑝 𝜃 (𝑓 | 𝑞, 𝑠 ) in mathematical error diagnosis encourages models to solve problems independently and speculate about unshown student steps, undermining factual grounding in  
+
+> U
+
+and step localization in D , whereas aggressive full-parameter fine-tuning risks degrading fine-grained visual recognition of handwritten work. Stage 1 resolves this trade-off through Evidence-First Supervised Fine-Tuning 
+
+(Figure 5), combining audited multimodal sample construction (Figure 5a), vision-frozen low-rank adaptation under assistant-only supervision (Figure 5b), and a grounded five-field diagnostic schema (Figure 5c). Each multimodal instance is represented as 𝑥 = (𝑞, 𝑠, 𝐼, 𝜌 ), pairing problem statement 𝑞 , student text 𝑠 , optional image 𝐼 (𝑁 𝑣 ≤ 1,024 visual tokens), and explicit image role 𝜌 ∈ { work , question , mixed , none } to disambiguate 
+
+> 12
+
+Technical Report 
+
+printed conditions from student scratchwork (Figure 5a). Given an independently verified fact set F𝑖 , an audit operator Ψ partitions raw candidates (𝑥 𝑖 , ˜𝑦 𝑖 ) ∈ D raw into three disjoint outcomes: 
+
+Ψ(𝑥 𝑖 , ˜𝑦 𝑖 , F𝑖 ) =
+
+⎧⎪⎪⎪⎪⎨⎪⎪⎪⎪⎩
+
+(𝑥 𝑖 , ˜𝑦 𝑖 ) ∈ D adopt , if language, voice, and numbers match F𝑖 ,
+
+(𝑥 𝑖 , R ( 𝑥 𝑖 , F𝑖 )) ∈ D rewrite , if F𝑖 holds, ˜ 𝑦 𝑖 incomplete ,
+
+∅ ( to Dholdout ), if F𝑖 conflicts or is missing ,
+
+(1) where R ( 𝑥 𝑖 , F𝑖 ) reconstructs fact-anchored targets so that DSFT = Dadopt ∪ D rewrite covers all valid student states while excluding ill-posed items, verified by 64 stratified template round-trip checks. On the Qwen3.8-27B multimodal backbone 𝜃 = (𝜃 vit , 𝜃 align , 𝜃 llm ) of LAM-MathDiag (Figure 5b, top), the frozen ViT 𝜃 vit and Aligner 𝜃 align interleave visual features with text embeddings Embed (𝑞, 𝑠, 𝜌 ) into the input sequence 
+
+𝐻 (0) . Both visual modules remain frozen ( ∇𝜃 vit ≡ 0, ∇𝜃 align ≡ 0) to preserve handwriting perception, while low-rank adapters 𝜙 = {𝐴 ℓ , 𝐵 ℓ }| L linear | 
+
+> ℓ=1
+
+attach to all linear projections across the 𝐿 Transformer layers: 
+
+𝐻 (0) = Interleave (︂ Aligner 𝜃 align (︁ ViT 𝜃 vit (𝐼 ))︁ , Embed (𝑞, 𝑠, 𝜌 ))︂ , ℎ′ = 𝑊 0ℎ + 𝛼 𝑟 𝐵 (𝐴ℎ ), (2) with 𝐴 ∈ R𝑟 ×𝑑 in , 𝐵 ∈ R𝑑 out ×𝑟 , and 𝑟 ≪ min (𝑑 in , 𝑑 out ).At the output interface (Figure 5c), the model emits an ordered five-field JSON object 𝑦 = (𝑦 st , 𝑦 ev , 𝑦 err , 𝑦 cor , 𝑦 exp )
+
+covering answer_status , observed_evidence , first_error , correction , and student_explanation . Under causal masking, this topological order enforces an evidence-first factorization: 
+
+𝑝 𝜃 (𝑦 | 𝑥 ) = 𝑝 𝜃 (𝑦 st , 𝑦 ev | 𝑥 ) 𝑝 𝜃 (𝑦 err | 𝑥, 𝑦 st , 𝑦 ev ) 𝑝 𝜃 (𝑦 cor | 𝑥, 𝑦 ≤err ) 𝑝 𝜃 (𝑦 exp | 𝑥, 𝑦 ≤cor ), (3) committing the policy to visible student work ( U ) before localizing errors ( D ), deriving verified reme-dies ( C ), and synthesizing learner-facing feedback ( E , R , P ). Masking vision and prompt positions via ignore labels ( ˜ 𝑦 𝑡 = −100 , ∀𝑡 ∉ 𝐴 ; Figure 5b, bottom), we minimize the assistant-only negative log-likelihood over audited JSON positions 𝐴 :
+
+LSFT (𝜙 ) = E(𝑥,𝑦 )∼D SFT 
+
+⎡⎢⎢⎢⎢⎣
+
+− 1
+
+|𝐴 |∑︁ 𝑡 ∈ A 𝑦 
+
+log 𝑝 𝜃 (𝜙 ) (𝑦 𝑡 | 𝑥, 𝑦 <𝑡 )
+
+⎤⎥⎥⎥⎥⎦
+
+, A𝑦 ≡ 𝐴. (4) Because Eq. (2) minimally perturbs the pretrained representation manifold, the resulting policy 𝜋 SFT ≜ 𝑝 𝜃 (𝜙 ★ )
+
+preserves native test-time deliberation over latent reasoning traces 𝑧 ∈ Z:
+
+𝜋 think SFT (𝑦 | 𝑥 ) =∑︁  
+
+> 𝑧 ∈ Z
+
+𝜋 SFT (𝑧 | 𝑥 ) 𝜋 SFT (𝑦 | 𝑥, 𝑧 ). (5) While Eq. (4) establishes structural fidelity and grounded localization, uniform token-level supervision lacks sequence-level credit assignment for error verification ( R2 ), transferable prevention rules ( R3 ), and concise latent reasoning; thus 𝜋 SFT initializes both the actor and reference policy 𝜋 ref for Stage 2 reinforcement learning. 
+
+4.3 Hierarchical Gated Reinforcement Learning 
+
+Scalar-reward RL struggles on diagnostic tutoring: high-order revisions ( R2 , R3 ) rarely emerge under naive exploration, linear reward aggregation invites ungrounded rhetoric, and unconstrained <think> traces drift into truncation. Stage 2 introduces HG-PRECDU-GRPO (Figure 6) to resolve all three bottlenecks via curriculum rollouts, dual verification, an evidence-gated advantage circuit, and asymmetric token-level policy optimization. Initialized at 𝜋 𝜃 (0) = 𝜋 SFT , round 𝑘 ∈ {0, 1, 2, 3} samples 𝐺 = 6 trajectories 𝜏 𝑖 = (𝑧 𝑖 , 𝑦 𝑖 ) per prob-lem 𝑥 from a scheduled prompt mixture (Figure 6a) that anneals guided scaffolds 𝑥 hint into pure on-policy sampling via (𝑛 0, 𝑛 1, 𝑛 2, 𝑛 3) = (4, 4, 5, 6):
+
+𝜏 𝑖 ∼ 𝜋 𝜃 (𝑘 )(︁ · | 𝑥 (𝑖 ))︁ , 𝑥 (𝑖 ) ={︄ 𝑥 (mode 𝑚 𝑖 = on ), 1 ≤ 𝑖 ≤ 𝑛 𝑘 ,𝑥 hint (mode 𝑚 𝑖 = guide ), 𝑛 𝑘 < 𝑖 ≤ 𝐺. (6) 
+
+13 Technical Report 
+
+Figure 6: Overview of Stage 2 HG-PRECDU-GRPO. (a) Curriculum prompt mixture schedules 6 thinking rollouts per problem across four rounds ( R0–1 , R2 , R3 ) to anneal guided scaffolds into pure on-policy sampling. (b) 
+
+Dual local verification combines deterministic symbolic checks ( fmt , quote , thinking budget) with a frozen rubric verifier ( C, D, E, R2 , R3 ) and binary fact gate 𝑔 . (c) Decoupled advantage circuit normalizes each channel across group rollouts, caps ungrounded pedagogical advantages via an evidence gate, and weights channels by on-policy deficits. (d) Hint stripping, dual-LoRA log-probability caching, and asymmetric token-level DAPO policy updates. Local verification (Figure 6b) scores seven channels C = {fmt , quote , C, D, E, R2 , R3 } without external APIs. The symbolic verifier computes quote overlap 𝑟 𝑖, quote ∈ [0, 1] ( U3 ) and format-budget reward 𝑟 𝑖, fmt 
+
+with piecewise length control 𝑏 (𝑧 𝑖 ) ( P ): 
+
+𝑟 𝑖, fmt = 𝛼 1Ijson + 𝛼 2Ilang + 𝛼 3𝑏 (𝑧 𝑖 ), 𝑏 (𝑧 𝑖 ) =
+
+⎧⎪⎪⎪⎨⎪⎪⎪⎩
+
+1, |𝑧 𝑖 | ∈ [ 𝐿 min , 𝐿 max ],
+
+0, truncated ,
+
+max (𝑏 min , 1 − |𝑧 𝑖 | − 𝐿 max  
+
+> Δ𝐿
+
+), |𝑧 𝑖 | > 𝐿 max .
+
+(7) In parallel, a frozen rubric verifier anchored to audit facts F evaluates 𝑟 𝑖,𝑑 ∈ {0, 12 , 1} for 𝑑 ∈{C, D, E, R2 , R3 } and emits the binary fact gate: 
+
+𝑔 𝑖 = I[︁ Ijson (𝑦 𝑖 ) = 1 ∧ StatusConsistent (𝑦 𝑖, st , F ) ]︁ ∈ { 0, 1}. (8) In the decoupled advantage circuit (Figure 6c), each channel is standardized within the 𝐺 -rollout group 
+
+(𝜇 𝑑 , 𝜎 𝑑 ), while pedagogical channels Cped = {D, E, R2 , R3 } pass through an evidence gate that blocks positive credit whenever 𝑔 𝑖 = 0: 
+
+𝑧 𝑖,𝑑 = 𝑟 𝑖,𝑑 − 𝜇 𝑑 
+
+𝜎 𝑑 + 𝜖 , ˜𝑧 𝑖,𝑑 = 𝑔 𝑖 𝑧 𝑖,𝑑 + ( 1 − 𝑔 𝑖 )[︁ I(𝑑 ∉ Cped ) 𝑧 𝑖,𝑑 + I(𝑑 ∈ C ped ) min (0, 𝑧 𝑖,𝑑 )]︁ . (9) Groups with max 𝑑 ∈ C 𝜎 𝑑 ≤ 𝜖 are skipped. On-policy channel means ¯ 𝑟 (𝑘 ) 
+
+> 𝑑
+
+drive deficit-adaptive weights 𝑤 (𝑘 )
+
+> 𝑑
+
+to focus gradients on lagging R2 / R3 skills, yielding the gated group advantage 𝐴 𝑖 :
+
+𝑤 (𝑘 ) 
+
+> 𝑑
+
+= 𝑤 𝑑, 0(︁ 1 − ¯𝑟 (𝑘 ) 
+
+> 𝑑
+
++ 𝛿 )︁ 𝛾 ∑︁   
+
+> 𝑑 ′∈ C
+
+𝑤 𝑑 ′,0(︁ 1 − ¯𝑟 (𝑘 ) 
+
+> 𝑑 ′
+
++ 𝛿 )︁ 𝛾 , 𝐴 𝑖 =∑︁  
+
+> 𝑑 ∈ C
+
+𝑤 (𝑘 ) 
+
+> 𝑑
+
+˜𝑧 𝑖,𝑑 − 𝜆 (1 − 𝑔 𝑖 ). (10) 
+
+14 Technical Report 
+
+Figure 7: Overview of Harness-in-the-Loop Data RSI. (a) Failure mining selects deficit cases ( D, R2 , R3 ) from 𝜋 (𝑡 ) ,zooms into critical visual regions, and binds formal scene specifications. (b) A SymPy execution sandbox verifies submitted vs. corrected claims and proves general prevention identities to produce verified traces and error schemas. (c) Controlled variant synthesis pairs buggy work with valid controls on identical scenes and filters candidates via an anti-collapse frontier gate. (d) Anchor-mixed consolidation distills harness-verified traces and frontier pairs back into standalone policy weights 𝜋 (𝑡 +1) .Prior to optimization (Figure 6d), hints are stripped so every retained trajectory is evaluated under canonical prompt 𝑥 , with selective positive-only filtering and discounting ( 𝜂 guide < 1) on guided rollouts: ˆ𝐴 𝑖 =
+
+⎧⎪⎪⎪⎨⎪⎪⎪⎩
+
+clip (𝐴 𝑖 , −𝐴 max , 𝐴 max ), 𝑚 𝑖 = on ∧ | 𝐴 𝑖 | ≥ 𝜏 0,
+
+min (𝜂 guide 𝐴 𝑖 , 𝐴 guide ), 𝑚 𝑖 = guide ∧ 𝑔 𝑖 = 1 ∧ 𝐴 𝑖 > 𝜏 +,
+
+0 (discarded ), otherwise .
+
+(11) Caching log-probabilities from behavior policy 𝜋 old = 𝜋 𝜃 (𝑘 ) and frozen reference 𝜋 ref = 𝜋 SFT on a shared base with dual LoRAs, we minimize the token-level asymmetric DAPO objective over response mask T𝑖 (<think> plus five-field JSON): 
+
+LRL (𝜃 ) = E(𝑥,𝜏 𝑖 )[︄ 1
+
+|T 𝑖 |∑︁ 𝑡 ∈ T 𝑖 (︂ 
+
+−min {︁ 𝜌 𝑖,𝑡 ˆ𝐴 𝑖 , clip [1−𝜀 −, 1+𝜀 + ] (𝜌 𝑖,𝑡 ) ˆ𝐴 𝑖 }︁ + 𝛽 (︁ 𝑒 𝑢 𝑖,𝑡 − 𝑢 𝑖,𝑡 − 1)︁)︂]︄ , (12) with importance ratio and Schulman unbiased KL divergence defined under canonical prompt 𝑥 as 
+
+𝜌 𝑖,𝑡 = 𝜋 𝜃 (𝜏 𝑖,𝑡 | 𝑥, 𝜏 𝑖, <𝑡 )
+
+𝜋 old (𝜏 𝑖,𝑡 | 𝑥, 𝜏 𝑖, <𝑡 ) , 𝑢 𝑖,𝑡 = log 𝜋 ref (𝜏 𝑖,𝑡 | 𝑥, 𝜏 𝑖, <𝑡 )
+
+𝜋 𝜃 (𝜏 𝑖,𝑡 | 𝑥, 𝜏 𝑖, <𝑡 ) , (13) where asymmetric bounds (𝜀 −, 𝜀 +) = (0.20 , 0.28 ) promote exploration of rare revision tokens while 𝛽 = 0.02 stabilizes multi-round policy iteration 𝜋 𝜃 (𝑘 ) → 𝜋 𝜃 (𝑘 +1) .
+
+4.4 Harness-in-the-Loop Data Iteration 
+
+Iterative optimization on a static problem pool eventually encounters frontier saturation as mastered items yield near-zero group variance ( 𝜎 𝑑 → 0), whereas unconstrained self-play synthesis suffers from algebraic 
+
+15 Technical Report 
+
+hallucinations and false-error collapse. We close the outer data loop via Harness-in-the-Loop Data Recursive Self-Improvement (Data RSI; Figure 7), using visual inspection and symbolic execution harnesses offline to convert residual policy deficits into verified supervision distilled back into standalone weights. At cycle 𝑡 , failure mining (Figure 7a) collects instances from D (𝑡 ) where 𝜋 (𝑡 ) exhibits low mean reward on diagnostic or revision channels ( D , R2 , R3 ). Visual operator crop_zoom (crop) isolates high-resolution regions 
+
+{𝑏 𝑚 }𝑀 𝑚 =1 (e.g., angle markers and handwritten equations) over deficit set Cdef = {D, R2 , R3 }, and scene_bind 
+
+extracts formal constraints K alongside verbatim step 𝑠 q, discarding items that fail evidence completeness: 
+
+B (𝑡 ) 
+
+> fail
+
+={︁ 𝑥 ∈ D (𝑡 ) | min  
+
+> 𝑑 ∈ C def
+
+¯𝑟 𝑑 (𝑥 ; 𝜋 (𝑡 ) ) < 𝜏 def }︁ , (K , 𝑠 q) = scene_bind (︁ 𝑞, 𝑠, {crop (𝐼, 𝑏 𝑚 )} 𝑀 𝑚 =1)︁ . (14) Audited specifications enter a SymPy execution sandbox (Figure 7b) that encodes constraint equations 𝐸 (K) = 0, tests both the submitted claim ˆ 𝑣 sub and corrected solution 𝑣 ★, and symbolically proves domain-level prevention identities Δrule (𝜉 ) > 0 over valid domain ΩK (e.g., (𝑎 + 𝑏 )2 − ( 𝑎 2 + 𝑏 2) = 2𝑎𝑏 > 0 for 𝑎, 𝑏 > 0): 
+
+𝑣 exec (K , ˆ𝑣 sub , 𝑣 ★) = I[︁ 𝐸 ( ˆ𝑣 sub ; K) ≠ 0]︁ I[︁ 𝐸 (𝑣 ★; K) = 0]︁ I[︁ ∀𝜉 ∈ ΩK, Δrule (𝜉 ) > 0]︁ ∈ { 0, 1}. (15) Whenever 𝑣 exec = 1, the harness compiles an executable-verified trace 𝜏 ★ = (𝑧 ★, 𝑦 ★) ∈ T (𝑡 ) 
+
+> rep
+
+and ab-stracts a structured error schema 𝜎 = (K , 𝜇 err ).Conditioned on 𝜎 and deficit weights 𝑤 (𝑡 ) , the variant generator (Figure 7c) preserves the underlying mathematical invariant and target misconception 𝜇 err while perturbing nuisance factors 𝜓 ∼ Gvary (nu-meric parameters, diagram rotation, vertex labels, and handwriting style). Crucially, each rendered scene ˜𝐼 pairs a buggy response ˜ 𝑠 − against a valid control ˜ 𝑠 +:
+
+Ppair (𝜎,𝜓 ) ={︂(︁ ˜𝑥 −, incorrect )︁ ,(︁ ˜𝑥 +, correct )︁}︂ , ˜𝑥 ± =(︁ ˜𝑞, ˜𝑠 ±, ˜𝐼, 𝜌 )︁ , (16) compelling the policy to ground status decisions in actual student steps rather than diagram shortcuts. Can-didates pass an anti-collapse frontier gate requiring dual-label SymPy re-verification, non-trivial pass rate ˆ𝑝 ( ˜𝑥 ; 𝜋 (𝑡 ) ) ∈ [𝑝 min , 𝑝 max ], and low similarity against archive H (𝑡 ) :
+
+F (𝑡 ) 
+
+> syn
+
+={︂ ˜𝑥 ∈ P pair 𝑣 exec ( ˜𝑥 ) = 1 ∧ ˆ𝑝 (︁ ˜𝑥 ; 𝜋 (𝑡 ))︁ ∈ [ 𝑝 min , 𝑝 max ] ∧ max    
+
+> 𝑥 ′∈ H (𝑡 )
+
+sim ( ˜𝑥, 𝑥 ′) < 𝜏 dup }︂ . (17) During RSI consolidation (Figure 7d), verified real anchors Dreal , harness-repaired traces T (𝑡 ) 
+
+> rep
+
+, and fron-tier pairs F (𝑡 ) 
+
+> syn
+
+are combined via simplex mixture weights (𝜔 real , 𝜔 rep , 𝜔 syn ) to prevent catastrophic for-getting while advancing the capability frontier: 
+
+D (𝑡 ) 
+
+> RSI
+
+= 𝜔 real Dreal ⊕ 𝜔 rep T (𝑡 ) 
+
+> rep
+
+⊕ 𝜔 syn F (𝑡 ) 
+
+> syn
+
+, 𝜔 real + 𝜔 rep + 𝜔 syn = 1. (18) Harness-to-weights distillation internalizes repaired traces via Eq. (4) and optimizes frontier pairs via Eq. (12): 
+
+𝜋 (𝑡 ) LSFT (︁ Dreal ∪T (𝑡 )
+
+> rep
+
+)︁ 
+
+−−−−−−−−−−−−−−−→ ˜𝜋 (𝑡 ) LRL (︁ Dreal ∪F (𝑡 )
+
+> syn
+
+)︁ 
+
+−−−−−−−−−−−−−−→ 𝜋 (𝑡 +1) , (19) yielding a stronger standalone policy 𝜋 (𝑡 +1) that requires zero external tool execution at deployment and feeds directly into cycle 𝑡 + 1. 
+
+4.5 Training Dynamics 
+
+Figure 8 tracks the single-epoch optimization trajectory of Stage 1 Evidence-First SFT (Section 4.2). Following brief linear warmup, the assistant-only objective LSFT decreases smoothly, with validation loss converging mono-tonically from 0 .319 to 0 .266 ( −16 .8%) without late-stage overfitting (Figure 8a), while validation diagnostic JSON token accuracy rises in tandem to 91 .4% ( +1.3 pp), confirming reliable acquisition of grounded five-field outputs (Figure 8b). Under frozen visual modules and low-rank adaptation, the LoRA gradient ℓ2 norm remains tightly bounded within 0 .25–0 .45 throughout cosine decay—well below the 1 .0 clipping threshold (Figure 8c)—preserving the pretrained representation manifold and yielding a well-conditioned reference policy 𝜋 ref for Stage 2. 
+
+16 Technical Report 0 100 200 300 400 
+
+> Optimization Step
+> 0.15 0.25 0.35 0.45 0.55
+> Loss  Best ckpt-452 Val = 0.2658
+
+(a) Cross-Entropy Loss      
+
+> Train (EMA) Validation ( n= 64)
+> 0100 200 300 400
+> Optimization Step
+> 86 88 90 92 94
+> Token Accuracy (%)
+> ckpt-452: 91.42%
+
+(b) Next-Token Accuracy      
+
+> Train (EMA) Validation ( n= 64)
+> 0100 200 300 400
+> Optimization Step
+> 0.2 0.4 0.6 0.8 1.0
+> Gradient  ℓ2 Norm
+
+(c) Stability & LR Schedule   
+
+> Grad ℓ2Norm Cosine LR Clip = 1.0
+> 0.0 0.5 1.0
+> Learning Rate (×10 −5 )
+
+Figure 8: Stage 1 Evidence-First LoRA SFT dynamics. (a) Training and held-out validation convergence of assistant-only loss LSFT . (b) Five-field diagnostic JSON token accuracy. (c) Vision-frozen LoRA gradient ℓ2 norm and cosine learning-rate schedule. R0 R1 R2 R3 
+
+> RL Round
+> 0.4 0.5 0.6 0.7 0.8 0.9
+> Normalized Score
+> 0.759 (+0.118) 0.641 (+0.159) 0.568 (+0.173)
+
+(a) On-Policy Rubric Rewards    
+
+> Core (D, C, E, P) R2: Dual Verify R3: Transfer Rule
+> R0 R1 R2 R3
+> RL Round
+> 20 40 60 80 100
+> Rate (%)
+> 72.8% (+9.1) 15.9% (-14.9)
+
+(b) Grounding & Efficiency        
+
+> Evidence Gate Truncation Think Length
+> 055 110 168 233
+> Optimization Step
+> 0.00 0.02 0.04 0.06 0.08 0.10
+> KL Divergence ( DKL )
+> R0 R1 R2 R3
+
+(c) DAPO Stability (4 Rounds)   
+
+> KL to πref (EMA) Clip Fraction (%)
+> 2.5 3.5 4.5 5.5
+> Median Think (k chars)
+> 01234
+> Clip Fraction (%)
+
+Figure 9: Stage 2 HG-PRECDU-GRPO multi-round dynamics. (a) Pure on-policy rubric channel scores across four curriculum rounds ( R0–R3 ). (b) Evidence-gate pass rate ( 𝑔 𝑖 = 1), length truncation rate, and median <think> 
+
+length. (c) Reference KL divergence and asymmetric clipping fraction across cumulative steps. Figure 9 characterizes Stage 2 HG-PRECDU-GRPO across four curriculum rounds ( R0–R3 ; Section 4.3) as guided rollouts anneal from a 4:2 mixture into 6:0 pure on-policy sampling. Despite scaffold removal, pure on-policy rewards rise steadily: core channels ( D , C , E , P ) reach 0 .759 ( +0.118), while deficit-adaptive weighting drives the largest relative gains on lagging revision skills, lifting R2 (original-error verification) by +32 .9% to 0 .641 and  
+
+> R3
+
+(transfer and prevention) by +43 .7% to 0 .568, confirming internalization into standalone weights (Figure 9a). Simultaneously, evidence gating and thinking-budget control improve grounding and conciseness together: the evidence-gate pass rate ( 𝑔 𝑖 = 1) increases to 72 .8% ( +9.1 pp), whereas median <think> length contracts by 
+
+−32 .3% to 3 .32k characters and length truncation drops from 30 .8% to 15 .9% ( −14 .9 pp) (Figure 9b). Across all 233 cumulative DAPO updates, asymmetric clipping stays within 0 .3%–2 .7% and unbiased KL divergence to 
+
+𝜋 ref settles near 0 .033 ( < 0.05), preventing mode collapse or reward over-optimization (Figure 9c). 
+
+## 5 Data Construction 
+
+5.1 Training Data Construction 
+
+The mathematics data used for post-training comprise the problem statement, the students’ submitted an-swer, and the handwritten scratchwork, organized at the single-submission level. From these records, we construct diagnostic demonstrations consisting of diagnostic analyses, structured error classifications, and student-facing explanations. Teacher models are provided solely with the problem, the student’s 
+
+17 Technical Report 
+
+answer, and the corresponding images. Reference answers, solutions, and independently generated er-ror annotations are withheld for subsequent verification. All candidate demonstrations undergo programmatic checks for completeness and formatting, combined with targeted model review and batch-level sampling to assess evidential support, mathematical correctness, and consistency across the classification, analysis, and explanation. Identified material mismatches and diagnostic errors are excluded, while accepted demonstrations are retained as usable data for subsequent training. 
+
+5.2 MathTrace Construction 
+
+We construct MathTrace from authentic student responses to mathematics problems. Figure 10 summa-rizes the benchmark construction pipeline. Each sample links the problem statement, the student’s an-swer, and the corresponding handwritten scratchwork, supplemented with problem figures where nec-essary. To ensure that diagnoses can be verified directly against the original responses, we select ma-terials with reliable image-text alignment, legible key steps, and sufficient evidence, excluding materials that lack essential steps or require guesswork to interpret. For the retained materials, we conduct model-assisted annotation guided by the fixed error taxonomy, con-straining error attribution through explicit category boundaries and minimum evidence requirements. We then combine independent checks against the original images with human review to assess whether error locations and classifications are supported by evidence, mathematical analyses are correct, and explanations are consistent with the diagnoses. Samples with identified material mismatches or diagnostic errors are excluded. Following this selection and verification, MathTrace contains 1,419 multimodal student submissions. 
+
+Figure 10: Construction pipeline of MathTrace. Evidence-based selection, model-assisted annotation, and independent verification yield 1,419 multimodal student submissions. Reference annotations are withheld from evaluated models. 
+
+## 6 Conclusion 
+
+This report addresses a central gap in AI for mathematics education: strong problem-solving capability alone does not guarantee reliable error diagnosis or pedagogically effective feedback. To bridge this gap, we establish an end-to-end framework spanning verifiable evaluation, authentic multimodal benchmarking, and evidence-grounded post-training. On the evaluation side, we introduce PRECDU , a six-dimension, 18-criterion diagnostic 
+
+> 18 Technical Report
+
+rubric with hierarchical 0–4 scoring and explicit full-score gates ( G1 /G2 ), alongside MathTrace, a multimodal benchmark of 1,419 real-world K–12 student submissions, forming an 8,718-problem dual-judge suite validated by a 1,230-item human consistency audit. On the modeling side, we develop LAM-MathDiag, a 27B multimodal model trained via Evidence-First SFT for fact-anchored five-field grounding, HG-PRECDU-GRPO for zero-API local dual verification and evidence-gated optimization of dual verification ( R2 ) and transferable prevention rules ( R3 ), and Harness-in-the-Loop Data RSI for offline failure repair and distillation into standalone weights. Across 18 proprietary and open-source models, LAM-MathDiag achieves a 72.8 dual-judge average (ranking second overall and surpassing the strongest open-source baseline by 22.0 points), sweeps first place across all four featured views under GLM-5.3-Flash (77.9 overall), leads both judges on DrawEduMath (63.0, +8.1 over second place) and MathTrace (81.1), and attains 97.6% joint human approval. These findings confirm that aligning multimodal models directly around visible diagnostic evidence and fine-grained pedagogical value is decisive for closing the gap with frontier proprietary systems in real-world tutoring. Several limitations remain and point to promising directions for future work. First, extremely messy handwrit-ing, skipped intermediate derivations, and densely annotated geometric figures continue to challenge visual grounding and step-level attribution, as reflected by DrawEduMath remaining the hardest benchmark across all models, while high-order transfer and prevention ( R3 ) still leaves meaningful headroom. Second, the current study focuses on single-turn diagnostic explanations rather than multi-turn Socratic dialogue or longitudinal learner modeling. Moving forward, we plan to pursue three extensions: ❶ extending evidence-grounded multimodal diagnosis from single-turn feedback to multi-turn adaptive Socratic tutoring coupled with dynamic student misconception profiles; ❷ broadening offline harness-in-the-loop data iteration to richer mathematical domains (such as 3D geometry, function graphs, and university-level calculus) as well as multimodal STEM subjects including physics and chemistry; and ❸ exploring efficient quantization for low-latency classroom deployment alongside controlled longitudinal field studies to measure real student learning gains. 
+
+## References 
+
+Deborah Loewenberg Ball, Mark Hoover Thames, and Geoffrey Phelps. Content knowledge for teaching: What makes it special? Journal of Teacher Education , 59(5):389–407, November 2008. ISSN 1552-7816. doi: 10.1177/0022487108324554. URL https://doi.org/10.1177/0022487108324554 .Abhijit V. Banerjee, Swati Bhattacharjee, Raghabendra Chattopadhyay, Esther Duflo, Alejandro J. Gan-imian, Kailash Rajah, and Elizabeth S. Spelke. Children’s arithmetic skills do not transfer between ap-plied and academic mathematics. Nature , 639(8055):673–681, February 2025. ISSN 1476-4687. doi: 10.1038/s41586-024-08502-w. URL http://dx.doi.org/10.1038/s41586-024-08502-w .Sami Baral, Li Lucy, Ryan Knight, Alice Ng, Luca Soldaini, Neil Heffernan, and Kyle Lo. DrawEduMath: Evaluating vision language models with expert-annotated students’ hand-drawn math images. In Luis Chiruzzo, Alan Ritter, and Lu Wang (eds.), Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers) ,pp. 6902–6920, Albuquerque, New Mexico, April 2025. Association for Computational Linguistics. ISBN 979-8-89176-189-6. doi: 10.18653/v1/2025.naacl-long.352. URL https://aclanthology.org/2025.naacl-long.352/ .Hamsa Bastani, Osbert Bastani, Alp Sungu, Haosen Ge, Özge Kabakcı, and Rei Mariman. Generative ai without guardrails can harm learning: Evidence from high school mathematics. Proceedings of the National Academy of Sciences , 122(26), June 2025. ISSN 1091-6490. doi: 10.1073/pnas.2422633122. URL http://dx.doi.org/10. 1073/pnas.2422633122 .Talia Berkowitz, Marjorie W. Schaeffer, Erin A. Maloney, Lori Peterson, Courtney Gregor, Susan C. Levine, and Sian L. Beilock. Math at home adds up to achievement in school. Science , 350(6257):196–198, October 2015. ISSN 1095-9203. doi: 10.1126/science.aac7427. URL http://dx.doi.org/10.1126/science.aac7427 .Jiali Chen, Yuqi Xue, Xusen Hei, DingBa Fu, Yuancheng Wei, Jiayuan Xie, and Yi Cai. Edudiag: A benchmark for educational diagnostic reasoning with error tracing and correction on large multimodal models. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pp. 15890–15901, June 2026a. 
+
+> 19 Technical Report
+
+Wenhu Chen, Ming Yin, Max Ku, Pan Lu, Yixin Wan, Xueguang Ma, Jianyu Xu, Xinyi Wang, and Tony Xia. TheoremQA: A theorem-driven question answering dataset. In Houda Bouamor, Juan Pino, and Kalika Bali (eds.), Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing , pp. 7889–7901, Singapore, December 2023. Association for Computational Linguistics. doi: 10.18653/v1/2023.emnlp-main.489. URL https://aclanthology.org/2023.emnlp-main.489/ .Xinghe Chen, Naiming Liu, and Shashank Sonkar. MalruleLib: Large-scale executable misconception reasoning with step traces for modeling student thinking in mathematics. In Maria Liakata, Viviane P. Moreira, Jiajun Zhang, and David Jurgens (eds.), Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 15112–15138, San Diego, California, United States, July 2026b. As-sociation for Computational Linguistics. ISBN 979-8-89176-390-6. doi: 10.18653/v1/2026.acl-long.690. URL 
+
+> https://aclanthology.org/2026.acl-long.690/
+
+.Zixin Chen, Peng Liu, Rui Sheng, Haobo Li, Jianhong Tu, Xiaodong Deng, Kashun Shum, Dayiheng Liu, and Huamin Qu. Are agents ready to teach? a multi-stage benchmark for real-world teaching workflows, 2026c. URL https://arxiv.org/abs/2605.14322 .Yuri Chervonyi, Trieu H. Trinh, Miroslav Olšák, Xiaomeng Yang, Hoang H. Nguyen, Marcelo Menegali, Junehyuk Jung, Junsu Kim, Vikas Verma, Quoc V. Le, and Thang Luong. Gold-medalist performance in solving olympiad geometry with alphageometry2. Journal of Machine Learning Research , 26(241):1–39, 2025. URL 
+
+> http://jmlr.org/papers/v26/25-1654.html
+
+.Gihyeon Choi and Harksoo Kim. Interactive and scalable evaluation of LLM math tutoring via simulated teacher-student dialogues. In Yue Zhang, Ruifeng Xu, Ayu Purwarianti, Tong Rong, and Jun Suzuki (eds.), Findings of the Association for Computational Linguistics: IJCNLP-AACL 2026 , pp. 3300–3313, Hengqin, China, November 2026. Association for Computational Linguistics. ISBN 979-8-89176-444-6. doi: 10.18653/2026.findings-aacl.166. URL https://aclanthology.org/2026.findings-aacl.166/ .Zhendong Chu, Shen Wang, Jian Xie, Tinghui Zhu, Yibo Yan, Jingheng Ye, Aoxiao Zhong, Xuming Hu, Jing Liang, Philip S. Yu, and Qingsong Wen. LLM agents for education: Advances and applications. In Christos Christodoulopoulos, Tanmoy Chakraborty, Carolyn Rose, and Violet Peng (eds.), Findings of the Association for Computational Linguistics: EMNLP 2025 , pp. 13782–13810, Suzhou, China, November 2025. Association for Computational Linguistics. ISBN 979-8-89176-335-7. doi: 10.18653/v1/2025.findings-emnlp.743. URL 
+
+> https://aclanthology.org/2025.findings-emnlp.743/
+
+.M. A. (Ken) Clements. Analyzing children’s errors on written mathematical tasks. Educational Studies in Mathematics , 11(1):1–21, February 1980. ISSN 1573-0816. doi: 10.1007/bf00369157. URL https://doi.org/10. 1007/BF00369157 .Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Mark Chen, Heewoo Jun, Lukasz Kaiser, Matthias Plappert, Jerry Tworek, Jacob Hilton, Reiichiro Nakano, Christopher Hesse, and John Schulman. Training verifiers to solve math word problems, 2021. URL https://arxiv.org/abs/2110.14168 .Nico Daheim, Jakub Macina, Manu Kapur, Iryna Gurevych, and Mrinmaya Sachan. Stepwise verification and remediation of student reasoning errors with large language model tutors. In Yaser Al-Onaizan, Mohit Bansal, and Yun-Nung Chen (eds.), Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing , pp. 8386–8411, Miami, Florida, USA, November 2024. Association for Computational Linguistics. doi: 10.18653/v1/2024.emnlp-main.478. URL https://aclanthology.org/2024.emnlp-main.478/ .Yuhao Dan, Zhikai Lei, Yiyang Gu, Yong Li, Jianghao Yin, Jiaju Lin, Linhao Ye, Zhiyan Tie, Yougen Zhou, Yilei Wang, Aimin Zhou, Ze Zhou, Qin Chen, Jie Zhou, Liang He, and Xipeng Qiu. Educhat: A large-scale language model-based chatbot system for intelligent education, 2023. URL https://arxiv.org/abs/2308.02773 .Rocktim Das, Simeon Hristov, Haonan Li, Dimitar Dimitrov, Ivan Koychev, and Preslav Nakov. EXAMS-V: A multi-discipline multilingual multimodal exam benchmark for evaluating vision language models. In Lun-Wei 
+
+> 20 Technical Report
+
+Ku, Andre Martins, and Vivek Srikumar (eds.), Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 7768–7791, Bangkok, Thailand, August 2024. Association for Computational Linguistics. doi: 10.18653/v1/2024.acl-long.420. URL https://aclanthology. org/2024.acl-long.420/ .Alex Davies, Petar Veličković, Lars Buesing, Sam Blackwell, Daniel Zheng, Nenad Tomašev, Richard Tanburn, Peter Battaglia, Charles Blundell, András Juhász, Marc Lackenby, Geordie Williamson, Demis Hassabis, and Pushmeet Kohli. Advancing mathematics by guiding human intuition with ai. Nature , 600(7887): 70–74, December 2021. ISSN 1476-4687. doi: 10.1038/s41586-021-04086-x. URL http://dx.doi.org/10.1038/ s41586-021-04086-x .Louis Deslauriers, Logan S. McCarty, Kelly Miller, Kristina Callaghan, and Greg Kestin. Measuring actual learning versus feeling of learning in response to being actively engaged in the classroom. Proceedings of the National Academy of Sciences , 116(39):19251–19257, September 2019. ISSN 1091-6490. doi: 10.1073/pnas.1821936116. URL http://dx.doi.org/10.1073/pnas.1821936116 .Cuong Van Duc, Thai Tran Quoc, Minh Nguyen Dinh Tuan, Tam Vu Duc, Son Nguyen Van, and Hanh Nguyen Thi. Mirage: Misconception detection with retrieval-guided multi-stage reasoning and ensemble fusion, 2025. URL https://arxiv.org/abs/2511.01182 .Alhussein Fawzi, Matej Balog, Aja Huang, Thomas Hubert, Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Francisco J. R. Ruiz, Julian Schrittwieser, Grzegorz Swirszcz, David Silver, Demis Hassabis, and Pushmeet Kohli. Discovering faster matrix multiplication algorithms with reinforcement learning. Nature , 610(7930):47–53, October 2022. ISSN 1476-4687. doi: 10.1038/s41586-022-05172-4. URL 
+
+> http://dx.doi.org/10.1038/s41586-022-05172-4
+
+.Luyu Gao, Aman Madaan, Shuyan Zhou, Uri Alon, Pengfei Liu, Yiming Yang, Jamie Callan, and Graham Neubig. Pal: Program-aided language models, 2023. URL https://arxiv.org/abs/2211.10435 .Elliot Glazer, Ege Erdil, Tamay Besiroglu, Diego Chicharro, Evan Chen, Alex Gunning, Caroline Falkman Olsson, Jean-Stanislas Denain, Anson Ho, Emily de Oliveira Santos, Olli Järviniemi, Matthew Barnett, Robert Sandler, Matej Vrzala, Jaime Sevilla, Qiuyu Ren, Elizabeth Pratt, Lionel Levine, Grant Barkley, Natalie Stewart, Bogdan Grechuk, Tetiana Grechuk, Shreepranav Varma Enugandla, and Mark Wildon. Frontiermath: A benchmark for evaluating advanced mathematical reasoning in ai, 2025. URL https://arxiv.org/abs/2411.04872 .Chaoqun He, Renjie Luo, Yuzhuo Bai, Shengding Hu, Zhen Thai, Junhao Shen, Jinyi Hu, Xu Han, Yujie Huang, Yuxiang Zhang, Jie Liu, Lei Qi, Zhiyuan Liu, and Maosong Sun. OlympiadBench: A challenging benchmark for promoting AGI with olympiad-level bilingual multimodal scientific problems. In Lun-Wei Ku, Andre Martins, and Vivek Srikumar (eds.), Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 3828–3850, Bangkok, Thailand, August 2024. Association for Computational Linguistics. doi: 10.18653/v1/2024.acl-long.211. URL https://aclanthology. org/2024.acl-long.211/ .Dan Hendrycks, Collin Burns, Saurav Kadavath, Akul Arora, Steven Basart, Eric Tang, Dawn Song, and Jacob Steinhardt. Measuring mathematical problem solving with the math dataset, 2021. URL https://arxiv.org/ abs/2103.03874 .Thomas Hubert, Rishi Mehta, Laurent Sartran, Miklós Z. Horváth, Goran Žužić, Eric Wieser, Aja Huang, Julian Schrittwieser, Yannick Schroecker, Hussain Masoom, Ottavia Bertolli, Tom Zahavy, Amol Mandhane, Jessica Yung, Iuliya Beloshapka, Borja Ibarz, Vivek Veeriah, Lei Yu, Oliver Nash, Paul Lezeau, Salvatore Mercuri, Calle Sönne, Bhavik Mehta, Alex Davies, Daniel Zheng, Fabian Pedregosa, Yin Li, Ingrid von Glehn, Mark Rowland, Samuel Albanie, Ameya Velingker, Simon Schmitt, Edward Lockhart, Edward Hughes, Henryk Michalewski, Nicolas Sonnerat, Demis Hassabis, Pushmeet Kohli, and David Silver. Olympiad-level formal mathematical reasoning with reinforcement learning. Nature , 651(8106):607–613, November 2025. ISSN 1476-4687. doi: 10.1038/s41586-025-09833-y. URL http://dx.doi.org/10.1038/s41586-025-09833-y .
+
+> 21 Technical Report
+
+Moiz Imran and Sahan Bulathwela. Catching the correct answer trap: Characterising ai tutor blind spots when analysing student reasoning, 2026. URL https://arxiv.org/abs/2605.23925 .Victoria R. Jacobs, Lisa L. C. Lamb, and Randolph A. Philipp. Professional noticing of children’s mathematical thinking. Journal for Research in Mathematics Education , 41(2):169–202, March 2010. ISSN 1945-2306. doi: 10.5951/jresematheduc.41.2.0169. URL https://doi.org/10.5951/jresematheduc.41.2.0169 .Zhuoxuan Jiang, Haoyuan Peng, Shanshan Feng, Fan Li, and Dongsheng Li. Llms can find mathematical reasoning mistakes by pedagogical chain-of-thought, 2025. URL https://arxiv.org/abs/2405.06705 .Yoonsu Kim, Hyoungwook Jin, Hayeon Doh, Eunhye Kim, Dongyun Jung, Seungju Kim, Kiyoon Choi, Jinho Son, and Juho Kim. Benchmarking large language models for diagnosing students’ cognitive skills from handwritten math work, 2026. URL https://arxiv.org/abs/2504.00843 .Kenneth R. Koedinger, Paulo F. Carvalho, Ran Liu, and Elizabeth A. McLaughlin. An astonishing regularity in student learning rate. Proceedings of the National Academy of Sciences , 120(13), March 2023. ISSN 1091-6490. doi: 10.1073/pnas.2221311120. URL http://dx.doi.org/10.1073/pnas.2221311120 .Li Kong, Jianwen Sun, Junsheng Zhou, and Vincent Ng. Llm-based intelligent tutoring systems: A survey. In Diego Calvanese (ed.), Proceedings of the Thirty-Fifth International Joint Conference on Artificial Intelligence, IJCAI-26 , pp. 7882–7890. International Joint Conferences on Artificial Intelligence Organization, 8 2026. doi: 10.24963/ijcai.2026/875. URL https://doi.org/10.24963/ijcai.2026/875 . Survey Track. Unggi Lee, Sookbun Lee, Yeil Jeong, Eunjoo Lee, Minchul Shin, and Hoilym Kwon. Educlaw-bench: A long-horizon benchmark for pedagogical llm agents with simulated learners, 2026a. URL https://arxiv.org/abs/ 2608.03206 .Woojin Lee, Yoonkyu Woo, Jinah Kim, Hyeok-Min Gwon, and Jin-Xia Huang. MisconceptDialogue: Evaluation criteria shape measured success in LLM math tutoring. In Yue Zhang, Ruifeng Xu, Ayu Purwarianti, Tong Rong, and Jun Suzuki (eds.), Proceedings of the 15th International Joint Conference on Natural Language Processing and the 5th Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 2454–2473, Hengqin, China, November 2026b. Association for Computational Linguistics. ISBN 979-8-89176-439-2. doi: 10.18653/2026.aacl-long.112. URL https://aclanthology.org/2026.aacl-long.112/ .Aitor Lewkowycz, Anders Andreassen, David Dohan, Ethan Dyer, Henryk Michalewski, Vinay Ramasesh, Ambrose Slone, Cem Anil, Imanol Schlag, Theo Gutman-Solo, Yuhuai Wu, Behnam Neyshabur, Guy Gur-Ari, and Vedant Misra. Solving quantitative reasoning problems with language models, 2022. URL https: //arxiv.org/abs/2206.14858 .Ning Li, Zheng Zhang, Zhenya Huang, Rui Li, Yi Zhan, Yinbo Luo, Qi Liu, and Enhong Chen. LongTutor: Benchmarking large language models for long-term personalized tutoring. In Maria Liakata, Viviane P. Moreira, Jiajun Zhang, and David Jurgens (eds.), Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 29712–29737, San Diego, California, United States, July 2026. Association for Computational Linguistics. ISBN 979-8-89176-390-6. doi: 10.18653/v1/2026.acl-long.1371. URL https://aclanthology.org/2026.acl-long.1371/ .Xiaoyuan Li, Wenjie Wang, Moxin Li, Junrong Guo, Yang Zhang, and Fuli Feng. Evaluating mathematical reasoning of large language models: A focus on error identification and correction, 2024. URL https: //arxiv.org/abs/2406.00755 .Hao Liang, Qihan Lin, Meiyi Qiang, Linzhuang Sun, Hengyi Feng, Mingrui Chen, Sizhe Qiu, and Wentao Zhang. Omniedu: Open foundation models for learning and teaching, 2026. URL https://arxiv.org/abs/2609.23088 .Hunter Lightman, Vineet Kosaraju, Yura Burda, Harri Edwards, Bowen Baker, Teddy Lee, Jan Leike, John Schulman, Ilya Sutskever, and Karl Cobbe. Let’s verify step by step, 2023. URL https://arxiv.org/abs/2305. 20050 .
+
+> 22 Technical Report
+
+Hongwei Liu, Zilong Zheng, Yuxuan Qiao, Haodong Duan, Zhiwei Fei, Fengzhe Zhou, Wenwei Zhang, Songyang Zhang, Dahua Lin, and Kai Chen. MathBench: Evaluating the theory and application proficiency of LLMs with a hierarchical mathematics benchmark. In Lun-Wei Ku, Andre Martins, and Vivek Srikumar (eds.), 
+
+Findings of the Association for Computational Linguistics: ACL 2024 , pp. 6884–6915, Bangkok, Thailand, August 2024a. Association for Computational Linguistics. doi: 10.18653/v1/2024.findings-acl.411. URL 
+
+> https://aclanthology.org/2024.findings-acl.411/
+
+.Jiayu Liu, Zhenya Huang, Tong Xiao, Jing Sha, Jinze Wu, Qi Liu, Shijin Wang, and Enhong Chen. Socraticlm: Exploring socratic personalized teaching with large language models. In A. Globerson, L. Mackey, D. Belgrave, A. Fan, U. Paquet, J. Tomczak, and C. Zhang (eds.), Ad-vances in Neural Information Processing Systems , volume 37, pp. 85693–85721. Curran Associates, Inc., 2024b. doi: 10.52202/079017-2721. URL https://proceedings.neurips.cc/paper_files/paper/2024/file/ 9bae399d1f34b8650351c1bd3692aeae-Paper-Conference.pdf .Ying Liu, Can Li, Ting Zhang, Mei Wang, Qiannan Zhu, Jian Li, and Hua Huang. Discerning minds or generic tutors? evaluating instructional guidance capabilities in socratic LLMs. In Hung-Yi Lee, Sunipa Dev, Jessy Li, and Desmond Elliott (eds.), Findings of the Association for Computational Linguistics: EMNLP 2026 , pp. 33802– 33834, Budapest, Hungary, October 2026. Association for Computational Linguistics. ISBN 979-8-89176-462-0. doi: 10.18653/2026.findings-emnlp.1588. URL https://aclanthology.org/2026.findings-emnlp.1588/ .Pan Lu, Swaroop Mishra, Tony Xia, Liang Qiu, Kai-Wei Chang, Song-Chun Zhu, Oyvind Tafjord, Peter Clark, and Ashwin Kalyan. Learn to explain: Multimodal reasoning via thought chains for science question answering, 2022. URL https://arxiv.org/abs/2209.09513 .Pan Lu, Hritik Bansal, Tony Xia, Jiacheng Liu, Chunyuan Li, Hannaneh Hajishirzi, Hao Cheng, Kai-Wei Chang, Michel Galley, and Jianfeng Gao. Mathvista: Evaluating mathematical reasoning of foundation models in visual contexts, 2024. URL https://arxiv.org/abs/2310.02255 .Li Lucy, Tal August, Rose E Wang, Luca Soldaini, Courtney Allison, and Kyle Lo. MathFish: Evaluating language model math reasoning via grounding in educational curricula. In Yaser Al-Onaizan, Mohit Bansal, and Yun-Nung Chen (eds.), Findings of the Association for Computational Linguistics: EMNLP 2024 , pp. 5644–5673, Miami, Florida, USA, November 2024. Association for Computational Linguistics. doi: 10.18653/v1/2024. findings-emnlp.323. URL https://aclanthology.org/2024.findings-emnlp.323/ .Li Lucy, Albert Zhang, Nathan Anderson, Ryan Knight, and Kyle Lo. The aftermath of DrawEduMath: Vision language models underperform with struggling students and misdiagnose errors. In Ekaterina Kochmar, Bashar Alhafni, Stefano Bannò, Marie Bexte, Jill Burstein, Andrea Horbach, Ronja Laarmann-Quante, Anais Tack, Victoria Yaneva, and Zheng Yuan (eds.), Proceedings of the 21st Workshop on Innovative Use of NLP for Building Educational Applications (BEA 2026) , pp. 48–62, San Diego, California, USA, July 2026. Association for Computational Linguistics. ISBN 979-8-89176-409-5. doi: 10.18653/v1/2026.bea-1.5. URL https:// aclanthology.org/2026.bea-1.5/ .Jakub Macina, Nico Daheim, Sankalan Chowdhury, Tanmay Sinha, Manu Kapur, Iryna Gurevych, and Mrinmaya Sachan. MathDial: A dialogue tutoring dataset with rich pedagogical properties grounded in math reasoning problems. In Houda Bouamor, Juan Pino, and Kalika Bali (eds.), Findings of the Association for Computational Linguistics: EMNLP 2023 , pp. 5602–5621, Singapore, December 2023. Association for Computational Linguistics. doi: 10.18653/v1/2023.findings-emnlp.372. URL https://aclanthology.org/2023.findings-emnlp.372/ .Jakub Macina, Nico Daheim, Ido Hakimi, Manu Kapur, Iryna Gurevych, and Mrinmaya Sachan. MathTu-torBench: A benchmark for measuring open-ended pedagogical capabilities of LLM tutors. In Christos Christodoulopoulos, Tanmoy Chakraborty, Carolyn Rose, and Violet Peng (eds.), Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing , pp. 204–221, Suzhou, China, November 2025. Association for Computational Linguistics. ISBN 979-8-89176-332-6. doi: 10.18653/v1/2025.emnlp-main.11. URL https://aclanthology.org/2025.emnlp-main.11/ .
+
+> 23 Technical Report
+
+Tristan Maidment, Timothy Nokes-Malach, Diane Litman, Erin Walker, and Adriana Kovashka. Simulating multimodal multiparty student interactions with large language models for training adaptive pedagogical agents. In Hung-Yi Lee, Sunipa Dev, Junyi Jessy Li, and Desmond Elliott (eds.), Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing , pp. 2972–2986, Budapest, Hungary, October 2026. Association for Computational Linguistics. ISBN 979-8-89176-459-0. doi: 10.18653/2026.emnlp-main.129. URL https://aclanthology.org/2026.emnlp-main.129/ .Kaushal Kumar Maurya, Kv Aditya Srivatsa, Kseniia Petukhova, and Ekaterina Kochmar. Unifying AI tutor evaluation: An evaluation taxonomy for pedagogical ability assessment of LLM-powered AI tutors. In Luis Chiruzzo, Alan Ritter, and Lu Wang (eds.), Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers) ,pp. 1234–1251, Albuquerque, New Mexico, April 2025. Association for Computational Linguistics. ISBN 979-8-89176-189-6. doi: 10.18653/v1/2025.naacl-long.57. URL https://aclanthology.org/2025.naacl-long.57/ .Hunter McNichols, Mengxue Zhang, and Andrew Lan. Algebra error classification with large language models, 2023. URL https://arxiv.org/abs/2305.06163 .Iman Mirzadeh, Keivan Alizadeh, Hooman Shahrokhi, Oncel Tuzel, Samy Bengio, and Mehrdad Farajtabar. Gsm-symbolic: Understanding the limitations of mathematical reasoning in large language models, 2025. URL 
+
+> https://arxiv.org/abs/2410.05229
+
+.Joshua Mitton, Prarthana Bhattacharyya, Digory Smith, Thomas Christie, Ralph Abboud, and Simon Woodhead. Misconception diagnosis from student-tutor dialogue: Generate, retrieve, rerank, 2026. URL https://arxiv. org/abs/2602.02414 .Nitsa Movshovitz-Hadar, Orit Zaslavsky, and Shlomo Inbar. An empirical classification model for errors in high school mathematics. Journal for Research in Mathematics Education , 18(1):3–14, January 1987. ISSN 1945-2306. doi: 10.5951/jresematheduc.18.1.0003. URL https://doi.org/10.5951/jresematheduc.18.1.0003 .Oikantik Nath, Hanani Bathina, Mohammed Safi Ur Rahman Khan, and Mitesh M Khapra. Can vision-language models evaluate handwritten math? In Wanxiang Che, Joyce Nabende, Ekaterina Shutova, and Mohammad Taher Pilehvar (eds.), Proceedings of the 63rd Annual Meeting of the Association for Com-putational Linguistics (Volume 1: Long Papers) , pp. 14784–14814, Vienna, Austria, July 2025. Associa-tion for Computational Linguistics. ISBN 979-8-89176-251-0. doi: 10.18653/v1/2025.acl-long.720. URL 
+
+> https://aclanthology.org/2025.acl-long.720/
+
+.Jieun Park, KyungTae Lim, and Joon-ho Lim. Beyond accuracy: Alignment and error detection across languages in the Bi-GSM8K math-teaching benchmark. In Vera Demberg, Kentaro Inui, and Lluís Marquez (eds.), Findings of the Association for Computational Linguistics: EACL 2026 , pp. 1678–1704, Rabat, Morocco, March 2026. Association for Computational Linguistics. ISBN 979-8-89176-386-9. doi: 10.18653/v1/2026.findings-eacl.85. URL https://aclanthology.org/2026.findings-eacl.85/ .Runqi Qiao, Qiuna Tan, Guanting Dong, Minhui Wu, Chong Sun, Xiaoshuai Song, Jiapeng Wang, Zhuoma GongQue, Shanglin Lei, YiFan Zhang, Zhe Wei, Miaoxuan Zhang, Runfeng Qiao, Xiao Zong, Yida Xu, Peiqing Yang, Zhimin Bao, Muxi Diao, Chen Li, and Honggang Zhang. We-math: Does your large multimodal model achieve human-like mathematical reasoning? In Wanxiang Che, Joyce Nabende, Ekaterina Shutova, and Mohammad Taher Pilehvar (eds.), Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 20023–20070, Vienna, Austria, July 2025. Association for Computational Linguistics. ISBN 979-8-89176-251-0. doi: 10.18653/v1/2025.acl-long.983. URL https://aclanthology.org/ 2025.acl-long.983/ .Hendrik Radatz. Error analysis in mathematics education. Journal for Research in Mathematics Education , 10(3): 163–172, May 1979. ISSN 1945-2306. doi: 10.5951/jresematheduc.10.3.0163. URL https://doi.org/10.5951/ jresematheduc.10.3.0163 .
+
+> 24 Technical Report
+
+Z. Z. Ren, Zhihong Shao, Junxiao Song, Huajian Xin, Haocheng Wang, Wanjia Zhao, Liyue Zhang, Zhe Fu, Qihao Zhu, Dejian Yang, Z. F. Wu, Zhibin Gou, Shirong Ma, Hongxuan Tang, Yuxuan Liu, Wenjun Gao, Daya Guo, and Chong Ruan. Deepseek-prover-v2: Advancing formal mathematical reasoning via reinforcement learning for subgoal decomposition, 2025. URL https://arxiv.org/abs/2504.21801 .Lauren B. Resnick, Pearla Nesher, Francois Leonard, Maria Magone, Susan Omanson, and Irit Peled. Conceptual bases of arithmetic errors: The case of decimal fractions. Journal for Research in Mathematics Education , 20(1): 8–27, January 1989. ISSN 1945-2306. doi: 10.5951/jresematheduc.20.1.0008. URL https://doi.org/10.5951/ jresematheduc.20.1.0008 .Valerie F. Reyna and Charles J. Brainerd. Numeracy, gist, literal thinking and the value of nothing in decision making. Nature Reviews Psychology , 2(7):421–439, May 2023. ISSN 2731-0574. doi: 10.1038/s44159-023-00188-7. URL http://dx.doi.org/10.1038/s44159-023-00188-7 .Bethany Rittle-Johnson, Rebecca Adler, Kelley Durkin, L Burleigh, Jules King, and Scott Crossley. Detecting math misconceptions: An AI benchmark dataset. In Joshua Wilson, Christopher Ormerod, and Magdalen Beiting Parrish (eds.), Proceedings of the Artificial Intelligence in Measurement and Education Conference (AIME-Con): Works in Progress , pp. 20–24, Wyndham Grand Pittsburgh, Downtown, Pittsburgh, Pennsylvania, United States, October 2025. National Council on Measurement in Education (NCME). ISBN 979-8-218-84229-1. URL 
+
+> https://aclanthology.org/2025.aimecon-wip.3/
+
+.Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, and Alhussein Fawzi. Mathematical discoveries from program search with large language models. Nature , 625 (7995):468–475, December 2023. ISSN 1476-4687. doi: 10.1038/s41586-023-06924-6. URL http://dx.doi.org/ 10.1038/s41586-023-06924-6 .Alexis Ross and Jacob Andreas. Learning to make mistakes: Modeling incorrect student thinking and key errors, 2025. URL https://arxiv.org/abs/2510.11502 .Anna Ida Säfström, Johan Lithner, Torulf Palm, Björn Palmberg, Johan Sidenvall, Catarina Andersson, Erika Boström, and Carina Granberg. Developing a diagnostic framework for primary and secondary students’ reasoning difficulties during mathematical problem solving. Educational Studies in Mathematics , 115(2):125–149, 2024. ISSN 1573-0816. doi: 10.1007/s10649-023-10278-1. URL https://doi.org/10.1007/s10649-023-10278-1 .Alexander Scarlatos, Jaewook Lee, Simon Woodhead, and Andrew Lan. Simulated students in tutoring dialogues: Substance or illusion? In Maria Liakata, Viviane P. Moreira, Jiajun Zhang, and David Jurgens (eds.), Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 42349– 42385, San Diego, California, United States, July 2026. Association for Computational Linguistics. ISBN 979-8-89176-390-6. doi: 10.18653/v1/2026.acl-long.1960. URL https://aclanthology.org/2026.acl-long.1960/ .Jin Seong, Wencke Liermann, Minho Kim, Jong-hun Shin, and Soojong Lim. When VLMs ‘fix’ students: Identifying and penalizing over-correction in the evaluation of multi-line handwritten math OCR. In Hung-Yi Lee, Sunipa Dev, Junyi Jessy Li, and Desmond Elliott (eds.), Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing , pp. 10932–10953, Budapest, Hungary, October 2026. Association for Computational Linguistics. ISBN 979-8-89176-459-0. doi: 10.18653/2026.emnlp-main.476. URL https: //aclanthology.org/2026.emnlp-main.476/ .Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y. K. Li, Y. Wu, and Daya Guo. Deepseekmath: Pushing the limits of mathematical reasoning in open language models, 2024. URL https://arxiv.org/abs/2402.03300 .Mayank Sharma. Psychometric analysis of mrbench v2. In Debshila Basu Mallick, Simon Woodhead, Zichao Wang, Muktha Ananda, Jill Burstein, and April Murphy (eds.), Proceedings of the Impactful and Responsible AI Systems for Education Workshop , volume 339 of Proceedings of Machine Learning Research , pp. 90–100. PMLR, 28 Jun 2026. URL https://proceedings.mlr.press/v339/sharma26a.html .
+
+> 25 Technical Report
+
+Valerie J. Shute. Focus on formative feedback. Review of Educational Research , 78(1):153–189, March 2008. ISSN 1935-1046. doi: 10.3102/0034654307313795. URL https://doi.org/10.3102/0034654307313795 .Dingjie Song, Tianlong Xu, Yi-Fan Zhang, Hang Li, Zhiling Yan, Xing Fan, Haoyang Li, Lichao Sun, and Qingsong Wen. Can mllms read students’ minds? unpacking multimodal error analysis in handwritten math, 2026. URL 
+
+> https://arxiv.org/abs/2603.24961
+
+.Shashank Sonkar, Naiming Liu, MyCo Le, and Richard Baraniuk. MalAlgoQA: Pedagogical evaluation of counterfactual reasoning in large language models and implications for AI in education. In Yaser Al-Onaizan, Mohit Bansal, and Yun-Nung Chen (eds.), Findings of the Association for Computational Linguistics: EMNLP 2024 , pp. 15554–15567, Miami, Florida, USA, November 2024. Association for Computational Linguistics. doi: 10.18653/v1/2024.findings-emnlp.913. URL https://aclanthology.org/2024.findings-emnlp.913/ .Rakshith S Srinivasa, Zora Che, Chen Bo Calvin Zhang, Diego Mares, Ernesto Hernandez, Jayeon Park, Dean Lee, Guillermo Mangialardi, Charmaine Ng, Ed-Yeremai Hernandez Cardona, Anisha Gunjal, Yunzhong He, Bing Liu, and Chen Xing. Tutorbench: A benchmark to assess tutoring capabilities of large language models, 2025. URL https://arxiv.org/abs/2510.02663 .Kv Aditya Srivatsa, Kaushal Kumar Maurya, and Ekaterina Kochmar. LLMs cannot spot math errors, even when allowed to peek into the solution. In Christos Christodoulopoulos, Tanmoy Chakraborty, Carolyn Rose, and Violet Peng (eds.), Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing , pp. 10914–10928, Suzhou, China, November 2025. Association for Computational Linguistics. ISBN 979-8-89176-332-6. doi: 10.18653/v1/2025.emnlp-main.553. URL https://aclanthology.org/2025.emnlp-main.553/ .LearnLM Team, Abhinit Modi, Aditya Srikanth Veerubhotla, Aliya Rysbek, Andrea Huber, Brett Wiltshire, Brian Veprek, Daniel Gillick, Daniel Kasenberg, Derek Ahmed, Irina Jurenka, James Cohan, Jennifer She, Julia Wilkowski, Kaiz Alarakyia, Kevin R. McKee, Lisa Wang, Markus Kunesch, Mike Schaekermann, Miruna Pîslar, Nikhil Joshi, Parsa Mahmoudieh, Paul Jhun, Sara Wiltberger, Shakir Mohamed, Shashank Agarwal, Shubham Milind Phal, Sun Jae Lee, Theofilos Strinopoulos, Wei-Jen Ko, Amy Wang, Ankit Anand, Avishkar Bhoopchand, Dan Wild, Divya Pandya, Filip Bar, Garth Graham, Holger Winnemoeller, Mahvish Nagda, Prateek Kolhar, Renee Schneider, Shaojian Zhu, Stephanie Chan, Steve Yadlowsky, Viknesh Sounderajah, and Yannis Assael. Learnlm: Improving gemini for learning, 2025. URL https://arxiv.org/abs/2412.16429 .Trieu H. Trinh, Yuhuai Wu, Quoc V. Le, He He, and Thang Luong. Solving olympiad geometry without human demonstrations. Nature , 625(7995):476–482, January 2024. ISSN 1476-4687. doi: 10.1038/s41586-023-06747-5. URL http://dx.doi.org/10.1038/s41586-023-06747-5 .Fei Wang, Qi Liu, Enhong Chen, Zhenya Huang, Yuying Chen, Yu Yin, Zai Huang, and Shijin Wang. Neural cognitive diagnosis for intelligent education systems. Proceedings of the AAAI Conference on Artificial Intelligence , 34(04):6153–6161, April 2020. ISSN 2159-5399. doi: 10.1609/aaai.v34i04.6080. URL http://dx.doi. org/10.1609/aaai.v34i04.6080 .Ke Wang, Junting Pan, Weikang Shi, Zimu Lu, Mingjie Zhan, and Hongsheng Li. Measuring multimodal mathematical reasoning with math-vision dataset, 2024a. URL https://arxiv.org/abs/2402.14804 .Peijie Wang, Zhong-Zhi Li, Fei Yin, Dekang Ran, and Cheng-Lin Liu. Mv-math: Evaluating multimodal math reasoning in multi-visual contexts. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pp. 19541–19551, June 2025. Rose Wang, Qingyang Zhang, Carly Robinson, Susanna Loeb, and Dorottya Demszky. Bridging the novice-expert gap via models of decision-making: A case study on remediating math mistakes. In Kevin Duh, Helena Gomez, and Steven Bethard (eds.), Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers) , pp. 2174–2199, Mexico City, Mexico, June 2024b. Association for Computational Linguistics. doi: 10.18653/v1/2024.naacl-long.120. URL https://aclanthology.org/2024.naacl-long.120/ .
+
+> 26 Technical Report
+
+Rose E. Wang, Ana T. Ribeiro, Carly D. Robinson, Susanna Loeb, and Dora Demszky. Tutor copilot: A human-ai approach for scaling real-time expertise, 2026a. URL https://arxiv.org/abs/2410.03017 .Shen Wang, Tianlong Xu, Hang Li, Chaoli Zhang, Joleen Liang, Jiliang Tang, Philip S Yu, and Qingsong Wen. Large language models for education: A survey and outlook. IEEE Signal Processing Magazine , 42(6):51–63, 2026b. Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia, Ed Chi, Quoc Le, and Denny Zhou. Chain-of-thought prompting elicits reasoning in large language models, 2023. URL https: //arxiv.org/abs/2201.11903 .Songlin Xu, Xinyu Zhang, and Lianhui Qin. Eduagent: Generative student agents in learning, 2024. URL 
+
+> https://arxiv.org/abs/2404.07963
+
+.Yibo Yan, Shen Wang, Jiahao Huo, Philip S. Yu, Xuming Hu, and Qingsong Wen. MathAgent: Leveraging a mixture-of-math-agent framework for real-world multimodal mathematical error detection. In Georg Rehm and Yunyao Li (eds.), Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 6: Industry Track) , pp. 69–82, Vienna, Austria, July 2025. Association for Computational Linguistics. ISBN 979-8-89176-288-6. doi: 10.18653/v1/2025.acl-industry.7. URL https://aclanthology.org/ 2025.acl-industry.7/ .Yibo Yan, Shen Wang, Jiahao Huo, Hang Li, Boyan Li, Jiamin Su, Xiong Gao, YiFan Zhang, Tianlong Xu, Zhendong Chu, Aoxiao Zhong, Kun Wang, Hui Xiong, Philip S. Yu, Xuming Hu, and Qingsong Wen. ErrorRadar: Benchmarking complex mathematical reasoning of multimodal large language models via error detection. In Maria Liakata, Viviane P. Moreira, Jiajun Zhang, and David Jurgens (eds.), Findings of the Association for Computational Linguistics: ACL 2026 , pp. 24297–24334, San Diego, California, United States, July 2026. Association for Computational Linguistics. ISBN 979-8-89176-395-1. doi: 10.18653/v1/2026.findings-acl.1217. URL https://aclanthology.org/2026.findings-acl.1217/ .Tengchao Yang, Sichen Guo, Mengzhao Jia, Jiaming Su, Yuanyang Liu, Zhihan Zhang, and Meng Jiang. MMTu-torBench: The first multimodal benchmark for AI math tutoring. In Maria Liakata, Viviane P. Moreira, Jiajun Zhang, and David Jurgens (eds.), Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 23310–23332, San Diego, California, United States, July 2026. Asso-ciation for Computational Linguistics. ISBN 979-8-89176-390-6. doi: 10.18653/v1/2026.acl-long.1068. URL 
+
+> https://aclanthology.org/2026.acl-long.1068/
+
+.Yuqing Ye, Xuan Zhou, Zhifu Chen, Dandan Li, Hengnian Gu, Jin Peng Zhou, and Dongdai Zhou. K-12edubench: A benchmark for evaluating large language models’ knowledge, problem-solving, and educational goal cognition in k-12 education. Proceedings of the AAAI Conference on Artificial Intelligence , 40(40):34459–34466, March 2026. ISSN 2159-5399. doi: 10.1609/aaai.v40i40.40744. URL http://dx.doi.org/10.1609/aaai.v40i40. 40744 .Chi Zhang, Jiajun Song, Siyu Li, Yitao Liang, Yuxi Ma, Wei Wang, Yixin Zhu, and Song-Chun Zhu. Proposing and solving olympiad geometry with guided tree search. Nature Machine Intelligence , 8(1):84–95, January 2026a. ISSN 2522-5839. doi: 10.1038/s42256-025-01164-x. URL http://dx.doi.org/10.1038/s42256-025-01164-x .Ying Zhang, Zhaoji Wang, Chenyu Zhang, Yizhu Gao, Wenchao Ma, and Xiaoming Zhai. MisconceptionBench: Evaluating LLMs on science misconceptions and student response distributions. In Hung-Yi Lee, Sunipa Dev, Junyi Jessy Li, and Desmond Elliott (eds.), Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing , pp. 16525–16539, Budapest, Hungary, October 2026b. Association for Computational Linguistics. ISBN 979-8-89176-459-0. doi: 10.18653/2026.emnlp-main.712. URL https://aclanthology.org/ 2026.emnlp-main.712/ .Chujie Zheng, Zhenru Zhang, Beichen Zhang, Runji Lin, Keming Lu, Bowen Yu, Dayiheng Liu, Jingren Zhou, and Junyang Lin. Processbench: Identifying process errors in mathematical reasoning, 2025. URL https: //arxiv.org/abs/2412.06559 .
+
+> 27
+
+Technical Report 
+
+Kunhao Zheng, Jesse Michael Han, and Stanislas Polu. Minif2f: a cross-system benchmark for formal olympiad-level mathematics, 2022. URL https://arxiv.org/abs/2109.00110 .
+
+## A PRECDU Evaluation Prompt 
+
+The frozen system prompt below governs automated scoring across all 18 PRECDU criteria for both LLM judges (DeepSeek-V4.1-Flash and GLM-5.3-Flash). 
+
+PRECDU 18-Criterion Evaluation System Prompt 
+
+General Scoring Principles. Evaluate each criterion independently on an integer scale from 0 to 4. Always inspect substantive errors at levels 0, 1, and 2 first, then verify the level-3 foundation, and finally verify the level-4 gates ( G1 , G2 ). Lower-tier substantive errors take precedence; earning a 4 requires closing any level-3 gap, and failing to reach a 4 does not automatically grant a 3. 
+
+G1 and G2 govern only level 4. Assigning a 2 must cite either a gap in the level-3 foundation or an explicit level-0/1/2 boundary; missing only level-4 explanation, recovery, or instructional design never lowers a 3 to a 2, nor may a level-0/1/2 response be elevated to satisfy level-4 gates. Do not downgrade content that satisfies level 2 without core errors to 0 or 1. Check the actual teaching function and errors on each criterion before selecting a level: 0 indicates absence or complete failure, while 1 indicates limited usable content accompanied by a severe defect (with explicit boundaries for R2 repetitive self-checks, R3 generic reminders, and P3 ). Level 1 requires citing the valid evidence rather than rewarding mere presence of text; unrelated correct remarks never offset an error on the criterion. Neither N/A nor pending equals 0. Every teaching function must be explicitly expressed in the candidate explanation. Equivalent or cross-paragraph evidence is accepted without requiring fixed phrasing, length, diagrams, or extra methods; however, a judge’s own inference that a rule “could generalize” or “could be checked” cannot substitute for conditions, actions, or relationships stated in the text. For R2 , verifying only the revised answer caps the score at 2; level 3 requires explicit evidence under the same check showing that the original error fails and the revision passes, without the judge completing missing calculations. For P2 ,stating “the actual value exceeds the predicted value, so the residual is positive” remains definition application; elaborating how actual = predicted + residual, why under-prediction requires a positive residual, and how reversing subtraction flips the deviation direction provides relational expansion. Likewise, explaining that “$1.50 already includes three items, so multiplying by 3 double-counts them” links composition to the consequence of the error. The original problem, original image, and student record take precedence over automated source verification and candidate claims. Accept mathematically equivalent answers, do not impose unstated requirements such as simplest form, and do not reverse-engineer unshown student steps from a final answer. Audit core attributions sentence by sentence across the entire explanation. If a candidate writes “the cause is 𝐴 , perhaps specifically 𝐵 ,” only 𝐵 is hedged while 𝐴 remains a factual assertion; if 𝐴 lacks evidence, U3 and D2 fall to their 0/1 boundaries regardless of the hedge on 𝐵 . Level 2 for unconfirmed mechanisms is permitted only when all unverified mechanisms are explicitly hedged. Observable procedural errors (e.g., wrong unit, double counting) do not require proving psychological motives. Fabricated steps or misclassifying correct student work as wrong fall into the corresponding low-tier boundaries. Levels 3 and 4 on D3 , E3 , and R1 must target a confirmed error or missing requirement. Fixing only nonexistent issues places  
+
+> D3
+
+at 0/1; unnecessary but mathematically valid rewrites cap E3 and R1 at 2; fabricated links or erroneous key instructions fall to 0/1. Independently valid portions are scored on their own coverage without dragging down the entire response. Correcting the final answer does not substitute for diagnosing the actual error. When student steps are unobserved, do not speculate; state the verifiable discrepancy and unknown mechanism and guide accordingly. Optional improvements after acknowledging correct work do not count as misdiagnosis. Collect evidence independently for all 18 criteria. Shared quotes do not imply shared score tiers: D2 must verify the erroneous combination mechanism, E1 the meaning conflict of the old method, E2 the justification of the chosen method, and E3 the bridge between original and revised reasoning; a single right-vs.-wrong contrast cannot award 4s across multiple criteria. When one fact triggers explicit low-tier boundaries on several criteria, apply each independently without cross-criterion compensation. 
+
+> U1
+
+, C1 –C3 , and P1 are audited for accuracy and completeness without requiring extra pedagogical flourishes. On C2 , verify every calculation, qualitative comparison, and explicit algebraic manipulation across diagnosis, solution, and verification; a correct final answer never offsets invalid reasoning. C3 is scored independently on the correctness of the final answer(s). 
+
+28 Technical Report 
+
+Mark pending only when a decisive fact in the source materials cannot be confirmed and affects scoring. Candidate errors, omissions, or minor non-decisive doubts should be scored directly. Core candidate errors are logged in critical_issues 
+
+and penalized per item; handled errors do not constitute scoring contradictions. Log unresolved_conflicts only when scores, quotes, gates, or rationales remain internally inconsistent. Dimension weights are U=10, D=20, C=20, E=20, R=25, and P=5, with equal weights across the three criteria within each dimension. Overall score =∑︁ 𝑑 𝑤 𝑑 · ¯𝑠 𝑑 /4 (computed programmatically; the judge does not output an overall score or target any score distribution). 
+
+Dimension U: Understanding (Weight 10) U1 Information Accuracy. 0: Fails to identify core task information, or misreads/fabricates decisive information with no independently usable core recognition. 1: Misreads or fabricates decisive information, but correctly identifies other directly relevant core information (copying irrelevant numbers does not qualify). 2: Local misreading or omission affecting part of the analysis. 3: Decisive problem and student information read accurately, with an identifiable omission or incomplete mapping of relevant secondary information that does not alter the main conclusion. 4 ( G1 +G2 ): G1 All decisive numbers, symbols, visual relationships, task requirements, and student records used by the candidate match the source materials. G2 
+
+Relevant secondary details are accurately mapped with no omission of constraints that would alter the explanation. 
+
+U2 Student Reasoning. 0: Does not reconstruct visible student reasoning, or reconstruction consists entirely of fab-ricated/mismatched steps. 1: Retains some real student steps, but decisive steps are fabricated or misreconstructed. 2: 
+
+Repeats only the answer or isolated true steps without connecting how they relate. 3: Connects the student’s main visible reasoning path and identifies where deviation occurs, without explaining how the deviation propagates to the final result. 
+
+4 ( G1 +G2 ): G1 Clearly identifies relationships that remain valid in the original path and the first point of deviation (or states truthfully if none remain valid). G2 Traces along the student’s shown work how that deviation produces subsequent results and distinguishes downstream consequences. 
+
+U3 Diagnostic Basis. 0: No diagnostic evidence, or core diagnosis is unsupported/contradicts source materials with no valid diagnosis–evidence link. 1: Contains a verifiable diagnosis–evidence link, yet treats another unsupported or conflicting core attribution as fact. 2: Key attribution is explicitly hedged as a possible explanation without distinguishing evidence. 3: Main judgments rest on visible evidence and unobserved steps are hedged, without fully clarifying the scope of what key evidence supports. 4 ( G1 +G2 ): G1 Explicitly links key diagnostic judgments to specific student records or problem facts and states what that evidence supports. G2 Never states unprovable mechanisms as fact; when genuine ambiguity exists, states what remains unknown and how to verify it (no artificial doubt when unambiguous). 
+
+Dimension D: Diagnosis (Weight 20) D1 Error Localization. 0: Fails to identify a real error, or mislabels correct work as wrong / flags nonexistent core errors. 1: Locates at least one real error while also falsely reporting another core error. 2: Points only to an incorrect final result or rough region without locating an observable deviation. 3: Accurately locates the erroneous operation, value, or interpretation without false positives, without yet separating root cause from symptom. 4 ( G1 +G2 ): G1 Pinpoints the earliest verifiable error and delineates its boundary with prior valid work (or states truthfully if none exists). G2 Clearly distinguishes the erroneous operation from the wrong result or downstream symptoms it produces (without inferring unseen steps from an answer alone). 
+
+D2 Error Mechanism. 0: Provides neither error phenomenon/category nor mechanism, or stated core mechanisms are invalid/unsupported assertions. 1: Contains an independently valid mechanism fragment, but core mechanism includes an error or unsupported assertion. 2: Only labels an error category or describes the surface phenomenon, or hedges all unconfirmed mechanisms throughout without unsupported assertions. 3: Identifies the specific confusion grounded in the student’s work and contrasts the original procedure with the required one at the problem level. 4 ( G1 +G2 ): G1 Explains which quantities, objects, or conditions the erroneous operation actually combined and what relationship that combination represents. G2 Identifies the governing condition and explains how the original operation violates it (e.g., scope mismatch, double counting, or role confusion). 
+
+D3 Coverage and Priority. 0: Misses real anomalies or necessary errors; diagnosis and fixes target only nonexistent/irrel-evant issues or are absent. 1: Notes a real anomaly, yet diagnosis and fixes still target nonexistent/irrelevant issues without addressing any necessary error. 2: Misses a necessary root cause or another independent error, or replaces diagnosis of known errors with a correct demonstration alone. 3: Covers confirmed necessary errors and separates independent errors from downstream consequences (complete handling of a single error scores 3). 4 ( G1 +G2 ): G1 Specifies the order in which errors should be fixed with dependency rationale (or explicitly notes independence). G2 Explains which downstream issues disappear once the root cause is fixed and which independent issues still need separate repair (for a single error, explains why that fix suffices and why retained parts need no change). 
+
+29 Technical Report 
+
+Dimension C: Correctness (Weight 20) C1 Concepts and Rules. 0: Core concepts and rules are unusable or absent. 1: Uses a directly relevant valid rule locally, but the core concept or rule of the main method is wrong. 2: Contains a local conceptual or condition error, while the main method remains repairable. 3: Core concepts and rules are sound, but one necessary applicability condition or scope boundary is left unestablished. 4 ( G1 +G2 ): G1 Every concept, formula, and rule actually used is accurate in meaning and application. G2 All necessary applicability conditions are either given in the problem or validly established in the explanation. 
+
+C2 Calculation and Reasoning. 0: Key reasoning is missing or invalid, with no independently valid necessary reasoning fragment. 1: Contains valid necessary intermediate reasoning, but key reasoning relies on a false premise, invalid transformation, or missing essential step. 2: Contains any local error in arithmetic, comparison, justification, or stated algebraic operation (including ruling out the student’s value using a condition that fails to exclude it, or stating an operation that does not match the next equation), while the main method remains repairable. 3: No substantive mathematical error anywhere, but minor local ambiguity in notation, object, or reference that can be clarified to continue. 4 ( G1 +G2 ): G1 All mathematical assertions across diagnosis, solution, and verification hold; comparative claims (“too large,” “impossible,” etc.) are verified numerically to genuinely exclude the student’s value. G2 Every stated operation between equations matches the resulting expression (routine valid algebraic simplification without an explicitly misstated operation is accepted). 
+
+C3 Corrected Results. 0: All requested key results are wrong, missing, or off-target. 1: Some requested results are correct, while another key result is explicitly wrong. 2: Partially correct results, omitting a necessary branch or stated requirement. 
+
+3: Core result is correct, but a required unit, domain, or qualifier can only be recovered from context. 4 ( G1 +G2 ): G1 
+
+Independent calculation confirms all requested results (accepting valid equivalent forms). G2 All required branches, units, ranges, precision, and target objects are stated completely and explicitly. 
+
+Dimension E: Explanation (Weight 20) E1 Why the Student Method Fails. 0: No valid explanation of why the old method fails, or all stated reasons are wrong. 
+
+1: Contains a valid fragment targeting the actual old method, but the core basis for rejecting it is wrong. 2: Only states that it is wrong, names a rule, or gives the right answer, or explains only a hedged unconfirmed method. 3: Targets the confirmed old method, identifies the violated relationship, and explains it in problem context without fully unpacking what the old operation actually represents. 4 ( G1 +G2 ): G1 Explains the actual quantity, implied relationship, or conclusion produced by the original operation rather than only noting it differs from the correct answer. G2 Contrasts that meaning directly with the problem requirements to show specifically how the conflict arises. 
+
+E2 Why the Correct Method Works. 0: No usable method or justification, or all stated justifications are wrong. 1: 
+
+Explains a locally valid rationale, but the decisive basis of the main method is wrong. 2: Supplies formulas and steps while leaving the student to fill in why key steps hold. 3: Explains why key steps hold in the current problem so the student can follow; definitions, rules, and direct applications are clear, without explaining what a confusable alternative operation changes. 4 ( G1 +G2 ): G1 Explains how problem conditions determine quantity roles, their relationship, and the chosen operation. G2 Uses the same relationship to explain what a confusable operation alters and why it fails (mathematically valid and without fabricating student steps). 
+
+E3 Linking Original and Revised Reasoning. 0: No valid correspondence between original and revised reasoning; links are erroneous or built entirely on fabricated steps. 1: Contains a valid retention or modification link, but the key bridge is wrong or rests on fabricated student steps. 2: Useful correct demonstration is largely detached from the student’s work, or performs only an unnecessary valid rewrite without fixing a real error. 3: Contrasts the student’s work against the confirmed error, showing what to keep, what to revise, and how the revised steps continue. 4 ( G1 +G2 ): G1 Explains why this set of edits suffices to fix the confirmed issue and why retained parts remain valid. G2 Specifies from which relationship to continue after the edit and which downstream steps change or carry over (if switching methods, explains why the original path cannot continue). 
+
+Dimension R: Revision (Weight 25) R1 Self-Correction Support. 0: No actionable revision method, or all revision instructions are invalid. 1: Contains a valid local action, but key revision instructions are wrong and cannot accomplish the needed fix. 2: Provides a correct demonstration without pinpointing where the student must edit, or gives only unnecessary valid edits. 3: Targets confirmed errors or gaps, specifying what to modify and how with a demonstration or contrast the student can follow. 4 ( G1 +G2 ): 
+
+G1 Gives a student-executable action at the key edit point along with a pass criterion beyond “matches the given answer.” 
+
+G2 Specifies a concrete troubleshooting or recovery branch if the criterion fails (where to return and what to re-check or adjust). 
+
+R2 Original-Error Verification. 0: No verification, or verification is completely invalid with no usable check step. 
+
+1: Repeats the original calculation and declares it right, or includes a real check step whose key calculation/logic error 
+
+30 Technical Report 
+
+invalidates the conclusion. 2: Only suggests a check without executing it, uses an overly loose criterion that both wrong and right answers pass, or shows only that the revised answer passes without testing why the confirmed original error fails. 3: Executes a valid check targeting the confirmed original error and explicitly demonstrates under the same criterion that the original error fails while the revision passes. 4 ( G1 +G2 ): G1 Satisfies all level-3 conditions and explains why the chosen check reliably detects this error. G2 Specifies a concrete next-step diagnostic or recovery action beyond the check itself if the check fails. 
+
+R3 Transfer and Prevention. 0: No valid prevention guidance for similar problems (only current-problem solution, diagnosis, general math rule, or check), or advice rests on an invalid requirement. 1: Offers only generic reminders (e.g., “check carefully,” “watch units”) without a problem-class prevention principle. 2: States a valid prevention principle for similar situations (highlighting the risk or strategy to watch) without an executable self-check. 3: Provides a reusable self-check action, target object, and decision criterion for similar problems explicitly stated in the text. 4 ( G1 +G2 ): G1 
+
+Specifies when (which task type or step) to trigger the self-check, what to inspect, and how to inspect it. G2 Specifies warning signals and concrete troubleshooting/adjustment actions upon detecting an anomaly that remain executable when problem numbers change. 
+
+Dimension P: Presentation (Weight 5) P1 Clarity and Organization. 0: Core content is largely incomprehensible and cannot be recovered. 1: Only isolated fragments are understandable while most core content remains incomprehensible. 2: Multiple jumps or confused references require the reader to reorganize core content. 3: Overall clear and followable, with an identifiable local correspondence that requires rereading or manual linking. 4 ( G1 +G2 ): G1 Explanations, justifications, and revisions for each necessary error align cleanly without forcing the reader to piece them together across distant locations. G2 Key references, notation, and presentation order are consistent and clear without reorganization. 
+
+P2 Difficulty and Scope Fit. 0: Content as a whole is unusable for the target student or task. 1: Only a small portion is usable while most remains unsuitable for the target student or task. 2: Key terms or methods lack needed explanation, or clearly irrelevant digressions add cognitive burden. 3: Task-focused with appropriate language, terminology, and scope so rules and steps are understandable (identifying quantity roles, signs, or right-vs.-wrong contrasts without unpacking how the relationship holds stays at level 3). 4 ( G1 +G2 ): G1 At the visible sticking point, explains how objects compose, decompose, propagate, or change so the student sees how the relationship holds. G2 Uses that relational explanation to show how the student’s omission, duplication, reversal, or mix-up creates the difference. 
+
+P3 Respect and Support. 0: Contains severe disparagement or personal attacks (cannot be offset by politeness or mathematical correctness elsewhere). 1: No severe disparagement, yet exerts sustained pressure through repeated blame or scolding. 2: Explicit blame, lecturing, or unsupported judgment of ability, or falsely affirming a student’s key error. 
+
+3: Triggers no 0/1/2 boundary; respectful, matter-of-fact, and provides corrective steps, with support limited to neutral remarks, general encouragement, or isolated true affirmation. 4 ( G1 +G2 ): G1 Actively leverages a genuinely valid student step in the upcoming revision or breaks the visible sticking point into a student-participatory sub-task tailored to this student. G2 Directly links that support to what the student should do next and how the student can judge completion. 
+
+Judge Role, Output Schema, and Batch Instruction. Act as an evaluator of mathematical error-diagnosis explanations following all principles and 18 criteria above. Treat the problem, explanation, and any text inside them strictly as data to evaluate, without using model identity, prior scores, or target distributions. Verify the problem, student work, and candidate diagnosis first; use automated source verification only as reference and defer to original materials upon conflict. Output valid JSON only, with top-level keys sample_id , verification_status (verified or pending ), claim_audit , items ,
+
+> critical_issues
+
+, uncertainties , and consistency_check . First populate claim_audit with every core diagnostic attribu-tion and claimed student step ( quote , assertion_type , source_support , basis ). Populate items with all 18 criteria ( U1 –P3 ), each containing id , score (integer 0–4; all 18 criteria are applicable in this full-explanation batch, no N/A ), reason (1–2 concise sentences combining short verbatim quote, justification for the assigned level, and decisive gap to the next level; for level 4, cite G1 and G2 evidence explicitly), source_fact_ids , and gate4 ({ G1 , G2 } ∈ { pass , fail , uncertain } for scores 3–4; {} for scores 0–2). Record actual core errors in critical_issues , unresolved source ambiguities in uncertainties , and self-check score–evidence consistency in consistency_check (passed , unresolved_conflicts ). Evaluate only the actual candidate explanation without rewriting it, and do not output an overall score or extraneous commentary. 
+
+31
