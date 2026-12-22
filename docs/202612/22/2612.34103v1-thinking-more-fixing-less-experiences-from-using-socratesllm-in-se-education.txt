@@ -1,0 +1,410 @@
+Title: Thinking More, Fixing Less? Experiences from Using SocratesLLM in SE Education
+
+URL Source: https://arxiv.org/pdf/2612.34103v1
+
+Published Time: Tue, 22 Dec 2026 05:42:18 GMT
+
+Number of Pages: 11
+
+Markdown Content:
+# Thinking More, Fixing Less? Experiences from Using SocratesLLM in SE Education 
+
+Samuel Ferino †, Rashina Hoda †, Chetan Arora †, John Grundy †, Christoph Treude ‡, Hashini Gunatilake †,Marcelo Fernandes §, Zhijun Chen †, Rehan Ali †, and Ranith Pathiranage ††Monash University, Australia 
+
+‡Singapore Management University, Singapore 
+
+§Federal University of Rio Grande do Norte, Brazil {samuel.demouraferino, rashina.hoda, john.grundy, hashini.gunatilake}@monash.edu.au {zche0202, rali0010, rsim0010}@student.monash.edu.au ctreude@smu.edu.sg, marcelo.fernandes@ifrn.edu.br 
+
+Abstract —Software engineering (SE) educators are seeking to understand how to help students properly engage with Large Language Model (LLM)-based tools while supporting programming skills and critical thinking development. One potential solution is the Socratic method, which uses guided questioning rather than providing direct answers to encourage learners to examine their assumptions and develop their own understanding. We adapted this approach in a Socratic LLM-based framework focused on code explanation and debugging. After developing a prototype, we conducted a 2-hour experiment with 13 SE students informed by Bloom’s taxonomy. Our survey and prompt analyses suggest that Socratic interactions prompted participants to reason during tasks, while they reported that they may take more time, may require more attempts, and can be somewhat frustrating. We provide actionable advice to SE educators and students on how to leverage this Socratic approach, focusing on improving students’ learning experience. 
+
+Index Terms —Artificial Intelligence, Software Development, Developer Tools, Human-AI Interaction, Large Language Models 
+
+I. I NTRODUCTION 
+
+Computing educators face a critical challenge as LLM-based coding assistants become increasingly common. These tools usually provide immediate solutions rather than guide students through the reasoning needed to develop solutions themselves [1]. While experienced developers benefit from this automation, novice programmers may overrely on generated code, substituting simple copy-pasting for active problem-solving [2], [3]. Such reliance risks reducing opportunities to develop debugging and critical thinking skills, particularly when AI-generated code is incorrect or does not fit the surrounding context [4]. To address the above limitation, educational frameworks such as the Socratic method , which encourages learning through guided questioning and reflection, offer a promising approach to fostering deeper engagement and critical reasoning [5] among novice programmers. A Socratic dialogue is a guided, question-driven conversation whose primary goal is deeper understanding. Rather than immediately providing solutions, the facilitator (e.g., teacher, mentor, AI assistant) encourages the learner to articulate, compare, and test ideas through questioning. The Socratic method is implemented through I do not know how to implement binary search. No worries. Do you have any additional requirements related to implementing the binary search algorithm? No. I just need to understand how it works. 
+
+> Can you compare linear search and binary search?
+> Elicit Elicit
+> I know that in linear search, we check item by item sequentially to see whether it is the item we are looking for. I’m not sure about binary search
+> Good job understanding linear search! In binary search, we assume that the list is sorted. Then, we split the list in half and check the middle element. If it is not the middle item, we choose between the sublist on the left or the right and repeat the process.
+> Clarify Clarify
+> All good! Can you compare linear search and binary search?
+> Maybe, because it was sorted?
+> Exactly! All items in the left list will be smaller than the middle element. Similarly, all items in the right list will be greater than the middle element.
+> Can you guess why?
+> Test Test
+> Now, can you compare the assumptions of linear search and binary search? I feel that while binary search assumes the list is sorted, linear search does not require that.
+> Decide
+> Well done! Let me know if you want to revise any other concept or algorithm.
+> Decide
+> Student Instructor
+
+Fig. 1: Example of Socratic Method Application. four main steps: elicit , clarify , test , and decide . Figure 1 illustrates a worked example of the application of the Socratic method. Here, an instructor uses the Socratic method to help a student comprehend how the binary search algorithm works. The elicit step draws out the learner’s existing beliefs or misconceptions. The clarify step has the instructor helping the learner explain their understanding. During the test step, the instructor challenges the learner’s beliefs and views with counterarguments to examine their reasoning. Finally, during the decide step, the instructor encourages the learner to reassess and either accept, revise, or reject their hypothesis or belief based on the testing step. In this paper, we investigate how Socratic questioning can be incorporated into an LLM-based assistant for software arXiv:2612.34103v1 [cs.SE] 21 Dec 2026 engineering (SE) tasks. We study how students experience the resulting trade-offs between guided discovery and task completion. We wanted to answer the following research questions:  
+
+> •
+
+RQ1. How do SE students perceive their learning experience and cognitive engagement when using a Socratic LLM framework compared to the same LLM without Socratic guidance?  
+
+> •
+
+RQ2. How does Socratic guidance affect students’ task performance, completion time, and interaction effort in code explanation and debugging? 
+
+To investigate these questions, we propose the SocratesLLM framework, an adaptation of the Socratic method for three common software engineering tasks: code generation , code explanation , and debugging , which novice developers frequently perform with LLMs [6], [7]. After developing a prototype, we conducted a 2-hour experiment with 13 software engineering students comparing Socratic and non-Socratic LLM interactions during code explanation and debugging tasks. The contributions of this paper are:  
+
+> •
+
+A Socratic LLM framework adapted to code generation, code explanation, and debugging;  
+
+> •
+
+An empirical evaluation with 13 software engineering students comparing Socratic and non-Socratic LLM interactions in terms of perceived learning, cognitive engagement, task performance, and interaction effort. II. O UR SOCRATES LLM F RAMEWORK 
+
+Figure 2 illustrates the workflow of our SocratesLLM framework, focused on code generation, debugging, and code explanation. The framework translates the four So-cratic phases introduced in Section I into six steps for LLM-assisted software engineering tasks. The process un-folds through a step-by-step questioning strategy that moves from general exploratory queries—such as “What do you expect this function to do?” —to more precise di-agnostic questions—such as “Why do you think this line causes an error?” . The framework follows six core rules: (I) guide developers towards discovering solutions rather than providing answers immediately; (II) do not overload the developer with too many questions; only ask one question at a time and wait for a response before proceeding; (III) when referencing information from previous steps, use it to ask better questions, rather than correcting misconceptions; (IV) if novice developers show a misconception, guide discovery through questions, rather than correcting them directly; (V) maintain all context from previous steps, but only use it to inform subsequent questions; (VI) after completing each step, proceed to the next without returning to previous steps. The six steps are summarised below, with further details provided in the supplementary package (see Figure 2):  
+
+> •
+
+Step 1⃝: Elicit the problem through strategic questioning. 
+
+SocratesLLM guides developers to articulate the task or problem they are trying to solve. The goal is to capture the user’s question, goal, or confusion.  
+
+> •
+
+Step 2⃝: Clarify current understanding. SocratesLLM identifies developers’ existing approaches and assump-tions. The goal is to have the user explain their current understanding.  
+
+> •
+
+Step 3⃝ [Test]: Guide Discovery through Progressive Questioning. SocratesLLM helps developers to test their assumptions, identify potential problems, and discover alternative approaches through increasingly focused ques-tions.  
+
+> •
+
+Step 4⃝: Address Knowledge Gap through Guided Dis-covery. SocratesLLM aims to fill essential knowledge gaps while maintaining the questioning approach, providing brief analogies or hints when necessary.  
+
+> •
+
+Step 5⃝: Validate Learning and Close Loop. Socrates-LLM checks whether developers understand the solution and can explain or verify its correctness.  
+
+> •
+
+Step 6⃝: Escalate to Pair Programming. SocratesLLM aims to recognise when guided discovery has reached its limits and recommend assistance from an experienced developer. Our Socratic LLM approach differs from the traditional Socratic method in a few ways: (1) While the traditional Socratic approach enforces continuous questioning until the learner reaches an impasse or insight, our Socratic approach combines hints, explicit explanations, and pair programming if questioning fails; (2) while there might not be a single predefined correct answer in the traditional Socratic method, our Socratic approach anticipates specific technical solutions (e.g., bug fixes, logic constraints). We developed a web-based prototype, the Socratic LLM tool, using GPT-4o mini to implement and evaluate our framework. We implemented the framework through a system prompt that instructs the model to follow the questioning strategy and rules described above. If the novice developer continues to struggle, the system prompt instructs the model to recommend contacting an experienced developer for pair pro-gramming support. For the experiment, we used the prototype with Socratic guidance enabled for the experimental group and disabled for the control group. III. E XPERIMENT DESIGN 
+
+A. Study Design and Piloting. 
+
+We conducted an experiment with software engineering (SE) students to examine their experiences, perceived cognitive en-gagement, and task performance when using Socratic guidance for code explanation and debugging. Figure 3 summarises the methodology adopted in the experiment. The supplementary ma-terial [8] includes the pre- and post-experiment questionnaires, participant task instructions, and data analysis spreadsheets. Participants first completed a 10-minute pre-experiment questionnaire that included a consent form, demographic questions, and the Attitude Towards Artificial Intelligence 
+
+(ATAI) scale [9]. The scale measures general attitudes towards AI across five dimensions: perceived benefits, trust, fear, job displacement, and existential concerns. Debugging  
+
+> Code Explanation Summarise & Confirm
+> 1: Gather inputs
+> When does it occur? Diagnostic / Logs? Expected vs Actual results?
+> 1: Gather inputs
+> Features & Requirements? Priorities? Tech stack
+> 1: Elicit & Scope
+> What part is unclear? What part do you understand? How do you plan to use this?
+> 2: Clarify Current Understanding
+> What have you tried/thought?
+> 3: Progressive Questioning
+> Produce a minimal case; Isolate variables; Quick testing
+> 3: Progressive Questioning
+> Ask discovery questions; Quick testing/checking
+> 3: Progressive Questioning
+> Target why/how questions elenchus; Minimal example/test
+> Code Generation Code Explanation Debugging Confident to proceed?
+> 4: Addressing Knowledge Gap
+> Brief analogy; One hint if needed
+> 5: Validate
+> Explain root cause; Show fix and test plan
+> No Yes
+> Resolved?
+
+Yes 
+
+> END
+
+6: Pair Programming 
+
+> No
+> Validate?
+> No
+> instructor encourages the learner to reassess and either accept, revise, or reject their hypothesis or belief based on the testing step.
+
+Elicit Clarify Test Decide 
+
+> Code Generation
+
+Fig. 2: Overview of our SocratesLLM Framework. D
+
+START 
+
+2 Pilot Experiment 
+
+Experiment Design 
+
+Protocol Development 
+
+Pre-experiment Questionnaire 6 Participants Control Group Experimental Group 
+
+Warm-up + 2 Tasks 
+
+Socratic Mode Activated 
+
+7 Participants Socratic Mode Deactivated 
+
+Data Analysis 
+
+Submissions & Prompt Logs Post-experiment Questionnaire 
+
+Statistical Analysis 
+
+Qualitative Analysis 
+
+END 
+
+Data Collection 
+
+END 
+
+Ex 
+
+7
+
+Dat 
+
+Data 
+
+Fig. 3: Methodology of the Experiment. Participants then completed three Python tasks using our prototype. The experimental group used the prototype with Socratic guidance enabled, whereas the control group used it without Socratic guidance. Although participants could not use other AI tools (e.g., Claude and ChatGPT), we allowed them to use Google to look up Python syntax resources if necessary. Participants were also informed that they could skip questions. Finally, participants completed a 10-minute post-experiment questionnaire covering user experience, perceived learning, and cognitive engagement through questions informed by Bloom’s taxonomy [10]–[12]. These questions addressed six cognitive processes: remembering, understanding, applying, analysing, evaluating, and creating. For instance, the question 
+
+“Did the AI help you recall key programming concepts?” 
+
+addresses the remembering aspect. We used the responses to assess participants’ perceptions of their cognitive engagement rather than directly measuring learning gains. Participants also submitted their code and written explanations for the activities. The three Python tasks used were as follows:  
+
+> •
+
+The warm-up task required participants to implement a function that converts temperature between Celsius and Fahrenheit.  
+
+> •
+
+The debugging task required participants to debug a given Python program. We employed record_votes ,a debugging problem used in the think-aloud study of novice debugging by Whalley et al. [13]. The Python code consists of a dictionary with key-value pairs representing individuals and their votes, and it creates a new dictionary that counts how many times each vote appears in the original dictionary [13]. Participants had to resolve a runtime error and modify the code to produce the correct output.  
+
+> •
+
+The code explanation task required participants to provide a brief explanation of a given Python program. For this task, we employed one of the code explanation challenges from Van et al. [14]. The code implements a simple game in which the user competes against the computer. Both players choose a specific colour, and the player who selects the highest-valued colour wins. We conducted two pilot experiments with experienced developers. The pilots suggested that completing all three tasks in full would impose a substantial cognitive load on participants. Therefore, we designated the first task as a 10-minute warm-up to familiarise participants with the prototype before the debugging and code explanation tasks. The data collected during the pilot experiments were excluded from the final analysis, as the study focuses on novice developers rather than experienced practitioners. 
+
+B. Data collection. 
+
+After receiving ethics approval from our Institutional Review Board (No. 50006), we recruited participants from a third-year undergraduate course at a university in country withheld for review , taught by one of the paper’s co-authors. According to Ferino et al. [7], university students can be classified as novice developers. We ran the voluntary experiment as a 2-hour workshop in June 2026. Participants were offered a chocolate bar as a show of appreciation upon completion. In accordance with our ethics approval, participants were assured that their participation would not affect their course grades. The course covered software maintenance, software quality, security fundamentals, and practical tooling, such as CI/CD pipelines, static analysis, coding, and OWASP standards. The course provided a relevant setting for our study: students with prior exposure to software development. We used Qualtrics for the pre-experiment and post-experiment questionnaires and collected the participants’ interaction logs through the prototype’s OpenAI API integration. During the workshop led by one of the co-authors, partici-pants were first presented with screenshots demonstrating the features supported by the tool prototype and were briefed on the experiment’s procedures and objectives. We assigned students seated on the right-hand side of the room to the experimental group (7 participants) and those seated on the left-hand side to the control group (6 participants). Group assignment was therefore based on seating position rather than randomisation. Figure 4 shows the workshop setting. Each group received an instruction document containing the experiment instructions and links to the relevant surveys. 
+
+C. Data analysis. Quantitative analysis. We summarised responses to the closed-ended survey questions using descriptive statistics. We compared the groups’ responses to the Bloom’s taxonomy-related questions using Mann–Whitney U tests, reporting Cliff’s delta as an effect size and Holm-adjusted p-values to account for multiple comparisons (see Table II). We also analysed participants’ reported task completion times and interaction effort. 
+
+Qualitative analysis. The first author conducted open coding (with hashtags) of two primary qualitative data sources, follow-ing guidance from Hoda [15]: (1) participants’ responses to open-ended survey questions; and (2) interaction logs between participants and the tool. The first author and the second author reviewed the codes together, discussing codes and participants’ responses. Figure 5 illustrates an example of open coding. The first author manually analysed the participants’ submis-sions to assess debugging correctness and the depth of code explanations. The code submissions for the debugging task were classified as completed , partially completed , or uncompleted .Completed code submissions cover all test cases. Partially completed submissions contain minor syntax errors, which render the code functional once resolved, or fail to cover all test cases. Uncompleted code submissions contain core logical errors and do not pass any test cases. For the code explanation task, we analysed the explanations using the Structure of Observed Learning Outcomes (SOLO) taxonomy [16], similar to Denny et al. [17]. The SOLO taxonomy is comprised of the following five categories: 
+
+• Prestructural : significant misconceptions or no founda-tional understanding of the code; 
+
+Fig. 4: Experiment conducted in June 2026. z #SocraticLLMPushing&Supportin gStudents2ThinkCritically  
+
+> “I would use it to refresh my memory on basic concepts; I couldn't remember some Python concepts, and the machine giving me hints was kind of unlocking those concepts again” — P11
+> Raw Data
+> #SocraticLLMToolSuitable WhenRefreshingCSConcepts
+> Codes
+> #MakeStudentsTo ThinkRatherCopy&Paste
+> “I noticed that this LLM doesn't aim to give you objective and direct answers; it encourages you to think and reflect on the questions you ask the tool, which is obviously why the Socratic approach is used” — P2
+> #SocraticLLMDoesNot ProvideDirectAnswer #developerForgotPythonConcepts
+> “I think it's great, because it forces us think much more. With help, but not the kind of help where you just copy and paste, but rather one that makes us think and reflect. So I really liked it, and I had already used this on a website called boot.dev, which I really liked” — P9
+> “I wouldn't use LLMs for generating testing code, because it can also give you a false assurance of the quality of your code. Because it can generate faulty tests, and your code might run fine, and the test might all pass.” — IP2
+> #NotUsingLLMs4 TestGenDue 2FalseAssurance
+
+Tasks Developers Self-Delegate  
+
+> “I’m starting testing pull request approval using LLMs. But I'm not fully confident, because to do this, I [need to] rely more [on LLMs] … to integrate into the main [branch] I prefer to do it by myself” — IP9
+> Raw Data Concepts
+> #NotFullyTrusting OnLLMs4Pull RequestApproval
+> Codes
+
+Tasks Avoided Even Having LLMs Tasks Partially Delegated to LLMs 
+
+> #UsingLLMs4 CodeReview& Improvement
+> “I ended up using Ollama in conjunction with GitLab to do an in-pipeline code review of the entire project” — IP22 “I can use GPT for small functions, or structurally, like I can say [to ChatGPT]: `I need this`. And then I go and add whatever I need inside it”—IP16
+> #UsingLLMs2AutomateRepetitiv e&BoringTasks
+
+Developer-LLM Task Delegation Modes 
+
+> Category
+> #NotWritingDocumentationEven WithAcess2LLMs “Well, I never write documentation. Yeah, I just never write documentation” — IP11
+
+Tasks Fully Delegated to LLMs  
+
+> “we can ask Copilot: ‘Can you give me at a basic structure or parts that we need to test?’ and Copilot will just generate it [...] we just fill out the rest” — IP9 #LLMsDraftTests&Developer CompleteIt
+
+Fig. 5: Examples of open coding with hashtags [15]. 
+
+• Unistructural : some understanding of the code’s primary purpose but the explanation is incomplete or contains minor misconceptions; 
+
+• Multistructural : correctly and fully describes individual components and structures within the code, but fails to synthesize them into a unified explanation of its overall purpose; 
+
+• Relational : a comprehensive understanding of the code by integrating all of its components to clearly explain its overall structure and purpose; 
+
+• Extended Abstract : a relational summary plus architec-tural critique, edge cases, or domain abstraction. IV. F INDINGS 
+
+This section starts by describing participants’ demographics (section IV-A), participants’ perceived benefits and challenges (section IV-B), and their performance and efficiency trade-offs (section IV-C) from adopting our Socratic approach. Throughout this section, we provide representative quotes and prompts to illustrate participants’ experiences and viewpoints. In order to protect the privacy of our participants, we refer to the study participants as P1–P13. TABLE I: Participant Demographics.                                         
+
+> Gender # of Participants Expertise # of Participants
+> Male 8Novice 1Female 4Advanced Beginner 5Non-binary 1Intermediate 5Experienced 2
+> Age # of Participants LLM tools # of Participants
+> 18-24 9ChatGPT 13 25-34 3Gemini 12 45-54 1Others 10
+> XT # of Participants XTL # of Participants
+> <= 1 year 1<= 1 year 21-2 years 81-2 years 83-5 years 32-3 years 2Prefer not say 13-4 years 1
+> XT: Total Professional Software Development Experience; XTL: LLMs for SE Experience.
+
+A. Participants 
+
+Table I summarises the key demographics of the 13 experi-ment participants. All participants were undergraduate students in Information Technology from a public university in country withheld for review . The overall ATAI scale acceptance score was 5.19 out of 11, meaning participants had balanced attitudes towards AI. 
+
+B. Perception & Cognitive Engagement (RQ1) 
+
+Regarding the overall learning experience , most participant responses were neutral to good, with only one Socratic and two non-Socratic participants rating it as excellent. Participants reported mostly moderate learning depth in both groups, as illustrated in Figure 6. The clearest difference was in 
+
+perceived guidance : Figure 7 shows that all seven Socratic participants agreed they were guided to discover the solution themselves, compared with two of five in the non-Socratic group. Perceptions about conversational naturalness were mixed, with Socratic responses split between somewhat natural and unnatural. Four of seven Socratic participants agreed that the AI maintained its teaching role , but two somewhat disagreed. Figure 8 shows that willingness to use the approach for learning programming concepts was high in both conditions (6 of 7 Socratic, 5 of 6 non-Socratic), even though most participants (92.3%) had little or no prior experience with Socratic methods. In summary, experimental group participants reported that the presented Socratic approach appeared to strengthen their sense of guided discovery without clearly improving the overall experience and perceived depth, though it may have cost some conversational naturalness and teaching role consistency. Figure 9 presents the responses to the Bloom’s taxonomy questions for both the experimental (Socratic) and control (non-Socratic) groups. While participants in both groups provided similar responses regarding the Remember, Understand, Apply, Socratic  Non-Socratic   
+
+> Good
+> Moderate
+> Fair
+> 2
+> 44
+> 11
+
+Fig. 6: Overall learning depth. 
+
+Fig. 7: Fostering self-discovery. and Create levels, notable differences were observed in the Analyse and Evaluate levels. Specifically, participants in the Socratic group reported higher median ratings ( Strongly Agree 
+
+and Somewhat Agree ) compared to the non-Socratic group (Neutral ) for the latter two levels. Table II presents the results of a Mann–Whitney U test for the Bloom’s taxonomy-related questions. No responses to the questions differed reliably between the Socratic and non-Socratic groups. Given the small sample size, these results are preliminary indicators only. 
+
+1) Analysis of Open-Ended Responses and Interaction Logs: 
+
+Our analysis of the responses of the Socratic group suggested that participants perceived the Socratic LLM tool as supporting their learning through Socratic questioning while providing small hints when participants were stuck. They also described different use cases for the tool. 
+
+Encouraging reflection during the learning process. Six out of seven Socratic participants (85.7%) reported that the Socratic approach prompted them to reason rather than rely on LLM answers during their learning process. Specifically, par-ticipants reported that the tool avoided giving direct answers— for example: 9“I noticed that this LLM doesn’t aim to give you objective and direct answers; it encourages you to think and reflect on the questions you ask the tool” (P2, Socratic). Participants expressed that the Socratic approach prompted and supported them in thinking critically—for example: 9“It forces me to think about the problem I’m having” (P6, Socratic). Furthermore, participants highlighted that this approach helped them get back on track when stuck—for example: 
+
+9“When you got stuck, the tool would come along and give 
+
+Fig. 8: Willingness to use the approach for learning. (a) R EMEMBER . (b) U NDERSTAND . (c) A PPLY .
+
+(d) A NALYSE (Critical Thinking). (e) A NALYSE (Deeper Analysis). (f) A NALYSE (Logical Dissection). 
+
+(g) E VALUATE (Critique). (h) E VALUATE (Application/Understanding). (i) C REATE .
+
+Fig. 9: Responses to the Bloom’s taxonomy-related questions across the Socratic and non-Socratic groups. TABLE II: Non-parametric test: Mann-Whitney U test.                                                                  
+
+> Bloom’s Taxonomy Item SM NSM UPHolm (p) Cliff delta
+> Remember: recall concepts 448.5 .168 1.00 -0.51 Understand: grasp why code works 4424.0 .389 1.00 +0.37 Apply: debug generate code 4410.5 .264 1.00 -0.40 Analyse: think critically 5330.0 .038 0.38 +0.71 Analyse: recall to deeper analysis 4327.0 .152 1.00 +0.54 Analyse: dissect logically 4316.5 .893 1.00 -0.06 Evaluate: critique hints at-tempts 4413.0 .569 1.00 -0.26 Evaluate: facts to under-standing 2412.0 .466 1.00 -0.31 Create: build something new 3315.5 .771 1.00 -0.11 Guided to discover 4326.5 .202 1.00 +0.51 SM: Socratic Median; NSM: non-Socratic Median; U: The Mann-Whitney U statistic; P: p-value.
+
+you the little push you needed to be able to develop the code” .They also reported that the provided examples and targeted questions helped foster their comprehension. However, participants also described frustration with the lack of direct answers. For instance, P2, P6, and P9 reported frustration at not receiving the direct answers they expected— for example: 9“It becomes frustrating because you don’t receive objective answers to what you need” (P2, Socratic). Developers may take more time with Socratic dialogues—for example: 9“The AI helps you reflect on your ideas, but the directions it provides are slow and inefficient” (P2, Socratic). This is consistent with the longer debugging completion times reported by participants in the Socratic group compared to the non-Socratic group. 
+
+Use Cases. Three Socratic participants described suitable and unsuitable use cases for the Socratic approach. For instance, participants mentioned that the Socratic approach is suitable for refreshing computing concepts—for example: 9“It helped me remember important programming concepts” (P5, Socratic). However, participants did not view it as suitable for learning tools, preferring an experiential learning approach instead— for example: 9“I would only use it for specific, low-level learning, such as learning about operating systems, compilers, hardware, etc. But I wouldn’t use it much for learning tools” 
+
+(P12, Socratic). Additionally, Participant P5 highlighted the issue of cognitive debt, for example: 9“Because it encourages thinking, current generative AI delivers everything at once, not allowing for reasoning along the way” .Our analysis of the responses of the non-Socratic group identified a potentially shallow learning experience, as partic-ipants noted that the tool provided immediate solutions and gave away information directly without encouraging deeper reflection. Some participants reported little frustration with this approach, although one wished the tool had done more to pique their curiosity. We provide more detail in the following paragraphs. 
+
+Shallow Learning Experience. Four participants mentioned that the non-Socratic approach quickly answered their questions and provided solutions easily—for example: 9 “I found it quite superficial; I believe the tool gave away all the information right away” (P3, non-Socratic). However, we also found that some non-Socratic participants used the tool to refresh their knowledge of Python syntax. 
+
+No Frustration. While some Socratic participants reported frustration at not receiving straightforward answers, two non-Socratic participants (P1 and P10) reported no frustration. However, P3 suggested that the non-Socratic tool did not sufficiently encourage curiosity—for example: 9“I think the tool could try to pique my curiosity more” (P3, non-Socratic). 
+
+Reliance on LLMs. Participant P4 described using the LLM to review an answer—for example: 9“The tool was helpful in answering questions and reviewing results. I would enter my answer into the tool to see if it was correct” .
+
+RQ1 (How do SE students perceive their learning experience and cognitive engagement when using a Socratic LLM framework compared to the same LLM without Socratic guidance?) answer: Although none of the differences were statistically significant after correction for multiple comparisons, our qual-itative findings suggest that the Socratic framework encouraged reflection without appearing to negatively affect participants’ overall learning experience. 
+
+C. Performance & Efficiency Trade-offs (RQ2) 1) Code Explanation: Figure 10 presents the self-reported code explanation task completion. While self-reports indicated high confidence—with 6 out of 7 participants in the Socratic group and 4 out of 6 in the non-Socratic group claiming full completion—the SOLO analysis revealed varying levels of depth. Specifically, one participant in the Socratic group reached the Extended Abstract level, whereas responses in the non-Socratic group clustered primarily at lower cognitive levels for code explanation (Prestructural to Relational). Figure 11 illustrates the self-reported median of number of prompts and completion time in minutes for the code explanation task. In the Socratic group, students successfully reached the highest levels of comprehension (Relational and Extended Abstract) with relatively low prompt volume (4 prompts) and shorter completion times (7–8 minutes). One participant reported completing the code explanation task without using our tool (0 prompts). No participant in the non-Socratic group reached the Extended Abstract level, requiring up to 20 prompts at the Multi-structural level while still reporting taking between 10 and 20 minutes across lower SOLO tiers. Overall, while Socratic participants reported in the survey a median code explanation task completion time of 11.5 minutes compared to 13.5 minutes for the non-Socratic group, the prompt interaction logs shows that Socratic participants spent a median of 5 minutes prompting, whereas non-Socratic participants spent a median of 9.5 minutes. 
+
+Fig. 10: Task Assessment (Code Explanation). 
+
+Fig. 11: Code Explanation (Self-reported median of number of prompts & time to complete). 
+
+Our analysis of the Socratic dialogue prompts provides some evidence that the tool encouraged participants to reflect rather than immediately providing answers:            
+
+> Participant Prompt: Ijust want to check if the text explanation is correctly describing the code
+> SocratesLLM Response: Let’s break down the explanation to see if it aligns with the code provided. The explanation covers the game mechanics and scoring rules, which are crucial for understanding the logic. 1) Does the explanation accurately reflect the scoring rules for each colour choice? 2) Are there any specific parts of the explanation that seem unclear or incorrect? 3) How do you feel about the overall flow of the game as described in the explanation?
+
+We found that most of the Socratic participants patiently engaged in the Socratic dialogues. However, we also observed that students might not always have the time or patience to engage in drawn-out Socratic dialogues:     
+
+> Participant Prompt: Explain to me what this code does in general terms.
+> SocratesLLM Response: You shared code that seems to implement a simple game between a human and a computer. Let’s better understand what you already know about it. What have you noticed about the game logic and how the scores are calculated?
+> Participant Prompt: I’m asking you for a summary so I can understand better, because I didn’t understand anything and I’m in a hurry.
+
+We observed that analogies can help explain code logic and support developers’ understanding: SocratesLLM Response: [...] What do you think could be done to introduce more strategy into the game, if desired?    
+
+> Participant Prompt: I couldn’t think of anything involving strategy
+> SocratesLLM Response: It’s completely normal to feel that way. Let’s consider an analogy: think of a game like chess, where each piece has specific strengths and weaknesses. In your game, players could potentially use knowledge of the opponent’s past choices to inform their next move. This adds a layer of strategy, even in a game based on chance. How might players use previous rounds to influence their color choice in your game?
+> Participant Prompt: Players could try to find some pattern in their opponent’s choices, and make their choice based on that.
+
+At the same time, it became clear that the learning process requires active participation. While the Socratic approach consists of thought-provoking questions, students need to actively engage with the Socratic dialogues and filter out incorrect or inefficient AI suggestions. 
+
+2) Debugging: Figure 12 illustrates the comparison between self-reported completion and manual correctness review for the debugging task. Participants in both groups overestimated their performance. Among those who self-reported full completion, only 20% (1 out of 5) in the Socratic group actually passed all test cases upon manual review, compared to 60% (3 out of 5) in the non-Socratic group, with the remaining two non-Socratic submissions classified as partially correct. Figure 13 shows the self-reported prompt count (orange) and completion time in minutes (cyan) across completion statuses for the debugging task. Completed debugging attempts in the Socratic group involved more prompts (39 prompts, 15 minutes) compared to the non-Socratic group (8 prompts, 13 minutes). Conversely, non-Socratic participants spent substantial dialogue effort on uncompleted attempts (30 prompts, 1 minute), whereas Socratic participants who left the task uncompleted abandoned it quickly after minimal prompts (8 prompts, 2 minutes). These observations suggest greater interaction effort for debugging with Socratic guidance, although the sample was small. While Socratic participants reported in the survey a median task completion time of 15 minutes compared to 13 minutes for the non-Socratic group, the prompt interaction logs shows that Socratic participants spent a median of 20 minutes prompting, whereas non-Socratic participants spent a median of 14 minutes. Similar to the code explanation task, this Socratic approach encourages developers to reflect on their code (e.g., through dry-run debugging) rather than providing direct answers. Additionally, we found that this approach prompts participants to focus on program semantics before syntax: 
+
+Fig. 12: Task Assessment (Debugging). 
+
+Fig. 13: Debugging (Self-reported median of number of prompts & median time to complete).      
+
+> SocratesLLM Response: [...] What have you tried so far to handle different cases, such as case sensitivity and duplicate keys in the input dictionary?
+> Participant Prompt: no, not yet
+> SocratesLLM Response: Let’s explore the logic of your function and identify areas for improvement [...] What do you think might happen if two voters have the same name, or if the names have different cases? How could you adjust your approach to account for these scenarios?
+> Participant Prompt: If they have the same name, the vote will only count once. And if there is a different case, it will not be detected. Ideally, for each vote found, you should search for other identical votes, always ignoring the case in the comparison.
+
+Debugging typically differs from code explanation in terms of requiring more syntax. This may be a reason why we found most of the Socratic participants seeking guidance for Python syntax and commands: SocratesLLM Response: I see you’re aiming for consistent name formatting to achieve the expected output [...] What have you tried so far to normalize the names in the dictio-nary, and how do you plan to count the occurrences after normalization?         
+
+> Participant Prompt: i havent tried anything yet cause i dont remenber the ypthon syntax i know the js one tha tuser the
+> .trim() function but not the python one
+> SocratesLLM Response: It’s understandable to feel a bit lost with syntax when switching languages. In Python, you can use methods like .strip() to remove whitespace and
+> .lower() or .title() for case normalization. Let’s build on that knowledge. How would you use these methods to normalize the names in your dictionary before counting them?
+
+RQ2 (How does Socratic guidance affect students’ task performance, completion time, and interaction effort in code explanation and debugging?) answer: 
+
+We observed different patterns across the two tasks. Socratic participants reported longer completion times and more prompts for debugging, but slightly shorter completion times and fewer prompts for code explana-tion. V. D ISCUSSION 
+
+Based on the findings, we identified implications for educa-tion and research gaps related to our Socratic approach. 
+
+A. Lessons Learned for Educational Practice 
+
+Learning Takes Time. While LLMs often seem to shortcut or bypass the learning process by giving direct answers, a Socratic approach may require SE learners to expend the necessary cognitive effort to reason through Socratic questions. In our evaluation, this shift was reflected in an increase in time spent on debugging. Instead of representing inefficiency, this additional time could mark a shift toward more experiential learning, where students actively engage with the code implementation through hands-on exploratory experiences rather than relying on LLMs. Future research can explore this in more depth. 
+
+Think About Semantics Before Syntax. A strength of our Socratic approach is that it encouraged students to focus on semantic aspects first, such as control flow and edge conditions. This essentially aligns with the code explanation task, which focuses on high-level code comprehension. However, debugging tasks may require a syntax-level approach. 
+
+Recognise and Manage Frustration. We observed Socratic participants displaying signs of frustration across their survey responses and interaction prompts. Frustration arose when participants could not make immediate progress—even with our SocratesLLM tool suggestions—and was further aggravated by Socratic questioning that withheld direct answers. However, acknowledging and normalising this dissatisfaction is important. Navigating intellectual friction may assist students to cultivate a resilient mindset, essential for real-world software engineering, where developers routinely face complex bugs, broken tools, and ambiguous technical challenges. Exploring the causes of developer frustration, Ford and Parnin [18] highlighted that friction is inherent to professional practice, as illustrated by one of their study participants: “there are going to be challenges that require a bit of a headache; expecting these obstacles is half the battle” .
+
+B. Implications for Research 
+
+Potential Overconfidence for Certain Tasks. Some overcon-fidence gap seems to emerge during the debugging task across both conditions. Although 60% of non-Socratic participants who self-reported full completion successfully passed all test cases, this rate dropped to just 20% within the Socratic group. Self-reported completion did not consistently correspond to correct debugging. Further work could examine this to see if dialogue engagement is conflated with correctness. 
+
+Reaching Introverted Students. Although Ferino et al. [3] identified that LLMs can provide a safe space for individuals, our framework recognises potential limitations in supporting students. For this reason, our framework includes escalation to pair programming. By doing this, our framework promotes mentorship opportunities. This aligns with the work of Nunes et al. [19], who explored the influence of collaborative software engineering dynamics on introverted students. VI. A CTIONABLE ADVICE 
+
+A. For SE Educators 
+
+Normalise Struggles during Software Development. Ed-ucate students on common struggles faced in software devel-opment (e.g., trial and error), framing them as part of the learning process. As they work with large codebases and more restrictions, they will need to embrace frustration as part of the process. 
+
+Complement the Socratic Approach with Syntax Ref-erence Materials. Some participants struggled with Python syntax in the study. First-year novices may struggle to express higher-level semantic intent if they are simultaneously trying to learn basic programming language structures. Early-stage students using a Socratic approach may require supplementary syntax reference materials to support their dialogue. 
+
+Match Approach to Task. We suggest that educators integrate a Socratic framework primarily into assignments involving semantic-focused tasks, such as code explanation, understanding requirements, and evaluating edge cases. Using this Socratic approach for syntax-focused tasks (e.g., quick syntax fixes or fast debugging) could unnecessarily increase time overhead and prompt fatigue without proportional learning gains. 
+
+B. For SE Students 
+
+Prioritise Semantics Before Syntax. Use a Socratic LLM to question and articulate the underlying program logic, edge cases, and requirements before writing code. During this process, students could treat it as an active dialogue partner to assist with understanding their logic, helping them to better organise their thoughts. Validate Logic via Dry-Run. Recognise that guidance pro-vided through Socratic dialogues does not guarantee executable code correctness. The resulting code should be independently tested rather than assuming a problem is solved just because the dialogue feels successful. 
+
+Actively Engage in Socratic Dialogues. Treat interactions with a Socratic LLM as two-way collaborative dialogues. When feeling stuck due to syntax limitations, explicitly prompt the tool for syntax analogies or targeted documentation links rather than abandoning the learning process. VII. R ELATED WORK 
+
+Earlier work has explored Socratic questioning in software engineering, including for debugging [20], [21] and code com-prehension [22]. More recently, researchers have investigated how LLMs can support Socratic dialogues. Liu et al. [23] fine-tuned GPT-4 to create SocraticLM, using a “Dean-Teacher-Student” multi-agent pipeline-based dataset including several teaching dialogues grounded in fundamental mathematical problems. They found in an experiment that SocraticLM outperformed GPT-4 in teaching tasks. Xi et al. [24] integrated Socratic questioning with LLMs to enhance student learning in higher education and evaluated their approach in a randomised experiment with 94 computer science students learning research analysis techniques. Based on their analysis of interviews, surveys, and student-agent interactions, they found that their approach encouraged deeper thinking. Al-Hossami et al. [25] introduced a manually created dataset of multi-turn Socratic dialogues focused on code debugging. They fine-tuned GPT-3.5 and GPT-4 using this dataset. Their manual evaluation revealed that GPT-3.5 generated significantly more low-quality Socratic questions than GPT-4. Chidambaram et al. [26] investigated the use of Socratic questioning with three LLMs: GPT-4, Gemini Ultra, and Claude 3.5 Sonnet. From an analysis of 30 conversational transcripts, they reported that experts were able to solve 74% of the problems they had initially been unable to resolve independently. Khadar et al. [27] developed a Socratic LLM dialogue system designed to support data annotators. In their experiment with 133 participants, they observed increases in participants’ label accuracy and confidence after engaging with the system. Other non-Socratic studies [28]–[30] have explored the potential of LLMs as educational assistants that help students without revealing code solutions. Both Liffiton et al. [28], Kazemitabaar et al. [29] and Happe et al. [30] developed LLM-powered programming assistants to help students. Liffiton et al. developed robust guardrails to prevent their assistant from revealing solutions. Their 12-week formal evaluation showed that participants generally accepted the assistant. Kazemitabaar et al.’s one-semester evaluation showed promising educational results. However, they plan to improve their solution by using the Socratic method to foster independent problem-solving. Our work builds on these studies by adapting Socratic ques-tioning to three common LLM-assisted software engineering tasks: code generation, code explanation, and debugging [6], [7]. Beyond proposing a framework, we evaluate how stu-dents experience Socratic guidance compared to direct-answer LLM interactions, examining perceived learning, cognitive engagement, task performance, and interaction effort in code explanation and debugging. VIII. T HREATS TO VALIDITY 
+
+We discuss the experiment’s limitations and threats to the validity of this study [31], [32]. 
+
+Construct Validity & Confirmability. This concerns the extent to which the experimental methodology accurately evaluates whether the Socratic approach fosters critical thinking. Regarding task selection, the code explanation and debugging tasks were selected based on relevant literature [13], [14]. To mitigate self-report bias, survey responses were triangulated with an analysis of participants’ prompts and submitted code and explanations. We selected third-year IT students because we expected them to possess sufficient background knowledge and experience for these tasks. To mitigate research bias during open coding, the first author and the second author, a grounded theory specialist, held sessions to review the qualitative codes. We provide the rubric used during manual task completion analysis and SOLO categorisation in the supplementary material. Finally, GPT-4o mini was selected to balance model capabilities with operational cost constraints. 
+
+Internal Validity & Credibility. This concerns whether empirical evidence robustly supports the study’s conclusions. We acknowledge potential confounding variables, such as familiarity with AI tools and Python, and prior programming experiences. We also acknowledge that group assignment was based on seating position rather than randomisation. 
+
+Conclusion Validity & Dependability. This concerns whether our study conclusions are justified by the collected data. Although our exploratory study is limited by a small sample size, we addressed this constraint by integrating detailed qualitative analysis to provide deeper context and complement our quantitative findings. 
+
+External Validity & Transferability. This concerns the extent to which our study findings can be generalised to broader populations or educational contexts. Participants were recruited via convenience sampling from a single undergraduate unit and voluntarily opted into an extra-curricular workshop. Consequently, students who chose to attend may possess higher intrinsic motivation or greater interest in AI tools. IX. C ONCLUSION 
+
+In this experience report paper, we introduced a Socratic LLM framework designed to promote critical thinking among software engineering students, particularly novices, across code explanation, debugging, and code generation tasks. The findings of our exploratory evaluation, based on an analysis of survey responses, code submissions, and participant prompts, suggest that our Socratic framework prompts some students to better explain program logic and their assumptions, and helps students adopt a "semantic-first, syntax-later" mindset. Consequently, the approach appears particularly well-aligned with semantic-focused tasks like code explanation compared to syntax-heavy tasks like debugging. Due to study scope and limitations, our experiment focused on code explanation and debugging; we recommend that future studies conduct a detailed evaluation of the framework’s impact on code generation. X. A CKNOWLEDGMENT 
+
+Samuel is supported by a Faculty of IT PhD scholarship and the Australian Research Data Commons (ARDC) Nectar Research Cloud. We would like to express profound gratitude to all participants who took part in this study. REFERENCES [1] R. Puech et al. , “Towards the Pedagogical Steering of Large Language Models for Tutoring: A Case Study with Modeling Productive Failure,” in Findings of the Association for Computational Linguistics: ACL 2025 ,2025, pp. 26 291–26 311. [2] H.-P. Lee et al. , “The Impact of Generative AI on Critical Thinking: Self-Reported Reductions in Cognitive Effort and Confidence Effects From a Survey of Knowledge Workers,” in Proceedings of the 2025 CHI conference on human factors in computing systems , 2025, pp. 1–22. [3] S. Ferino, R. Hoda, J. Grundy, and C. Treude, “Walking the Tightrope of LLMs for Software Development: A Practitioners’ Perspective,” arXiv preprint arXiv:2511.06428 , 2025. [Online]. Available: https://arxiv.org/abs/2511.06428 [4] C. Pantin, “The Impact of AI-generated Code on the Future of Junior Developers,” Bachelor’s thesis, Häme University of Applied Sciences, 2024. [5] F. Lam, “The Socratic Method as an Approach to Learning and Its Benefits,” Ph.D. dissertation, Carnegie Mellon University, 2011. [6] H.-Y. Isa, M. Weston, M. R. Wellyanto, I. Karna, J. O. Talton III, and R. Kumar, “From Code Generation to Conceptual Learning: Student Use of LLMs in a Web Programming Course,” in Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems , 2026, pp. 1–13. [7] S. Ferino, R. Hoda, J. Grundy, and C. Treude, “Novice developers’ perspectives on adopting llms for software development: A systematic literature review,” ACM Transactions on Software Engineering and Methodology , 2025. [8] Anonymous. (2026) Supplementary package. [Online]. Available: https://doi.org/10.5281/zenodo.23602047 [9] C. Sindermann et al. , “Assessing the attitude towards artificial intelligence: Introduction of a short measure in german, chinese, and english language,” 
+
+KI-Künstliche intelligenz , vol. 35, no. 1, pp. 109–118, 2021. [10] B. Bloom et al. , Taxonomy of educational objectives: The classification of educational goals. Handbook 1: Cognitive domain . Longman New York, 1956. [11] W. Huitt, “Bloom et al.’s taxonomy of the cognitive domain,” Educational psychology interactive , vol. 22, pp. 1–4, 2011. [12] R. Britto and M. Usman, “Bloom’s taxonomy in software engineering education: A systematic mapping study,” in 2015 IEEE Frontiers in Education Conference (FIE) . IEEE, 2015, pp. 1–8. [13] J. Whalley et al. , “A think-aloud study of novice debugging,” ACM Transactions on Computing Education , vol. 23, no. 2, pp. 1–38, 2023. [14] V. Van Der Werf et al. , “What does this python code do? an exploratory analysis of novice students’ code explanations,” in Proceedings of the 10th computer science education research conference , 2021, pp. 94–107. [15] R. Hoda, Qualitative Research with Socio-Technical Grounded Theory .Springer, 2024. [16] J. Biggs and K. Collis, “Towards a model of school-based curriculum development and assessment using the solo taxonomy,” Australian journal of education , vol. 33, no. 2, pp. 151–163, 1989. [17] P. Denny, D. H. Smith IV, M. Fowler, J. Prather, B. A. Becker, and J. Leinonen, “Explaining code with a purpose: An integrated approach for developing code comprehension and prompting skills,” in Proceedings of the 2024 on Innovation and Technology in Computer Science Education V. 1 , 2024, pp. 283–289. [18] D. Ford and C. Parnin, “Exploring causes of frustration for software developers,” in 2015 IEEE/ACM 8th international workshop on coop-erative and human aspects of software engineering . IEEE, 2015, pp. 115–116. [19] I. Nunes et al. , “The Impact of Dynamics of Collaborative Software Engineering on Introverts: A Study Protocol,” in Proceedings of the 17th International Conference on Mining Software Repositories , 2020, pp. 619–622. [20] J. D. Wilson, “A socratic approach to helping novice programmers debug programs,” ACM SIGCSE Bulletin , vol. 19, no. 1, pp. 179–182, 1987. [21] Z. Alshaikh et al. , “A socratic tutor for source code comprehension,” in 
+
+International conference on artificial intelligence in education . Springer, 2020, pp. 15–19. [22] L. J. Tamang, Z. Alshaikh, N. A. Khayi, P. Oli, and V. Rus, “A compara-tive study of free self-explanations and socratic tutoring explanations for source code comprehension,” in Proceedings of the 52nd acm technical symposium on computer science education , 2021, pp. 219–225. [23] J. Liu, Z. Huang, T. Xiao, J. Sha, J. Wu, Q. Liu, S. Wang, and E. Chen, “Socraticlm: Exploring socratic personalized teaching with large language models,” Advances in Neural Information Processing Systems , vol. 37, pp. 85 693–85 721, 2024. [24] L. Xi, Y. Zhang, and Q. Wang, “Investigating the effects of an llm-based socratic conversational agent on students’ academic performance and reflective thinking in higher education,” Computers & Education , p. 105494, 2025. [25] E. Al-Hossami et al. , “Can language models employ the socratic method? experiments with code debugging,” in Proceedings of the 55th ACM Technical Symposium on Computer Science Education V. 1 , 2024, pp. 53–59. [26] S. Chidambaram et al. , “Socratic human feedback (sohf): Expert steering strategies for llm code generation,” in Findings of the Association for Computational Linguistics: EMNLP 2024 , 2024, pp. 15 491–15 502. [27] M. Khadar et al. , “Wisdom of the crowd, without the crowd: A socratic llm for asynchronous deliberation on perspectivist data,” Proceedings of the ACM on Human-Computer Interaction , vol. 9, no. 7, pp. 1–35, 2025. [28] M. Liffiton, B. E. Sheese, J. Savelka, and P. Denny, “Codehelp: Using large language models with guardrails for scalable support in programming classes,” in Proceedings of the 23rd Koli calling international conference on computing education research , 2023, pp. 1–11. [29] M. Kazemitabaar, R. Ye, X. Wang, A. Z. Henley, P. Denny, M. Craig, and T. Grossman, “Codeaid: Evaluating a classroom deployment of an llm-based programming assistant that balances student and educator needs,” in Proceedings of the 2024 chi conference on human factors in computing systems , 2024, pp. 1–20. [30] L. Happe, D. Fuchß, L. Hüttner, K. Marquardt, and A. Koziolek, “An experience report on a pedagogically controlled, curriculum-constrained ai tutor for se education,” in Proceedings of the IEEE/ACM 48th International Conference on Software Engineering , 2026, pp. 312–322. [31] I. Korstjens and A. Moser, “Series: Practical guidance to qualitative research. part 4: Trustworthiness and publishing,” European Journal of General Practice , vol. 24, no. 1, pp. 120–124, 2018. [32] C. Wohlin, P. Runeson, M. Höst, M. C. Ohlsson, B. Regnell, A. Wesslén 
+
+et al. , Experimentation in software engineering . Springer, 2012, vol. 236.

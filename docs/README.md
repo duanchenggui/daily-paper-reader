@@ -51,14 +51,14 @@
       <span class="dpr-home-dashboard-kicker">2026-12-22</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 4 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 18 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
-    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>3</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>1</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>2 次</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>7</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>11</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-22 01:58:58 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-22 23:52:27 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,9 +69,9 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>12月22日精选4篇教育AI论文，精读2篇聚焦生成式AI教学材料专家测评与教师主导的评估设计，速读1篇用生成式AI辅助框架审计数学课程中的科学实践。</p>
-<p>最值得看：专家测评显示需将AI生成课程与高质量教学材料对照验证（9.0/10），以及让教育者自己当评估者的设计思路（8.0/10）。</p>
-<p>普通读者不妨先关注AI生成教学内容的可信度验证，再尝试用文中框架审视身边数学课程与科学实践的结合情况。</p>
+<p>今日完成18篇筛选（精读7、速读11），重点围绕AI生成教学内容的质量评估与LLM教育平台实践。</p>
+<p>最值得关注：精读9.0分的《Governed Generation Compared Against High-Quality Instructional Materials》用专家测试检验六年级数学课的受控生成内容；另一篇精读9.0分的《YatCC-AI》是LLM赋能的计算机教育与实践平台。</p>
+<p>普通读者可先看这两篇精读，判断AI生成教学内容是否可靠，再看速读中ADHD学生的GenAI任务管理支架、知识图谱同伴学习系统等具体应用。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -80,12 +80,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">3 篇</strong>
+    <strong class="dpr-home-dashboard-count">7 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Governed Generation Compared Against High-Quality Instructional Materials: An Expert Test of Grade 6 Mathematics Lessons">Governed Generation Compared Against High-Quality Instructional Materials: An Expert Test of Grade 6 Mathematics Lessons</span></li><li><span class="dpr-home-dashboard-paper-title" title="Educators as Evaluators: Designing for Educator-Led Evaluation of GenAI in Education">Educators as Evaluators: Designing for Educator-Led Evaluation of GenAI in Education</span></li><li><span class="dpr-home-dashboard-paper-title" title="Rubric Optimization for LLM-Based Automated Grading with Data Synthesis">Rubric Optimization for LLM-Based Automated Grading with Data Synthesis</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Governed Generation Compared Against High-Quality Instructional Materials: An Expert Test of Grade 6 Mathematics Lessons">Governed Generation Compared Against High-Quality Instructional Materials: An Expert Test of Grade 6 Mathematics Lessons</span></li><li><span class="dpr-home-dashboard-paper-title" title="YatCC-AI: LLM Empowered Computer Education Platform and Practice">YatCC-AI: LLM Empowered Computer Education Platform and Practice</span></li><li><span class="dpr-home-dashboard-paper-title" title="SAGE: A Guardrailed LLM Tutoring System with Scaffolded Self-Regulated Learning for Adult Education">SAGE: A Guardrailed LLM Tutoring System with Scaffolded Self-Regulated Learning for Adult Education</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>3</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>7</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -93,12 +93,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">1 篇</strong>
+    <strong class="dpr-home-dashboard-count">11 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Auditing Mathematics Curriculum for AI-Era Scientific Practices: A Generative-AI-Assisted Framework">Auditing Mathematics Curriculum for AI-Era Scientific Practices: A Generative-AI-Assisted Framework</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="MetaPlan: GenAI Scaffolding as Metacognitive Support in Task Management for University Students with ADHD">MetaPlan: GenAI Scaffolding as Metacognitive Support in Task Management for University Students with ADHD</span></li><li><span class="dpr-home-dashboard-paper-title" title="Thinking More, Fixing Less? Experiences from Using SocratesLLM in SE Education">Thinking More, Fixing Less? Experiences from Using SocratesLLM in SE Education</span></li><li><span class="dpr-home-dashboard-paper-title" title="KMAP-E: A Knowledge-Graph Controlled LLM Peer Learning System with Evidence Traces">KMAP-E: A Knowledge-Graph Controlled LLM Peer Learning System with Evidence Traces</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>11</strong></span></div>
 </section>
 </div>
 

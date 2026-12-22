@@ -1,0 +1,423 @@
+Title: When More Reveals No More: Keeping More Data Does Not Necessarily Answer More Educational Questions
+
+URL Source: https://arxiv.org/pdf/2612.32787v1
+
+Published Time: Tue, 22 Dec 2026 03:25:39 GMT
+
+Number of Pages: 14
+
+Markdown Content:
+Volume –(–), 1–14. http://dx.doi.org/– 
+
+# When More Reveals No More: Keeping More Data Does Not Necessarily Answer More Educational Questions 
+
+## Xianghui Meng 1, Jionghao Lin 2,* 
+
+Abstract 
+
+Learning analytics turns learner activity records into reports for questions about participation, assessment, and patterns over time or across groups. Protecting values that represent small groups can change these reports. A protected report may retain most of its information yet lose the evidence needed for its intended question. Overall retention alone cannot show whether that question remains answerable. We examined this distinction across class-level tutoring, course-level online learning, and Open University module presentations. We compared two protected releases meeting the same exact-recovery requirement, measuring report-wide visibility and answerability of activity series and predefined Open University questions. Across 88 weekly subgroup reports, mean visibility differed by 7.61 percentage points, yet all 44 no-click subgroup questions retained their labels: 11 answerable and 33 partial under both policies. In weekly cohort reports, mean visibility differed by only 0.35 percentage points, yet the missed-assessment question was answerable in all 22 presentations under cell-first versus 20 under margin-first. In tutoring reports, combining weeks increased the shares of fully answerable and unanswerable series. Protected reports should therefore state how much information remains and whether the intended question’s evidence is complete, partial, or insufficient. Our code is available at: https://github.com/GEMLab-HKU/Small-Group .
+
+Notes for Practice 
+
+• Do not treat the percentage of values retained in a protected learning analytics report as evidence that the report still supports its intended question. Check whether the specific observations needed for that question remain available. 
+
+• Design protection around the intended use of the report. State the analytic question, the learner unit being counted, and the minimum number of learners required for a value to be shown, then indicate whether the evidence required for that question remains complete, partial, or unavailable. 
+
+• Do not treat broader time periods as a neutral way to recover hidden information. Combining weeks can change both who contributes to each reported value and the temporal question the report can support, so evaluate each reporting time scale separately. 
+
+Keywords 
+
+learning analytics, aggregate reporting, privacy protection, analytic visibility, question answerability 
+
+Submitted: – — Accepted: – — Published: –
+
+> 1The University of Hong Kong, Hong Kong SAR, China. Email: margretmeng1020@gmail.com; ORCID: 0009-0000-9421-8243.
+> 2,* The University of Hong Kong, Hong Kong SAR, China. Corresponding author: jionghao@hku.hk; ORCID: 0000-0003-3320-3907.
+
+## 1. Introduction 
+
+Learning analytics turns records of learner activity into evidence for questions about participation, assessment, and change over time or across groups (Ferguson, 2012; Khosravi et al., 2021). The conclusions that can be drawn from this evidence depend partly on how learner activity is represented. A weekly report can support questions about change over time, while a report organized by learner group can support questions about differences between groups. Previous work has shown that choices made when processing trace data can change the findings that follow from them (Kovanovi´ c et al., 2015; Rotelli & Monreale, 2023). Data protection can alter the same evidence before a report is shared or used. A report may retain most of its information and still lose the observations needed for the question it was designed to support. The resulting learning-analytics problem is therefore not simply how much information remains after protection, but whether the remaining information still 
+
+> 1arXiv:2612.32787v1 [cs.HC] 20 Dec 2026
+
+supports the intended analytic question. Protecting learner information is an established concern in learning analytics (Drachsler & Greller, 2016; Viberg, Mu-timukwe, & Gr¨ onlund, 2022; Liu, Shakya, Khalil, & Jovanovic, 2025). The problem becomes especially visible when a reported value describes only a small number of learners. That value may need to be withheld, yet a visible row or column total can sometimes reveal it by subtraction. Additional information may then also need to be withheld (Cox, 1995; Seastrom, 2010). As a result, two protected versions of the same report can meet the same exact-recovery requirement for the same small-group values while leaving different observations available. The consequence depends on where the missing information falls. If the missing observations are unrelated to a particular question, that question may still be answered; if they contain evidence the question needs, it may not. A report-wide measure of how much information remains cannot distinguish these cases. This creates a gap between describing the amount of information preserved and knowing what the protected report can still be used to examine. We study that gap by separating two outcomes. We use analytic visibility to describe how much of a report remains available overall, and question answerability to describe whether the observations required for a specified analytic series or question remain available. Question answerability distinguishes complete, partial, and insufficient evidence under a specified evidence rule. We examine their relationship in three learning-analytics reporting contexts: class-level tutoring, course-level online learning, and Open University module presentations. These contexts organize learner activity at different scales and in different temporal and categorical forms, allowing the same protection problem to be examined across different kinds of reports. We vary the minimum number of learners required for a reported value, compare two protected versions that satisfy the same protection requirement, and examine what happens when weekly information is combined into broader periods. The Open University analysis also includes questions specified before their answerability was assessed, allowing overall information retention to be compared directly with whether the evidence for a particular question remains available. We address three research questions. 
+
+RQ1. How does the amount of information retained in a protected learning-analytics report relate to whether the analytic series and defined questions it is intended to support remain answerable? 
+
+RQ2. How do reporting context, minimum contributor requirements, and different protected versions of the same report shape information retention and question answerability? 
+
+RQ3. How does combining weekly information into broader time periods change which analytic series remain answerable? This study makes three contributions. First , it connects data protection to the analytic purpose of a learning-analytics report by separating overall information retention from the preservation of question-relevant evidence. It makes this relationship operational by specifying the observations a question requires and checking their availability in the released report. Second , it shows empirically that these outcomes can diverge across reporting contexts: a larger overall visibility difference in one Open University report family left the corresponding question labels unchanged, whereas a smaller overall difference in another family coincided with changes in question answerability. This demonstrates why the location of missing information matters alongside its overall amount. Third , it translates this distinction into a practical reporting principle: protected learning-analytics reports should identify the question they are intended to support and communicate both how much information remains and whether the evidence needed for that question is still available at the stated time scale. 
+
+## 2. Related Work 
+
+2.1 Learning Analytics Reports and the Questions They Support 
+
+Learning analytics turns records of learner activity into representations that support particular interpretations and uses (Ferguson, 2012; Gaˇ sevi´ c, Dawson, & Siemens, 2015). Dashboards and other reports may organize activity by time, learner group, activity type, assessment, or another unit, and these design choices determine which comparisons are directly available to users (Verbert, Duval, Klerkx, Govaerts, & Santos, 2013; Khosravi et al., 2021; Williamson & Kizilcec, 2022). Recent work has likewise emphasized that analytic indicators need to be understandable in terms of how they were constructed and what they are intended to support (Joarder & Chatti, 2026). The evidential value of a learning analytics report therefore depends not only on the activity that was recorded, but also on how those records are transformed into an analytic representation. Research on learning traces demonstrates the consequence of this transformation. Different ways of estimating time on task from the same interaction records can produce different study findings (Kovanovi´ c et al., 2015), and decisions about how events and time are recorded or processed can affect the patterns subsequently identified (Rotelli & Monreale, 2023). This places the present problem within a validity perspective: analytic indicators do not carry meaning independently of the interpretations and uses they are intended to support (Wise & Shaffer, 2015; Kane, 2013). Data protection introduces another transformation in this chain because some observations may no longer appear in the version of a report that can be shared or used. If those observations are part of the evidence required for the intended interpretation, protection can alter what the report supports even when much of the representation remains visible. 
+
+> 2
+
+2.2 Privacy and Data Protection in Learning Analytics 
+
+Protecting learner information has long been part of responsible learning analytics because educational records can contain sensitive information about individuals and groups (Slade & Prinsloo, 2013; Pardo & Siemens, 2014; Drachsler & Greller, 2016). Research has addressed this concern through data protection frameworks, privacy aware system design, removal of identifying information, and guidance for the responsible use of learner data (Cormack, 2016; Khalil & Ebner, 2016; Hoel & Chen, 2016; Viberg et al., 2022). A systematic review found that privacy and data protection concerns arise throughout the learning analytics process, including data collection, analysis, reporting, and sharing (Liu & Khalil, 2023). Privacy decisions can therefore affect both how learner data are handled and what information is eventually available to the people who use learning analytics. Research has also examined ways to protect learner data while preserving their usefulness for analysis. These include anonymization and other privacy-preserving techniques (G¨ ursoy, ˙ Inan, Nergiz, & Saygın, 2017), reporting systems that withhold small aggregates (Dondorf, Persike, & Nacken, 2021), and differential privacy, which introduces controlled random variation to reduce what can be inferred about an individual learner (Liu et al., 2025). This work makes an important connection between protection and what can still be done with protected data. In predictive learning analytics, usefulness can be examined through changes in model performance. For an aggregate report, a different issue arises. A report may keep most of its values while losing the particular values needed for a question about a group, assessment, or period of time. Evaluating such a report therefore requires considering not only how much information remains, but also which information remains. Data enclaves offer controlled access to learner records and restrictions on released outputs. The MOOC Replication Framework supports reproducible analyses on privacy-restricted educational data without granting researchers direct access to the records (Gardner, Brooks, Andres, & Baker, 2018; Hutt, Baker, Ashenafi, Andres-Bray, & Brooks, 2022). Such access and computation controls complement the present focus on evidence availability after report release: a protected output still needs to be assessed against its intended question. 
+
+2.3 Protecting Small Groups in Aggregate Reports 
+
+The problem of protecting small groups in published tables has a long history in statistical reporting. A value based on very few people may be hidden to reduce the chance that information about those people can be recovered. Hiding that value may not be enough when a visible row or column total allows it to be calculated from the other values in the table. Another value or the total may then also need to be hidden (Cox, 1995; Seastrom, 2010). Research on this problem has shown that more than one protected version of the same table can satisfy the same protection requirement while leaving different values available (Fischetti & Salazar Gonz´ alez, 2000; Hundepool et al., 2012; Castro, 2012). Protection therefore affects not only the amount of information that remains, but also where the missing information appears in the table. Research on protected statistical tables has consequently examined the balance between reducing disclosure risk and preserving useful information (Shlomo & Young, 2006; Hundepool et al., 2012). Measures of information loss can describe the overall effect of protection, and later statistical analyses can show whether particular estimates or results have changed. Learning analytics reports are often used for a more specific purpose, however: examining a particular pattern, comparison, or series in learner activity. This study compares the amount of information retained in protected learning analytics reports with whether the evidence required for defined analytic questions remains available. 
+
+## 3. Method 
+
+Figure 1 summarizes the study design. Across three learning analytics reporting contexts, learner activity is organized into aggregate reports for intended analytic questions, values representing small numbers of learners are protected under two reporting priorities, and the resulting reports are evaluated using analytic visibility and question answerability. The figure also shows how these measurements can be communicated through a question-centred reporting record. 
+
+3.1 Datasets and Learning Context 
+
+We used three public learning analytics datasets to examine the same reporting problem in different educational settings. The datasets were not treated as interchangeable samples of one learner population. ASSISTments contributed class-level tutoring reports, KDD Cup 2015 contributed course-level online learning reports, and the Open University Learning Analytics Dataset (OULAD) contributed university module reports. ASSISTments 2012 to 2013 contains records from an intelligent tutoring system (Feng, Heffernan, & Koedinger, 2009; ASSISTmentsData, n.d.). One class, identified by student class id , is the reporting unit, and one distinct user id 
+
+within that class is one contributor. We used six recorded problem types as the activity categories: algebra , choose 1 ,
+
+fill in 1 , open response , choose n , and rank . The skill field was not used because it is missing for 3,493,190 of the 6,123,270 records. Seven values of the section type field were also excluded because they describe how assignment sections were organized rather than the type of problem activity recorded in a class. These choices were fixed before the 
+
+> 3
+
+4. Protected representation: two valid releases 
+
+1. Learning-analytics reporting contexts       
+
+> Different reporting structures create different small-cell
+> patterns.
+> ASSISTments
+> Class-level tutoring tables
+> Weeks ×problem types
+> KDD Cup 2015
+> Course-level MOOC
+> tables
+> Weeks ×event types
+> Open University
+> (OULAD)
+> Module-presentation
+> reporting
+> Shared reports:
+> weeks ×activity types
+> Question-specific
+> reports: subgroup / state / assessment
+> tables
+
+2. Aggregate representation                         
+
+> Intended analytic
+> question
+> Can we still inspect the weekly pattern for
+> category B?
+> Week ABCTotal
+> 140 16 20 76
+> 230 18 12 60
+> 320 10 20 50
+> 410 12 18 40
+> Total 100 56 70 226
+
+3. Small-cell protection                                                         
+
+> Primary
+> suppression
+> Hide positive cells with fewer than k
+> contributors.
+> Complementary
+> suppression
+> If a published total would reveal a protected
+> cell by subtraction, hide another cell or the total.
+> Cell-first Margin-
+> first
+> Keep totals
+> when
+> possible.
+> Keep interior
+> analytic cells
+> when possible.
+> Both satisfy the same reconstruction constraint.
+> Week ABCTotal Week ABCTotal
+> 140 ——76 140 16 ——
+> 230 ——60 230 18 12 60
+> 320 10 20 50 320 10 20 50
+> 410 12 18 40 410 12 18 40
+> Total 100 56 70 226 Total 100 56 ——
+> 1. Analytic visibility
+> How much of the table remains printed?
+> Share of interior cells still visible.
+> 2. Question
+> answerability
+> Are the cells required for the intended
+> question still printed?
+> Answerable Partial Unanswerable
+> Required-cell retention describes how much of the evidence needed by the question
+> remains when the categorical answerability
+> label does not change.
+> Visibility and answerability are
+> complementary, not interchangeable.
+
+5. Reporting implication          
+
+> Question-centered
+> release record
+> Intended analytic question
+> Contributor unit
+> Protection threshold / rule
+> Release policy
+> Analytic visibility
+> Question answerability
+> Temporal grain
+> A protected report should
+> state not only how much information remains, but
+> whether the evidence required for its intended
+> analytic question remains available.
+> Aggregate representation
+> Illustrative example —not empirical data
+> Display
+> value:
+> count
+> shown in
+> the table.
+> Contributor
+> count:
+> distinct learners represented
+> in that cell.
+
+1
+
+2  
+
+> 12 8
+> A retained-cell percentage alone does not show whether the evidence required by the intended analytic question remains available .
+> Display value = 20 ；
+> Contributor count = 8 ；k = 10
+> Protection is based on contributors,
+> not the displayed count.
+> Margin-first release Cell-first release
+> Illustrative outcome only
+> Analytic visibility: 8/12 =
+> 66.7%
+> Question answerability: Partial
+> Illustrative outcome only
+> Analytic visibility: 11/12 = 91.7%
+> Question answerability:
+> Answerable
+
+Figure 1. Overview of the study design. Required-cell retention is shown as a secondary diagnostic of how much question-relevant evidence remains when the categorical answerability label is unchanged. The figure also illustrates a question-centred release record for communicating these results. Values shown in illustrative tables are schematic and are not empirical results. protection results were examined. ASSISTments does not provide a complete external roster for each class, so these reports describe learners who appear in the recorded activity rather than every learner who may have been enrolled. KDD Cup 2015 contains interaction logs from courses hosted on the XuetangX platform (ACM SIGKDD, 2015). One 
+
+course id is the reporting unit, and one distinct enrollment id within that course is one contributor. Training and test logs were combined because both describe the same course-level activity structure and their enrollment identifiers do not overlap. Seven source-recorded event types are retained: access , discussion , nagivate , page close , problem ,
+
+video , and wiki . The spelling nagivate is the value used in the released source file. Records with the same enrollment identifier, timestamp, event type, and object identifier are counted once so that repeated copies of the same logged event do not increase the displayed activity count. The dropout outcome released for the original competition is not used because the present study examines aggregate activity reports rather than dropout prediction. OULAD contains records from repeated offerings of Open University modules (Kuzilek, Hlosta, & Zdrahal, 2017). We use 
+
+module presentation to mean one offering of a module in a particular term. Each module presentation is one reporting unit, and one learner registration within that presentation is one contributor. OULAD serves two roles. Its virtual learning environment records allow the same general time-by-activity report structure used for ASSISTments and KDD to be examined in a university setting. Its learner attributes, assessment records, and withdrawal records also support additional reports in which specific analytic questions can be defined. Twenty activity types occur across the source, while each presentation uses only the activity types available in that presentation. 1 Table 1 summarizes the role of each reporting setting. The comparison concerns how protection operates on these reports; it does not assume that a tutoring problem type, a MOOC event, and a virtual learning environment activity represent the same learner behaviour. 
+
+3.2 Constructing the Learning Analytics Reports 
+
+We constructed a shared report in which consecutive time periods form the rows and the activity categories native to each source form the columns. A category that never occurs in a reporting unit is not added as an artificial zero column. The main time period is seven consecutive days. Weekly reporting provides a common and readily interpretable time scale across the three timestamped sources while retaining repeated observations over time. The beginning of the reporting period follows the temporal information available in each source rather than imposing the same calendar date on unrelated classes or courses. An ASSISTments class begins with its earliest valid start time . A 
+
+1The 20 source activity types are dataplus , dualpane , externalquiz , folder , forumng , glossary , homepage , htmlactivity ,
+
+oucollaborate , oucontent , ouelluminate , ouwiki , page , questionnaire , quiz , repeatactivity , resource , sharedsubpage ,
+
+subpage , and url .
+
+4Table 1. Datasets and reporting settings used in the study.      
+
+> Setting Reporting unit and contributor Report structure and role
+> ASSISTments One class; one distinct learner within the class is one contributor. Problem-log records are organized by time period and six problem types. This provides the class-level tutoring context. KDD Cup 2015 One course; one distinct enrollment within the course is one contributor. Unique interaction events are organized by time period and seven event types. This provides the course-level online learning context. OULAD shared reports One module presentation; one distinct registration within the presentation is one contributor. Recorded clicks are organized by time period and activity type. This provides the university context for the shared report structure. OULAD question-specific reports One module presentation; one distinct registration represented by a reported value is one contributor. Learner attributes, recorded states, and assessment participation are organized into reports designed for defined analytic questions.
+
+KDD course begins with the earliest timestamp in its combined course logs because the released files do not provide a usable course opening date. An OULAD presentation begins at its official start, recorded as date = 0 , and activity recorded before that start is excluded. When an observation window is not exactly divisible by the selected period length, the final period is shorter. A reporting unit enters a time-based analysis only when at least two periods exist before protection is applied because a single observation cannot support a comparison across time. Of the 2,661 ASSISTments classes with recorded activity, 1,543 meet this requirement at one week, 1,400 at two weeks, and 1,191 at four weeks. All 39 KDD courses and all 22 OULAD module presentations meet the requirement at all three time scales. The number displayed in a report and the number of learners represented by that number are kept separate because one learner can generate several recorded events. We call the first quantity the display value . A contributor is one distinct learner or learner registration represented in the cell, and the contributor count is the number of those contributors. In ASSISTments, the display value is the number of retained problem-log records and the contributor count is the number of distinct learners represented by them. In KDD, the display value is the number of unique retained interaction events after duplicate event records have been removed, while the contributor count is the number of distinct enrollments represented by those events. In OULAD, the display value is the recorded number of clicks and the contributor count is the number of distinct registrations with positive clicks. Protection is based on the contributor count rather than event volume so that repeated activity from one learner does not make a small group appear to contain more learners. A printed zero remains part of the report because zero and hidden have different meanings. In ASSISTments, zero means that a problem type occurring elsewhere in the class has no retained record in that period; it cannot establish that every enrolled learner was inactive because a complete class roster is unavailable. In KDD, zero means that no retained event of that type was recorded during the period; the source does not provide a reliable end time for every enrollment. In OULAD, zero means that an activity type present in the presentation received no eligible clicks during the period. A printed zero is therefore treated as visible information rather than as missing information in all measurements below. The question-specific OULAD reports use three observable states that were defined before the three-dataset protection results were generated. They represent different forms of recorded activity rather than a single inferred construct such as engagement. S1 marks the second week when two consecutive eligible weeks both contain no clicks; we refer to this as the 
+
+two-week no-click state . S2 records a missed tutor-marked or computer-marked assessment, with examinations excluded. S4 records withdrawal during the official presentation period. A stock table , abbreviated T1, crosses one of six learner attributes, disability, age band, highest education, Index of Multiple Deprivation (IMD) band, region, or gender, with S1, S2, and S4. A 
+
+weekly cohort table , abbreviated T2, contains one row for each week and separate columns for S1 and S2. A weekly subgroup table , abbreviated T3, follows either disability or age band across weeks and is constructed separately for S1 and S2. This produces six T1 tables, one T2 table, and four T3 tables per presentation. For T1 cells and all S1 cells, both the displayed value and the contributor count are registration counts. For S2 cells in T2 and T3, the displayed value is the number of missed assessments, while the contributor count is the number of registrations with at least one missed assessment in that cell. 
+
+3.3 Protecting Values Based on Small Numbers of Learners 
+
+The protection procedure begins with the number of distinct contributors represented in each cell. We use k to denote the minimum contributor count required for a positive value to remain visible. A positive value represented by fewer than k
+
+contributors is hidden, while a zero-valued cell is not initially suppressed because it does not describe a small positive group. Zero-valued cells remain eligible for complementary suppression. The main analysis uses k = 10, a value fixed before the protection outcomes were inspected and consistent with a minimum group size used in education statistics (Seastrom, 2010). To examine whether the conclusions depend on that value, the analysis also uses two lower thresholds, k = 3 and k = 5, and 
+
+> 5
+
+two higher thresholds, k = 15 and k = 20. These thresholds were also fixed before the three-dataset protection results were examined. Hiding a small value may not be sufficient if the rest of the table allows that value to be calculated. For example, if one value in a row is hidden while the row total and every other value remain visible, subtraction can reveal the hidden number. The report must then hide another main-table value or withhold a row or column total so that the original protected value can no longer be calculated exactly (Cox, 1995; Seastrom, 2010). We refer to this additional hiding as complementary suppression . A protected report satisfies the recovery requirement used in this study when every value originally hidden because it represented too few contributors could still take more than one possible whole-number value given the information that remains visible. The recovery check uses only the cells and totals within the released report. More than one protected version of the same table can satisfy this requirement (Fischetti & Salazar Gonz´ alez, 2000; Hundepool et al., 2012). We compare two ways of deciding what additional information to retain because each reflects a different reporting priority. Row and column totals are commonly called margins . The margin-first policy gives priority to keeping those totals and then keeps as many additional main-table cells as possible. The cell-first policy reverses these priorities, first keeping as many main-table cells as possible and then keeping as many totals as possible. Both policies begin with the same small values hidden and must satisfy the same recovery requirement. Several protected versions can sometimes preserve the same number of totals and main-table cells. We refer to these as 
+
+equally preferred versions under the policy. A final optimization stage minimizes the sum of the one-based row-major indices of additionally hidden cells to select a representative version for the main analysis, but different suppression patterns can share that sum. Because location is directly relevant to question answerability, the analysis separately checks whether an answerability label changes across these alternatives. A mixed-integer search identifies protected versions that satisfy each policy’s priorities. A step-by-step procedure could produce a different result simply because one cell happened to be considered before another, making it difficult to separate the reporting priority from the order of the procedure. Binary variables control cell suppression and margin release. Integer deviations define alternative nonnegative tables consistent with released values and totals, requiring each initially protected cell to admit another value. Each optimization stage fixes the preceding optimum: margin-first minimizes withheld margins, then additional hidden cells; cell-first reverses these stages. The index-sum objective is then minimized with both counts fixed. Ordinary stages use a 120-second limit. A fixed 30-minute computation limit, established before the final completion run, was used for the largest remaining OULAD reports. If the procedure did not finish within that limit, that presentation was treated as incomplete for the comparison rather than being replaced by an approximate protected version. 2
+
+3.4 Measuring Information Retention and Question Answerability 
+
+The study records two consequences of protection because they answer different questions about the same report. Analytic visibility is the percentage of main-table cells that remain printed after protection. Printed zeros remain in both the visible count and the total number of cells, while row and column totals are excluded. Visibility therefore describes how much of the report remains available without identifying where the unavailable information occurs. 
+
+Question answerability concerns the required evidence. In the shared time-by-activity reports, one analytic series follows one activity category across all time periods within one reporting unit. A series is answerable when every required time period remains printed. It is partial when at least two periods remain printed but one or more required periods are hidden. It is 
+
+unanswerable from the protected report when fewer than two required periods remain printed. The Results use unanswerable 
+
+as a shorter label for this final category. Two visible periods are the minimum because a temporal comparison requires more than one observed point. These labels describe evidence availability in the report; they do not describe a learner’s knowledge, motivation, or learning outcome. These operational rules have not been validated against educator judgments and do not establish inferential reliability or educational decision quality. For each reporting unit, we calculate the proportions of its activity series that are answerable, partial, and unanswerable. Each reporting unit receives equal weight when a dataset-level mean is calculated because the object being compared is the class, course, or module-presentation report rather than the number of cells in a larger table. The OULAD question-specific analysis uses four questions whose definitions were carried forward unchanged into the three-dataset analysis. AQ1 is evaluated in two S1 weekly subgroup views for each of the 22 presentations, producing 44 question instances. AQ2 is evaluated once per presentation in the S2 weekly cohort table, producing 22 instances. AQ3 is evaluated for each of the six stock tables in every presentation, producing 132 instances. AQ4 uses the disability-specific S1 weekly series once per presentation, producing 22 instances. Table 2 states each question in plain language and specifies the evidence required to classify its answerability. The question counts are stated separately from the broader report-family counts because one analytic question can use only part of a report family.    
+
+> 2The mathematical search was implemented with scipy.optimize.milp in SciPy 1.18.1 using the HiGHS solver (Huangfu & Hall, 2018).
+> 6Table 2.
+
+OULAD analytic questions and the evidence required to classify their answerability.                           
+
+> Question Analytic question Answerability rule
+> AQ1 Can the weekly pattern of two-week no-click states still be examined across disability or age-band groups?
+> Answerable: no required cell is hidden. Partial: every subgroup category retains at least one printed week, but some required cells are hidden. Unanswerable: at least one subgroup category has no printed week. AQ2 Can the weekly missed-assessment pattern still be examined across the presentation?
+> Answerable: every week is printed. Partial: at least two weeks are printed, but not all. Unanswerable: fewer than two weeks are printed. AQ3 Can the complete pattern linking learner attributes to the recorded states still be examined?
+> Answerable: no required cell is hidden. Partial: every learner cat-egory retains at least one printed state, but some required cells are hidden. Unanswerable: at least one learner category has no printed state. AQ4 Can the weekly series of two-week no-click states still be examined for learners recorded as having a disability?
+> Answerable: every week is printed. Partial: at least two weeks are printed, but not all. Unanswerable: fewer than two weeks are printed.
+
+After examining these categorical results, we added one secondary follow-up measure for ASSISTments, required-cell retention . It records the percentage of cells required by a series that remain printed and is used only for series whose answerability category is the same under the two reported protected versions. Because this measure was added after the categorical results were inspected, it is treated as a secondary diagnostic rather than as another main outcome. 
+
+3.5 Analysis by Research Question 
+
+The analysis is descriptive by design because the three datasets instantiate different reporting structures rather than random samples from one common learner population. We therefore do not pool the datasets or test for a single cross-context effect. Instead, protection outcomes are calculated within each reporting unit and summarized at the level of the class, course, or module-presentation report. When the set of completed reports changes across conditions, as in the OULAD shared-report analysis, completion counts are reported rather than treating means from different subsets as directly comparable. 
+
+> 3.5.1 RQ1: Relating Information Retention to Question Answerability
+
+The main comparison examines analytic visibility and answerability in the same protected reports at k = 10 and the one-week time scale. ASSISTments provides a complete comparison in which both protection policies are available for every eligible class, allowing the percentage of cells retained to be compared with the proportions of complete, partial, and unanswerable activity series. The OULAD question-specific analysis provides the complementary case in which the cells required by AQ1 through AQ4 are defined directly. Visibility for the complete T1, T2, and T3 report families is kept separate from the question subsets within those families so that an overall family average is not treated as if it were calculated only from cells used by one question. 
+
+> 3.5.2 RQ2: Comparing Reporting Contexts and Protection Choices
+
+We first compare ASSISTments and KDD at the main k = 10, one-week setting and use the OULAD question-specific report families to examine variation among different representations built from the same university dataset. We then repeat the one-week analysis under both policies at k = 3, 5, 10, 15, and 20. An OULAD shared-report mean is calculated only when both protected versions are available for every eligible presentation; otherwise, the number of presentations with a completed comparison is reported. 
+
+> 3.5.3 RQ3: Comparing Temporal Representations
+
+At k = 10, the shared reports are rebuilt using consecutive two-week and four-week periods and compared with the one-week reports under both protection policies. Events are combined within the broader period first, contributor counts are recalculated, and protection is then applied to the new report. Simply joining values that had already been protected at the weekly scale would not represent the broader temporal question correctly. A supplementary post-hoc check repeats these summaries for ASSISTments classes with completed comparisons at all three time scales. 
+
+> 3.5.4 Checking the Protected Reports
+
+Every completed protected report used in the Results was checked independently after it was produced. A protected version passed when more than one whole-number value remained possible for every originally protected cell. The verifier separately minimizes and maximizes each such value over nonnegative integer tables consistent with the released cells and totals; equal finite bounds indicate exact recovery. An unresolved computation is not counted as a pass. We also examined alternative  
+
+> 7Table 3.
+
+Primary shared-report results at k = 10 and one-week periods. Visibility and answerable values are mean percentages; values in parentheses are medians.             
+
+> Dataset Reports with both versions Visibility, margin-first Visibility, cell-first Answerable margin-first / cell-first
+> ASSISTments 1,543 / 1,543 58.6 (63.3) 67.3 (73.3) 7.1 (0) / 9.1 (0) KDD 39 / 39 98.8 (100) 99.6 (100) 97.1 (100) / 97.8 (100) OULAD shared reports 14 / 22 No complete-set mean reported
+
+protected versions when more than one version preserved the same number of totals and main-table cells under a policy. An answerability label is described as stable across equally preferred versions only when this additional comparison was completed and all examined versions produced the same label. If that comparison did not finish, stability was left unresolved. 
+
+## 4. Results 
+
+The main analysis uses k = 10 and one-week periods. Both protected versions were completed for all 1,543 eligible ASSIST-ments classes and all 39 KDD courses. For the OULAD shared reports, both protected versions were completed for 14 of the 22 eligible module presentations. The remaining eight presentations did not finish within the predefined computation limit and are treated as incomplete comparisons. Because the completed set does not contain all 22 presentations, we do not calculate an OULAD shared-report mean from the 14 completed cases. 3 The question-specific OULAD analysis was complete for all planned settings, and every completed protected version passed the independent recovery check. 4 Table 3 summarizes the main shared-report results. 
+
+4.1 RQ1: Information Retention and Question Answerability Can Diverge 
+
+The amount of information retained in a protected report and the answerability of its analytic questions did not provide the same account of what remained available. In ASSISTments, margin-first left 58.6% of the main table visible on average, compared with 67.3% under cell-first. The 8.7-percentage-point difference means that the reporting priority changed a substantial portion of the information shown in an average class report. The proportion of activity series that remained completely answerable changed much less, from 7.1% under margin-first to 9.1% under cell-first, a difference of 2.0 percentage points. Median visibility was 63.3% and 73.3%, respectively, yet the median class had no activity series that remained completely visible across all required weeks under either policy. Retaining a sizeable fraction of individual values therefore did not imply retaining complete temporal series. At least one series received a different answerability category in 198 of the 1,543 classes. This count records classes in which any series changed category, whereas the 2.0-point difference summarizes the overall share of completely answerable series across class reports. The two numbers therefore describe different levels of change rather than conflicting results. The secondary required-cell analysis shows that even the same answerability category can contain different amounts of retained evidence. Across 4,224 ASSISTments series with the same category under both reported protected versions, cell-first retained 7.3 additional percentage points of the required cells on average, although the median difference was zero. Among the 3,308 series that remained partial under both policies, cell-first retained 6.8 additional percentage points of required cells on average, and 49.6% retained more required cells under cell-first. The broad category records whether the required series remains complete, partial, or insufficient for the defined temporal comparison, while the secondary measure reveals differences in how much evidence can remain within the same category. The OULAD question-specific reports provide a more direct comparison because AQ1 through AQ4 identify the evidence needed for particular questions. Table 4 shows both the amount of information retained across the three report families and the answerability of the questions evaluated within them. T1 stock tables retained 77.55% of their main-table cells under margin-first and 87.03% under cell-first. T2 weekly cohort tables remained almost completely visible under both policies, at 99.42% and 99.77%. T3 weekly subgroup tables retained 84.53% and 92.14%. These percentages describe the complete report families. In particular, the 88 T3 tables contain both S1 and S2 subgroup reports, while AQ1 uses only the 44 S1 views within that broader family. Within the broader T3 family, mean visibility differed by 7.61 percentage points between the policies, yet all 44 AQ1 views received the same answerability category under both policies: 11 were answerable, 33 were partial, and none were unanswerable. The categories also remained the same across the equally preferred protected versions examined. AQ2 provides the contrasting case. The T2 family differed by only 0.35 percentage points in mean visibility, yet the missed-assessment  
+
+> 3The eight incomplete OULAD presentations were BBB/2013J, DDD/2013B, EEE/2013J, EEE/2014J, FFF/2013B, FFF/2013J, FFF/2014B, and FFF/2014J.
+> 4The complete OULAD question-specific grid comprised 4,620 verified releases (1,320 T1, 660 T2, and 2,640 T3), with no reconstruction failures.
+> 8Table 4.
+
+OULAD question-specific results at k = 10 and one-week periods. Question counts are reported as answerable / partial / unanswerable. Alternative-version checks apply to question-answerability rows.                                 
+
+> Measure nMargin-first Cell-first Alternative-version check
+> Report-family visibility
+> T1 stock tables 132 77.55% 87.03% Not applicable. T2 weekly cohort tables 22 99.42% 99.77% Not applicable. T3 weekly subgroup tables 88 84.53% 92.14% Not applicable.
+> Question answerability
+> AQ1 44 11 / 33 / 0 11 / 33 / 0 Same labels in all examined versions. AQ2 22 20 / 2 / 0 22 / 0 / 0 Same labels in all examined versions. AQ3 132 60 / 48 / 24 60 / 48 / 24 One margin-first case varies. AQ4 22 9 / 13 / 0 9 / 13 / 0 Same labels in all examined versions.
+
+question changed in two of the 22 presentations. Margin-first left 20 AQ2 series answerable and two partial (AAA/2013J: 36/39 weeks; AAA/2014J: 37/39); cell-first left all 22 answerable. In each of the two presentations where the category changed, the two protected tables differed by 3.85 percentage points in visibility, and the partial-to-answerable difference remained the same across the equally preferred versions examined. AQ3 produced the same overall counts under both policies, with 60 answerable, 48 partial, and 24 unanswerable instances, although one margin-first case was partial in the reported protected version and unanswerable in another equally preferred version. AQ4 produced 9 answerable and 13 partial instances under both policies, with no unanswerable cases and no variation across the alternative versions examined. Across ASSISTments and OULAD, the same conclusion therefore emerges: knowing what percentage of a report remains visible is not enough to determine whether the particular evidence required by an analytic question remains available. Stability statements are restricted to cases in which the alternative-version comparison was completed; this additional check remained unresolved for 20 ASSISTments classes. 
+
+4.2 RQ2: Reporting Context and Protection Choices Shape Both Outcomes 
+
+The same protection settings had very different consequences across the reporting contexts. KDD provides the clearest contrast with ASSISTments at k = 10. Only 6 of the 1,365 KDD main-table cells, or 0.44%, contained a positive value contributed by fewer than ten enrollments, and 35 of the 39 courses contained no such value at all. The initial protection rule therefore changed no cell in most KDD courses. Mean visibility remained at 98.8% under margin-first and 99.6% under cell-first, while the mean completely answerable share remained at 97.1% and 97.8%; the medians for both measures were 100%. In the four courses where the initial rule did hide a value, the two reporting priorities still preserved different parts of the report. Margin-first required 10 additional main-table cells to be hidden across those reports, while cell-first required none because it could instead withhold totals. Two KDD courses contained a series whose answerability category differed in the reported protected versions, but those differences were not consistent across equally preferred alternatives. KDD therefore represents a context in which the 
+
+k = 10 rule rarely becomes active, rather than evidence that protection has no analytic consequence. ASSISTments shows why the same threshold can have a different consequence in another reporting structure. At k = 10, the two policies differed by 8.7 percentage points in mean visibility rather than the 0.7-point difference observed in KDD, and only 7.1% and 9.1% of activity series were completely answerable on average. The OULAD report families show comparable variation within one dataset. T1 visibility was 77.55% under margin-first and 87.03% under cell-first, T3 visibility was 84.53% and 92.14%, while T2 remained above 99% under both policies. The underlying records come from the same university dataset, but the reports organize registrations across different combinations of learner attributes, recorded states, weeks, and assessments. The consequence of protection therefore depends on the representation to which the rule is applied. Table 5 examines whether this contrast depends on the main threshold of ten contributors. In ASSISTments, stronger contributor requirements progressively reduced visibility and the share of completely answerable series while increasing the unanswerable share under both policies. From k = 3 to k = 20, for example, margin-first visibility fell from 72.0% to 50.6% and the completely answerable share from 17.0% to 2.5%; cell-first showed the same direction. KDD remained much closer to complete visibility and answerability across the same range: even at k = 20, more than 95% of cells remained visible under both policies and no series was classified as unanswerable. The contextual difference therefore persists across both lower and higher contributor requirements rather than depending on the primary value of k = 10. The OULAD shared-report sensitivity results are reported as completion counts rather than dataset means because both protected versions were not available for the same complete set of presentations at each threshold. All 22 presentations were eligible at every value of k. Both protected versions were completed for 8 presentations at k = 3, 9 at k = 5, 14 at k = 10, 10 at 
+
+k = 15, and 12 at k = 20. A mean calculated from these changing subsets would combine a change in the threshold with a change in which presentations entered the comparison. The completed counts are therefore reported as analysis coverage rather  
+
+> 9Table 5.
+
+Threshold sensitivity at the one-week time scale. Each percentage is reported as margin-first / cell-first.                                              
+
+> kVisibility Answerable Partial Unanswerable ASSISTments, 1,543 classes
+> 372.0 / 81.0 17.0 / 21.7 71.7 / 70.7 11.3 / 7.6 566.0 / 75.5 12.0 / 15.3 73.3 / 74.4 14.7 / 10.3 10 58.6 / 67.3 7.1 / 9.1 73.5 / 75.9 19.4 / 15.0 15 53.9 / 62.1 4.0 / 5.4 73.2 / 76.5 22.8 / 18.1 20 50.6 / 58.2 2.5 / 3.3 72.2 / 76.0 25.3 / 20.7
+> KDD, 39 courses
+> 3100.0 / 100.0 100.0 / 100.0 0.0 / 0.0 0.0 / 0.0 599.7 / 99.9 99.3 / 99.6 0.7 / 0.4 0.0 / 0.0 10 98.8 / 99.6 97.1 / 97.8 2.9 / 2.2 0.0 / 0.0 15 97.1 / 98.9 92.7 / 94.9 7.3 / 5.1 0.0 / 0.0 20 95.3 / 98.2 88.3 / 91.2 11.7 / 8.8 0.0 / 0.0
+> Table 6.
+
+Time-scale sensitivity at k = 10. Each percentage is reported as margin-first / cell-first.                                    
+
+> Period Eligible Visibility Answerable Partial Unanswerable ASSISTments
+> 1 week 1,543 58.6 / 67.3 7.1 / 9.1 73.5 / 75.9 19.4 / 15.0 2 weeks 1,400 54.3 / 65.3 11.3 / 14.9 61.2 / 63.9 27.5 / 21.3 4 weeks 1,191 51.3 / 65.9 18.1 / 24.1 45.8 / 49.9 36.1 / 26.0
+> KDD
+> 1 week 39 98.8 / 99.6 97.1 / 97.8 2.9 / 2.2 0.0 / 0.0 2 weeks 39 98.0 / 99.4 97.1 / 98.2 0.0 / 1.8 2.9 / 0.0 4 weeks 39 97.1 / 99.1 97.1 / 98.2 0.0 / 0.0 2.9 / 1.8
+
+than interpreted as an OULAD threshold trend. 
+
+4.3 RQ3: Temporal Aggregation Redistributes Answerability 
+
+Combining weekly activity into broader reporting periods did not move every series toward greater answerability. In ASSIST-ments, broader periods increased both the share of completely answerable series and the share classified as unanswerable, while the partial category became smaller under both policies (Table 6). Under margin-first, for example, the answerable share increased from 7.1% at one week to 18.1% at four weeks, while the unanswerable share increased from 19.4% to 36.1%. Cell-first showed the same redistribution. The pattern therefore reflects a change in the temporal representation rather than a consequence specific to whether totals or main-table cells receive priority. Broader periods can change answerability in both directions because they alter both contributor counts and the number of observations available across time. The eligible ASSISTments set also changes with temporal grain: 1,543 classes contain at least two one-week periods, 1,400 contain at least two two-week periods, and 1,191 contain at least two four-week periods. The percentages therefore describe the answerability distribution at each temporal representation rather than within-class transitions for one fixed set of classes. In the supplementary comparison of the same 1,191 classes, margin-first answerability rose from 5.3% to 18.1% and unanswerability from 4.7% to 36.1% between one and four weeks; cell-first showed the same redistribution. KDD did not show the same redistribution. Under margin-first, 97.1% of its activity series remained completely answerable at one, two, and four weeks. Under cell-first, the corresponding shares were 97.8%, 98.2%, and 98.2%. The small remainder moved between partial and unanswerable categories as the number of time points changed, but the overall answerable share remained close to the ceiling. OULAD cannot support the same complete directional comparison because both protected versions were available for 14 of 22 presentations at one week, 18 of 22 at two weeks, and all 22 at four weeks. These changing sets are therefore reported as analysis coverage rather than used to infer a time-scale trend. Across the two datasets with complete comparisons, broader temporal aggregation is therefore not simply a way to recover information hidden in weekly reports. It changes both how many learners contribute to each reported value and how many observations remain across time, so its consequence for answerability depends on the reporting context. 
+
+## 5. Discussion 
+
+> 10
+
+5.1 Information Retention and Question-Level Evidence (RQ1) 
+
+RQ1 showed that the amount of information retained in a protected learning analytics report and the evidence available for its intended analytic question were related but not interchangeable. The clearest empirical contrast appeared in OULAD: the larger difference in visibility across the T3 report family left all AQ1 classifications unchanged, whereas the much smaller difference across T2 coincided with a change in AQ2 answerability in two module presentations. ASSISTments showed the same distinction at the level of temporal series, where reports could differ in the amount of information retained without showing a comparable difference in the proportion of completely answerable series, and where the same answerability category could still contain different amounts of the required evidence. Learning analytics research has shown that analytic conclusions can depend on how learner traces are transformed into measures and representations (Kovanovi´ c et al., 2015), while validity-oriented work emphasizes that those representations must be interpreted in relation to the inferences and uses they are intended to support (Wise & Shaffer, 2015; Kane, 2013). Our findings extend this problem to protected reporting. Protection is analytically consequential not simply because information is removed, but because the removed information can alter the relationship between a representation and the question it is intended to support. Margin-first and cell-first begin from the same initially protected values and satisfy the same recovery requirement, yet can leave different evidence available. A protected representation can therefore lose more information while leaving one question unchanged, or lose comparatively little while removing evidence another question requires. Once protection changes this relationship between evidence and inference, it becomes part of the validity chain connecting learner traces to analytic interpretation. Analytic visibility and question answerability should consequently be read together rather than treated as interchangeable descriptions of what remains. 
+
+5.2 Reporting Context and Protection Consequences (RQ2) 
+
+RQ2 showed why this relationship cannot be understood independently of the reporting context in which protection is applied. KDD provided a useful boundary case because very few cells contained positive values contributed by fewer than ten learners, leaving both visibility and answerability close to complete across the threshold range. ASSISTments showed substantially greater effects under the same contributor requirements, while OULAD showed that different report structures constructed from the same institutional dataset could also produce different protection consequences. The OULAD comparison is especially informative because it shows that the variation cannot be attributed only to differences between datasets or educational sectors. Learning analytics has previously cautioned against assuming that the same analytic relationship transfers unchanged across instructional and contextual conditions (Gaˇ sevi´ c, Dawson, Rogers, & Gasevic, 2016); the present results extend that contextual argument to protected reporting. The platform determines which learner actions are recorded, the reporting design determines whether those actions are organized by class, course, module presentation, week, subgroup, assessment, or activity type, and these decisions determine how many learners contribute to each reported value. The datasets also differ in what the source records make knowable: for example, ASSISTments does not provide a complete external class roster, whereas OULAD provides explicit registration and presentation structures. Such environmental conditions shape what a contributor, a zero, and a value based on only a few learners mean in the resulting report. Ethical and privacy research in learning analytics has established data protection as part of responsible analytic practice (Pardo & Siemens, 2014; Drachsler & Greller, 2016; Liu & Khalil, 2023), while recent privacy-preserving learning analytics work has also examined how stronger protection interacts with analytic utility (Liu et al., 2025). Our results add that, for aggregate learning analytics reports, this utility is partly question dependent. The consequence of protection is jointly determined by the protection rule and the representation to which that rule is applied. Data protection and analytic design should therefore be treated as connected stages of the same reporting process: how learner activity is represented determines where protection becomes active, and where protection becomes active determines which analytic uses remain supported. This connection is consistent with prior work showing that privacy and data-protection requirements can shape the design of learning analytics systems (Hoel, Griffiths, & Chen, 2017). 
+
+5.3 Temporal Grain and the Meaning of the Analytic Question (RQ3) 
+
+RQ3 showed that broader temporal aggregation redistributed answerability rather than simply restoring evidence that had been unavailable in weekly reports. In ASSISTments, broader periods increased both the share of completely answerable series and the share classified as unanswerable, while the partial category became smaller under both reporting policies. This pattern follows from two changes that occur simultaneously. Combining weeks can bring activity from more learners into a reported value and allow some cells to remain visible, but it also reduces the number of observations available across time, so losing one remaining period can become more consequential for another series. Prior work has demonstrated that temporal construction choices can change the conclusions supported by the same underlying learning traces (Kovanovi´ c et al., 2015). The present findings show that this issue remains important after protection is introduced. A four-week representation is not a repaired weekly representation in which hidden weekly evidence has simply been recovered; it is a different representation of learner activity and therefore supports a different temporal question. This matters in practice because increasing the time scale could otherwise appear to provide a straightforward response to a sparse protected report. The ASSISTments results show why that interpretation is incomplete, while the near-ceiling KDD results show that the same redistribution need not occur in every  
+
+> 11 Table 7.
+
+A reusable question-centred reporting record, illustrated with OULAD presentation AAA/2013J.           
+
+> Reporting field Empirical illustration
+> Intended question Can the weekly missed-assessment pattern still be examined across the presentation? Contributor and value Distinct registrations with missed tutor- or computer-marked assessments contribute; the display counts missed assessments. Protection setting k=10; one-week periods; alternative margin-first and cell-first releases. Required evidence 39 visible weeks: answerable; 2–38: partial; 0–1: unanswerable. Evidence retained Margin-first: 36/39 weeks, partial. Cell-first: 39/39 weeks, answerable. Report-wide visibility Margin-first: 72/78 cells (92.31%). Cell-first: 75/78 cells (96.15%). Recovery check Both releases passed: no initially suppressed value was uniquely recoverable.
+
+reporting context. Temporal aggregation should therefore not be treated as a neutral way to recover hidden information. It changes the representation through which the analytic question is asked, reinforcing the broader finding that the consequence of protection must be evaluated relative to the evidence and inference the report is intended to support. 
+
+5.4 Implications for Learning Analytics Reporting and Educational Use 
+
+The findings suggest a practical shift from protection-centred reporting toward question-centred reporting. Ethical and privacy frameworks in learning analytics emphasize aligning learner-data practices with the purposes for which data are collected, analysed, and communicated (Pardo & Siemens, 2014; Drachsler & Greller, 2016), while dashboard and human-centred learning analytics research emphasizes designing analytic representations around the questions, interpretations, and needs of intended users (Khosravi et al., 2021; Williamson & Kizilcec, 2022; Joarder & Chatti, 2026; Ahn, Campos, Nguyen, Hays, & Morrison, 2021). Protected aggregate reports can carry this principle into practice through a question-centred reporting record (Table 7). The educational value lies in supporting more defensible interpretation before action is taken: an instructor considering whether participation changed across weeks should know whether the released report still contains the observations required for that comparison. Margin-first and cell-first need not be preferred universally because totals and detailed cells serve different reporting purposes; alternative protected versions can instead be evaluated against the purpose of the report. This question-level check could also be implemented at scale because it operates on the reporting representation and its stated evidence requirements rather than requiring additional learner data collection. Institutional implementation would still need to determine which questions matter for particular users and how answerability information should be communicated within local analytics policies and educational goals, ideally with those users involved in the design process (Ahn et al., 2021). Whether such information improves educators’ interpretations, decisions, or trust remains an important empirical question. Table 7 illustrates an AQ2 case whose alternative releases, evaluated separately, differ by 3.85 percentage points in report-wide visibility. The question requires 39 weekly observations, whereas report-wide visibility is calculated over 78 cells. Complete evidence makes the specified observations available without establishing reliable conclusions; partial evidence limits interpretation to retained observations. Insufficient evidence calls for a revised question or authorized controlled-access analysis. Hidden weeks must not be treated as zeros. 
+
+5.5 Limitations and Future Work 
+
+The findings should be interpreted within three limitations. First, the three public datasets were selected to provide contrasting tutoring, online-course, and university reporting structures rather than a representative sample of all learning analytics systems. The results therefore establish that protection consequences can vary across contexts and across representations constructed from the same source, while their prevalence and magnitude require replication in additional platforms and institutional reports. Some OULAD shared-report comparisons were also not completed within the predefined computation limit, so changing completed subsets were not used to estimate dataset-wide trends; the fully completed question-specific OULAD analysis provides the stronger basis for the question-level findings. Second, the protection model addresses exact recovery of a small value from the cells and totals of one released table. It does not model linkage with external information, repeated releases, or every form of privacy attack. The findings therefore concern the analytic consequences of the protection process used here for values based on small numbers of learners rather than the adequacy of that process as a complete privacy guarantee. Third, answerability records whether specified evidence remains available, not whether an educator or analyst will interpret that evidence correctly, make a better decision, or improve learner outcomes. The analytic questions were defined for the study rather than elicited from current dashboard users, and the archival datasets contain no stakeholder evidence about whether users would regard the observed divergences as consequential. Required-cell retention is also a secondary diagnostic added after the categorical findings were examined. Future work should therefore test question-level evidence preservation with authentic users 
+
+> 12
+
+and decision tasks, and examine whether the distinction remains useful under other reporting contexts and broader privacy models. Such evaluations could compare interpretations of complete and protected reports on matched analytic tasks, then assess whether reporting evidence availability changes educators’ decisions. 
+
+## 6. Conclusion 
+
+This study showed that protecting a learning analytics report cannot be understood only in terms of how much information remains. The analytic consequence of protection depends on whether the remaining representation still contains the evidence required for the question the report is intended to support. By separating report-wide information retention from question-level evidence preservation, the study places the protection of small groups in aggregate reports within the validity chain connecting learner traces, analytic representations, and the interpretations made from them. The findings further show why this relationship depends on reporting structure and temporal grain: changing what is protected or how activity is represented can change which interpretations the report can support. More broadly, the study advances a question-centred approach to protected learning analytics in which a report is evaluated not only by how much information survives, but by whether its intended analytic evidence survives with it. 
+
+## AI-Use Disclosure 
+
+ChatGPT (OpenAI) was used for language editing, manuscript organization, and consistency checking. 
+
+## References 
+
+ACM SIGKDD. (2015). KDD Cup 2015: Predicting Dropouts in MOOC. KDD Cup challenge and dataset description. Retrieved from https://www.kdd.org/kdd2015/calls.html (Behavior records from 39 courses on XuetangX) Ahn, J., Campos, F., Nguyen, H., Hays, M., & Morrison, J. (2021). Co-designing for privacy, transparency, and trust in K-12 learning analytics. In Proceedings of the 11th international learning analytics and knowledge conference (pp. 55–65). New York, NY, USA: Association for Computing Machinery. doi: 10.1145/3448139.3448145 ASSISTmentsData. (n.d.). 2012–13 School Data with Affect. Public ASSISTments dataset. Retrieved from https://sites .google.com/site/assistmentsdata/datasets/2012-13-school-data-with-affect (Data from the 2012–2013 school year) Castro, J. (2012). Recent advances in optimization techniques for statistical tabular data protection. European Journal of Operational Research , 216 (2), 257–269. doi: 10.1016/j.ejor.2011.03.050 Cormack, A. N. (2016). A data protection framework for learning analytics. Journal of Learning Analytics , 3(1), 91–106. doi: 10.18608/jla.2016.31.6 Cox, L. H. (1995). Network models for complementary cell suppression. Journal of the American Statistical Association ,
+
+90 (432), 1453–1462. doi: 10.1080/01621459.1995.10476652 Dondorf, T., Persike, M., & Nacken, H. (2021). Learning analytics without personal data? It’s possible! In Companion proceedings of the 11th international conference on learning analytics and knowledge (pp. 351–356). Society for Learning Analytics Research. Retrieved from https://www.solaresearch.org/wp-content/uploads/ 2021/04/LAK21 CompanionProceedings.pdf 
+
+Drachsler, H., & Greller, W. (2016). Privacy and analytics: It’s a DELICATE issue. A checklist for trusted learning analytics. In Proceedings of the sixth international conference on learning analytics and knowledge (pp. 89–98). New York, NY, USA: Association for Computing Machinery. doi: 10.1145/2883851.2883893 Feng, M., Heffernan, N. T., & Koedinger, K. R. (2009). Addressing the assessment challenge with an online system that tutors as it assesses. User Modeling and User-Adapted Interaction , 19 (3), 243–266. doi: 10.1007/s11257-009-9063-7 Ferguson, R. (2012). Learning analytics: Drivers, developments and challenges. International Journal of Technology Enhanced Learning , 4(5/6), 304–317. doi: 10.1504/IJTEL.2012.051816 Fischetti, M., & Salazar Gonz´ alez, J. J. (2000). Models and algorithms for optimizing cell suppression in tabular data with linear constraints. Journal of the American Statistical Association , 95 (451), 916–928. doi: 10.1080/01621459.2000.10474282 Gardner, J., Brooks, C., Andres, J. M., & Baker, R. S. (2018). MORF: A framework for predictive modeling and replication at scale with privacy-restricted MOOC data. In 2018 IEEE international conference on big data (big data) (pp. 3235–3244). IEEE. doi: 10.1109/BigData.2018.8621874 Gaˇ sevi´ c, D., Dawson, S., Rogers, T., & Gasevic, D. (2016). Learning analytics should not promote one size fits all: The effects of instructional conditions in predicting academic success. The Internet and Higher Education , 28 , 68–84. doi: 10.1016/j.iheduc.2015.10.002 Gaˇ sevi´ c, D., Dawson, S., & Siemens, G. (2015). Let’s not forget: Learning analytics are about learning. TechTrends , 59 (1), 64–71. doi: 10.1007/s11528-014-0822-x 
+
+> 13
+
+G¨ ursoy, M. E., ˙ Inan, A., Nergiz, M. E., & Saygın, Y. (2017). Privacy-preserving learning analytics: Challenges and techniques. 
+
+IEEE Transactions on Learning Technologies , 10 (1), 68–81. doi: 10.1109/TLT.2016.2607747 Hoel, T., & Chen, W. (2016). Privacy-driven design of learning analytics applications – Exploring the design space of solutions for data sharing and interoperability. Journal of Learning Analytics , 3(1), 139–158. doi: 10.18608/jla.2016.31.9 Hoel, T., Griffiths, D., & Chen, W. (2017). The influence of data protection and privacy frameworks on the design of learning analytics systems. In Proceedings of the seventh international learning analytics and knowledge conference (pp. 243–252). New York, NY, USA: Association for Computing Machinery. doi: 10.1145/3027385.3027414 Huangfu, Q., & Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. Mathematical Programming Computation ,
+
+10 (1), 119–142. doi: 10.1007/s12532-017-0130-5 Hundepool, A., Domingo-Ferrer, J., Franconi, L., Giessing, S., Schulte Nordholt, E., Spicer, K., & de Wolf, P.-P. (2012). 
+
+Statistical disclosure control . John Wiley & Sons. doi: 10.1002/9781118348239 Hutt, S., Baker, R. S., Ashenafi, M. M., Andres-Bray, J. M., & Brooks, C. (2022). Controlled outputs, full data: A privacy-protecting infrastructure for MOOC data. British Journal of Educational Technology , 53 (4), 756–775. doi: 10.1111/bjet.13231 Joarder, S., & Chatti, M. A. (2026). Human-centred development of indicators for self-service learning analytics: A transparency through exploration approach. Journal of Learning Analytics , 13 (1), 163–189. doi: 10.18608/jla.2026.8921 Kane, M. T. (2013). Validating the interpretations and uses of test scores. Journal of Educational Measurement , 50 (1), 1–73. doi: 10.1111/jedm.12000 Khalil, M., & Ebner, M. (2016). De-identification in learning analytics. Journal of Learning Analytics , 3(1), 129–138. doi: 10.18608/jla.2016.31.8 Khosravi, H., Shabaninejad, S., Bakharia, A., Sadiq, S., Indulska, M., & Gaˇ sevi´ c, D. (2021). Intelligent learning analytics dashboards: Automated drill-down recommendations to support teacher data exploration. Journal of Learning Analytics ,
+
+8(3), 133–154. doi: 10.18608/jla.2021.7279 Kovanovi´ c, V., Gaˇ sevi´ c, D., Dawson, S., Joksimovi´ c, S., Baker, R. S., & Hatala, M. (2015). Does time-on-task estimation matter? Implications for the validity of learning analytics findings. Journal of Learning Analytics , 2(3), 81–110. doi: 10.18608/jla.2015.23.6 Kuzilek, J., Hlosta, M., & Zdrahal, Z. (2017). Open University learning analytics dataset. Scientific Data , 4, 170171. doi: 10.1038/sdata.2017.171 Liu, Q., & Khalil, M. (2023). Understanding privacy and data protection issues in learning analytics using a systematic review. 
+
+British Journal of Educational Technology , 54 (6), 1715–1747. doi: 10.1111/bjet.13388 Liu, Q., Shakya, R., Khalil, M., & Jovanovic, J. (2025). Advancing privacy in learning analytics using differential privacy. In 
+
+Proceedings of the 15th international learning analytics and knowledge conference (pp. 181–191). New York, NY, USA: Association for Computing Machinery. doi: 10.1145/3706468.3706493 Pardo, A., & Siemens, G. (2014). Ethical and privacy principles for learning analytics. British Journal of Educational Technology , 45 (3), 438–450. doi: 10.1111/bjet.12152 Rotelli, D., & Monreale, A. (2023). Processing and understanding Moodle log data and their temporal dimension. Journal of Learning Analytics , 10 (2), 126–141. doi: 10.18608/jla.2023.7867 Seastrom, M. (2010). Statistical methods for protecting personally identifiable information in aggregate reporting (Tech. Rep. No. NCES 2011-603). National Center for Education Statistics, Institute of Education Sciences, U.S. Department of Education. Retrieved from https://nces.ed.gov/pubs2011/2011603.pdf 
+
+Shlomo, N., & Young, C. (2006). Statistical disclosure control methods through a risk-utility framework. In J. Domingo-Ferrer & L. Franconi (Eds.), Privacy in statistical databases (Vol. 4302, pp. 68–81). Springer. doi: 10.1007/11930242 7 Slade, S., & Prinsloo, P. (2013). Learning analytics: Ethical issues and dilemmas. American Behavioral Scientist , 57 (10), 1510–1529. doi: 10.1177/0002764213479366 Verbert, K., Duval, E., Klerkx, J., Govaerts, S., & Santos, J. L. (2013). Learning analytics dashboard applications. American Behavioral Scientist , 57 (10), 1500–1509. doi: 10.1177/0002764213479363 Viberg, O., Mutimukwe, C., & Gr¨ onlund, ˚ A. (2022). Privacy in LA research: Understanding the field to improve the practice. 
+
+Journal of Learning Analytics , 9(3), 169–182. doi: 10.18608/jla.2022.7751 Williamson, K., & Kizilcec, R. F. (2022). A review of learning analytics dashboard research in higher education: Implications for justice, equity, diversity, and inclusion. In Proceedings of the 12th international learning analytics and knowledge conference (pp. 260–270). New York, NY, USA: Association for Computing Machinery. doi: 10.1145/3506860.3506900 Wise, A. F., & Shaffer, D. W. (2015). Why theory matters more than ever in the age of big data. Journal of Learning Analytics ,
+
+2(2), 5–13. doi: 10.18608/jla.2015.22.2

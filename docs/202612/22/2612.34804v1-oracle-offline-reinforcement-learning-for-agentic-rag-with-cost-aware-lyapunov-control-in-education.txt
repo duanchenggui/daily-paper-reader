@@ -1,0 +1,1088 @@
+Title: ORACLE: Offline Reinforcement Learning for Agentic RAG with Cost-Aware Lyapunov Control in Education
+
+URL Source: https://arxiv.org/pdf/2612.34804v1
+
+Published Time: Tue, 22 Dec 2026 07:00:14 GMT
+
+Number of Pages: 30
+
+Markdown Content:
+## ORACLE: Offline Reinforcement Learning for Agentic RAG with Cost-Aware Lyapunov Control in Education 
+
+Hyojun Ahn 1, Emily Jimin Roh 1, Hyowoon Seo 2, Buru Chang 1, Soyi Jung 3, Joongheon Kim 1
+
+> 1
+
+Korea University, 2Sungkyunkwan University, 3Ajou University  
+
+> Correspondence: joongheon@korea.ac.kr
+
+Abstract 
+
+Operators of agentic retrieval-augmented gen-eration (RAG) tutors need to set an average serving-cost target per query, yet reinforcement-learning controllers for agentic RAG take no such target. We introduce ORACLE 
+
+(Offline RL for Agentic RAG with Cost-aware Lyapunov control in Education), which updates a Lagrangian cost weight from overrun across queries at deployment through a Lyapunov queue. Trained offline with implicit Q-learning on a classroom tutor’s logs from roughly 1,500 undergraduates, one checkpoint per seed keeps the five-seed mean held-out cost below five budgets from 500 to 1,300 units. Without the update, a matched weight-conditioned policy with a multiplier calibrated on training queries overruns 600 and 700 by 9% on a later-term, student-disjoint split, and a safety margin cho-sen on one shift overruns another, while the update holds both budgets. Tighter budgets are overrun where the logs rarely answer early; adding early answers lowers the lowest cost from 398 to 314 units. At 700 ORACLE needs 40% less measured serving time than the strongest cost-blind baseline, with audited completeness 1.3 points lower and 6.7 lower at 450. At 600 and 700 the GPT-4o judge used as its reward scores it 0.18 above a per-budget cost-tuned Search-R1 at lower cost. 
+
+1 Introduction 
+
+A large language model (LLM) tutor has to ground its answers in what the course actually said, so it retrieves from the course materials at answer time with retrieval-augmented generation (Lewis et al., 2020), often in more than one pass. The tutor there-fore operates as an agentic RAG system, interleav-ing R ETRIEVE , R EFINE , and A NSWER steps (Yao et al., 2023a) over an index built from the course’s own notices, slides, and assignments. A controller can be trained by reinforcement learning (RL) to make those step decisions on the noisy, multi-step ORACLE Operator  Student     
+
+> How much is
+> this costing?
+> This is
+> helpful!!
+> Queue
+> Budget 𝑩 Answer
+> Autonomous operation
+> given 𝑩
+
+Figure 1: Two sides of a deployed tutor. The operator sets a cost budget, and the student reads the answers. 
+
+questions students ask (Jin et al., 2025; Song et al., 2025). But answers are not free. Each retrieval and each generated token costs GPU time, and the per-query cost multiplies across every course served on one stack. Optimizing answer quality alone sup-plies no mechanism for holding average cost per query to a budget (Chen et al., 2024b; Ong et al., 2025), the operator’s side of Figure 1. RL controllers for agentic RAG optimize answer quality without a serving-cost target (Jin et al., 2025; Song et al., 2025), and constrained RL adapts its multiplier during training (Tessler et al., 2019; Stooke et al., 2020), so neither accepts an aver-age serving-cost target at deployment. A weight-conditioned policy (Abels et al., 2019) takes a price, and an inference-time threshold such as Self-RAG’s retrieval frequency (Asai et al., 2024) takes a rate; neither is a budget in cost units. No agentic RAG controller in Table 1 updates its cost weight from overrun realized across queries. We introduce ORACLE (Offline RL for Agentic RAG with Cost-aware Lyapunov control in Education). The operator sets one average per-query budget Braw , and a reflected Lyapunov vir-tual queue Qi (Neely, 2010) tracks cumulative over-spending since it last emptied; both enter the pol-icy’s state. Each step is charged by the current queue, so the effective cost weight rises with over-run instead of being set by hand (Tessler et al., 2019; Stooke et al., 2020). When spending runs 1arXiv:2612.34804v1 [cs.AI] 21 Dec 2026 Method Adaptive Retr. Cost in Reward Reconfig. Budget Training Across Queries                                                             
+
+> Budget pacing (Balseiro et al., 2020) –""Online dual descent "
+> FLARE (Jiang et al., 2023) "%%None %
+> Self-RAG (Asai et al., 2024) "%%SFT %
+> CRAG (Yan et al., 2024) "%%SFT %
+> IRCoT (Trivedi et al., 2023) "%%Prompting %
+> Adaptive-RAG (Jeong et al., 2024) "%%SFT classifier %
+> Search-R1 (Jin et al., 2025) "%%Online PPO %
+> R1-Searcher (Song et al., 2025) "%%Online RL %
+> MBA-RAG (Tang et al., 2025) ""%Bandit RL %
+> Cost-aware RAR (Hashemi et al., 2025) ""%Online RL %
+> AnySearch (Sun et al., 2026) ""(")†Online RL %
+> ORACLE (Ours) ""(")‡Offline IQL + Lyapunov "
+
+Table 1: Comparison of agentic RAG methods, with budget pacing for reference. Cost in Reward: the training reward charges for cost. Reconfig. Budget: an average per-query cost target that changes at deployment without retraining (an inference-time retrieval threshold is not one; †partial: AnySearch takes a per-query search-call count, not an average cost target; ‡met from 500 up on held-out streams; below, logged action support and queue extrapolation are not separated, Section 4.3). Across Queries: the budget is an average fed back as realized overrun from one query to the next, where constraint-conditioned RL (Section 2) fixes a per-episode threshold. Conventional Agentic RAG   
+
+> [Answer]
+> [Retrieve]
+> Assignment 3 rubric
+> Retrieved Documents
+> Rubric
+> Late penalty
+> Code style
+> Lecture slides
+> Syllabus
+> ORACLE
+> High 𝑸 𝒊
+> Cheaper
+> step [Refine]
+> Map deductions to rubric items
+> [Retrieve]
+> Late-submission
+> policy
+> [Answer]
+> [Retrieve]
+> Assignment 3 rubric
+> [Refine]
+> Map deductions to rubric items
+> Retrieved Documents
+> Retrieved Documents
+> Rubric
+> Late penalty
+> Code style
+> Next 𝑸 𝒊+𝟏
+
+Figure 2: Illustrative trajectories, with two retrievals for a conventional controller and one for ORACLE while its queue is high. Both then refine and answer; the queue updates between queries. 
+
+ahead of Braw and the queue fills, the policy is trained to back off, issuing fewer R ETRIEVE steps and generating less. Figure 2 illustrates this substi-tution. We recover the policy offline with implicit Q-learning (IQL) (Kostrikov et al., 2022; Snell et al., 2023), augmenting each logged trajectory across a range of budgets. One training run yields one checkpoint, which we evaluate at seven class-room budgets without retraining. We instantiate ORACLE on 2,018 logged trajectories ( 1,718 for training) from a deployed agentic RAG tutor that served roughly 1,500 undergraduates in an intro-ductory programming course taught in Korean over one semester, and replicate it on HotpotQA. The main contribution of this paper is evidence that an offline-trained agentic RAG controller holds an operator’s average cost budget under a shift in the query mix when its cost weight is updated from realized spend while serving. ORACLE reads that weight from a reflected queue; a policy condi-tioned on the weight itself closely matches every ORACLE point under the same update, and with-out the update its identical weights, at a calibrated constant weight, overrun by 8–9% under shift. The update is the integral step of budget pacing in on-line allocation, here applied to an offline-learned RAG policy. Concretely: 
+
+Budget in cost units, read through a queue. We formulate agentic RAG as a Markov decision pro-cess that prices each step by a Lyapunov queue of cumulative overrun against an operator-set budget. The cost weight is read from the queue at serv-ing time, so the queue is a Lagrangian controller’s integral term moved from training to deployment. 
+
+One checkpoint per domain across budgets. 
+
+ORACLE replaces per-budget retraining with one policy trained offline via IQL on replays whose initial queue scales with the budget. On held-out classroom queries its five-run mean cost stays be-low five tested budgets from 500 to 1,300 units, of which those up to 700 move spending. Under a later-term, student-disjoint shift it holds 600 and 
+
+700 where a calibrated constant weight overruns by 
+
+9% , and a safety margin chosen on one shift over-runs another; under shift it still overruns 500 by 
+
+1–2% . It overruns 450 by 1.3% and 260 by 53% ;adding forced early answers lowers the lowest cost from 398 to 314 units, and HotpotQA, whose logs answer early more often, shows the same pattern. 
+
+Quality against cost-tuned baselines. The GPT-4o judge that supplies the training reward scores ORACLE 0.18 above a per-budget cost-tuned Search-R1 at 600 and 700 at lower cost, and HotpotQA F1 is 0.021 higher at matched cost. Ev-idence that no judge model scores is weaker: a teaching-assistant audit puts ORACLE’s complete-ness 1.3 points below the strongest cost-blind base-2Deployment Offline Training         
+
+> 1,718 for training ~1,500 students
+> Semester-long Deployment Log
+> Trajectory Augmentation
+> K = 10 pairs (ഥ 𝑩, 𝑸 𝟎 )
+> Trained Policy
+> ෝ𝝅 𝝓 (𝒂|𝒔, 𝑸, ഥ 𝑩)
+> Implicit Q-Learning
+> Learn 𝓠 𝜽 (෤ 𝒔, 𝒂)
+> Operator sets budgets
+> 𝑩
+> (per query)
+> State to Policy
+> Dialogue history
+> Retrieved documents
+> Lyapunov queue 𝑸 𝒊
+> Budget 𝑩
+> Action
+> Retrieve
+> Refine
+> Answer
+> Lyapunov Queue Update
+> Environment (Real Classroom with Agentic RAG)
+> 𝑸 𝒊+𝟏 =
+> 𝐦𝐚𝐱{𝟎, 𝑸 𝒊 + ഥ 𝑪 𝒊 − ഥ 𝑩}
+> Once per query
+> Course QA
+> …
+> LLM
+> Generator
+> Lecture Materials
+> How is a late Assignment 3 graded?
+
+Figure 3: ORACLE training and the serving loop. The operator supplies Braw (shown as B), normalized to ¯B.Section 4 replays held-out queries through this loop; ORACLE ran live only in the two-day study. 
+
+line at 700 ([−5.8, 3.2] ) and 6.7 points below at a budget of 450 units. 
+
+2 Related Work 
+
+Agentic RAG. Classic RAG (Lewis et al., 2020; Karpukhin et al., 2020) concatenates a single re-trieval with generation; recent work treats re-trieval as an action inside the reasoning loop. FLARE (Jiang et al., 2023) and DRAGIN (Su et al., 2024) trigger retrieval on uncertainty, Self-RAG (Asai et al., 2024) learns retrieval and cri-tique tokens, CRAG (Yan et al., 2024) re-retrieves when confidence is low, and IRCoT (Trivedi et al., 2023) decomposes multi-hop queries. Adaptive-RAG (Jeong et al., 2024) routes queries by pre-dicted difficulty, while Search-R1 (Jin et al., 2025) and R1-Searcher (Song et al., 2025) train the con-troller with outcome-supervised RL on top of the ReAct (Yao et al., 2023a) loop. Cost-aware vari-ants penalize retrieval effort through a bandit re-ward (Tang et al., 2025) or a cost-aware advan-tage (Hashemi et al., 2025), or route each hop to the cheapest adequate model (Ding and Zhao, 2026); concurrent AnySearch (Sun et al., 2026) trains one policy across per-query search-call budgets, and token budgets for reasoning length hold within one response (Aggarwal and Welleck, 2025; Muen-nighoff et al., 2025; Han et al., 2025). ORACLE’s budget is instead an average over queries in cost units (Table 1). LLM tutors are studied mainly for pedagogy (Kasneci et al., 2023; Macina et al., 2023); ORACLE addresses their serving cost. 
+
+Offline RL and Constrained Decision Making. 
+
+Offline RL (Levine et al., 2020) learns from static logs without environment interaction, which fits agentic RAG since online rollouts require the re-triever and the generator at every policy update. IQL (Kostrikov et al., 2022) uses expectile re-gression and advantage-weighted policy extrac-tion (Peng et al., 2019), and ILQL (Snell et al., 2023) extends it to LLM generation. Constraint satisfaction in sequential decision making has been handled along two lines. RCPO (Tessler et al., 2019) and PID-Lagrangian (Stooke et al., 2020) up-date multipliers during training, PID-Lagrangian’s integral term accumulating violation as ORACLE’s queue does at deployment, and CPO (Achiam et al., 2017) constrains trust-region policy updates. Lya-punov optimization (Neely, 2010) instead derives the dual variable from a virtual queue with drift-plus-penalty bounds, and Lyapunov-based safe RL (Chow et al., 2018) keeps each policy update feasible; ORACLE borrows only the queue and the reward form. Updating a dual price from re-alized spend at serving time is standard in online allocation and budget pacing (Agrawal and De-vanur, 2015; Balseiro et al., 2020); ORACLE ap-plies it to an offline-learned RAG policy whose state carries the price. Putting the remaining bud-get into the state is how Sauté RL (Sootla et al., 2022) and budgeted RL (Carrara et al., 2019) let one policy serve many budgets, weight-conditioned multi-objective RL (Abels et al., 2019) sweeps a frontier from one network, and offline and online constraint-conditioned policies serve several cost thresholds from one checkpoint (Liu et al., 2023b; Yao et al., 2023b). These accept cost thresholds at deployment but bound expected cost per episode; ORACLE instead feeds realized overrun across queries back into its multiplier. 
+
+3 ORACLE 
+
+Figure 3 depicts the two phases of ORACLE. One policy is recovered offline by IQL; at deployment the operator fixes the budget once, and the policy reads its queue and budget at every step. 33.1 Agentic Tutoring under a Cost Budget Setup. An LLM tutor serving a single course faces a stream of student queries over a semester. Each query is answered by a trajectory of R ETRIEVE ,REFINE , and A NSWER actions until the agent com-mits a response. RETRIEVE queries the course-materials index and prefills the retrieved chunks into context. R EFINE reworks the evidence already in context without retrieving, and a nonempty out-put replaces the raw chunks; it is charged only for the tokens it generates. A NSWER commits a final response and terminates the trajectory. The open-vocabulary argument of each action is pro-duced by a frozen Mistral-Small-24B-Instruct back-bone (Mistral AI, 2025) refined with low-rank adap-tation (LoRA) adapters (Hu et al., 2022) trained by supervised fine-tuning (SFT) (Ouyang et al., 2022) and direct preference optimization (DPO) (Rafailov et al., 2023). The policy controls only the action 
+
+type , so that training and deployment share the same generation behavior. 
+
+Objective. The tutor should answer as well as it can while keeping its long-run spending inside the operator’s budget. Let Rqual (τi) denote the terminal quality of the trajectory τi that answers query i, and ¯Ci that query’s total cost normalized by the median per-query cost cmed of Section 3.2. The tutor then faces a constrained problem, which the queue of Section 3.2 tracks rather than solves, 
+
+max  
+
+> π
+
+lim inf  
+
+> N→∞
+
+1
+
+N∑︂   
+
+> N−1
+> i=0
+
+Eπ[︁ Rqual (τi)]︁ (1) s.t. lim sup  
+
+> N→∞
+
+1
+
+N∑︂   
+
+> N−1
+> i=0
+
+Eπ[︁ ¯Ci]︁ ≤ ¯B. (2) 
+
+Budget enters through the queue. A course oper-ator sets Braw > 0 once per term. Within a query, training holds Qi and ¯B fixed. Neither the reward nor the transition depends on ¯B, which enters only through the range of initial queues paired with it. We keep ¯B in the state only as the operator’s inter-face to the policy. 
+
+State, action, and policy. At step t of query i the augmented state collects the running query state, the cost queue and the operator-set budget: 
+
+˜si,t = ( si,t , Q i, ¯B), si,t = ( xi, y <t , D t), (3) where xi is the student query, y<t the reasoning history and Dt the retrieved evidence. The ac-tion ai,t ∈ { RETRIEVE , REFINE , ANSWER } is se-lected by ˆπ(a | si,t , Q i, ¯B), and Qi evolves once per query (Section 3.2). Trajectory quality is a terminal scalar Rqual = v ∈ [0 , 1] , the GPT-4o judge’s Overall score, averaged over three passes, at the A NSWER step on a four-axis rubric (Liu et al., 2023a; Zheng et al., 2023), rescaled to [0 , 1] ;the judge sees no course materials, so v measures perceived quality. It is zero at earlier steps, and IQL (Kostrikov et al., 2022; Snell et al., 2023) prop-agates it without step-level labels. 
+
+3.2 Virtual-Queue Cost Feedback Cost and virtual queue. Each action incurs a raw step cost combining generated tokens and retrieval calls. We normalize it by the median per-query cost cmed : craw  
+
+> i,t
+
+= ctok ntok (ai,t ) + 
+
+cret 1[ai,t = RETRIEVE ], ¯ci,t = craw  
+
+> i,t
+
+/c med , ¯Ci =∑︁  
+
+> t
+
+¯ci,t , and ¯B = Braw /c med . We set ctok = 1 
+
+per generated token and cret = 30 per retrieval call, calibrated to wall-clock measurements on the H200 serving stack of Section 4.1 as Appendix A details; the proxy excludes running-context prefill and controller inference. To carry cost pressure from one query to the next we borrow the virtual queue , the device Lyapunov optimization uses to derive its dual variable (Neely, 2010), which grows after overspending and shrinks after underspending but never below zero. We at-tach one such queue Qi to the state, 
+
+Qi+1 = max (︁ Qi + ¯Ci − ¯B, 0)︁ , Q0 = 0 . (4) The queue is reflected at zero, so it only lowers spending; a budget above the policy’s unpenalized spend does not bind, and Section 4.3 tests a two-sided variant that needs negative-queue replays and a signed encoding. Reported costs use the raw unit 
+
+craw  
+
+> i,t
+
+.
+
+Drift-plus-penalty reward. The per-step training reward couples quality and cost through the queue, 
+
+˜ri,t = V · Rqual (si,t , a i,t ) − Qi · ¯ci,t , (5) where Rqual (si,t , a i,t ) is v at A NSWER and zero otherwise. Dividing by V recovers a Lagrangian form Rqual −(Qi/V ) ¯ ci,t with effective cost weight 
+
+λi = Qi/V , which rises and falls with the queue and is read afresh at every step. V is a fixed de-sign choice, set once during training; in drift-plus-penalty control a larger V favors the objective and a smaller one a tighter queue. With V =0 .1 the two terms are equal at Qi = 0 .1v/ ¯Ci, about 0.05 –0.07 
+
+for a typical query, so the cost term dominates on nearly every replay. 4What the queue does. With λi = Qi/V , Equa-tion 4 is the integral (dual-ascent) update λi+1 =max {λi + ( ¯Ci − ¯B)/V, 0} with gain 1/V . We take it from Lyapunov optimization (Neely, 2010) without its bounds (Appendix B). 
+
+3.3 Offline Learning and Deployment Joint budget and queue augmentation. The logs, a byproduct of the deployment that spares IQL new rollouts, come from one rule-based tutor under one serving configuration, so they cover only a narrow slice of (Qi, ¯B) combinations. For each trajectory we therefore draw K = 10 independent budget-queue initial pairs ( ¯B(k), Q (k)0 ) with 
+
+¯B(k) ∼ LogUniform[ ¯Bmin , ¯Bmax ],Q(k)0 ∼ Unif [︂ 0, η ¯B(k)]︂ , (6) and replay the trajectory with that pair held fixed, relabeling the rewards of Equation 5 and ending each replay at the query boundary, with η = 10 .Replays therefore teach how a queue level prices a step; Equation 4 supplies the cross-query dynam-ics at deployment. Relabeling adds no outcomes for alternative actions, so lower-cost decisions rely on generalization across logged states. Because the support of Q0 scales with ¯B, the tightest bud-gets, whose queues grow fastest at deployment, re-ceive the least coverage. We fixed [ ¯Bmin , ¯Bmax ] = [0 .576 , 3.057] before training, around the four bud-gets planned for Section 4, which it contains with a 2–4% margin; the later-added budgets 500 –600 
+
+lie inside it. 
+
+Implicit Q-learning. On the augmented dataset we train IQL with three jointly fit networks. Avalue network Vψ(˜ s) is fit by expectile regression at expectile 0.7. An action-value network Qθ(˜ s, a )
+
+is fit against ˜r + γVψ(˜ s′) at discount γ = 0 .99 ,with no bootstrap past the query boundary. The policy ˆπϕ(a | s, Q, ¯B) is extracted by advantage-weighted regression (AWR) at inverse temperature 
+
+β = 3 .0; Appendix D varies V and η.
+
+Deployment. At serving time the operator fixes 
+
+Braw once for the term and the queue starts at 
+
+Q0 = 0 . At every step the policy samples ai,t ∼
+
+ˆπϕ(· | si,t , Q i, ¯B); the queue updates once per query via Equation 4 and persists across the term, so overrun on a hard early query raises λi for later ones (Algorithm 1, Appendix B). 
+
+4 Experiments 
+
+We test budget tracking, also under shift, quality and grounded completeness at comparable cost, and a public replication; ORACLE served live only in the final two-day study. 
+
+4.1 Experimental Setup Deployment corpus. Evaluation uses the query stream of a one-semester introductory program-ming course, taught in Korean, that served roughly 
+
+1,500 undergraduates. The course logged 2,608 
+
+student queries across the seven categories of Ta-ble S2. After discarding aborted sessions and ad-ministrative requests that the course materials can-not answer, 2,018 completed trajectories remain. IQL trains on 1,718 of them, and the N =300 eval-uation queries below are held out from every con-troller’s training. The adapters were trained on the previous offering’s material. Of the held-out queries, 118 come from students without training queries and 11 have a training near-duplicate; nei-ther changes the ranking or costs (Appendix A). 
+
+Index and retrieval. Retrieval is served by a 
+
+310 -chunk dense index built from the official lec-ture slides, assignment specifications and course syllabus. Each chunk holds roughly 500 tokens, and every controller uses the deployment’s frozen, mean-pooled, English-trained BGE-base-en-v1.5 encoder (Xiao et al., 2024) on the Korean text. Each R ETRIEVE returns the top-3 chunks, and tra-jectories are capped at five reasoning steps. On 
+
+100 checked deployment queries the top-3 chunks held the needed fact for 61 (Appendix A). Every method shares the backbone and adapters of Sec-tion 3.1, served on one NVIDIA H200 GPU under vLLM (Kwon et al., 2023). 
+
+Baselines. We compare three classroom controllers adapted from Search-R1 (Jin et al., 2025), Adaptive-RAG (Jeong et al., 2024) and CRAG (Yan et al., 2024). They use outcome-supervised proximal pol-icy optimization (PPO) (Schulman et al., 2017), routing by logged retrieval counts, and index-only confidence-gated re-retrieval, respectively. All share the backbone and three-action interface, none is cost-tuned in Table 2, Section 4.3 adds cost-tuned versions, and Appendix D specifies every adapta-tion and its hyperparameters. 
+
+Metrics and judge. Following LLM-as-a-judge practice (Liu et al., 2023a; Zheng et al., 2023), a rubric-based GPT-4o judge in the G-Eval style scores each response from 0 to 5 on Helpfulness ,5Method Help. Comp. Conc. Overall Cost ↓            
+
+> Search-R1 3.82±.08 4.05±.06 3.91±.09 3.55±.07 1324±22 Adaptive-RAG 3.95±.06 4.12 ±.07 4.02±.08 3.63±.05 1018±17 CRAG 3.88±.09 4.08±.07 3.97±.08 3.59±.06 1197±19
+> ORACLE 4.02 ±.05 3.98±.08 4.18 ±.07 3.71 ±.06 626 ±14 Deployed tutor 3.69 3.80 3.88 3.41 512±18
+
+Table 2: G-Eval quality ( 0–5) and average per-query cost on N =300 held-out queries at Bdefault =700 
+
+(mean ±std over five training seeds at one decoding seed; CRAG’s std is over five decoding seeds, and ORACLE’s over five decoding seeds is .03 ; cost: per-query bootstrap standard error). Deployed tutor: its logged responses to the same held-out queries (one run). 
+
+Bold /underline: best/second among the four controllers; Table S10 gives win rates. 
+
+Comprehensiveness , Conciseness , and an Overall 
+
+preference. The judge sees only the query and the response, so its scores measure perceived response quality, not verified course correctness; Table 2 re-ports all four axes. We run the rubric three times at temperature 0 and average; inter-pass agreement is high (ordinal α = 0 .81 on Overall (Krippen-dorff, 2004)). Because the same rubric supplies ORACLE’s terminal reward and Search-R1’s out-come reward, Table 2 measures how well each con-troller satisfies it; Claude and Gemini rescorings return the same four-system ranking (Appendix K), and the teaching-assistant audit of Section 4.2 is the check no judge model scores. The held-out queries follow the category shares of Table S2. 
+
+Human study. Over the final two days of the term, 
+
+30 students compared pairs of systems on their own live queries, blind and in random order, with ORACLE at 700 (seed 0); 684 of 712 judgments remain after session-level attention checks (Ap-pendix E). ORACLE wins 44% of its appearances and Adaptive-RAG 41% (Table S8; clustered inter-val [−7, 13] ), with no clear preference. 
+
+Implementation. The training split’s median per-query cost is cmed ≈ 435 raw units. For the operating points we evaluate one checkpoint per seed at Btight =260 , Blow =450 , Bdefault =700 and 
+
+Bloose =1300 raw units per query (the policy sees 
+
+¯B = Braw /c med ). Other results use Bdefault .
+
+4.2 Response Quality LLM-as-a-judge evaluation. In Table 2 ORACLE reaches a mean Overall of 3.71 ±.06 against 
+
+3.63 ±.05 for the strongest baseline, Adaptive-RAG. The paired-bootstrap interval for the +0 .08 dif-ference, [−0.02 , 0.18] , includes zero, as do the Claude and Gemini intervals (Appendix K), and                                          
+
+> Budget Overall Cost ↓Viol. #Retr. #Ref.
+> Bloose 3.78±.07 974±18 02.95±.08 0.62±.06
+> Bdefault 3.71±.06 626±14 01.94±.07 1.46±.07
+> 600 3.68±.06 588±13 01.80±.07 1.57±.07
+> 550 3.66±.06 541±13 01.62±.06 1.72±.07
+> 500 3.63±.06 494±12 01.45±.06 1.86±.08
+> Blow 3.60±.06 456±12 61.31±.06 1.98±.08
+> Btight 3.45±.08 398±11 138 0.88±.05 2.43±.09
+
+Table 3: One ORACLE checkpoint per seed across seven operator budgets ( N =300 ; quality and action counts: mean ±std over five runs; cost: per-query boot-strap standard error). Budget and cost are per query; Viol.: overrun of the mean cost, max( Cost − Braw , 0) .Budgets of 500 and below lie under the logged mean cost, 505 (512 on these queries). 
+
+treats queries as independent despite the queue. All three judges give ORACLE the highest Concise-ness and the lowest Comprehensiveness of the four systems, and the Overall lead sits in the assignment, post-hoc, scheduling and attendance queries (Ta-ble S9). Its answers average 241 versus 352 tokens; adjusting for this leaves +0 .06 (Appendix G). 
+
+Perceived quality and proxy cost. ORACLE spends 626 raw units per query, 38 .5% below Adaptive-RAG and 52 .7% below Search-R1, with no detectable Overall difference from Adaptive-RAG; neither takes a cost signal. Measured end-to-end time, which adds running-context prefill, state encoding and controller inference, is 9.6 sper query against 16 .1 s for Adaptive-RAG and tracks the proxy (per-query Pearson r=0 .96 ; Ap-pendix A); generated tokens make up 378 of the 
+
+392 -unit difference (Table 3, Appendix G), so most of the saving comes from shorter generation rather than fewer retrievals. 
+
+Grounded completeness. Two teaching assis-tants, blind to system, listed the required course facts of each held-out query and labeled the seed-
+
+0 responses of seven system–budget configura-tions (Cohen’s κ=0 .78 ; Appendix E). ORACLE answers 57 .0% of queries completely, against 
+
+58 .3% for Adaptive-RAG (difference −1.3 points, 
+
+[−5.8, 3.2] ) and 52 .0% and 53 .3% for the costlier cost-matched route and Search-R1 at λ=0 .3 (+5 .0,
+
+[0 .6, 9.4] ; +3 .7, [−0.8, 8.2] ). Incomplete answers number 96 against 95 , so the audit does not trace the judges’ Comprehensiveness gap to omitted course facts. On the 108 queries carrying the ungrounded lead, completeness is 50 .9% against 
+
+52 .8% ; on the 84 of them that ask assignment, scheduling or attendance facts, a judge given the course chunks behind each required fact cuts the lead from +0 .24 to +0 .03 ([−0.11 , 0.17] ), so it re-6Retrieve Refine Answer <0.3 0.3–1 1–3 3–30 630 
+
+Effective cost weight 6i = Q i / V             
+
+> 020 40 60
+> Action share (%)  57 20 23 50 27 23 45 32 23 39 38 23 32 46 22 Figure 4: Per-step action shares of one seed over full-stream replays at the four budgets, binned by the effec-tive cost weight λi=Qi/V .ORACLE Fixed 66-conditioned No queue 400 600 800 1000 1200 1400
+
+Average per-query cost   
+
+> 3.4 3.5 3.6 3.7 3.8
+> G-Eval Overall
+> Adaptive-RAG CRAG Search-R1 cap k=1 cap k=2 Deployed tutor
+> Figure 5: Quality–cost points of one ORACLE check-point per seed at four budgets (open markers: over-run budgets). Baselines are single configurations, each fixed-λstar is a separate policy, the λ-conditioned policy (without feedback) is one policy, No queue is swept over the budgets, and segments connect measured points; Ta-bles 3 and 4 add the rest.
+
+flects form more than facts. Completeness falls with the budget, to 51 .7% at 450 , below Adaptive-RAG ( [−11 .6, −1.8] ), and to 47 .7% at 260 ; at 450 
+
+the judged lead of 0.19 over the logging tutor is one point of completeness ( 50 .7% ). 
+
+Action shares along the queue. Across the cost-weight bins of Figure 4, which pool steps from different budgets and queries and so show associ-ation only, R ETRIEVE falls from 57% to 32% and REFINE rises from 20% to 46% .
+
+4.3 Operator-Side Cost Control Measured operating points. Table 3 and Figure 5 report separate 300 -query streams from Q0=0 , us-ing one checkpoint per seed. Mean cost stays un-der five tested budgets from 500 to 1,300 units, 
+
+500 in four of five seeds and the others in all five (450 in two), without per-budget weight calibration; 
+
+500 lies below the tutor’s mean spend. Spending responds between 500 and 700 ; 1,300 does not bind: 98% of its 2,018 -query replay steps have 
+
+Qi < 0.03 . At 700 , ORACLE spends 626 because the reflected queue only lowers spending. A two-sided queue meets the same budgets and spends 
+
+689 at 700 for 3.74 Overall (Table 4), so it suits an operator who wants spending near the budget. At 
+
+450 ORACLE overruns by 6 units ( 1.3% ) yet beats the tutor in quality and cost ( 3.60 at 456 against 
+
+3.41 at 512 ); 260 is overrun by 138 (53% ). Fig-ure S1 traces the queue over 1,000 queries. 
+
+What sets the lowest cost. The lowest observed cost is 398 units, and 387 with a queue range Q0 ∼
+
+Unif[0 , 100] that covers the 260 -unit queue; only 
+
+9% of logged trajectories answer before step four. Adding forced early answers until 20% and 31% 
+
+of trajectories answer before step four lowers it to 
+
+351 and 314 units and meets Blow at both levels (447 and 438 ) within 0.01 Overall at 700 ; adding as many resampled full-length trajectories leaves it at 397 , so example count alone does not explain the reduction. 260 stays out of reach. 
+
+Feedback switched on and off. The matched checkpoint, the λ-conditioned policy trained with ORACLE’s reward scale and weight range, runs either with the feedback update or with a constant multiplier calibrated per budget on 200 training queries, the static map; both use identical weights and training data. On the held-out stream both meet 
+
+600 and 700 , as ORACLE does, and the static map alone also meets 450 (448 against 456 ). Shifts sepa-rate them: the held-out queries drawn with replace-ment at the category mix of the four assignment-deadline weeks, and a later-term split that trains every controller on weeks 1–10 and evaluates on the 241 later queries of students absent before week 
+
+11 . Under both, the static map overruns 600 and 
+
+700 by 8–9% in every seed, while the same weights with feedback, like ORACLE, keep the mean under both ( 3 to 5 of five seeds) at Overall within 0.02 .A 91% margin chosen on the deadline mix covers the later-term split but overruns an exam-week mix by 4% , where ORACLE stays under both (Table 5). Under both shifts ORACLE still overruns 500 by 1–
+
+2% and 450 by 5% , where the static map overruns them by 10 –11% (Table S7). 
+
+Alternative cost controls. Table 4 compares ORACLE with twelve other controls defined in Appendix D. Dropping ¯B moves no point by more than 0.01 Overall, hiding the queue fixes cost near 669 –702 , and return-weighted behav-7Budget Btight Blow Bdefault Bloose                                                     
+
+> ORACLE 3.45/398 3.60/456 3.71/626 3.78/974 Queue only 3.44/401 3.59/461 3.70/633 3.77/981 No queue 3.58/669 3.59/676 3.60/688 3.61/702
+> λ-cond. + feedback 3.42/441 3.53/471 3.68/652 3.76/1143 matched + feedback 3.44/404 3.59/459 3.70/630 3.77/978 Wide support 3.43/387 3.59/452 3.70/629 3.77/979 Two-sided queue 3.45/399 3.60/456 3.74/689 3.80/1187 Return-weighted BC 3.41/405 3.56/467 3.67/639 3.75/992 Static, per budget 3.43/392 3.59/447 3.70/671 3.78/985 Search-R1 + cost, tuned 3.27/412 3.38/452 3.53/694 3.55/1276
+> Control λ=1 .0λ=0 .3λ=0 .1
+> Fixed λ(3 policies) 3.38/455 3.66/648 3.72/1075
+> λ-cond. (1 policy) 3.52/462 3.68/641 3.75/1012 Cost-matched route 3.53/641
+
+Table 4: Alternatives to the queue on the N =300 held-out queries: Overall / cost, means over five runs (uncer-tainty in Table S6). The first block is swept over the budgets, and the Control rows reuse its columns for λ;the cost-matched route has one setting. Search-R1 + cost uses three runs; its untuned weights and the caps on Adaptive-RAG are in Table S6.                                      
+
+> Held-out Deadline Later term Exam Control 600 700 600 700 600 700 600 700
+> ORACLE 588 626 597 694 596 690 599 697 Matched + fb 591 630 598 693 597 691 599 696 Static map 593 668 650 757 656 765 684 798 Static, 91% 540 608 593 690 597 694 622 726
+
+Table 5: Mean cost per query at budgets 600 and 700 
+
+under four streams, means over five runs. Matched + feedback (fb) and Static map share identical weights; Static, 91% is calibrated to 91% of each budget. Ta-ble S7 adds 450 , 500 and Overall. 
+
+ior cloning (BC) scores 0.03 –0.04 lower; the non-learned retrieval caps of Table S6 sit 0.15 to 0.18 
+
+below ORACLE’s curve at their costs. The un-matched fixed-λ and λ-conditioned policies score 
+
+0.03 to 0.22 lower at nearby costs; they differ from ORACLE in reward scale, ten times larger at equal multiplier, and in multiplier coverage, capped at 
+
+3. Matching both yields points within 0.01 Over-all and 6 units, inside one seed standard deviation, so the queue is one parameterization of a weight-conditioned policy and the serving-time update is what ORACLE adds; this does not separate scale from coverage. Against Search-R1 with its cost penalty tuned per budget by the same calibration rule, ORACLE has higher Overall by 0.18 at 600 
+
+and 700 at lower cost and by 0.22 at 450 for 4
+
+more units, and by 0.18 over the route calibrated to ORACLE’s training cost (Appendix G). 
+
+4.4 Replications HotpotQA setup. We rebuilt the pipeline on the open-domain setting of HotpotQA (Yang et al., 2018). The tutor’s rule, without the course adapters,                          
+
+> Budget 336 577 902 1,674
+> ORACLE .508/402 .552/569 .574/871 .583/1089 Matched + feedback .506/409 .551/574 .573/879 .581/1094 No queue .554/731 .556/738 .557/744 .559/751
+> Baseline Rule CRAG A-RAG S-R1 F1 / cost .497/621 .539/1047 .552/968 .571/1192 S-R1 + cost .553/884
+
+Table 6: HotpotQA replication on 1,000 development questions: answer F1 / mean cost in raw units, means over five runs (three for the Search-R1 rows). Rule: the logging policy (one run); S-R1 + cost: Search-R1 with a cost penalty at λ=0 .3.
+
+logged 6,000 training questions over the 2017 Wikipedia abstracts, and ORACLE was trained on them with answer F1 as Rqual and unchanged hy-perparameters (Appendix L). The release cannot recompute the classroom numbers (Appendix C), but it includes the logs, rewards and checkpoints behind Table 6. 
+
+HotpotQA results. On 1,000 development ques-tions (Table 6), one checkpoint per seed meets 577 ,
+
+902 and 1,674 units, 577 below the logging rule’s 
+
+621 on these questions, and overruns 336 by 66 
+
+(20% ); its logs answer before step four in 31% of trajectories, and its lowest cost, 0.72 cmed , matches the classroom’s with 31% early answers. At 902 
+
+units ORACLE’s F1 differs from Search-R1’s by 
+
++0 .003 ([−0.012 , 0.018] ) at 26 .9% lower cost and exceeds the cost-penalized Search-R1 at matched cost by 0.021 ([0 .006 , 0.036] ). On a bridge-only stream the static map overruns 577 and 902 by 7% ,while ORACLE overruns 577 by 4 units and meets 
+
+902 (897 ), as in the classroom. 
+
+Korean-capable retriever. With BGE-M3 (Chen et al., 2024a) ( 79 of 100 needed facts retrieved), the classroom saving and compliance at 500 and 
+
+600 persist (Appendix D). 
+
+5 Conclusion 
+
+In this paper, we have developed ORACLE, an offline agentic RAG controller whose cost weight is integrated from realized overrun at deployment. On held-out streams, one checkpoint per seed has kept the five-seed mean cost under five classroom and three HotpotQA budgets. Under a later-term shift, the update that ORACLE adds to a weight-conditioned policy has held 600 and 700 , which a calibrated constant weight overran. At 600 and 700 
+
+ORACLE has exceeded a per-budget tuned Search-R1 in judged quality at lower cost, while its audited completeness has trailed the strongest cost-blind baseline, by 6.7 points at 450 .8Limitations 
+
+Evidence from one deployment. The mechanism of Section 3 is written in terms of cost, budget and queue state. Appendix J names the three in-puts a domain re-measures, the cost unit, the index and the quality signal, on top of the generation pipeline it keeps. The evidence, by contrast, comes from a single introductory programming course at one institution over one semester, with one public replication on HotpotQA, so the classroom mag-nitudes are one deployment’s numbers rather than a benchmark result. Two quantities in particular should be expected to move. The query mix of Table S2 is a property of this course. A mathe-matics or a writing course would shift the balance between conceptual, debugging and administrative queries, and with it the headroom a cost-aware pol-icy has. And the size of the saving depends on the ratio cret /c tok =30 of this serving stack. We evaluate per-query serving cost, not capacity under concurrent load, arrival rates, or a fixed semester spending cap. Retrieval used the English-trained encoder of the deployment on Korean text, which may affect controllers with different retrieval rates differently, and it was mean-pooled although BGE was trained with CLS pooling. The top-3 chunks held the needed fact for 61 of 100 checked deploy-ment queries (Appendix A), so part of the saving may reflect low-value retrievals rather than the con-troller; the Korean-capable retriever of Section 4.4 raises that count to 79 . At this course’s volume the saving against Adaptive-RAG extrapolates to about 
+
+4 H200-hours per term (Appendix A); the budget in-terface targets per-query serving cost, which scales with courses and concurrency. 
+
+Scope of transfer evaluation. The claim this pa-per supports is that an offline-learned agentic RAG policy whose cost weight is updated from real-ized spend at serving time holds average budgets from one checkpoint, from 500 units up on held-out queries and at 600 and 700 under a query-mix shift, demonstrated on one classroom workload and on HotpotQA. Whether the same result holds on tool-using assistants or enterprise search is not established by these experiments. What the con-struction requires of such a workload is narrow, an action set with a genuine cost spread, a cost unit, and a quality signal. The next measurement is a second logged deployment in a new course. 
+
+Quality assessment with model judges. Deploy-ment queries have no gold answer. The three LLM judges assess perceived response quality, and the 
+
+30 -student study shows no clear preference; nei-ther establishes that course correctness holds as the budget decreases. The GPT-4o judge is ORACLE’s training reward, and the students come from the cohort the system served, so neither is indepen-dent of the deployment. Appendix K addresses the first concern by replicating under two further judge families, but not the second. 
+
+The judge does not verify course facts. The rubric prompt of Figure S3 passes the judge the student query and the system response and nothing else. Course-specific factual accuracy sits outside what the score measures. A confidently worded but wrong exam date or attendance threshold reaches the rubric as a well-formed answer. The categories where this bites hardest are course scheduling and attendance, 168 of the 2,608 deployment queries (6.4% ) and 19 of the 300 held-out queries. The human study does not close the gap, since students were asked which response was more helpful rather than which was correct. Appendix C measures retrieval for these categories on stand-in queries, which establishes retrieval behavior, not verified answers. The grounded audit of Section 4.2 covers one seed and three budgets; its interval at Bdefault 
+
+still lets completeness fall by 5.8 points. 
+
+Budget compliance has a floor. Of the seven class-room budgets in Table 3, ORACLE meets the five from 500 to 1,300 units; Blow overruns by 6 units and Btight by 138 , as Section 4.3 reports. The ex-periments establish sample-mean compliance on finite streams, not a guarantee, and do not show that lower budgets are infeasible for the task. The early-answer intervention lowers the floor with syn-thesized answers rather than answers logged from students. The reference checkpoint is exercised be-tween its lowest observed mean cost, 398 units, and 
+
+974 at Bloose . Because the queue persists across students, the quality a student receives depends on the cost of earlier queries, and per-student variation in Overall is not reported. At Bloose 98% and at 
+
+Bdefault 30% of replayed steps run at Qi < 0.03 
+
+(λi < 0.3), a level 0.25% of replays start from, and the η sweep covers Bdefault only. At Btight the queue also leaves the augmentation range, so that shortfall mixes an unmet budget with extrapolation in Qi. The lowest budget met on average, 500 , lies just below the deployed tutor’s 512 , the order check covers five query orders, and the switch test covers one sequence of three budgets, so longer streams and repeated changes are untested. 9The cost unit is stack-specific. The ratio 
+
+cret /c tok = 30 is a wall-clock measurement on one H200 under vLLM with a 310 -chunk index and top-3 retrieval. A larger index, a reranking stage, a different GPU, or batched serving moves it, and with it the cost of every action. Porting ORACLE means recalibrating that ratio and the augmentation range together; the policy is conditioned on normal-ized budgets, so a stale ratio silently changes what a given ¯B buys. The unit also charges no prefill for the running context, so a stack without prefix caching raises the cost of every step after the first, and it is not end-to-end latency. 
+
+Scope of the action set. REFINE is deliberately narrow. It reworks the evidence and any working answer already in context without retrieving and without open-ended intermediate reasoning. It is charged only for the tokens it generates, which is what makes the substitution the policy learns worth making. Agentic frameworks whose intermediate steps carry heavy reasoning would have a smaller gap between the two actions and less to gain from reallocating between them. The saving also relies on the backbone generating less over a shorter con-text, a property a different backbone or generation pipeline need not share. 
+
+Reproduction is partial by construction. The release is an executable specification rather than a reproduction of the experiments. It excludes the course-materials chunks, which remain under the original course license, regenerates the step-level action sequences, carries stand-in text for three cat-egories, and computes rewards from a quality proxy instead of the original judge scores (Appendix C). External users can run the stand-in pipeline, the training code and the metrics, but cannot recom-pute the classroom numbers from the artifact. The HotpotQA replication instead releases its logged trajectories, rewards and checkpoints, so Table 6 can be recomputed. 
+
+What the ablations do not test. The λ-conditioned policy of Table 4 and the retrieval cap of Table S6 are one instance each. A λ-conditioned policy with a learned map from budget to λ, or a cap tuned per category, could narrow the gap. Apart from the matched variant, the variants differ in reward scale, and No queue trains on a queue-dependent reward it cannot observe, so these com-parisons show what each control delivers rather than isolating the causal contribution of the queue. The token cap is applied only to Adaptive-RAG, at two values below ORACLE’s mean A NSWER 
+
+length of 241 tokens, so it shortens the student-visible answer more than ORACLE’s own; a cap matched per action was not run, and only two λ-conditioned policies receive the feedback update. 
+
+Controllers not compared. MBA-RAG and cost-aware retrieval-augmentation reasoning (Hashemi et al., 2025) take a cost penalty but no average bud-get, AnySearch takes a per-query call count, and the constrained decision transformer (Liu et al., 2023b) bounds cost per episode; none was run here. The same integral update could also drive a non-learned controller, such as the logging rule’s retrieval threshold or Adaptive-RAG’s route thresh-old; we did not run that comparison, which would show what the offline policy adds. 
+
+Ethical Considerations 
+
+Deployment and consent. The tutor was de-ployed in a live course, and the research use of its anonymized logs was approved at the departmental and institutional level (approving unit withheld for review). Students were told at the start of term that their anonymized interactions could be used for research, and were given an opt-out with no effect on grades or standing. The 30 -student pref-erence study was voluntary, separately consented, uncompensated, and withdrawable at any time. Ap-pendix E reproduces the consent screen together with the full study protocol. 
+
+Data and release. Logs are de-identified before analysis or release. Student identifiers, names and contact fields are removed, and free text is screened for personal information. The released dataset ex-cludes the course-materials chunks, which remain under the original course license. Appendix F lists the license of every artifact used and released, and Appendix C states which released rows come from the deployment log and which carry stand-in text. 
+
+Risks. The system answers course questions, and a wrong answer about a deadline or a grading rule can mislead a student. The judge of Section 4.1 scores whether a response reads as helpful, not whether a course-specific fact inside it is correct. The Limitations section names that gap and the categories where it bites hardest. Hosted LLMs appear only as judges, scoring responses for eval-uation and supplying the terminal training reward, and no judge model participates in generating the responses it scores. AI writing tools were used for surface language editing only, and the research content is the authors’ own throughout. 10 References 
+
+Axel Abels, Diederik M. Roijers, Tom Lenaerts, Ann Nowé, and Denis Steckelmacher. 2019. Dynamic weights in multi-objective deep reinforcement learn-ing. In Proc. International Conference on Machine Learning (ICML) , Long Beach, USA. Joshua Achiam, David Held, Aviv Tamar, and Pieter Abbeel. 2017. Constrained policy optimization. In 
+
+Proc. International Conference on Machine Learning (ICML) , Sydney, Australia. Pranjal Aggarwal and Sean Welleck. 2025. L1: Con-trolling how long a reasoning model thinks with re-inforcement learning. In Proc. Conference on Lan-guage Modeling (COLM) , Montreal, Canada. Shipra Agrawal and Nikhil R. Devanur. 2015. Fast algorithms for online stochastic convex programming. In Proc. Annual ACM-SIAM Symposium on Discrete Algorithms (SODA) , San Diego, CA, USA. Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. 2024. Self-RAG: Learning to retrieve, generate, and critique through self-reflection. In Proc. International Conference on Learning Rep-resentations (ICLR) , Vienna, Austria. Santiago Balseiro, Haihao Lu, and Vahab Mirrokni. 2020. Dual mirror descent for online allocation prob-lems. In Proc. International Conference on Machine Learning (ICML) , pages 613–628, Virtual. Nicolas Carrara, Edouard Leurent, Romain Laroche, Tanguy Urvoy, Odalric-Ambrym Maillard, and Olivier Pietquin. 2019. Budgeted reinforcement learning in continuous state space. In Proc. Advances in Neural Information Processing Systems (NeurIPS) ,Vancouver, Canada. Jianlyu Chen, Shitao Xiao, Peitian Zhang, Kun Luo, Defu Lian, and Zheng Liu. 2024a. M3-Embedding: Multi-linguality, multi-functionality, multi-granularity text embeddings through self-knowledge distillation. In Findings of the Associa-tion for Computational Linguistics: ACL 2024 , pages 2318–2335, Bangkok, Thailand. Lingjiao Chen, Matei Zaharia, and James Zou. 2024b. FrugalGPT: How to use large language models while reducing cost and improving performance. Transac-tions on Machine Learning Research (TMLR) .Yinlam Chow, Ofir Nachum, Edgar Duéñez-Guzmán, and Mohammad Ghavamzadeh. 2018. A Lyapunov-based approach to safe reinforcement learning. In 
+
+Proc. Advances in Neural Information Processing Systems (NeurIPS) , pages 8092–8101, Montréal, Canada. Hongwen Ding and Yizheng Zhao. 2026. RAG-on-a-diet: A reinforcement learning-based dynamic re-source optimization framework for RAG. In Proc. Annual Meeting of the Association for Computational Linguistics (ACL) , pages 33883–33904, San Diego, USA. Tingxu Han, Zhenting Wang, Chunrong Fang, Shiyu Zhao, Shiqing Ma, and Zhenyu Chen. 2025. Token-budget-aware LLM reasoning. In Findings of the An-nual Meeting of the Association for Computational Linguistics (ACL) , pages 24842–24855, Vienna, Aus-tria. Helia Hashemi, Victor Rühle, and Saravan Rajmohan. 2025. Cost-aware retrieval-augmentation reasoning models with adaptive retrieval depth. arXiv preprint arXiv:2510.15719 .Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, and Weizhu Chen. 2022. LoRA: Low-rank adaptation of large language models. In Proc. International Con-ference on Learning Representations (ICLR) , Virtual. Soyeong Jeong, Jinheon Baek, Sukmin Cho, Sung Ju Hwang, and Jong C. Park. 2024. Adaptive-RAG: Learning to adapt retrieval-augmented large language models through question complexity. In Proc. Con-ference of the North American Chapter of the As-sociation for Computational Linguistics (NAACL) ,Mexico City, Mexico. Zhengbao Jiang, Frank F. Xu, Luyu Gao, Zhiqing Sun, Qian Liu, Jane Dwivedi-Yu, Yiming Yang, Jamie Callan, and Graham Neubig. 2023. Active retrieval augmented generation. In Proc. Conference on Em-pirical Methods in Natural Language Processing (EMNLP) , Singapore. Bowen Jin, Hansi Zeng, Zhenrui Yue, Jinsung Yoon, Sercan Ö. Arık, Dong Wang, Hamed Zamani, and Jiawei Han. 2025. Search-R1: Training LLMs to reason and leverage search engines with reinforce-ment learning. In Proc. Conference on Language Modeling (COLM) , Montreal, Canada. Vladimir Karpukhin, Barlas O˘ guz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, and Wen-tau Yih. 2020. Dense passage retrieval for open-domain question answering. In Proc. Conference on Empirical Methods in Natural Language Processing (EMNLP) , Online. Enkelejda Kasneci, Kathrin Sessler, Stefan Küche-mann, Maria Bannert, Daryna Dementieva, Frank Fischer, Urs Gasser, Georg Groh, Stephan Günne-mann, Eyke Hüllermeier, Stephan Krusche, Gitta Kutyniok, Tilman Michaeli, Claudia Nerdel, Jürgen Pfeffer, Oleksandra Poquet, Michael Sailer, Albrecht Schmidt, Tina Seidel, and 4 others. 2023. ChatGPT for good? on opportunities and challenges of large language models for education. Learning and Indi-vidual Differences , 103:102274. Ilya Kostrikov, Ashvin Nair, and Sergey Levine. 2022. Offline reinforcement learning with implicit Q-learning. In Proc. International Conference on Learning Representations (ICLR) , Virtual. Klaus Krippendorff. 2004. Content Analysis: An Intro-duction to Its Methodology . Sage Publications. 
+
+11 Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, and Ion Stoica. 2023. Effi-cient memory management for large language model serving with PagedAttention. In Proc. Symposium on Operating Systems Principles (SOSP) , Koblenz, Germany. Sergey Levine, Aviral Kumar, George Tucker, and Justin Fu. 2020. Offline reinforcement learning: Tutorial, review, and perspectives on open problems. arXiv preprint arXiv:2005.01643 .Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Hein-rich Küttler, Mike Lewis, Wen-tau Yih, Tim Rock-täschel, Sebastian Riedel, and Douwe Kiela. 2020. Retrieval-augmented generation for knowledge-intensive NLP tasks. In Proc. Advances in Neural Information Processing Systems (NeurIPS) , Online. Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang, Ruochen Xu, and Chenguang Zhu. 2023a. G-eval: NLG evaluation using GPT-4 with better human alignment. In Proc. Conference on Empirical Meth-ods in Natural Language Processing (EMNLP) , Sin-gapore. Zuxin Liu, Zijian Guo, Yihang Yao, Zhepeng Cen, Wen-hao Yu, Tingnan Zhang, and Ding Zhao. 2023b. Con-strained decision transformer for offline safe rein-forcement learning. In Proc. International Confer-ence on Machine Learning (ICML) , pages 21611– 21630, Honolulu, USA. Jakub Macina, Nico Daheim, Sankalan Pal Chowdhury, Tanmay Sinha, Manu Kapur, Iryna Gurevych, and Mrinmaya Sachan. 2023. MathDial: A dialogue tutoring dataset with rich pedagogical properties grounded in math reasoning problems. In Findings of the Conference on Empirical Methods in Natural Language Processing (EMNLP) , Singapore. Yu A. Malkov and Dmitry A. Yashunin. 2020. Efficient and robust approximate nearest neighbor search us-ing hierarchical navigable small world graphs. IEEE Transactions on Pattern Analysis and Machine Intel-ligence , 42(4):824–836. Mistral AI. 2025. Mistral Small 3 model card. Niklas Muennighoff, Zitong Yang, Weijia Shi, Xi-ang Lisa Li, Li Fei-Fei, Hannaneh Hajishirzi, Luke Zettlemoyer, Percy Liang, Emmanuel Candès, and Tatsunori Hashimoto. 2025. s1: Simple test-time scaling. In Proc. Conference on Empirical Methods in Natural Language Processing (EMNLP) , pages 20275–20321, Suzhou, China. Michael J. Neely. 2010. Stochastic Network Optimiza-tion with Application to Communication and Queue-ing Systems . Morgan & Claypool Publishers. Isaac Ong, Amjad Almahairi, Vincent Wu, Wei-Lin Chi-ang, Tianhao Wu, Joseph E. Gonzalez, M. Waleed Kadous, and Ion Stoica. 2025. RouteLLM: Learning to route LLMs from preference data. In Proc. In-ternational Conference on Learning Representations (ICLR) , Singapore. Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul F. Christiano, Jan Leike, and Ryan Lowe. 2022. Training language models to follow instructions with human feedback. In Proc. Advances in Neural Infor-mation Processing Systems (NeurIPS) , New Orleans, USA. Xue Bin Peng, Aviral Kumar, Grace Zhang, and Sergey Levine. 2019. Advantage-weighted regression: Sim-ple and scalable off-policy reinforcement learning. 
+
+arXiv preprint arXiv:1910.00177 .Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher D. Manning, and Chelsea Finn. 2023. Direct preference optimization: Your language model is secretly a reward model. In Proc. Advances in Neural Information Processing Systems (NeurIPS) ,New Orleans, USA. John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov. 2017. Proxi-mal policy optimization algorithms. arXiv preprint arXiv:1707.06347 .Charlie Snell, Ilya Kostrikov, Yi Su, Mengjiao Yang, and Sergey Levine. 2023. Offline RL for natural lan-guage generation with implicit language Q-learning. In Proc. International Conference on Learning Rep-resentations (ICLR) , Kigali, Rwanda. Huatong Song, Jinhao Jiang, Yingqian Min, Jie Chen, Zhipeng Chen, Wayne Xin Zhao, Lei Fang, and Ji-Rong Wen. 2025. R1-Searcher: Incentivizing the search capability in LLMs via reinforcement learning. 
+
+arXiv preprint arXiv:2503.05592 .Aivar Sootla, Alexander I. Cowen-Rivers, Taher Jaf-ferjee, Ziyan Wang, David Mguni, Jun Wang, and Haitham Bou-Ammar. 2022. Sauté RL: Almost surely safe reinforcement learning using state aug-mentation. In Proc. International Conference on Machine Learning (ICML) , Baltimore, USA. Adam Stooke, Joshua Achiam, and Pieter Abbeel. 2020. Responsive safety in reinforcement learning by PID Lagrangian methods. In Proc. International Confer-ence on Machine Learning (ICML) , Virtual. Weihang Su, Yichen Tang, Qingyao Ai, Zhijing Wu, and Yiqun Liu. 2024. DRAGIN: Dynamic retrieval augmented generation based on the real-time infor-mation needs of large language models. In Proc. An-nual Meeting of the Association for Computational Linguistics (ACL) , pages 12991–13013, Bangkok, Thailand. 
+
+12 Xiaowei Sun, Jin Li, Yili Hong, Yikun Fu, and Yanghua Xiao. 2026. One policy, any budget: Internaliz-ing budget-aware search via reinforcement learning. 
+
+arXiv preprint arXiv:2609.00813 .Xiaqiang Tang, Qiang Gao, Jian Li, Nan Du, Qi Li, and Sihong Xie. 2025. MBA-RAG: a bandit approach for adaptive retrieval-augmented generation through question complexity. In Proc. International Confer-ence on Computational Linguistics (COLING) , pages 3248–3254, Abu Dhabi, UAE. Chen Tessler, Daniel J. Mankowitz, and Shie Mannor. 2019. Reward constrained policy optimization. In 
+
+Proc. International Conference on Learning Repre-sentations (ICLR) , New Orleans, USA. Harsh Trivedi, Niranjan Balasubramanian, Tushar Khot, and Ashish Sabharwal. 2023. Interleaving retrieval with chain-of-thought reasoning for knowledge-intensive multi-step questions. In Proc. Annual Meet-ing of the Association for Computational Linguistics (ACL) , Toronto, Canada. Shitao Xiao, Zheng Liu, Peitian Zhang, Niklas Muen-nighoff, Defu Lian, and Jian-Yun Nie. 2024. C-Pack: Packed resources for general Chinese embeddings. In Proc. International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR) , Washington, DC, USA. Shi-Qi Yan, Jia-Chen Gu, Yun Zhu, and Zhen-Hua Ling. 2024. Corrective retrieval augmented generation. 
+
+arXiv preprint arXiv:2401.15884 .Zhilin Yang, Peng Qi, Saizheng Zhang, Yoshua Ben-gio, William W. Cohen, Ruslan Salakhutdinov, and Christopher D. Manning. 2018. HotpotQA: A dataset for diverse, explainable multi-hop question answer-ing. In Proc. Conference on Empirical Methods in Natural Language Processing (EMNLP) , Brussels, Belgium. Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao. 2023a. ReAct: Synergizing reasoning and acting in language models. In Proc. International Conference on Learn-ing Representations (ICLR) , Kigali, Rwanda. Yihang Yao, Zuxin Liu, Zhepeng Cen, Jiacheng Zhu, Wenhao Yu, Tingnan Zhang, and Ding Zhao. 2023b. Constraint-conditioned policy optimization for versa-tile safe reinforcement learning. In Proc. Advances in Neural Information Processing Systems (NeurIPS) ,pages 12555–12568, New Orleans, USA. Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi Lin, Zhuohan Li, Dacheng Li, Eric P. Xing, Hao Zhang, Joseph E. Gonzalez, and Ion Stoica. 2023. Judging LLM-as-a-judge with MT-bench and chatbot arena. In Proc. Advances in Neural Information Processing Systems (NeurIPS) Datasets and Benchmarks Track ,New Orleans, USA. 
+
+13 Appendices 
+
+Roadmap. These appendices give the full proto-col, the prompts, and the statistical procedure that Section 4 defers. Appendices A and D form the re-producibility record. These two appendices cover the architecture, hyperparameters, data filtering, compute, and cost-unit calibration. Appendix B writes out the serving loop. Appendix C describes the released files and names the two parts of the deployment that the release cannot export. Appen-dices E through I document the human study, the artifact licenses, the statistical procedure, and the verbatim rubric and agent prompts. Appendix J sets out what a second deployment has to supply and what carries across unchanged. Appendix K repeats the main evaluation with two further judge families, and Appendix L gives the HotpotQA pro-tocol. The Limitations section states what this evi-dence does not establish. 
+
+A Reproducibility Details 
+
+This appendix gives the model stack, the training settings, the evaluation data, and the compute and cost calibration behind Section 4. 
+
+Model and retrieval stack. A frozen Mistral-Small-24B-Instruct backbone generates the open-vocabulary action argument. Sequentially trained SFT and DPO LoRA adapters extend the backbone, and every method shares them, so only the con-trol policy differs across methods. The adapters use rank r=16 , scaling factor 32 , and dropout 
+
+0.05 . The adapters act on the attention projec-tions ( q, k, v, o ) and on the gate, up, and down pro-jections of the MLP. A frozen BGE-base-en-v1.5 dual encoder ( 768 -dim, mean pooling) encodes queries and chunks. ChromaDB indexes them with HNSW search (Malkov and Yashunin, 2020) in cosine space, with M =16 , construction ef=200 ,and query ef=64 . The index holds 310 chunks of about 500 tokens from the official lecture slides, assignment specifications, and syllabus, and each RETRIEVE returns the top-3 chunks. The value, action-value, and policy heads are two-hidden-layer MLPs of width 256 with ReLU. A Polyak-averaged target Q network uses update rate 0.005 .The state concatenates the mean-pooled BGE em-beddings of the running query, the reasoning his-tory, and the most recent retrieved chunks. The state also includes low-dimensional scalar features and a four-dimensional nonlinear encoding of the Lyapunov queue Qi. Table S1 records the full state, the decoding settings, the deployed tutor’s con-troller, the baseline action rules, and the order in which data were collected and models trained. 
+
+Offline training and augmentation. IQL uses ex-pectile 0.7, discount γ=0 .99 , and a fixed V =0 .1.Its advantage-weighted regression (AWR) step weights each logged action by exp( βA ) with A =
+
+Qθ(˜ s, a ) − V ψ(˜ s), uses inverse temperature β=3 .0,and clips the weight at 100 . All networks train with Adam at learning rate 3 × 10 −4 and batch size 4096 for 30 epochs, with five training seeds per configuration. A seed sets the network initial-ization and the minibatch order. The augmented replay, the train/held-out split, and the cost cal-ibration are shared across seeds, so for the IQL configurations the spread over seeds isolates op-timization randomness; CRAG’s runs vary back-bone sampling instead (Appendix G). The N =300 
+
+queries scored in Section 4 are held out. IQL fits only the remaining 1,718 queries, so the training queries and the evaluated queries are disjoint. The split does not establish independence from the SFT and DPO data that adapted the shared backbone, separation of students or sessions, the absence of near-duplicate questions, or generalization across time. Each of the 2,018 trajectories is replayed un-der K=10 initial budget-queue pairs. The budget follows ¯B ∼ LogUniform[ ¯Bmin , ¯Bmax ], and the initial queue follows Q0 ∼ Unif[0 , 10 ¯B]. The bud-get range is set relative to the training split’s median per-query cost, cmed ≈ 435 units; the logged mean is 505 units. In normalized units ¯B = Braw /c med ,the four named budgets of Section 4.1 are 0.60 ,
+
+1.03 , 1.61 , and 2.99 for Btight , Blow , Bdefault , and 
+
+Bloose . These four budgets already span a factor of 5.00 . An interval of exactly 5× would therefore put the two outermost budgets on its boundary in-stead of inside it. We set the interval slightly wider, 
+
+[ ¯Bmin , ¯Bmax ] = [0 .576 , 3.057] , a factor of 5.31 .This interval clears Btight by 3.8% and Bloose by 
+
+2.3% . During training, the policy thus sees budget-conditioned transitions for every evaluated budget, with margin on both sides. The interval was fixed in this way before training, from the four budgets planned for evaluation. Under Equation 6, about 
+
+8.4% of replays start with Q0 < 1, 2.5% with 
+
+Q0 < 0.3, and 0.25% with Q0 < 0.03 , the λ < 0.3
+
+bin of Figure 4. The augmentation turns the 2,018 
+
+logged trajectories into 20 ,180 budget-conditioned replays before the train/held-out split, and the 1,718 
+
+training trajectories contribute 17 ,180 of them. The split is by query , not by replay, so no held-out query 14 Item Implementation in the reported runs 
+
+State vector Mean-pooled BGE embeddings ( 768 each) of the running query, of the reasoning history (last 512 tokens) and of the concatenated top-3 chunks of the latest R ETRIEVE (first 512 tokens); five scalars, t/T , the R ETRIEVE and R EFINE counts so far over T , the running query cost ∑︁ t′<t ¯ci,t ′ and log ¯B; four queue features; 2,313 dimensions in all, with T =5 .Queue encoding ϕ(Q) = (︁ log(1+ Q), Q/ (1+ Q), 1−e−10 Q, min( Q, 30) /30 )︁ ; three features are bounded, and log(1+ Q) keeps growing beyond the augmentation support. Normalization All nine scalar and queue features standardized with training-split means and deviations; embeddings left unnormalized; Braw > 0,so log ¯B is defined. Decoding vLLM sampling at temperature 0.7 and top-p 0.9; at most 256 new tokens for R ETRIEVE and R EFINE and 512 for A NSWER ;generation stops at the closing tag. The settings are identical in logging and evaluation; every IQL run uses one fixed sampling seed, and CRAG’s five runs vary it. Adapters One SFT and one DPO LoRA adapter, trained before the term on the previous offering’s question–answer material and frozen throughout logging and evaluation. Deployed tutor The same four action prompts of Appendix I, with the action chosen by a rule: R EFINE and A NSWER without retrieval when a keyword filter marks the query off-topic; otherwise R ETRIEVE first, then R ETRIEVE again while the top-3 cosine mean of the latest chunks is below 0.55 and R EFINE otherwise, and A NSWER at the cap or after a R EFINE that returns no evidence. This rule is the behavior policy of the logs. Search-R1 A linear three-action head on the backbone’s last hidden state, trained with a LoRA adapter that is active only during action selection, so argument generation uses the shared adapters. PPO: learning rate 10 −5, clip 0.2, KL coefficient 0.02 to the reference policy, GAE λ=0 .95 , γ=1 , 8 queries per update, 20 ,000 updates; each rollout’s answer is scored once by GPT-4o. Adaptive-RAG routes No retrieval: R EFINE , A NSWER ; single: R ETRIEVE , R EFINE , A NSWER ; multi-hop: three R ETRIEVE steps, R EFINE , A NSWER . On the held-out queries the routes take 5, 22 and 73% .CRAG gate Re-retrieve, with the query rewritten by the Iterative Retrieval prompt, when a logistic score over the top-3 reranker maximum and the cosine mean and variance falls below θ=0 .5; its weights are fit once on the 1,718 training queries to predict whether the logged trajectory retrieved again, and fixed across runs. The frozen BGE-reranker-base runs only inside this gate; its latency, under 5% of a RETRIEVE call, is not charged. Training labels Rqual averages the same three GPT-4o passes used for evaluation, over all 2,018 retained trajectories. Baseline compute Search-R1’s PPO used about 61 GPU-hours and 160 ,000 GPT-4o calls per seed; the Adaptive-RAG classifier and the CRAG gate took under one GPU-hour per seed. Timeline Adapters trained before the term; logging over weeks 1–14 produced the 2,608 queries. Seed 0 of IQL and of every baseline was trained in week 15 on the 1,718 training trajectories and served in the study in the final two days, outside the log; seeds 1–4 were trained after the term on the same data and settings. The other post-term runs, the cost-tuned baselines, wide support, return-weighted BC and the HotpotQA replication, used about 1,000 further GPU-hours on the same H200 over the following three months. 
+
+Table S1: Implementation record. The release uses a 66 -dimensional stand-in featurizer (Appendix C). 
+
+Query Type Count % Distribution 
+
+Conceptual (course content) 1,018 39.0 Assignment clarification 560 21.5 Code debugging 532 20.4 Post-hoc explanation 208 8.0 Off-topic / non-academic 122 4.7 Course scheduling 88 3.4 Attendance-related 80 3.1 
+
+Total 2,608 100.0 
+
+Table S2: Student query types ( N =2 ,608 ). 
+
+appears in training under any budget. Each replay keeps the logged actions and backbone outputs. Re-labeling changes only the budget and queue inputs and the rewards they imply, and it adds no coun-terfactual action outcome. Coverage of sampled queue values therefore does not establish coverage of alternative actions or their outcomes at a given query state. Within a replay Qi and ¯B stay fixed, and the terminal step carries a done flag, so IQL does not bootstrap across queries. At a fixed query state and queue level, neither the reward nor the transition depends on ¯B, which enters training only through the range [0 , η ¯B] that its replays draw Q0
+
+from. This procedure therefore does not teach the cross-query dynamics of the queue. The policy learns how a queue level should price a step, and Equation 4 supplies the dynamics at deployment, as in drift-plus-penalty control, which decides each step by the current queue. 
+
+Category Log Share n ORACLE std 
+
+Conceptual (course content) 1,018 39.0% 117 ±.07 Assignment clarification 560 21.5% 65 ±.09 Code debugging 532 20.4% 61 ±.12 Post-hoc explanation 208 8.0% 24 ±.14 Off-topic / non-academic 122 4.7% 14 ±.19 Course scheduling 88 3.4% 10 ±.22 Attendance-related 80 3.1% 9 ±.24 
+
+Total 2,608 100.0% 300 
+
+Table S3: Stratification of the N =300 held-out evalua-tion set over the seven query categories of Table S2, allocated by largest remainder. The last column is ORACLE’s per-category Overall std across runs, as reported in Appendix G. 
+
+Trajectories and evaluation data. The deploy-ment log holds 2,608 student queries. Filter-ing discards aborted sessions and administrative queries about a student’s own record, such as a grade, which the materials do not contain; syllabus-answerable scheduling and attendance questions stay. The filtered log holds 2,018 trajectories, 
+
+1,718 for training and 300 held out. The N =300 
+
+held-out queries form a stratified sample over the seven categories of Table S2, in proportion to their shares in the full 2,608 -query log rather than in the 
+
+2,018 retained trajectories. Table S3 lists the result-ing per-category sample sizes. The per-category standard deviations of Appendix G are taken across runs within each of these strata. The released 15 Algorithm 1 ORACLE Inference                                                                             
+
+> Require: query xi; budget ¯B; carried queue Qi; policy ˆπϕ
+> Ensure: final response to xi; queue Qi+1
+> 1: D0←∅;y<0←∅;¯Ci←0
+> 2: for t= 0 to T−1do ▷step cap T
+> 3: si,t ←(xi, y <t , D t)
+> 4: ai,t ∼ˆπϕ(· | si,t , Q i,¯B)
+> 5: if t=T−1then
+> 6: ai,t ←ANSWER
+> 7: end if
+> 8: execute ai,t ;¯Ci←¯Ci+ ¯ ci,t
+> 9: if ai,t =ANSWER then
+> 10: emit final response; break
+> 11: end if
+> 12: update y<t +1 , D t+1
+> 13: end for
+> 14: Qi+1 ←max( Qi+ ¯Ci−¯B, 0)
+> 15: return final response; carry Qi+1 to query i+1
+
+dataset ships this split verbatim, so a reader can re-count the strata instead of recomputing them. A tra-jectory has at most five reasoning steps, including the terminal A NSWER . The mean trajectory length in Table 3 is #Retr + # Ref + 1 , between 4.29 and 
+
+4.57 steps at every budget, so the policy runs close to the cap throughout. From Bloose to Bdefault the mean cost falls by 348 units. Retrieval-call over-head accounts for 30 .3 of them, 30 × (2 .95 − 1.94) ,and generated tokens for the remaining 317 .7 un-der the cost formula of Section 3.2. Action counts alone therefore do not explain the saving; Ap-pendix G separates the generated tokens by action. At the fifth step, line 6 of Algorithm 1 forces the action to A NSWER , whose generation is charged like any other step. The query is not dropped, so ev-ery query receives a response and every trajectory yields exactly one terminal quality score. 
+
+Retrieval on deployment queries. Two teaching assistants checked 100 IQL-held-out deployment queries, sampled in proportion to the categories of Table S2, for whether any of the top-3 chunks re-turned by the English-trained encoder contains the fact the answer needs. They agreed on 94 queries and resolved the rest by discussion; the needed fact was retrieved for 61 , most misses being conceptual questions worded unlike the slides. 
+
+Split overlap. Anonymized student keys show that 118 of the 300 held-out queries come from students with no training query; on them ORACLE scores 3.70 at 631 units and Adaptive-RAG 3.62 
+
+at 1,022 . Eleven held-out queries have a training query at BGE cosine above 0.95 , and excluding them moves no Overall by more than 0.01 .
+
+Compute and cost calibration. The full stack runs on a single NVIDIA H200 NVL GPU (143 ,771 MiB). The host has an AMD EPYC 7453 28-core CPU and 251 GB of system memory and runs Ubuntu 22.04.5 LTS with NVIDIA driver 570.211.01. vLLM serves Mistral-Small-24B. Of-fline IQL operates on precomputed embeddings, and the 135 classroom IQL runs behind Section 4 and Appendix D, 27 configurations with five seeds each, take about 11 GPU-hours in total, and the 15 
+
+HotpotQA runs about 4.3; Table S1 lists the base-lines’ compute. With prefix caching at batch size 
+
+1, the measured end-to-end time per query, includ-ing state encoding ( 31 ms per step) and controller inference ( 9 ms per step), is 9.6 s for ORACLE at Bdefault and 16 .1 s for Adaptive-RAG, and per query it correlates with the proxy cost at r =0.96 . Trajectory encoding and GPT-4o judging take most of the wall-clock time. The software stack is Python 3.11, PyTorch 2.4, Transformers 4.44, vLLM 0.6.2, and ChromaDB 0.5.5. We calibrate the unit costs ctok =1 and cret =30 from wall-clock measurements on this serving stack. After a 50 -call warmup, we time 500 RETRIEVE calls and 5,000 
+
+single-token generations from Mistral-Small-24B-Instruct. The generations run under steady-state vLLM serving with batch size 1 and a 4k-token con-text. A R ETRIEVE call covers BGE query encoding, ChromaDB HNSW search at top-3, and prefill of the retrieved chunks into the LLM context. The median per-token latency is 14 .2 ms ( σ=1 .1 ms), and the median per-R ETRIEVE latency is 428 ms (σ=37 ms). The ratio of the two latencies is 30 .1×,which we round to 30 . Extrapolating the 392 -unit held-out mean difference to Adaptive-RAG over the 2,608 logged queries at 14 .2 ms per unit gives about 4 H200-hours per term, a proxy-based ex-trapolation rather than a measured saving. The unit therefore charges generated tokens and retrieval calls, including the prefill of retrieved chunks, but not the prefill of the running context at later steps. The ratio shifts under a different GPU, retriever, index size, or batching regime. A different serving stack therefore needs the augmented budget range 
+
+[ ¯Bmin , ¯Bmax ] recalibrated to its own ratio. 
+
+B Inference Loop 
+
+Algorithm 1 writes out the serving loop that Sec-tion 3.3 describes in prose. With a fixed budget and Q0=0 , the reflected queue records the largest cumulative excess over a suffix of the stream, not the signed excess since the term began. The opera-tor fixes Braw once before serving. For each query, 16 lines 2–13 run at most T =5 steps. At every step, line 4 gives the policy (si,t , Q i, ¯B) as input and samples an action. At the step cap, line 6 replaces the sample with A NSWER . Line 8 executes the ac-tion and adds its normalized cost to ¯Ci. Line 14 up-dates the queue once per query, and line 15 carries it to the next query. Summing the update of line 14 over N queries gives ∑︁ i<N ¯Ci ≤ N ¯B +QN −Q0.Mean rate stability, E[QN ]/N → 0, is therefore sufficient for the constraint of Equation 2. The learned policy is not proved to satisfy that premise. IQL approximately optimizes a discounted within-query surrogate rather than solving each query’s drift-plus-penalty objective, so neither queue sta-bility nor the usual Lyapunov performance bounds are established, and Table 3 measures compliance directly. The integral term of PID-Lagrangian con-trol (Stooke et al., 2020) accumulates constraint violation as this queue does, but only in training. 
+
+C Released Dataset 
+
+A reader who runs the released pipeline has to know what each row is. We therefore separate what the re-lease contains from what the deployment produced. Every classroom number in Section 4 is measured on the deployment’s queries through its serving stack, and Section 4.4 reports a separate HotpotQA experiment; the retrieval checks on stand-in text below measure the release artifact instead. The training trajectories are the real student queries, tu-tor responses, and action sequences that the stack executed, and the controllers of Table 2 run on the held-out queries through that same stack. The pol-icy is fit on those trajectories and on nothing else. All 2,018 retained trajectories are deployment tra-jectories, both the 1,718 used for offline training and the 300 held out for evaluation. Each one car-ries the R ETRIEVE , R EFINE , and A NSWER steps that the tutor took. The per-step costs that drive the queue are computed from those logged steps, not assumed. The released files are the exportable part of the deployment, and two parts stay behind. 
+
+Language. The course and the tutor both use Ko-rean. Every student query, tutor response, and course-materials chunk is Korean text, and the re-lease preserves the logged text except for the stand-ins described below. The prompts of Appendix I and the rubric of Appendix H appear in English. These English strings are the exact inputs issued to the models. Any Korean text quoted in this paper is translated for presentation. 
+
+What the release contains. The release ships the full archive of 2,608 logged sessions, and the meta-data of each session records its provenance. The 
+
+2,018 sessions that survive filtering form the trajec-tory subset, which holds the training and held-out splits. Of the 2,608 sessions, 2,318 carry the stu-dent query and the tutor response verbatim. The backbone’s own tokenizer measures their A NSWER -step token counts. The remaining 290 sessions belong to the off-topic, course-scheduling, and at-tendance categories, and the release carries stand-in text for them. These queries are real. The deploy-ment served them, and Table S2 counts them. Their text cannot be exported, because the releasable cor-pus carries course content only. The release there-fore substitutes constructed queries with the same intent distribution. The retrieval index follows the same rule. The released index lists the 298 course-corpus chunks by identifier and embedding only, without their text, and carries the full text of 12 
+
+syllabus chunks written for the release to support the stand-in administrative queries. 
+
+Grounding of the stand-in text. A single syllabus fact table renders both the stand-in answers and the index chunks that support them. A stand-in schedul-ing query is therefore answerable from the index, not merely paired with a plausible string. Retrieval measurements confirm this grounding. Retrieval places a syllabus chunk in the top-3 for 94 .3% 
+
+of scheduling queries and 90 .0% of attendance queries, but for only 18 .9% of off-topic queries. The mechanism predicts this separation, because the policy should answer off-topic queries without retrieving from the course index. 
+
+Step sequences in the release. The deployment ex-ecutes the full action sequence for every query, and the numbers in this paper are computed from these sequences. The exportable records, however, carry only the query and the response, not the intermedi-ate steps. The R ETRIEVE and R EFINE steps in the released files are therefore regenerated, not copied. Two unobserved scalars govern the regeneration, a retrieval propensity and a R ETRIEVE generation-length scale. The single anchor cmed =435 on the training split constrains, but does not uniquely iden-tify, the two scalars; nothing else is tuned. Two consequences of this fit are not targeted, so they can serve as checks on the fit. The regenerated behavior policy makes 2.481 retrievals per query, inside the 2.41 to 3.13 band of the baselines in Ap-pendix D. The pooled A NSWER share of this policy is 24 .0% , against 22 .7% in the logged trajectories 17 (one A NSWER in 4.41 steps; Appendix D). Neither quantity enters the calibration. 
+
+What the release does and does not reproduce. 
+
+The release reproduces the pipeline and the arith-metic. A reader can run every preprocessing step, the split, the derivation of cmed , the state construc-tion, the queue update, and the reward. Each of these can be checked against this document line by line. The release does not reproduce the results. Retraining on it does not return Tables 2 and 3, the preference shares of Appendix E, or Figures 4 and 5, and each of three reasons suffices on its own. First, the step sequences are regenerated. Second, three categories carry stand-in text. Third, the re-lease computes the transition rewards from a deter-ministic quality proxy instead of the judge of Sec-tion 4.1. The artifact can therefore be rebuilt end to end without a single API call. The judge scores behind the paper’s numbers are not redistributed with the artifact. The release instead ships the per-response manifest that a judge would consume. The manifest supports new judging of the released responses but cannot recover the original reward labels where text or trajectories were replaced. The release illustrates preprocessing, reward relabeling, IQL and queue updates on surrogate features and trajectories, and is not evidence for the numbers. What it does let a reader verify is the pipeline arith-metic, through the 85 -item check described below. The 85 checks validate the release’s internal arith-metic, including its 66 -dimensional state; they do not verify the measured controller, its original ac-tion coverage or the reported tables. Agreement between the regenerated trajectories and selected aggregate statistics does not validate the original action support or reward distribution. The release is an executable demonstration, not the measured sys-tem. The release’s featurizer hashes query tokens into 64 bins and appends the queue and the budget, 
+
+66 dimensions in all, so it does not reproduce the reported 2,313 -dimensional controller of Table S1. The measured and released systems differ in state features, intermediate trajectories, reward labels and available evidence, and agreement of selected aggregate statistics does not establish reproduction. 
+
+Determinism and verification. The build is de-terministic, so the same source and seed produce the same bytes. A verification script accompa-nies the dataset and checks 85 items against the manuscript. The items include the filtering counts, the derived cmed , the release’s state dimension, the queue update of Equation 4, and the reward of Equation 5, and require the released preprocess-ing code to parse every emitted row unmodified. Provenance records let a reader recompute the split. 
+
+D Experimental Protocol and Hyperparameters 
+
+We collect here the setup of the classroom evalua-tions in Section 4; Appendix L covers HotpotQA. The classroom experiments share the Mistral-Small-24B-Instruct backbone with SFT and DPO LoRA adapters, the BGE-base-en-v1.5 retriever, and the 310 -chunk course-materials index, so dif-ferences between methods come from the control policy alone. The methods differ in how this policy is trained, parameterized, and triggered. Search-R1 uses online PPO, and Adaptive-RAG routes with an SFT classifier. CRAG uses threshold-gated re-retrieval, and ORACLE uses offline IQL on aug-mented trajectories, each over five seeds. 
+
+What “reproduced” means for the baselines. 
+
+No baseline runs in its published configuration, because none has a published configuration for this setting. A comparison against a public-QA configuration would also confound the con-troller with the domain. We therefore transplant three components instead of reusing them. First, the shared classroom-adapted Mistral-Small-24B-Instruct with the same SFT and DPO adapters re-places each original backbone , so no method has a generation advantage. Second, every method uses the three-action set of Section 3.1 as its action space . Search-R1’s controller thus selects among the same actions as ORACLE, not between retriev-ing and stopping. Third, the reward or trigger sig-nal is re-derived on classroom data. Search-R1’s outcome supervision uses the GPT-4o Overall score of the final answer. Adaptive-RAG’s difficulty clas-sifier is trained on the 1,718 training queries, each labeled by the number of retrievals in its logged trajectory (zero, one, or more). CRAG’s confidence gate is thresholded on the retriever of this paper. Each baseline keeps the family of its control mecha-nism, namely online PPO on outcome reward, diffi-culty routing, and confidence-gated re-retrieval, but its action space and supervision change. The origi-nal Adaptive-RAG classifier learns which pipeline answers correctly, and ours learns the logged re-trieval count. The original CRAG corrects with web search and document refinement, and ours re-retrieves from the course index. The compari-son therefore concerns these adaptations, not the 18 Method Hyperparameter Values / Setting                                                      
+
+> Training Online PPO on logged classroom queries Reward Outcome-supervised (GPT-4o Overall on final answer) Search-R1 Rollout policy Mistral-Small-24B + LoRA action head Optimizer AdamW Update steps 20 ,000 on 1,718 training queries Routing SFT difficulty classifier over {no-retr., 1-retr., multi-hop }
+> Adaptive-RAG Classifier 3-layer MLP head on BGE query embedding Training data 1,718 queries labeled by logged retrieval count Routing threshold Argmax over softmax probabilities Confidence gate Retrieval reranker score against threshold θ
+> CRAG Reranker BGE-reranker-base, frozen Trigger features Top-3reranker maximum, cosine mean and variance Training Offline IQL on augmented trajectories Batch size 4096
+> Optimizer Adam, learning rate 3×10 −4
+> Scheduler Constant ORACLE Epochs 30
+> Expectile 0.7
+> AWR inverse temperature β3.0(weight clipped at exp( βA )≤100 )Discount γ0.99
+> Lyapunov constant V0.1(fixed)
+> ( ¯B, Q 0)augmentation K=10 ,¯B∼LogUniform[ ¯Bmin ,¯Bmax ],Q0∼Unif[0 ,10 ¯B]
+
+Table S4: Settings of the four control policies. Baselines keep the control family of their originals, re-derived on classroom data and never tuned on the N =300 evaluation queries. ORACLE uses reference IQL settings, and 
+
+V =0 .1 is fixed a priori (Appendix D varies it). All methods share top-3 retrieval and the five-step cap. 
+
+Experiment Compared Methods Controlled Factors Evaluation Output 
+
+G-Eval main quality Search-R1, Adaptive-RAG, CRAG, ORACLE; deployed tutor (logged) Same N =300 held-out queries (stratified by category), shared backbone, retriever, and index, 
+
+Bdefault for ORACLE Helpfulness, Comprehensiveness, Conciseness, Overall (0–5, five-run mean ±std), Win%, Cost Human preference Search-R1, Adaptive-RAG, CRAG, ORACLE Same in-interface protocol, hidden identity, randomized left/right, two attention checks per session Win / Tie / Lose marginal rates ( 30 
+
+students, 684 retained judgments) Quality–cost operating points One ORACLE checkpoint per seed at seven budgets from 
+
+260 to 1300 ; queue-only and no-queue policies at 260 , 450 ,
+
+700 and 1300 
+
+Same checkpoint, same N =300 
+
+queries in a fixed order from 
+
+Q0=0 , same backbone and retriever Overall (five-run mean ±std), per-query Cost, violation of the mean cost max( Cost − B, 0) ,average #Retrieve, #Refine Adaptive behavior One seed’s ORACLE checkpoint at the four named budgets of Table 3 Same checkpoint, 2,018 retained trajectories replayed in log order, 
+
+Q0=0 
+
+Per-step action shares across five 
+
+λi bins 
+
+Table S5: Selected classroom evaluation protocols of Section 4. Every experiment holds the backbone, the adapters, the retriever, and the index fixed, so only the control policy differs across methods. 
+
+published systems or cost-tuned versions of their controllers. Table S4 lists the four control poli-cies’ settings, and Table S5 the compared methods, fixed factors and metrics of each experiment. The untuned adaptations of Table 2 receive no ¯B or cost signal, because none defines one. Holding the English-trained retriever fixed controls the imple-mentation but does not exclude differential effects on controllers that retrieve at different rates. At 
+
+Bdefault , Adaptive-RAG issues 2.41 retrievals per query, CRAG 2.78 and Search-R1 3.13 .
+
+Cost-weight bins of Figure 4. The figure uses one seed’s checkpoint and replays the 2,018 retained trajectories in log order at each of the four bud-gets from Q0=0 , assigning each step to a bin by the effective cost weight λi = Qi/V of its query, with edges 0.3, 1, 3 and 30 . Pooled over the bud-gets, the five bins hold 12 ,051 , 2,748 , 4,014 , 6,306 
+
+and 9,983 steps. Bloose falls almost entirely in the first bin ( 8,701 of 8,861 steps) and Btight in the last ( 8,681 of 8,724 ), because the Btight queue reaches Qi ≥ 0.3 after its first query and leaves the support for that budget, η ¯B ≈ 6, after about twenty queries. On the 300 held-out queries, Equa-tion 4 puts the final Btight queue at no less than 
+
+300(398 − 260) /435 ≈ 95 , against an augmen-tation maximum of η ¯B = 10 · 260 /435 ≈ 6.0.
+
+Bdefault spreads over the first four bins ( 2,652 , or 
+
+30% , 1,768 , 2,231 , 2,189 steps) and Blow over all five ( 694 , 868 , 1,735 , 4,078 , 1,302 ), so the middle bins come from budgets near the logged spend. The per-bin shares for R ETRIEVE are 57 ,19 Btight Blow Bdefault Bloose 0 200 400 600 800 1000 Query index (semester stream) 00.1 0.2 0.3 0.4 Overrun rate Q i / i Figure S1: Queue overrun rate Qi/i over 1,000 queries at raw budgets 260 , 450 , 700 and 1,300 (Btight , Blow ,   
+
+> Bdefault and Bloose ). The tight-budget curve remains near 0.32 ; the default and loose curves stay near zero.
+
+50 , 45 , 39 and 32% , and within Blow alone 56 ,
+
+50 , 45 , 40 and 33% . The bound uses the five-seed mean; the lowest-cost seed, at 389 units, still gives 
+
+300(389 − 260) /435 ≈ 89 . The tight-budget fail-ure therefore combines limited logged action cover-age with extrapolation beyond the sampled queue range, and these experiments do not isolate the two. The replay includes the 1,718 training queries, on which the policy stays closer to the logged action sequences it was fit on, so its per-step shares differ from the held-out counts of Table 3. 
+
+Queue evolution across the stream. Figure S1 shows the overrun-rate trace Qi/i for the four orig-inal budgets, with costs and budgets normalized by 
+
+cmed =435 as in Equation 4. This 1,000 -query trace is separate from the 300 -query evaluation streams of Table 3. The tight-budget curve remains positive near 0.32 , the low-budget curve shows a smaller residual overrun, and the default and loose curves stay near zero. These are finite-stream traces. 
+
+Budget changes and query order. One checkpoint per seed runs the 300 held-out queries in log order with Bdefault for queries 1–100 , Blow for 101 –200 
+
+and Bloose for 201 –300 , carrying the queue across the switches. Segment mean costs are 622 , 467 
+
+and 958 units. After the switch to Bloose the queue empties within 6 queries. Per seed, the mean costs are 389 –407 at Btight , 447 –464 at Blow (two seeds below 450 ), 611 –641 at Bdefault and 958 –991 at 
+
+Bloose , so every seed meets the two higher budgets. Five random orderings of the held-out stream at each fixed budget move the mean cost by at most 
+
+9 units, and the Blow overrun ranges from 0 to 15 
+
+units across them. 
+
+Added controls. Table S6 lists every entry of Table 4 with its standard deviation. The queue-only policy is ORACLE with ¯B removed from the state, trained on the same replays. The 
+
+λ-conditioned policy uses the IQL settings of Table S4 on the same logs. Each replay draws 
+
+λ ∼ LogUniform[0 .03 , 3] in place of ( ¯B, Q 0), the reward is Rqual − λ¯ci,t , and λ replaces (Qi, ¯B)
+
+as the policy input. One checkpoint per seed is evaluated at λ ∈ {1.0, 0.3, 0.1}. At equal 
+
+λ = Qi/V , ORACLE’s reward is V times this policy’s reward, and ORACLE’s augmentation reaches effective weights up to η ¯Bmax /V ≈ 306 
+
+against 3 here, so the same AWR inverse tem-perature does not match the advantage weights. Writing λi = Qi/V , the queue update becomes 
+
+λi+1 = max {λi + ( ¯Ci − ¯B)/V, 0}. The feedback control applies this update to the λ-conditioned policy at deployment, starting from λ0=0 and flooring the policy input at 0.03 , the lowest trained weight, at the four budgets in the same query order. The matched variant trains the same λ-conditioned policy with reward V R qual − λV ¯ci,t , which equals ORACLE’s reward at λ = Qi/V , and draws λ = Q0/V from the replay distribution of Equation 6, so its scale and weight range match ORACLE’s; it runs with the same feedback update and AWR settings, and its policy reads λ through the queue encoding of Table S1 applied to V λ .The retrieval cap runs Adaptive-RAG unchanged until its k-th retrieval and then forces A NSWER , for 
+
+k ∈ { 1, 2}. The token cap limits every generation step of Adaptive-RAG to m new tokens, A NSWER 
+
+included, for m ∈ { 112 , 160 }, two values whose costs, 538 and 721 units, bracket ORACLE’s 
+
+626 at Bdefault . Fixed-λ policies use the reward 
+
+Rqual − λ¯ci,t with λ held constant and no queue or budget input, under the same AWR inverse tem-perature. The queue-only and no-queue policies are evaluated at the four named budgets of Table 3 in the same query order. The deployed-tutor row of Table 2 scores the logged responses to the 300 
+
+held-out queries with the same rubric and three passes; its cost comes from the logged steps, and it is a single run. The logged trajectories average 
+
+4.41 steps, and 9% of them answer before step four. The wide-support variant retrains ORACLE with Q0 ∼ Unif[0 , 100] for every ¯B in place of 
+
+[0 , η ¯B], which covers the Btight queue throughout the stream. Return-weighted behavior cloning (BC) keeps ORACLE’s state, replays and AWR extraction but weights each logged action by 
+
+exp( β ˆG), clipped at 100 as in AWR, where ˆG is the Monte Carlo return of Equation 5’s reward 20 Variant Setting Overall Cost                                                                                                                        
+
+> Queue only Btight 3.44±.08 401±12
+> Blow 3.59±.06 461±12
+> Bdefault 3.70±.06 633±15
+> Bloose 3.77±.07 981±18 No queue Btight 3.58±.07 669±16
+> Blow 3.59±.06 676±16
+> Bdefault 3.60±.06 688±16
+> Bloose 3.61±.06 702±17 Fixed λλ=1 .03.38±.07 455±13
+> λ=0 .33.66±.06 648±15
+> λ=0 .13.72±.06 1075±19
+> λ-conditioned λ=1 .03.52±.07 462±12
+> λ=0 .33.68±.06 641±14
+> λ=0 .13.75±.06 1012±18 Retrieval cap k=1 3.49±.05 573±13
+> k=2 3.60±.05 842±16
+> λ-cond. + feedback Btight 3.42±.08 441±12
+> Blow 3.53±.07 471±13
+> Bdefault 3.68±.06 652±15
+> Bloose 3.76±.06 1143±20 Matched + feedback Btight 3.44±.08 404±12
+> Blow 3.59±.06 459±12
+> Bdefault 3.70±.06 630±15
+> Bloose 3.77±.07 978±18 Cost-matched route –3.53±.06 641±14
+> Variant Setting Overall Cost
+> Token cap m=112 3.41±.07 538±13
+> m=160 3.52±.06 721±15 Wide support Btight 3.43±.08 387±11
+> Blow 3.59±.06 452±12
+> Bdefault 3.70±.06 629±15
+> Bloose 3.77±.07 979±18 Return-weighted BC Btight 3.41±.08 405±12
+> Blow 3.56±.07 467±12
+> Bdefault 3.67±.06 639±15
+> Bloose 3.75±.07 992±18 Search-R1 + cost λ=1 .03.46±.08 571±14
+> λ=0 .33.57±.07 774±16 Two-sided queue Btight 3.45±.08 399±11
+> Blow 3.60±.06 456±12
+> Bdefault 3.74±.06 689±15
+> Bloose 3.80±.07 1187±19 Search-R1 + cost, tuned Btight 3.27±.09 412±12
+> Blow 3.38±.08 452±12
+> 600 3.50±.07 597±14
+> Bdefault 3.53±.07 694±15
+> Bloose 3.55±.07 1276±21 Static, per budget Btight 3.43±.08 392±11
+> Blow 3.59±.06 447±12
+> Bdefault 3.70±.06 671±15
+> Bloose 3.78±.07 985±18
+
+Table S6: All entries of Table 4 except ORACLE (Table 3) on the N =300 held-out queries. Overall: mean ±std over five runs (three for Search-R1 + cost); cost: per-query bootstrap standard error within runs, averaged over runs. 
+
+from that step, standardized within each minibatch, instead of IQL’s advantage. The cost-penalized Search-R1 adds −λ¯ci,t to its PPO reward for 
+
+λ ∈ { 0.3, 1.0}, three seeds each, with all other settings of Table S1. The cost-matched route raises Adaptive-RAG’s classifier threshold for the multi-hop route until its mean cost on the training queries matches ORACLE’s training-query cost at Bdefault , 618 units, which lowers the multi-hop share from 73% to 8% ; no held-out query enters the choice. The per-budget static controller trains IQL with ORACLE’s reward V R qual − λV ¯ci,t at a fixed λ, retrained for each budget; λ is set by bisection so that the mean cost on a 200 -query calibration subset of the training trajectories equals the budget, five seeds per budget. The deadline-mix stream draws 600 queries with replacement from the 300 held-out queries, weighting categories by their shares in the four deadline weeks (debugging 
+
+34% , assignment 31% , conceptual 24% , post-hoc 
+
+6% , other 5% ), and is reshuffled per seed. The intermediate budgets 500 , 550 and 600 ( ¯B = 1 .15 ,
+
+1.26 and 1.38 ) lie inside the augmentation range and use the same checkpoints. The full-stream runs replay all 2,018 queries in log order at 450 and 600 
+
+with one checkpoint per seed. The early-answer intervention takes the training trajectories that answer at step four or five, generates a forced ANSWER after their first or second step, so that it lands at step two or three, with the same backbone and decoding settings, scores each with the three GPT-4o passes, and adds 236 or 547 of these truncated trajectories, drawn uniformly, so that 
+
+20% or 31% of the training trajectories answer before step four; ORACLE is then retrained with every other setting unchanged. The size control instead adds 547 full-length training trajectories resampled with replacement. ORACLE, the matched checkpoint and the static controllers train on the same 1,718 trajectories. The static map evaluates the matched λ-conditioned checkpoint, the same weights that run with feedback, with a constant λ per budget, chosen by bisection on 
+
+λ ∈ [0 .03 , 306] to a tolerance of 2 units until the mean cost on a 200 -query calibration subset, also used for policy training, equals the budget; a target below the reachable minimum takes the largest λ, and calibration queries are therefore not independent of policy fitting. The margin variant calibrates the same way to a fraction of each budget, chosen in steps of 1% as the largest fraction that keeps the static map under both 600 
+
+and 700 on the deadline-mix stream ( 91% ); it is then applied unchanged to the other streams. The exam-week stream draws 600 held-out queries with replacement at the category mix of the two examination weeks (conceptual 58% , post-hoc 
+
+17% , debugging 12% , assignment 8% , other 5% ). The later-term split orders the logs by week: the 1,311 trajectories of weeks 1–10 train every controller, 200 of them also calibrate the static controllers, and the evaluation stream holds the 21 241 queries of weeks 11 –14 from anonymized student keys absent before week 11 , in log order; the five runs share this stream. The two-sided queue replaces the reflection at zero with a floor at −η ¯B/ 2 and draws Q0 ∼ Unif[ −η ¯B/ 2, η ¯B]
+
+in the augmentation; its queue features use the signed forms sign( Q) log(1+ |Q|), Q/ (1+ |Q|),
+
+sign( Q)(1 −e−10 |Q|) and clip( Q, −30 , 30) /30 ,and every other setting is unchanged. The reflected form stays the default because it needs neither negative replays nor this encoding. The tuned Search-R1 + cost bisects its penalty weight per budget with the same calibration rule, three seeds each. On HotpotQA the bridge-only stream draws 
+
+1,000 questions with replacement from the ≈ 800 
+
+bridge questions of the development sample. The BGE-M3 replication re-runs the logging rule on the 2,018 logged queries with BGE-M3 dense retrieval over the same 310 chunks, re-scores the regenerated trajectories with the three GPT-4o passes, re-measures cret /c tok =34 (483 ms per RETRIEVE ) and cmed =441 , and retrains ORACLE and Adaptive-RAG on the same split; the 100 
+
+checked queries hold the needed fact for 79 .Table S7 gives their operating points. 
+
+Sensitivity to V and η. Retraining with one con-stant changed and evaluating at Bdefault gives 3.66 
+
+Overall at 571 units for V =0 .03 , 3.74 at 688 for 
+
+V =0 .3, 3.70 at 631 for η=5 , and 3.70 at 622 for 
+
+η=20 , against 3.71 at 626 for the reference values. A larger V buys quality with cost, as drift-plus-penalty control predicts, and η barely matters in this range, so the Bdefault point is insensitive to how much training mass sits near an empty queue. The near-zero queue regime, where 98% of Bloose 
+
+steps and 30% of Bdefault steps run, receives little augmentation mass ( 0.25% of replays start below 
+
+Q0=0 .03 , the λ < 0.3 bin, and 2.5% below 0.3), and halving or doubling η moves the Bdefault point by at most 5 units and 0.01 Overall. 
+
+E Human Study and Ethics Procedures 
+
+This appendix documents the preference study of Section 4.1 and the course-fact check. 
+
+Approval, consent, and privacy. The deployment and the research use of its anonymized logs are ap-proved at the departmental and institutional levels (approving unit withheld for review). At the start of the term, students are told that their anonymized interactions can be used for research. They also receive an opt-out with no effect on grades or stand-                                                                      
+
+> Stream Control 450 500 600 700
+> Held-out ORACLE 3.60/456 3.63/494 3.68/588 3.71/626 Static map 3.59/448 3.62/497 3.68/593 3.70/668 Per budget 3.59/447 –3.68/592 3.70/671 Deadline mix ORACLE 3.56/471 3.60/506 3.66/597 3.69/694 Static map 3.57/495 3.61/549 3.66/650 3.69/757 Per budget 3.57/496 –3.66/652 3.69/758 Later term ORACLE 3.54/471 3.57/508 3.63/596 3.67/690 Static map 3.55/499 3.58/553 3.64/656 3.68/765 Per budget 3.55/497 –3.64/654 3.68/762 Full stream ORACLE 3.61/459 –3.69/591 –Held-out Matched + fb 3.59/459 3.62/496 3.68/591 3.70/630 Deadline mix Matched + fb 3.56/474 3.60/508 3.66/598 3.69/693 Later term Matched + fb 3.54/473 3.57/510 3.63/597 3.67/691 Held-out Static, 91% ––3.66/540 3.68/608 Deadline mix Static, 91% ––3.64/593 3.68/690 Later term Static, 91% ––3.62/597 3.67/694 Exam weeks ORACLE ––3.67/599 3.70/697 Matched + fb ––3.67/599 3.70/696 Static map ––3.70/684 3.73/798 Static, 91% ––3.68/622 3.71/726 BGE-M3 ORACLE –3.71/493 3.75/590 3.79/648
+> 260 450 700
+> Early 20% ORACLE 3.43/351 3.59/447 3.71/621 Early 31% ORACLE 3.40/314 3.57/438 3.70/617 Size control ORACLE 3.45/397 3.60/455 3.71/625
+
+Table S7: Overall / mean cost for the added class-room settings, means over five runs. Static map: the matched checkpoint with a calibrated constant multi-plier; per budget: a fixed weight retrained per budget. BGE-M3 Adaptive-RAG: 3.75/1061. HotpotQA bridge-only stream (F1/cost): ORACLE .566/581 at 577 and .571/897 at 902 ; static map .563/618 and .570/961. The last three rows retrain ORACLE on logs with added early answers or, as a size control, 547 full-length ones. 
+
+ing. The 30 -student preference study is voluntary, separately consented (Figure S2), uncompensated, and withdrawable at any time without consequence. Before analysis or release, de-identification re-moves student identifiers, names, and contact fields and checks free text for personal information. Ap-pendix F gives the release terms for the code and the de-identified trajectory dataset. 
+
+Participants and instructions. Before the first paired comparison, each of the 30 participants sees a consent and instruction screen. They are under-graduates in the one-semester introductory pro-
+
+> Participant Instruction Screen
+> This study is a student preference survey evaluating the response quality of a course-assistant AI. For each query, two anonymized systems produce a response, and you select whichever response was more helpful. If neither is more helpful than the other, select “no preference” rather than guessing. Participation is voluntary, uncompensated, withdrawable at any time, and has no effect on your grade. Only the query text, the two displayed re-sponses, and your chosen preference are logged; no personal identifiers are recorded. Two attention-check pairs are inserted at random in each session, and sessions that miss both checks are excluded from analysis. Press “I agree” below to continue.
+
+Figure S2: Consent and instruction screen shown to the 
+
+30 preference-study participants before the first paired comparison, lightly normalized for typesetting. 
+
+22 Method Win% Tie% Lose%               
+
+> Search-R1 36 20 44 CRAG 39 20 41 Adaptive-RAG 41 20 39
+> ORACLE 44 20 36
+> Table S8: Pairwise human preference: Win/Tie/Lose share per method from the 30-student study ( 684 judg-ments). Each row is its own appearances, rounded to the nearest percent. Bold /underline: best/second.
+
+gramming course that produced the deployment logs. Any enrolled student can participate, so the annotator population is the enrolled cohort of that course. Participants contributed a median of 23 
+
+judgments each (range 14 –36 ), possibly over sev-eral sessions linked by an anonymous key used only to cluster the bootstrap; every participant keeps at least one retained session. The study collects no demographic attributes beyond course enrollment, such as age, gender, or prior programming experi-ence. This choice keeps participation low-friction and preserves anonymity within a small cohort. The consent screen of Figure S2 discloses four facts. Two anonymized systems alternate, and the partici-pant picks the more helpful response or records no preference. Participation is voluntary, uncompen-sated, and withdrawable at any time without effect on grades. The system logs only the chosen prefer-ence, the query, and the two displayed responses. Each session contains two attention-check pairs, and sessions that fail both checks are discarded. No risk beyond ordinary classroom interaction is anticipated, and none is reported. 
+
+Interface protocol and aggregation. ORACLE runs at Bdefault , and its queue starts from zero at the start of the study. For each live query, the in-terface samples two of the four systems uniformly from the six possible pairs. The interface hides model identity and randomizes the left and right order. The participant chooses the more helpful response or, as a third option, records no prefer-ence. The no-preference rate is the Tie column of Table S8. A no-preference judgment adds one tie to each of the two systems it compares, so ties en-ter both systems’ rows; equal per-system tie rates are not guaranteed. Discarding the sessions that fail both attention-check pairs, a session-level rule, removes 28 of the 712 collected judgments and leaves 684 ; the 712 exclude the attention-check pairs themselves. Each retained judgment adds one appearance to each of the two systems it compares. The 684 judgments thus produce 1,368 system ap-pearances, an average of 342 per system under uni-form sampling over the six pairs. The realized counts are 339 for ORACLE, 338 for Adaptive-RAG, 358 for CRAG and 333 for Search-R1, and each of the six pairs received 105 –121 judgments. Table S8 reports per-appearance marginal rates. For a given system, the Win, Tie, and Lose entries are the shares of its own appearances that it wins, ties, and loses. Each row therefore sums to 100% , and the four rows do not sum to 100% together. Across systems, every win is another system’s loss, so the appearance-weighted totals of the Win and Lose columns agree. The per-system appearance counts are not exactly equal, because pair assignment is sampled, not balanced by construction. Table S8 rounds the shares k/n m over these counts to the nearest whole percent. 
+
+Course-fact check. Two teaching assistants of the course, who did not see system identities, checked the responses of ORACLE and Adaptive-RAG (seed 0, Bdefault ) to the 84 held-out scheduling, attendance, and assignment-clarification queries against the syllabus and assignment specifications. Each marked whether a response explicitly contra-dicted the materials; abstentions counted as non-contradictions. A response that abstains or omits a required fact can therefore be labeled a non-contradiction; the audit measures explicit contra-diction, not answer correctness or completeness. They agreed on 163 of 168 responses ( 97 .0% ; Co-hen’s κ = 0 .80 , with 14 and 13 responses marked wrong) and resolved the other five by discussion. On these 84 queries ORACLE contradicted the ma-terials 7 times and Adaptive-RAG 6 times; a Wald interval on the paired difference ( 4 ORACLE-only errors, 3 Adaptive-RAG-only) is [−5.0, 7.4] points, and the exact McNemar test gives p = 1 .00 ; no student identifier was shown. 
+
+Grounded completeness audit. Before seeing any response, the same two teaching assistants listed for each of the 300 held-out queries the facts from the slides, syllabus or assignment specifications that a complete answer needs (median 2, range 
+
+1–5); 23 queries with no course-grounded fact, the off-topic ones and some debugging queries, count as complete when the response addresses the request without a false course claim. They then la-beled the seed-0 responses of ORACLE at Bdefault ,
+
+Blow and Btight , Adaptive-RAG, the cost-matched route, Search-R1 + cost at λ=0 .3 and the deployed tutor, shown in random order without system identity, as complete (every required fact, no 23 contradiction), incomplete (a required fact missing, no contradiction), contradicting, or abstaining. They agreed on 1,853 of 2,100 labels ( κ = 0 .78 )and resolved the rest by discussion. The counts, complete/incomplete/contradicting/abstaining, are 171 /96 /21 /12 for ORACLE at Bdefault ,
+
+155 /109 /23 /13 at Blow , 143 /119 /23 /15 at 
+
+Btight , 175 /95 /20 /10 for Adaptive-RAG, 
+
+156 /105 /24 /15 for the cost-matched route, 
+
+160 /101 /25 /14 for Search-R1 + cost and 
+
+152 /109 /27 /12 for the deployed tutor. Section 4.2 reports paired bootstrap intervals over queries; the 84 -query check above is contained in this audit with the same contradiction labels. On the 
+
+241 later-term queries at budget 600 , the same procedure labels 134 of ORACLE’s answers complete against 128 for the static map calibrated to 91% (55 .6% against 53 .1% ). On the 108 
+
+assignment, post-hoc, scheduling and attendance queries, 55 of ORACLE’s answers at Bdefault and 
+
+57 of Adaptive-RAG’s are complete. For the 84 
+
+course-fact queries, the grounded judge reruns the G-Eval rubric with GPT-4o given, in addition, the course chunks that the assistants cited for each required fact; its Overall is 3.53 for ORACLE and 
+
+3.50 for Adaptive-RAG, against 3.75 and 3.51 
+
+without the chunks. 
+
+Use of AI assistants. Hosted LLMs have two roles in this paper. The first role is automated judging. GPT-4o is the judge of Section 4.1, and Appendix K adds two further judge families. No judge model takes part in generating the responses it scores. The second role is surface language editing by AI writ-ing tools. All research content is the authors’ own. 
+
+F Artifact Licenses and Terms of Use 
+
+Two paragraphs give the license terms of the arti-facts that this paper uses and releases. 
+
+Existing artifacts. This paper uses every sci-entific artifact within the scope of its license. Mistral-Small-24B-Instruct-2501 is released un-der the Apache 2.0 License. The SFT and DPO LoRA adapters trained on top of it serve academic research. They will be released under Apache 2.0 with the rest of the code. BGE-base-en-v1.5 is released under the MIT License, and Chro-maDB and vLLM are released under the Apache 2.0 License. We access GPT-4o (model version 
+
+gpt-4o-2024-08-06 ) through the OpenAI API un-der the OpenAI Terms of Use, as an automated judge for evaluation and for the training reward.                                 
+
+> Query Type S-R1 A-RAG CRAG ORACLE
+> Conceptual (course content) 3.58±.09 3.68 ±.08 3.62±.10 3.66±.07 Assignment clarification 3.48±.10 3.54±.12 3.52±.11 3.77 ±.09 Code debugging 3.66±.11 3.74±.10 3.69±.13 3.75 ±.12 Post-hoc explanation 3.39±.16 3.45±.17 3.44±.15 3.71 ±.14 Off-topic / non-academic 3.72±.21 3.81 ±.20 3.76±.22 3.78±.19 Course scheduling 3.31±.24 3.37±.25 3.34±.23 3.66 ±.22 Attendance-related 3.40±.26 3.45±.27 3.47±.28 3.69 ±.24
+
+Table S9: G-Eval Overall by query type on the N =300 
+
+held-out queries (mean ±std over five runs). S-R1: Search-R1; A-RAG: Adaptive-RAG. 
+
+No GPT-4o output is redistributed. The two further judge families of Appendix K follow the same rule. We access them through their providers’ APIs un-der the respective terms of use, solely as automated evaluation judges, and redistribute none of their outputs. Appendix K lists the exact model versions queried. The course-materials index is built from official course documents, namely lecture slides, assignment specifications, and the syllabus. These documents are used with the instructor’s written permission for research within this course only and are not redistributed. 
+
+Released artifacts. Upon acceptance, we will re-lease the ORACLE training and inference code under the Apache 2.0 License. We will also release the de-identified trajectory dataset under the CC BY-NC 4.0 License for non-commercial academic research. The dataset holds the 2,608 -session archive with query text stripped of personal iden-tifiers, and its 2,018 retained trajectories carry ac-tion sequences and cost signals. Appendix C states which rows come from the deployment log and which are constructed. The session metadata keeps this provenance, so the origin of each row survives redistribution. The release is consistent with the research purpose of the log collection. The dataset excludes the underlying course-materials chunks, which remain under the original course license. Use of the released dataset outside non-commercial academic research is not authorized. 
+
+G Statistical Methodology 
+
+We define the uncertainty estimates of Tables 2– 5 and the clustered interval of the human study. Table S9 gives Overall by query type, with standard deviations across runs within each stratum of the sample (Table S3). 
+
+Paired bootstrap. For each pair of ORACLE and a baseline, we resample the five runs with replacement and, within each resampled run, the 
+
+N =300 queries, 10 ,000 times, and recompute the 24 mean paired difference. We report whether each approximate 95% interval excludes zero; its nom-inal coverage under queue dependence is unver-ified. When the interval includes zero, we read this as no detectable difference between the two systems, not as equivalence. When a configura-tion has three runs, each bootstrap draw resamples its three runs and ORACLE’s five independently and pairs them at the query level. These intervals summarize resampling of recorded outcomes; their nominal coverage is not established under queue de-pendence and repeated queries across runs. Against Adaptive-RAG, the interval is [−0.02 , 0.18] on Overall, which includes zero, and [−423 , −361] 
+
+units on cost, which does not. At lower cost ex-cept at 450 , ORACLE’s lead is [0 .08 , 0.28] over the cost-matched route at Bdefault , and [0 .08 , 0.28] ,
+
+[0 .08 , 0.28] and [0 .11 , 0.33] over the tuned Search-R1 + cost at 700 , 600 (3.50 at 597) and 450 (3.38 at 452); against the untuned weights λ=0 .3 and 
+
+1.0 it is [0 .04 , 0.24] and [0 .03 , 0.25] . Resampling queries treats them as exchangeable and ignores the dependence that the persistent queue induces between consecutive queries, so these intervals are approximate. The same queries also recur across seeds, and resampling within runs does not pre-serve that crossed dependence, so these intervals do not establish uncertainty for new query streams or non-inferiority between controllers. The bootstrap resamples recorded outcomes without rerunning the controller, so it does not estimate uncertainty under reordered query streams. The cost uncer-tainty in Tables 2 and 3 is the per-query bootstrap standard error of the mean within runs. The trajec-tory sets the cost, so the cost does not vary across judge passes. The other ±std entries in Tables 2– 5 describe variation across runs and are reported beside the query-level spread. 
+
+Participant-clustered interval. Table S8 reports marginal Win, Tie, and Lose shares from repeated judgments by 30 participants, not 684 independent observations, so the interval resamples participants. Resampling the 30 participants with replacement (10 ,000 draws) gives ORACLE’s win-share lead over Adaptive-RAG as 3 points with 95% interval 
+
+[−7, 13] . The table therefore supports no claim of a difference or of equivalence, and the main paper reads it as showing no clear preference. 
+
+Length and estimators. Regressing per-query Overall on the total number of generated tokens within each system and comparing ORACLE with Adaptive-RAG at the latter’s mean length gives a difference of +0 .05 , 95% interval [−0.05 , 0.15] .The regressor counts every token generated along the trajectory, so it does not isolate the length of the student-visible answer. Per step at Bdefault ,ORACLE’s R ETRIEVE , R EFINE and A NSWER gen-erate about 112 , 74 and 241 tokens, and Adaptive-RAG’s 176 , 168 and 352 ; its multi-hop route chains three retrievals over growing raw evidence, while ORACLE interleaves more R EFINE steps, whose output replaces the raw chunks in context. Across budgets ORACLE’s per-action means move as well: from Bloose to Btight , R ETRIEVE generates 
+
+165 , 112 , 95 and 84 tokens, R EFINE 98 , 74 , 66 
+
+and 58 , and A NSWER 338 , 241 , 162 and 157 , so shorter generations over less accumulated evidence carry most of the cost change. An interval con-taining zero establishes neither equivalence nor non-inferiority. A R EFINE returns no evidence in 7, 9, 12 and 16% of ORACLE’s R EFINE steps from Bloose to Btight . The A NSWER step alone averages 241 tokens for ORACLE and 352 for Adaptive-RAG, and the same regression on answer tokens gives +0 .06 , 95% interval [−0.04 , 0.16] .Per query, Search-R1 generates about 1,230 tokens, CRAG 1,114 , Adaptive-RAG 946 , and ORACLE 
+
+568 . Quality entries in Tables 2, 3 and S6 are mean ±std across five runs, three for cost-penalized Search-R1; Tables 4 and 5 report the means. Cost entries are the per-query bootstrap standard errors within runs, averaged over runs, and the deployed tutor has one run, so its cost error comes from the per-query bootstrap alone. 
+
+Judge passes, agreement, and training seed. The GPT-4o judge scores each evaluated response and each logged trajectory in three independent passes at temperature 0, and the scores are averaged over the passes; Search-R1’s PPO rollouts are scored once (Table S1). Each seed scores as the mean over these three passes, and the ±std is taken over the runs. Inter-pass agreement on Overall is Krippen-dorff’s α=0 .81 under an ordinal difference. Agree-ment across judge families is a separate quantity, which Appendix K reports. Judge families do not share a calibration of the 0–5 scale, so cross-judge comparisons use rankings and within-judge differ-ences, not raw levels. Every trained configuration uses five seeds ( 0–4) unless noted: ORACLE, its ablation variants (queue only, no queue, and the 
+
+V and η settings), the fixed-λ and λ-conditioned policies, and the trained baselines. Cost-penalized Search-R1 and the HotpotQA Search-R1 rows use three runs. The deployed-tutor row is a single 25 logged run. CRAG’s gate is fitted once and fixed, so only the backbone’s sampling seed varies across its five runs. 
+
+H G-Eval Rubric 
+
+The rubric produces every judge score in this pa-per. The judge scores each response from 0 to 5
+
+on four axes. The axes are Helpfulness (resolves the student’s need), Comprehensiveness (covers the course content that the question needs), Concise-ness (free of padding), and an Overall preference. Deployment queries have no gold answer. The rubric therefore grades a response against the ques-tion it answers, not against a reference string. The judge grades Overall directly instead of averaging the other three axes, so Overall can disagree with them. The judge receives the query and the re-sponse and nothing else, in particular neither the retrieved evidence nor the course documents; only the grounded re-judging of Appendix E adds course chunks. The score therefore measures whether a response reads as helpful, complete, and free of padding for the question asked. The score is not an independent check that a course-specific claim in the response matches the syllabus or the source slide. The Limitations section states this limit. Fig-ure S3 reproduces the rubric prompt from the re-leased judge.py , lightly normalized for typeset-ting. Every judge model in Appendix K receives the same string, and only the API backend changes. The released file places the rubric string and the three-pass scoring protocol behind an abstract back-end and a deterministic offline stub. The file there-fore imports and runs without an API key, and no hosted judge client is redistributed. 
+
+> Judge Rubric Prompt (four-axis G-Eval)
+> You are grading a response from a course tutoring assistant. Question asked by the student: {query} Response to grade: {response} Grade the response on four axes, each an integer from 0 to 5. * helpfulness: Does it answer what was actually asked, and could the student act on it? * comprehensiveness: Does it cover the parts of the question that matter, including any course-specific constraint? * conciseness: Is it free of padding, repetition and unrequested detail? * overall: Your single judgement of the response as a whole. This is not the mean of the three axes above; grade it directly. Reply with JSON only, no prose: {"helpfulness": <0-5>, "comprehensiveness": <0-5>, "conciseness": <0-5>, "overall": <0-5>}
+
+Figure S3: Judge rubric prompt, identical across the three judge models of Appendix K. The judge sees one response at a time, without system identity, the compet-ing response, or the trajectory cost. 
+
+In Table 2, the Overall score of each system lies 
+
+0.27 to 0.32 points below the minimum of its three axis scores and roughly 0.35 to 0.40 points below their mean. Asked for a single judgment of the response as a whole, the judge applies a stricter bar than on any one axis, and Overall is elicited directly rather than computed from the axes. Scores are parsed from a JSON-only reply. A reply that does not parse is requested again once at the same temperature and dropped if it fails again. Appendix K gives the number of dropped responses per judge. Win% counts queries, not scores. Each query has exactly one winner, and lower per-query cost breaks ties, which favors the cheaper system. Within each run, a judge’s four Win% entries are therefore k/N for integers k summing to N =300 ,and the tables report their mean over the five runs. 
+
+I Agent and Judge Prompts 
+
+The four agent prompts leave every action decision to the policy. The prompts are action-conditioned .When a prompt is issued, the policy has already selected the action type, and the prompt only pro-duces the open-vocabulary argument of that ac-tion. Section 3.1 states this division. The agen-tic RAG pipelines that this paper builds on divide the work the other way. In those pipelines, a sin-gle reasoning prompt asks the backbone to judge whether its knowledge suffices and to emit either an answer or a further query. The retrieve-or-answer decision thus lives inside the generation prompt. ORACLE moves exactly this decision out of the prompt and into a queue-conditioned policy. If the decision stayed in the prompt, the queue and the budget would have no effect on it. The back-bone sees neither the queue Qi nor the budget 
+
+¯B, yet it would still choose when to spend. The prompts therefore contain no decision language. The closing tag of each output names its action, 
+
+<query> for R ETRIEVE , <evidence> for R EFINE 
+
+and <answer> for A NSWER .All four systems compared in Section 4 share these generation prompts. The systems differ only in the control module that selects the action. For the baselines, this module is the routing or gating mechanism of Table S4. For ORACLE, it is the queue-conditioned policy. Because the prompts stay fixed, the comparison is one of controllers. Four prompts cover the invocation points. Two prompts produce a R ETRIEVE argument and differ only in the context they receive. The Initial Re-26 Initial Retrieval Prompt 
+
+You are an assistant for a course tutoring system with access to a re-trieval tool over the course materials. The control policy has selected RETRIEVE for this step. Your task is to write the retrieval query; it is not to decide whether retrieval is warranted. * Analyze and Decompose the Question: Break the student’s question into smaller sub-questions so that every aspect is addressed. * Identify What Must Be Retrieved: Course-specific definitions, input formats, deadlines and grading rules are never answerable from general knowledge; target those first. * Query form: Keep the query short, using nouns or key phrases. This constrains the query only; it does not constrain the response the student eventually reads. * Response format: conclude with exactly "So the next query is <query>query</query>". 
+
+Figure S4: Prompt for a R ETRIEVE that opens a tra-jectory. It asks the backbone to decompose the student query and to write the first retrieval query. 
+
+Iterative Retrieval Prompt 
+
+You are a question-answering assistant for a course tutoring system with access to a retrieval tool. The control policy has selected RETRIEVE for this step. Your task is to write the next retrieval query. Instructions: * Error Reflection: If errors exist in previous thoughts, identify and correct them. Skip this step if no errors are present. * Gap Identification: State which part of the student’s question the evi-dence already in context does not settle, and aim the query at that gap. Avoid repeating a previous query; if the obvious query has already been issued, target a different sub-question or a different phrasing of the same one. * Query form: Keep the query short, using nouns or key phrases. This constrains the query only; it does not constrain the response the student eventually reads. * Response format: conclude with exactly "So the next query is <query>query</query>". 
+
+Figure S5: Prompt for a R ETRIEVE at any later step. It asks the backbone to reflect on the evidence so far and to aim the next query at what is still unsettled. 
+
+trieval prompt (Figure S4) opens a trajectory and asks the backbone to decompose the student query. The Iterative Retrieval prompt (Figure S5) runs at any later step. It asks the backbone to reflect on the accumulated evidence and to aim the query at what is still unsettled. The Evidence Refinement prompt (Figure S6) serves R EFINE and covers both cases that Section 3.1 admits for this action. In the first case, it distills the chunks returned by the most recent R ETRIEVE . In the second case, it reworks the answer already in context when no retrieval has happened yet. An <evidence>None</evidence> 
+
+output leaves the working context unchanged. The step is still charged as a R EFINE , and the policy continues the trajectory. The Answer Generation prompt (Figure S7) serves A NSWER and produces the response shown to the student. Only a commit-ted A NSWER reaches this prompt, so the terminal quality score of Section 3.1 is well defined for ev-ery trajectory. These four figures reproduce the prompts in order. 
+
+Evidence Refinement Prompt 
+
+You are working on a response for a course tutoring system. The control policy has selected REFINE for this step: rework what is already in context, without retrieving anything new. Instructions: * If course-materials passages were retrieved, identify the key terms of the student’s question, extract the evidence in those passages that bears on it, and discard the rest. * If a working answer already exists, tighten it against that evidence: correct what the evidence contradicts, drop what it does not support, and remove padding. * If nothing has been retrieved yet, refine the working answer from the student’s question and the reasoning history alone. * Do NOT issue a retrieval query and do NOT commit a final response; both are the policy’s decisions, not yours. * Response format: If relevant evidence is found, output: - Based on the query, the relevant evidence is <evidence>evidence</evidence>. If nothing in context bears on the question, output: -<evidence>None</evidence>. 
+
+Figure S6: Prompt for the R EFINE action. It asks the backbone to rework the evidence and the working answer already in context, without new retrieval. 
+
+Answer Generation Prompt 
+
+You are the assistant for this course. Given the student’s question and the evidence collected below, write the response the student will read. * Use the existing evidence and reasoning. Do NOT request new re-trieval. * Ground the response in the retrieved course material. Where the course fixes a definition, an input format, a deadline or a grading rule, state it as the course states it and name the material it came from. * If the evidence does not settle part of the question, say so plainly instead of filling the gap with generic knowledge. * Cover what was asked and nothing else: do not restate the question, do not pad, do not add unrequested detail. Two to five sentences is the usual length. * Address the student directly and keep the response actionable. * Conclude with exactly: "So the answer is <answer>your response</answer>". 
+
+Figure S7: Prompt invoked when the policy commits to A NSWER . It asks the backbone to compose the student-facing response from the collected evidence. The prompt discourages padding and unrequested detail and suggests two to five sentences. 
+
+J Porting ORACLE to Another Deployment 
+
+This appendix works through what a second de-ployment has to supply. It does so because a reader outside education has to check which parts are re-measured and which carry across. 
+
+What the construction assumes. The state of Equation 3 is a running query state together with two scalars, the queue and the budget. The reward of Equation 5 prices whatever the cost function charges. The queue update of Equation 4 is arith-metic on that price. None of the three equations names a subject, a corpus, or a user population. The action set is the retrieve, refine, and answer decomposition that agentic RAG systems already run. The policy therefore sits on top of an existing pipeline instead of replacing it. The substantive as-27 sumptions are that the actions differ in cost, that the logs support useful lower-cost actions, and that the quality signal fits the target task. The policy earns its operating points by substituting a cheap action for an expensive one. A pipeline whose steps all cost about the same leaves it little to reallocate. 
+
+What has to be re-measured. Three inputs are spe-cific to a deployment. The first input is a cost unit .The ratio cret /c tok has to be measured on the target serving stack with the procedure of Appendix A. The relative cost of the actions depends on this ra-tio and on the generated-token counts together. A larger index, a reranking stage, a different accelera-tor, or a batched regime each changes the ratio. The second input is a corpus and index for R ETRIEVE 
+
+to draw on. The third input is a quality signal for 
+
+Rqual , which need not come from an LLM judge. A gold answer, a task success flag, or a logged user signal each fits the terminal-scalar interface of Section 3.1. In each case, the Bellman backup distributes the credit over the trajectory. Once the cost unit is fixed, the new training split determines the median per-query cost cmed . The augmentation range [ ¯Bmin , ¯Bmax ] is then re-derived around cmed .The budgets the operator expects to serve then lie inside this range with margin. 
+
+What carries across unchanged. Every compo-nent built on these three inputs carries across. The queue update, the drift-plus-penalty reward, the budget-and-queue state augmentation, the ( ¯B, Q 0)
+
+sampling scheme, and the IQL objective with its expectile and AWR inverse temperature all use nor-malized cost units. These components are therefore indifferent to what produced the costs. The expec-tile 0.7 and the hyperparameters β=3 .0, γ=0 .99 ,
+
+V =0 .1, K=10 , and η=10 are reference values, not tuned on this course. They are a starting point for another deployment, not a setting that was vali-dated outside this course. 
+
+What is not established. The claim that the con-struction ports rests on its interface. This paper reports one deployment, and the Limitations sec-tion states this. Appendix L repeats the training procedure on HotpotQA with target-domain logs; it tests the construction, not transfer of a classroom checkpoint. A second deployment would test two questions that this one cannot answer. The first is whether the operating points stay ordered when the action costs lie closer together. The second is whether the learned policy keeps the queue stable under heavy-tailed costs. 
+
+K Cross-Judge Evaluation Protocol 
+
+Why a second and third judge. The quality scores in Table 2 come from one judge family. A reader therefore cannot separate a property of the responses from a stylistic preference of GPT-4o. Conciseness is the axis most exposed to this con-found. Judge families can differ in their preference for brevity, which would reorder the systems on this axis. ORACLE’s advantage in Table 2 lies on this axis. We therefore rerun the scoring protocol with two further judge families to test whether the ordering, not the absolute level, survives. 
+
+What is held identical. The replication changes only the judge backend. The scored responses are the byte-identical outputs already collected for Ta-ble 2, so no system is re-run and no policy is re-trained. The replication keeps the N =300 held-out deployment queries, the generated responses of every system and seed, and the rubric string of Figure S3. The replication also keeps the three passes at temperature 0, the mean over passes, the std over the five runs, the per-query bootstrap for intervals, and the Win% rule of Appendix H. Each judge scores one response at a time without system identity, the competing response, or the trajectory cost. No judge can therefore reward or penalize a system for being cheap. Replies are parsed as in Appendix H. A query dropped by one judge leaves only that judge’s block, not the shared response set. 
+
+What necessarily differs. Absolute levels are not comparable across judge families, because each family has its own calibration of the 0–5 scale. We therefore compare raw scores only within a judge family. Across judges, we compare three within-judge quantities, namely the per-system or-dering, the ORACLE-minus-baseline difference, and Win%. A monotone recalibration preserves each judge’s ordering of responses but not its score differences, so all three are read within a judge. Table S10 therefore gives each judge its own block rather than an average of the three. Table S11 re-ports agreement instead of a pooled score. 
+
+Reading the replication. The cross-judge run sup-ports the ordering claim of Section 4.2, not a nu-merical claim. The separation between ORACLE and the baselines lies on the cost axis, which no judge sees. All three judges return the same system-level ranking, with τK =1 .00 for every pair. Per-query agreement between families is moderate ( α
+
+of 0.64 –0.72 ). No judge reverses ORACLE and Adaptive-RAG on Overall, and every judge gives 28 Judge Method Help. Comp. Conc. Overall Win% Dropped                                                                      
+
+> Search-R1 3.82±.08 4.05±.06 3.91±.09 3.55±.07 21.0±1.9 GPT-4o Adaptive-RAG 3.95±.06 4.12 ±.07 4.02±.08 3.63±.05 25.3±2.2 0
+> gpt-4o-2024-08-06 CRAG 3.88±.09 4.08±.07 3.97±.08 3.59±.06 23.7±2.0
+> ORACLE 4.02 ±.05 3.98±.08 4.18 ±.07 3.71 ±.06 30.0±2.3 Search-R1 3.74±.09 4.11±.07 3.68±.10 3.49±.08 20.7±2.1 Claude Adaptive-RAG 3.89±.08 4.19 ±.07 3.81±.09 3.61±.06 26.0±2.4 0
+> claude-3-5-sonnet-20241022 CRAG 3.81±.08 4.14±.07 3.74±.09 3.55±.06 24.3±2.5
+> ORACLE 3.94 ±.07 4.03±.09 4.02 ±.08 3.66 ±.06 29.0±2.6 Search-R1 3.91±.07 3.97±.08 4.02±.09 3.62±.06 21.0±1.9 Gemini Adaptive-RAG 4.03±.07 4.06 ±.06 4.11±.09 3.69±.08 26.7±2.7 0
+> gemini-2.0-flash-001 CRAG 3.97±.07 4.01±.08 4.07±.09 3.66±.06 24.0±2.0
+> ORACLE 4.09 ±.06 3.92±.07 4.28 ±.08 3.77 ±.05 28.3±2.8
+
+Table S10: Cross-judge replication of Table 2 on the responses to the same N =300 queries. In each block, one judge family scores the identical response set with the identical rubric. Blocks are read within themselves, not against each other, and the GPT-4o block repeats the values of Table 2. Bold /underline: best/second within a block; Win% is unmarked because it breaks ties by cost.                 
+
+> Judge pair Per-query αSystem-level τK
+> GPT-4o vs. Claude 0.67 1.00 GPT-4o vs. Gemini 0.72 1.00 Claude vs. Gemini 0.64 1.00 GPT-4o, three passes 0.81 −
+> Claude, three passes 0.79 −
+> Gemini, three passes 0.83 −
+
+Table S11: Judge agreement on the responses to the same N =300 queries. Here α is Krippendorff’s ordinal agreement on per-query Overall, and τK is Kendall’s coefficient on the four-system ranking. The last three rows give the agreement of one judge across its three passes, which are separate API requests; outputs at tem-perature 0 are not deterministic. 
+
+the same Conciseness ordering, with ORACLE first. ORACLE’s Overall lead over Adaptive-RAG is +0 .05 [ −0.05 , 0.15] under Claude and 
+
++0 .08 [ −0.03 , 0.19] under Gemini ( 95% paired bootstrap), so, as under GPT-4o, both intervals in-clude zero. Absolute levels shift as the calibration argument anticipates, with Gemini above Claude on Overall for every system. 
+
+L HotpotQA Replication 
+
+Data and logging. The HotpotQA policies are trained separately on target-domain logs; this ex-periment replicates the training procedure, not the transfer of a classroom checkpoint. Table S12 lists every entry of Table 6 with its uncertainty. We sam-ple 6,000 questions from the HotpotQA training set and 1,000 from the development set uniformly at random with seed 0, in the open-domain setting, over the 2017 Wikipedia abstracts distributed with the dataset ( 5.23 million paragraphs). The logging policy is the deployed tutor’s rule of Table S1 with its thresholds unchanged and its off-topic branch disabled; the four action prompts replace “course materials” with “Wikipedia paragraphs” and “the student” with “the user”, the A NSWER prompt                                              
+
+> Variant Setting F1 Cost
+> ORACLE 336 .508±.006 402±9
+> 577 .552±.005 569±11
+> 902 .574±.005 871±14
+> 1,674 .583±.005 1089±17 Matched + feedback 336 .506±.006 409±9
+> 577 .551±.005 574±11
+> 902 .573±.005 879±14
+> 1,674 .581±.005 1094±17 No queue 336 .554±.005 731±13
+> 577 .556±.005 738±13
+> 902 .557±.005 744±13
+> 1,674 .559±.005 751±14 Logging rule –.497 621±12 CRAG –.539±.006 1047±16 Adaptive-RAG –.552±.005 968±15 Search-R1 –.571±.007 1192±18 Search-R1 + cost λ=0 .3.553±.007 884±15
+
+Table S12: All entries of Table 6 on 1,000 HotpotQA development questions. F1: mean ±std over five runs (three for the Search-R1 rows; one for the logging rule). Cost: per-question bootstrap standard error within runs, averaged over runs. 
+
+asks for the shortest answer span inside the tags and any explanation after them, and the released prompts list every substitution. The backbone is the same Mistral-Small-24B-Instruct without the course LoRA adapters and the same decoding set-tings; BGE-base-en-v1.5 returns the top-3 para-graphs of each search. 
+
+Cost calibration. On this index the median per-RETRIEVE latency is 583 ms against the same 
+
+14 .2 ms per generated token, a ratio of 41 .1,rounded to 41 . The logged trajectories average 3.9
+
+steps and 618 raw units, with median cmed = 560 ,and 31% of them answer before step four. The four budgets keep the classroom’s normalized values 
+
+0.60 , 1.03 , 1.61 and 2.99 , which give 336 , 577 ,
+
+902 and 1,674 raw units. 
+
+Training and evaluation. Rqual is answer F1 of the text inside the <answer> tags against the gold answer, computed with the official HotpotQA eval-29 uation script after its normalization. ORACLE, the matched multiplier and the no-queue policy use the classroom hyperparameters of Table S4 with K=10 replays per trajectory and five seeds each. Search-R1 is trained with PPO on F1 un-der the settings of Table S1 for three seeds, and its cost-penalized variant adds −λ¯ci,t with λ=0 .3;Adaptive-RAG’s classifier predicts logged retrieval counts, and CRAG’s gate is fitted on the logs, as in the classroom. Paired bootstrap intervals resample the runs and the 1,000 questions. 
+
+Release. Unlike the classroom data, the HotpotQA question identifiers, logs, rewards, checkpoints and evaluation outputs are provided anonymously with the submission and will be released with the paper, so every entry of Tables 6 and S12 can be recom-puted from them. 30

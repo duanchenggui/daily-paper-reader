@@ -1,0 +1,264 @@
+Title: COMPASS: A Human-in-the-Loop Framework for Academic Advising in Computing
+
+URL Source: https://arxiv.org/pdf/2612.32342v1
+
+Published Time: Tue, 22 Dec 2026 02:39:03 GMT
+
+Number of Pages: 7
+
+Markdown Content:
+# COMPASS: A Human-in-the-Loop Framework for Academic Advising in Computing 
+
+Saroj Basnet Nishat Raihan Alphaeus Dmonte Mohamed Aghzal 
+
+George Mason University George Mason University George Mason University George Mason University 
+
+Fairfax, VA, USA Fairfax, VA, USA Fairfax, VA, USA Fairfax, VA, USA sbasne2@gmu.edu mraihan2@gmu.edu admonte@gmu.edu maghzal@gmu.edu Jayoti Devi Ziyu Yao Marcos Zampieri 
+
+George Mason University George Mason University George Mason University 
+
+Fairfax, VA, USA Fairfax, VA, USA Fairfax, VA, USA njayotid@gmu.edu ziyuyao@gmu.edu mzampier@gmu.edu 
+
+Abstract —Large language models (LLMs) are increasingly used by students and academic advisors to answer questions about career paths, courses, etc. Deploying LLMs directly into an academic advising setting, however, comes with its fair share of challenges such as privacy risks, weak generalization, halluci-nations, and responses that are not grounded in source material or factual evidence. To address these challenges, we introduce COMPASS: COMPuting Academic Support for Student Advis-ing, a novel privacy-preserving human-in-the-loop framework for academic advising in computing. We build an English benchmark of question and answer pairs grounded in trusted advising FAQs, and have human annotators evaluate model answers on a subset of its test questions. We then perform supervised fine-tuning combined with reinforcement learning on multiple high-performing open-source LLMs enabling institutions to run models locally protecting students’ privacy. Our results show that the best fine-tuned models built with COMPASS produce higher-quality answers compared to strong baselines. 
+
+Index Terms —LLMs, Computing Education, Academic Advis-ing 
+
+I. I NTRODUCTION 
+
+Academic advising plays a central role in how students progress through a computing degree, from selecting courses and planning schedules to interpreting degree requirements and weighing career options. As large language models (LLMs) have become widely available, both students and advisors have started using them to answer academic advising questions [5]. LLMs’ fluency and broad coverage make them an appealing source of quick, conversational help that would otherwise require more time from advisors and students. Deploying an LLM directly in an advising setting, however, raises several concerns. First, advising involves sensitive stu-dent information, and sending this data to a hosted, proprietary, closed model creates privacy risks, since such models can memorize and later expose parts of their input or training data [6]. Second, general-purpose LLMs often generalize poorly to a specific program’s policies and tend to hallucinate, producing course names, prerequisites, or requirements that sound plausible but are factually incorrect [7]. Third, their answers are frequently not grounded in the institution’s actual catalog or advising material, which makes them difficult to 
+
+Fig. 1. A pictorial representation of the COMPASS framework. 
+
+trust for decisions that carry real consequences for a student’s pathway in a degree program. One common way to ground model outputs in source material is retrieval-augmented generation (RAG), which con-ditions answers on retrieved documents [8]. Retrieval helps, but on its own it does not address privacy when the underlying model is hosted externally, and it does not guarantee that answers follow a program’s specific rules. To the best of our knowledge, there is currently no LLM-based approach to advising in computing that keeps student data within the institution while still producing well-grounded answers. To address this gap, we introduce COMPASS : COMP uting 
+
+Academic Support for Student Advising, a privacy-preserving, human-in-the-loop framework for advising in computing. Hu-mans stay in the loop on three decisions: we curate the seed FAQs for benchmark, annotators rate held-out answers on a subset of the test questions to pick which models we deploy, and the same labels validate our automatic judge. We adapt several open-source LLMs such as Llama [9] and Mistral [10] using supervised fine-tuning followed by reinforcement learn-ing [11]. The models developed can run locally so student data stays in-house, in this sense the COMPASS is privacy-preserving . Our experiments show COMPASS-tuned models produce higher-quality answers compared to the same open models before fine-tuning. arXiv:2612.32342v1 [cs.CL] 19 Dec 2026 Table I. Representative LLM-based systems for educational support and academic advising, compared with COMPASS. (n/r denotes “Not Reported”.)                               
+
+> System Domain Open-Source? Local Deploy? Adaptation Method Human Evaluation?
+> CodeHelp [1] Programming help XXPrompting X
+> Hsain & El Housni [2] Student support XXRAG X
+> Aurora [3] Degree planning n/r n/r RAG + Symbolic X
+> Au [4] Undergraduate advising YYRAG + SFT XCOMPASS (ours) Computing advising YYSFT + RL Y
+
+Our main contributions are as follows: 1) We introduce a benchmark of question-and-answer pairs for academic advising in computing, expanded from human-curated FAQs and filtered for grounding, with human evaluation of model answers on a 300-question subset of its test split. 2) We present COMPASS, a first-of-its-kind, privacy-preserving, human-in-the-loop framework. Annotators validate the data, select the deployed models, and vali-date the judge that combines supervised fine-tuning and reinforcement learning on open-source LLMs, enabling institutions to run advising models locally and protect student privacy. 3) We carry out an empirical evaluation showing that COMPASS-tuned models outperform strong baselines on the quality of advising answers. II. R ELATED WORK 
+
+LLMs in Education LLMs have been widely adopted in education for tutoring, content generation, and student support [5], [12]. Computing education has drawn particular interest, due to the models’ code generation capabilities [13]–[17]. CodeHelp, for instance, is an LLM-powered teaching assistant that uses prompt-based guardrails to give scaffolded help in programming courses without providing students with full solutions [1]. Work in this space relies primarily on prompting rather than task-specific training, it calls commercial models through APIs, and it targets coding help rather than advising. Hallucination, safety, and student over-reliance on models are recurring concerns that have been addressed in the literature [18], but data privacy and answer grounding are still underexplored. 
+
+Conversational Systems for Academic Advising A growing line of research applies LLMs directly to academic advising and related student services. Hsain and El Housni build a chatbot for international student support that pairs GPT-3.5 and GPT-4 Turbo with a retrieval pipeline over institutional documents [2]. Aurora targets degree planning and couples retrieval with symbolic reasoning so that recommendations stay compliant with pre-requisite and curricular rules [3]. Closer to our proposed COMPASS, Au proposes a locally hosted advising system that combines a retrieval pipeline with a fine-tuned helper model and metadata filtering over a student’s catalog year and program [4]. These systems establish retrieval-augmented generation (RAG) [8] as the primary way to ground advising answers in source material. Two gaps remain: firstly, most systems depend on commercial closed-source models such as GPT and Claude, which raises privacy concerns when student records are involved. Secondly, most approaches rely on retrieval alone without constructing dedicated question-answer pairs for fine-tunning. With COMPASS we addresses both gaps: we fine-tune open-weight models that run locally address privacy concerns, and we train them on a benchmark built from human curated FAQs. Furthermore, we rely on human annotators to evaluate their answers. Table I summarizes these differences. 
+
+Adapting and Aligning Open LLMs Two techniques beyond retrieval are central to our approach with the goal of improving answer quality. Supervised fine-tuning followed by reinforcement learning from human feedback (RLHF) are employed to improve how well the model follows instructions and how useful its answers are [11]. Open-weight model families such as Llama [9] and Mistral [10] make this practical on local hardware, so that an institution can adapt and run these models locally without sending data to any external provider. This is an important consideration for academic advising because hosted models can memorize and later surface parts of their inputs or training data [6], a risk that local deployment on open models reduces. COMPASS bridges this gap for computing advising. III. M ETHODOLOGY 
+
+COMPASS converts a small set of trusted advising question and answer pairs into a local model that runs on an institution’s own hardware. Four stages build a grounded question–answer (QA) benchmark. We fine-tune multiple open-weight models, employ human annotators to rate the models’ answers on a subset of the test questions, and align the two strongest models with preference optimization (DPO). Finally, a fixed system prompt and prompt format are shared across every stage, so that the inputs a model sees in training match those it sees at evaluation. 
+
+A. Benchmark Construction 
+
+Seed FAQs. We collect 78 QA pairs from public University advising pages, part scraped and part hand-curated, across four units: Computer Science (26), Information Sciences and Technology (22), University Registrar (22), and College of Science (8). Each seed retains its source URL and any embedded links or contacts, which are later use to check that generated answers stay grounded. Seed Collection           
+
+> 78 seed QA pairs scraped & manual 4 departments
+> Data Expansion
+> Claude opus-4-8
+> 3 diversity axes
+> →17,501 pairs
+> Quality Filtering
+> grounding check dedup + LLM judge
+> →4,768 pairs
+> Dataset Split
+> grouped by seed stratified dept ×intent
+> Fine-Tuning (SFT)
+> 7 open models 1B–12B, QLoRA answer-only loss
+> Human Evaluation
+> 4 annotators 300 items, 5 metrics picks top-2 models
+> Alignment (DPO)
+> DPO on 2 models sample 3, score chosen / rejected
+> COMPASS Model
+> local & private advising assistant institution-hosted
+> Curated COMPASS Benchmark: 4,768 QA pairs from 78 seeds Train 3,792 |Validation 461 |Test 515 (300 human-rated)
+> train split human-in-the-loop
+> DATA CURATION MODEL ADAPTATION
+
+Fig. 2. The COMPASS curation pipeline. Benchmark construction (top row) starts from 78 seed question–answer pairs scraped and hand-collected from four different departments at a public university, expands them with Claude ( claude-opus-4-8 ) across 12 personas, 7 intents, and 5 framing scenarios (420 combinations), and filters the 17,501 generated pairs down to 4,768 through a grounding check, embedding-based near-duplicate removal, and an LLM-judge faithfulness pass. The curated benchmark is then split leakage-safe by source seed into train, validation, and test. Model adaptation (bottom row) fine-tunes seven open-weight models (1B to 12B) with QLoRA, has four annotators validate 300 test items to select the two strongest models, and aligns those two with DPO to produce the locally hosted COMPASS advising model. The amber stage marks the human-in-the-loop step. 
+
+Synthetic expansion. As 78 question and answer pairs are not enough data to fine-tune a model on, we expand this set with Claude (claude-opus-4-8 ) through the Anthropic Batches API using structured (JSON-schema) outputs. Each seed is varied along three axes (Table II), giving 12 × 7 × 5 = 420 combinations. We request 5 pairs per combination and over-generate to about 2.5× the target so that later filtering still leaves enough data. Every answer is conditioned on its seed FAQ, so the model relies on the information provided in the seed instances. 
+
+Table II. Generation axes for synthetic expansion. Their product yields 12 ×
+
+7 × 5 = 420 seed variations. 
+
+Axis # Examples Persona 12 transfer, international F-1, veteran Intent 7 yes/no eligibility, deadline, who-to-contact Framing 5 direct, confused (partial con-text), urgent 
+
+Quality filtering. Let C = {ci}Ni=1 be the N = 17 ,501 
+
+generated pairs, each ci = (qi, a i) a question–answer pair with source seed σ(ci). We filter C in three steps. 
+
+Grounding drops any ci whose answer entities E(ai)
+
+(links, emails, policy identifiers) are not all present in its seed, i.e., E(ai)̸ ⊆ E(σ(ci)) . Deduplication embeds each surviving question into a unit-normalized vector 
+
+ei = ϕ(qi)/∥ϕ(qi)∥ [19] and, scanning candidates in order against a kept set K, keeps qi only if its largest cosine 
+
+17,501 raw pairs 6,160 
+
+4,768 
+
+grounding check 
+
++ dedup ( cos > 0.85 )faithfulness judge (−1,392 )Fig. 3. Quality-filtering funnel. Grounding and deduplication cut 17,501 generated pairs to 6,160; a faithfulness judge yields the final 4,768. 
+
+similarity max qj ∈K e⊤ 
+
+> i
+
+ej to an already-kept question is at most τ = 0.85 (a FAISS inner-product index [20] runs the search); this leaves 6,160 pairs. Finally, an LLM judge (Claude) removes 1,392 pairs unfaithful to their seed, for a final corpus of 4,768 QA pairs. 
+
+Data splits. As many questions paraphrase the same seed, a random split would leak near-duplicates from training into test. We instead group all pairs by source seed, keep each group entirely within one split, and stratify by department and intent so the splits stay balanced (Table III). 
+
+B. Human Evaluation 
+
+Human evaluation covers 300 of the 515 test items, about 6% of the benchmark dataset. Our annotators are all graduate students. For each, four annotators are shown the answers from the top three fine-tuned models and pick the best, scoring it on the five-metric rubric (Table IV). This rubric also defines our automatic judge (Section III-E), whose agreement with these human labels we report in Section IV-B. Best-answer Table III. Dataset statistics. Splits are leakage-safe by source seed and strat-ified by department × intent. Human-annotated items lie within the test split.   
+
+> †DPO preference pairs (Llama-3.1-8B / Gemma-4-12B), built from training questions with a judge-score margin ≥2.
+
+Train Val. Test Total QA pairs 3,792 461 515 4,768 Seed groups 61 8 9 78 Human-annotated — — 300 300 DPO pairs † 3,086 / 2,867 — — 5,953  
+
+> Table IV. Five-metric answer-quality rubric, shared by human annotators and the automatic judge. Gated metrics are scored only on applicable items.
+
+Metric Scale Type Accuracy 1–5 scored Source relevance 1–5 scored Link/contact correct binary gated Yes/no exact match binary gated Risk of harm binary gated 
+
+votes favor Llama-3.1-8B and Gemma-4-12B, which advance to preference alignment. 
+
+C. Supervised Fine-Tuning 
+
+We fine-tune seven open-weight instruction models span-ning 1B to 12B parameters (Table V). As models run locally, the university is able to keep all student data in-house. Pairing supervised fine-tuning with later alignment follows an estab-lished instruction-tuning recipe [11] where carefully curated dataset is known to be enough for good performance [21].  
+
+> Table V. The seven open-weight instruction models we fine-tune, ordered by size.
+
+Model Params Source Llama-3.2-1B 1B Grattafiori et al. [22] Phi-4-mini 3.8B Abdin et al. [23] Mistral-7B 7B Jiang et al. [10] OLMo-3-7B 7B OLMo Team [24] Llama-3.1-8B 8B Grattafiori et al. [22] Qwen3-8B 8B Yang et al. [25] Gemma-4-12B 12B Google DeepMind [26] 
+
+Every model uses one identical QLoRA recipe [27], [28] (Table VI), so any difference reflects the model, not the setup; the 4-bit backbone lets even the 12B model fit on a single 40 GB GPU. The loss is computed only on answer tokens. 
+
+D. Preference Alignment with DPO 
+
+For the two selected models we run Direct Preference Opti-mization (DPO) [29] on self-generated data. For each training question we sample 3 candidate answers (temperature 0.8, top-
+
+p 0.9) and have Claude ( claude-opus-4-8 ) score each from 1 to 10 against the gold answer and its source FAQ. The highest- and lowest-scored answers form the preferred/rejected pair, and pairs with a score gap below 2 are dropped, leaving 3,086 pairs for Llama-3.1-8B and 2,867 for Gemma-4-12B (Table III).     
+
+> Table VI. Training configuration. Both stages use QLoRA (4-bit backbone; LoRA rank 16, α=32 , dropout 0.05). DPO preference pairs use 3 candidates per question sampled at T=0 .8, top-p=0 .9.
+
+Setting SFT DPO Epochs 3 1Learning rate 2 × 10 −4 5 × 10 −6
+
+Schedule cosine cosine Batch (eff.) 32 32 Seq. length 1024 1024 Adapters all linear layers fresh adapter Loss CE (answers) sigmoid, β=0 .1
+
+DPO minimizes 
+
+LDPO = − E(x, y w , y l)[log σ(β r w − β r l)] , (1) where ry = log (︁ πθ (y | x)/π ref (y | x))︁ is the log-ratio between the trained and reference policies, β = 0.1, and the remaining settings are in Table VI. We merge each SFT adapter into its base model and train a fresh adapter on top; disabling that adapter recovers the SFT model, which serves as the reference πref .
+
+E. Evaluation 
+
+Each model version (base, SFT, and DPO where applicable) answers all 515 test questions under one fixed decoding setting (greedy, temperature 0, up to 256 new tokens), so all outputs are comparable. As shown in Figure 4, our most detailed metric is an LLM judge [30]: given the question, gold answer, and source FAQ, Claude ( claude-opus-4-8 ) rates each answer on the same five-metric rubric the annotators used (Table IV), with gated metrics reported over eligible rows. A judge is only useful if it agrees with people, so we validate it first. We re-score the 300 human-labeled answers and compare judge and human using Spearman correlation and mean absolute error for the 1 to 5 scores and percent agreement for the binary checks. This sets how much we trust each judge metric (Section IV-B). As a cheaper, surface-level signal we also compute BERTScore [31] against the gold answer with a DeBERTa backbone; it measures wording overlap and is blind to negation and factual errors. Both signals combine into a single per-model scorecard. IV. R ESULTS 
+
+We report BERTScore over the full seven-model slate and the Claude judge over the two deployment models, all under one fixed greedy decoding setting. Before reading the judge we validate it against the human annotators (Section IV-B), so each judge metric carries the weight it earned. 515 answers                 
+
+> greedy, T=0
+> LLM judge
+> 5-metric rubric
+> BERTScore
+> DeBERTa
+> 300 human
+> labels
+> Scorecard
+> per model rubric screen calibrate
+> Fig. 4. Evaluation pipeline. Every answer is scored by an LLM judge on the five-metric rubric and by a BERTScore screen; the judge is validated against 300 human labels, which sets how far to trust each of its metrics. Table VII. BERTScore-F1 (↑)against the gold answers (backbone
+> deberta-xlarge-mnli ). ∆= SFT −Base, shaded by size of gain (darker = larger). Best fine-tuned score in bold .
+
+Model Size Base SFT ∆
+
+Gemma-4-12B 12B 0.502 0.641 +0 .139 
+
+Qwen3-8B 8B 0.539 0.630 +0 .091 
+
+Llama-3.1-8B 8B 0.530 0.627 +0 .097 
+
+Olmo-3-7B 7B 0.511 0.626 +0 .115 
+
+Mistral-7B 7B 0.535 0.617 +0 .082 
+
+Phi-4-mini 3.8B 0.547 0.612 +0 .065 
+
+Llama-3.2-1B 1B 0.502 0.608 +0 .106 
+
+A. BERTScore 
+
+Table VII reports BERTScore-F1 [31] against the gold answers. SFT raises the score for every model, by +0 .065 
+
+to +0 .139 . The largest gains go to Gemma-4-12B ( 0.502 →
+
+0.641 , the highest fine-tuned score) and Olmo-3-7B ( 0.511 →
+
+0.626 ). We do not validate BERTScore against our own labels, and part of these gains may reflect finetuned models adopt-ing the references’ style rather than becoming more correct; Gemma-4-12B, for example, gains the most BERTScore yet loses judge accuracy (Table IX). Thus, we treat these uniform gains as a relative signal, not a standalone verdict. 
+
+B. Judge validation 
+
+A judge score is only worth what its agreement with humans justifies, so we re-scored the 300 human-labeled answers with the same judge and compared the two ratings (Table VIII). Yes/no exact-match reaches 74% agreement, well above the 
+
+50% chance baseline, while valid-link ( 36% ) and risk-of-harm (51% ) sit at or below it. The graded metrics correlate weakly (accuracy ρ = 0 .28 , MAE near two of five points; source relevance similar). This partly reflects noisy human labels (Krippendorff’s α = 0 .18 on accuracy across 100 double-rated items) and a far stricter judge (mean accuracy 1.62 vs. 3.57 ), which drives the large MAE. We therefore treat exact-match as the primary automatic signal, BERTScore as a secondary surface-level check and report the remaining judge metrics for completeness.             
+
+> Table VIII. Judge-versus-human agreement on the 300 human-labeled answers. Graded metrics use Spearman ρand MAE ( 1–5scale); binary checks use percent agreement against a 50% chance baseline. Only exact-match clears chance; shading marks how much weight we place on each metric.
+
+Metric Judge vs. human n Weight Exact-match 74% agree 38 trusted Accuracy ρ = 0 .28 , MAE = 1 .99 300 weak Source relevance ρ = 0 .23 , MAE = 2 .14 300 weak Valid link 36% agree 170 weak Risk of harm 51% agree 47 partial           
+
+> Table IX. LLM-judge scores ( claude-opus-4-8 ) for the two deployment models. Acc and Rel (graded 1–5, averaged over all ∼515 answers) are shaded gray: the judge is weakly validated on them (Section IV-B) and we report them for completeness. Link and EM are rates in [0 ,1] over eligible rows (answers with a link; yes/no questions), coverage nin parentheses; green marks fine-tuning gains, bold the best version per model on these checks.
+
+Model Ver. Acc Rel Link ↑ (n) EM ↑ (n)Llama-3.1-8B Base 1.60 1.39 0.01 (483) 0.44 (171) 
+
+SFT 1.51 1.54 0.20 (275) 0.65 (187) 
+
+DPO 1.52 1.54 0.18 (292) 0.64 (194) 
+
+Gemma-4-12B Base 2.01 1.65 0.01 (86) 0.33 (185) 
+
+SFT 1.42 1.44 0.18 (297) 0.64 (181) 
+
+DPO 1.49 1.52 0.18 (275) 0.62 (184) 
+
+C. Judge scores on the deployment models 
+
+Annotators voted for the best answer per item during human evaluation; Llama-3.1-8B and Gemma-4-12B won most often and advance to alignment and deployment, so the costly DPO stage (three sampled, judge-scored candidates per training question) is spent only on the models humans chose to deploy. Table IX reports the judge [30] on both. Fine-tuning sharply improves the structural checks: correct links rise from 0.01 
+
+to 0.18 –0.20 , and yes/no exact-match, the human-validated metric, from 0.33 –0.44 to 0.64 –0.65 . The weakly validated graded metrics stay between 1.4 and 2.0 with no consistent trend, expected under a leakage-safe split where models an-swer questions about seed FAQs never seen in training. DPO stays within 0.003 BERTScore and 0.09 judge points of SFT on every metric: DPO yields no measurable gains over SFT, though it does not regress either. V. D ISCUSSION 
+
+A small curated corpus adapts models across scales. 
+
+Every model in Figure 5(a) improves after SFT, from 1B to 12B parameters, and even the 1B model gains +0 .106 . The training signal comes from 78 trusted FAQs plus expansion and filtering, not from additional institutional data, so the recipe is designed to be repeatable: another program could collect the advising pages a program already trusts, run the pipeline, and fine-tune whichever open model the local hardware supports. Under QLoRA even the 12B model fits (a) Base SFT BERTScore-F1 Gemma-4-12B Qwen3-8B Llama-3.1-8B Olmo-3-7B Mistral-7B Phi-4-mini Llama-3.2-1B 0.50 0.55 0.60 0.65                   
+
+> (b) rate over eligible items Link ·Llama 0.20 Link ·Gemma 0.18 EM ·Llama 0.65 EM ·Gemma 0.64 00.25 0.50 0.75 1.0
+> Fig. 5. Gains from supervised fine-tuning. (a) BERTScore-F1 for all seven models, base (gray) to SFT (teal). (b) The two structural judge checks for the deployment models: valid-link rate and yes/no exact-match, base to SFT.
+
+on a single 40 GB GPU, so student questions never leave campus, unlike systems built on hosted commercial models. 78 seed FAQs, expanded and filtered with COMPASS, improve all seven open models (1B to 12B) on held-out advising questions. Institutions can pick the model that fits their hardware and keep student data in-house. 
+
+Fine-tuning buys the properties an advising answer needs. The metrics that improve most such as valid links and correct yes/no verdicts are the ones a student or advisor can act on. An answer that points to the right page and commits to the correct eligibility verdict is more useful even when short, while a fluent answer with a fabricated link or hallucinated facts is worse. Figure 5(b) makes the size of these jumps visible; both models start with essentially zero valid links. Which models receive this final alignment is itself a human decision. The annotators picked the two deployment models, keeping the loop consistent with the rest of the framework. That DPO then stays within noise of SFT on automatic metrics is the property we want before deployment. Preference tuning is known to drift models toward judge-pleasing style, and here we observe that it preserves the grounding SFT installed. Whether its preference gains show up for real users is a question for future work. Fine-tuning delivers the two properties that make an advising answer actionable: valid links ( 0.01 → 0.18 –
+
+0.20 ) and correct yes/no verdicts ( 0.33 –0.44 → 0.64 –
+
+0.65 ), and alignment preserves them without regression. 
+
+Calibrate before trusting the judge. Judge and humans agree well only on yes/no exact-match; Figure 6 shows the             
+
+> Exact-match 74% Risk of harm 51% Valid link 36% chance (50%) 025 50 75 100 judge agreement with human annotators (%)
+> Fig. 6. Judge-versus-human agreement on the binary checks (dashed line: 50% chance). The graded metrics also agree only weakly (accuracy ρ= 0 .28 ,relevance ρ= 0 .23 ; Table VIII), which fixes how much weight each judge column carries.
+
+link check falling below the 50% chance line and harm sitting on it. We therefore rest our conclusions mainly on exact-match, use BERTScore as supporting surface-level evidence, and treat the graded judge scores as weak evidence. Much LLM-as-judge work reports such scores at face value; our validation shows how misleading that can be in advising, where the rubric encodes institutional judgment a general judge does not share. A judge faithful to the human advising rubric is the main open problem this evaluation surfaces. The judge matches humans only on exact-match ( 74% ). Validating the judge against human labels before trusting it should be standard practice for LLM-judged education benchmarks. 
+
+Scope. The benchmark draws on one institution’s advising pages, the human study covers 300 items and four annotators, and evaluation is offline. Our privacy claim is narrow and rests on deployment. COMPASS therefore demonstrates a privacy-preserving recipe and its measurable gains;a live study with students and advisors is the natural next step. VI. C ONCLUSION AND FUTURE WORK 
+
+We introduced COMPASS, a privacy-preserving, human-in-the-loop framework for academic advising in computing, together with a benchmark of 4,768 question-answer pairs developed from 78 trusted FAQs. Fine-tuning on this corpus improves all seven open-weight models we tested, and for the two deployment models, selected by human annotators, it raises the checks that matter most in practice, valid links and correct yes/no verdicts. The models run on local hardware thus student queries stays within institution. Validating the automatic judge against 300 human labels tells us which scores deserve trust, a step we argue any LLM-judged educational benchmark should adopt. 
+
+COMPASS Takeaway. A small set of FAQs an institution already trusts is enough to turn an open-weight model into a grounded, locally hosted advising assistant, with humans choosing the seed FAQs, the models to deploy, and metrics to believe. In future work, we plan to carry out a large-scale study with students and academic advisors using the COMPASS framework. This would include A/B testing where one user group would be assisted by a COMPASS model while another group would be using search engines and general LLMs. Comparing the performance of the two groups would provide us with valuable insights into the strengths and areas of improvement of the proposed framework. ACKNOWLEDGMENTS 
+
+We would like to thank the four annotators for their valuable help in creating the data we use to develop COMPASS. REFERENCES [1] M. Liffiton, B. E. Sheese, J. Savelka, and P. Denny, “CodeHelp: Using large language models with guardrails for scalable support in programming classes,” in Proceedings of Koli Calling , 2023. [2] A. Hsain and H. El Housni, “Large language model-powered chatbots for internationalizing student support in higher education,” arXiv preprint arXiv:2403.14702 , 2024. [3] L. A. Quincoso Lugones, C. Kverne, N. S. Bhimani, A. C. Oliveira et al. ,“Aurora: Neuro-symbolic AI driven advising agent,” in Proceedings of SAC , 2026. [4] S. Au, “A large language model and retrieval-augmented generation system to assist with undergraduate academic advising,” Master’s thesis, Chapman University, 2026. [5] E. Kasneci, K. Seßler, S. K¨ uchemann, M. Bannert et al. , “ChatGPT for good? on opportunities and challenges of large language models for education,” Learning and Individual Differences , 2023. [6] N. Carlini, F. Tram` er, E. Wallace, M. Jagielski et al. , “Extracting training data from large language models,” in Proceedings of USENIX , 2021. [7] Z. Ji, N. Lee, R. Frieske, T. Yu et al. , “Survey of hallucination in natural language generation,” ACM Computing Surveys , 2023. [8] P. Lewis, E. Perez, A. Piktus, F. Petroni et al. , “Retrieval-augmented gen-eration for knowledge-intensive NLP tasks,” in Proceedings of NeurIPS ,2020. [9] H. Touvron, L. Martin, K. Stone, P. Albert et al. , “Llama 2: Open foun-dation and fine-tuned chat models,” arXiv preprint arXiv:2307.09288 ,2023. [10] A. Q. Jiang, A. Sablayrolles, A. Mensch, C. Bamford et al. , “Mistral 7B,” arXiv preprint arXiv:2310.06825 , 2023. [11] L. Ouyang, J. Wu, X. Jiang, D. Almeida et al. , “Training language models to follow instructions with human feedback,” in Proceedings of NeurIPS , 2022. [12] S. Vajjala, B. Alhafni, S. Bann` o, K. Maurya, and E. Kochmar, “Op-portunities and challenges of llms in education: An nlp perspective,” in 
+
+Proceedings of BEA , 2026. [13] J. Prather, P. Denny, J. Leinonen, B. A. Becker, I. Albluwi, M. Craig, H. Keuning, N. Kiesler, T. Kohn, A. Luxton-Reilly et al. , “The robots are here: Navigating the generative ai revolution in computing education,” in Proceedings of ITiCSE , 2023. [14] P. Denny, J. Prather, B. A. Becker, J. Finnie-Ansley, A. Hellas, J. Leinonen, A. Luxton-Reilly, B. N. Reeves, E. A. Santos, and S. Sarsa, “Computing education in the era of generative ai,” Communications of the ACM , vol. 67, no. 2, pp. 56–67, 2024. [15] N. Raihan, M. L. Siddiq, J. C. Santos, and M. Zampieri, “Large language models in computer science education: A systematic literature review,” in Proceedings of SIGCSE , 2025. [16] T. Kohn, “From imitation games to robot-teachers: A review and discussion of the role of llms in computing education,” Journal of Computer Assisted Learning , vol. 41, no. 3, 2025. [17] N. Raihan, D. Goswami, S. S. C. Puspo, M. L. Siddiq, C. Newman, T. Ranasinghe, J. C. Santos, and M. Zampieri, “On the performance of large language models on introductory programming assignments,” 
+
+Journal of Intelligent Information Systems , vol. 64, pp. 239–263, 2026. [18] N. Raihan, N. Erdachew, F. J. Devi, J. C. Santos, and M. Zampieri, “Codeguard: Improving llm guardrails in cs education,” in Findings of the ACL (EACL 2026) , 2026. [19] S. Xiao, Z. Liu, P. Zhang, N. Muennighoff et al. , “C-Pack: Packed resources for general chinese embeddings,” Proceedings of SIGIR , 2023. [20] J. Johnson, M. Douze, and H. J´ egou, “Billion-scale similarity search with GPUs,” IEEE Transactions on Big Data , vol. 7, pp. 535–547, 2017. [21] C. Zhou, P. Liu, P. Xu, S. Iyer et al. , “LIMA: Less is more for alignment,” Proceedings of NeurIPS , 2023. [22] A. Grattafiori, A. Dubey, A. Jauhri, A. Pandey et al. , “The Llama 3 herd of models,” arXiv preprint arXiv:2407.21783 , 2024. [23] M. Abdin, J. Aneja, H. Behl, S. Bubeck et al. , “Phi-4 technical report,” 
+
+arXiv preprint arXiv:2412.08905 , 2024. [24] OLMo Team, P. Walsh, L. Soldaini, D. Groeneveld et al. , “2 OLMo 2 furious,” arXiv preprint arXiv:2501.00656 , 2025. [25] A. Yang, A. Li, B. Yang, B. Zhang et al. , “Qwen3 technical report,” 
+
+arXiv preprint arXiv:2505.09388 , 2025. [26] Google DeepMind, “Gemma 4 12b it (instruction-tuned),” https://huggingface.co/google/gemma-4-12B-it, 2026. [Online]. Avail-able: https://huggingface.co/google/gemma-4-12B-it [27] T. Dettmers, A. Pagnoni, A. Holtzman, and L. Zettlemoyer, “QLoRA: Efficient finetuning of quantized LLMs,” Proceedings of NeurIPS , 2023. [28] E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu et al. , “LoRA: Low-rank adaptation of large language models,” arXiv preprint arXiv:2106.09685 ,2021. [29] R. Rafailov, A. Sharma, E. Mitchell, S. Ermon, C. D. Manning, and C. Finn, “Direct preference optimization: Your language model is secretly a reward model,” Proceedings of NeurIPS , 2023. [30] L. Zheng, W.-L. Chiang, Y. Sheng, S. Zhuang et al. , “Judging LLM-as-a-judge with MT-Bench and chatbot arena,” Proceedings of NeurIPS ,2023. [31] T. Zhang, V. Kishore, F. Wu, K. Q. Weinberger, and Y. Artzi, “BERTScore: Evaluating text generation with BERT,” Proceedings of ICLR , 2020.
