@@ -1,0 +1,466 @@
+Title: MathStack-DE: A Natural-Language and Symbolic Mathematics Corpus with Executable Grading
+
+URL Source: https://arxiv.org/pdf/2612.37875v1
+
+Published Time: Thu, 24 Dec 2026 01:12:02 GMT
+
+Number of Pages: 19
+
+Markdown Content:
+# MathStack-DE: A Natural-Language and Symbolic Mathematics Corpus with Executable Grading 
+
+Fahad Deshmukh Lucy Weggler 
+
+HTW Berlin – University of Applied Sciences, Berlin, Germany 
+
+{fahad.deshmukh, lucy.weggler}@htw-berlin.de 
+
+Abstract 
+
+Most mathematical-reasoning benchmarks pair a static question with one reference answer. Computer-aided assessment encodes more: ran-domized parameters give one question many versions, typed answer fields restrict what can be submitted, and question-specific rules, not a single key, decide equivalence, partial credit, and feedback. Flattening this structure discards the grading contract. We introduce MathStack-DE, a corpus of 2,403 German questions covering university mathe-matics and numerics courses. Its 1,604 STACK questions, written for computer-aided assess-ment, retain their executable templates; 1,603 have typed answer fields, teacher answers, and Potential Response Trees, so responses can be graded by replaying the authored contract. Of these 1,603, 45.9% structurally encode logic be-yond one all-or-nothing algebraic-equivalence test per answer field, and 152 explicitly encode partial-credit scores. It adds a 271-concept vocabulary, supervised baselines, and 252 generated worked solu-tions that passed release criteria. Corpus-scale model-generated labels reach 65.8% design-weighted micro-F1 on the 140-question prob-ability sample of a blind 200-question expert reference annotated by the vocabulary author. Across four instances of 60 randomized ques-tions, five model profiles attain STACK full-credit rates of 77.5–95.0%; under the prespec-ified output format, two similarly scoring pro-files differ in their mixtures of gradable non-full-credit responses and invalid outputs. 
+
+1 Introduction 
+
+Benchmarks such as GSM8K (Cobbe et al., 2021) and MATH (Hendrycks et al., 2021) evaluate static question–answer pairs, even when they include worked solutions. That representation does not retain the executable state needed to regenerate and grade computer-aided assessment questions. Such grading matters whenever correctness is more than equality with one stored key: an authored rule can accept any valid root of an equation, insist on a required form, or give partial credit. In our study, exact matching against the teacher answer rejects 580 of the 1,254 responses that earn full credit under the authored rules (Section 6). Stored tem-plates can also generate fresh instances, but we do not study benchmark contamination. MathStack-DE retains this executable state. It contains 2,403 German questions covering univer-sity mathematics and numerics courses. Its exe-cutable subset uses STACK (Sangwin, 2013), a computer-aided assessment system for mathemat-ics that runs inside Moodle and other learning platforms and is widely used in higher education (Heriot-Watt University and University of Edin-burgh, 2021). Each STACK question is represented by a stored question template containing question text with placeholders and Maxima code. Max-ima is a computer algebra system (CAS) that sup-ports symbolic manipulation of mathematical ex-pressions (Maxima Project, 2020). For the 1,603 automatically gradable questions, the template also includes answer-field definitions, teacher answers, and a Potential Response Tree (PRT). A PRT is a question-specific directed acyclic graph of answer-test nodes that assigns credit and feedback. In plain terms, it is the grading program an instructor writes for one question: each node applies one answer test to the response, such as algebraic equivalence with the teacher answer, then sets a score and feed-back and either stops or passes to another node. We call the answer-field definitions, evaluated question variables, teacher answers, answer-test options, and PRT logic the question’s grading contract .Throughout this paper, a question is one corpus entry with a stable identifier. For STACK questions, a question template is the stored executable defi-nition, including question text with placeholders and Maxima code. Rendering a template at a seed arXiv:2612.37875v1 [cs.AI] 22 Dec 2026 produces an instance : the seed-specific question text and values that a learner sees. For automati-cally gradable questions, STACK reuses that seed to instantiate the corresponding teacher answers, worked solution, and grading material. Different instances of one template retain the same question identifier but may differ numerically. A teacher answer is the structured expression STACK uses to grade an answer field, whereas a worked solution 
+
+explains how to solve the question. Table 2 illus-trates one question template and two seed-specific instances. Appendix A collects these terms, and Appendix B defines the question sets. Figure 1 shows the structure of the resource. The executable corpus is the primary contribution: each STACK template links German natural-language assess-ment text to symbolic programs that instantiate questions and to grading contracts that evaluate re-sponses. The corpus also includes concept labels and generated worked solutions. We use the pre-served grading rules to evaluate model responses. The contributions are: • An executable German mathematics cor-pus. The resource collects questions derived from instructor-developed university course banks and preserves the assessment structure of its executable STACK subset. • Concept labels and worked solutions. For labeling and generation research, the resource provides an expert-developed vocabulary of 271 labels, Claude Sonnet 4.6 concept labels for all 2,403 questions, a blind 200-question expert reference annotated by the vocabulary author, supervised baselines, and generated worked solutions with explicit review status. • Evaluation with authored grading con-tracts. Five model profiles (Section 6) answer four instances of 60 randomized questions un-der the original grading rules and a prespeci-fied output format, showing that two profiles with similar full-credit rates fail differently. 
+
+2 Related Work 
+
+Mathematical reasoning resources. GSM8K (Cobbe et al., 2021) and MATH (Hendrycks et al., 2021) span grade-school word problems and com-petition mathematics, while Omni-MATH (Gao et al., 2025) targets olympiad-level reasoning. U-MATH provides 1,100 open-ended university math-ematics problems, 20% of them visual (Cherny-shev et al., 2025); SciEx includes German and English university computer-science exams with expert grading (Dinh et al., 2024). Unlike these static benchmarks, other work evaluates models on systematically varied mathematical problems. ASyMOB (Shalyt et al., 2026) perturbs seed prob-lems with symbolic, numeric, and equivalence-preserving transformations, and GSM-Plus (Li et al., 2024) adds eight perturbed variants to each GSM8K test question. GSM-Symbolic (Mirzadeh et al., 2025) and VAR-MATH (Yao et al., 2025) rewrite existing benchmark questions as symbolic templates and evaluate models on repeated in-stantiations. MathConstruct (Balunovi´ c et al., 2025) pairs olympiad-level problems with problem-specific verifier programs and generated variations, and VeRA (Cheng et al., 2026) uses a language model to compile benchmark items into executable specifications of a template, an input generator, and a deterministic answer program. In all of these, the templates, variations, and checks were writ-ten for model evaluation, and a response is com-pared with a reference answer or passed to a verifier whose verdict is correct or incorrect. MathStack-DE instead preserves course-developed questions whose randomization and grading rules were writ-ten by instructors for assessment, including rules that branch, require a particular form, or award partial credit. 
+
+Multilingual mathematics and concept labeling. 
+
+MGSM (Shi et al., 2023) includes German trans-lations of grade-school word problems. MMLU-ProX (Xuan et al., 2025) and MathMist (Sobhani et al., 2026) support parallel multilingual evalua-tion; MMLU-ProX includes German. EduMath (Cheng et al., 2025) pairs approximately 16,000 questions with multidimensional educational objec-tives for mathematical question generation. Edu-cational concept labeling is typically a large-label-space, multi-label task with limited supervision (Lee et al., 2023). MathFish provides 9,923 la-beled English K–12 problems spanning 366 of a 385-standard curriculum label space and finds that language models struggle with subtle distinc-tions between standards (Lucy et al., 2024); this label space is finer than the broad topic labels of reasoning benchmarks. MathStack-DE con-tributes German university questions with fine-grained concept labels. 
+
+Answer verification and computer-aided as-sessment. Math-Verify provides extraction, pars-Course question banks 
+
+> German university mathematics and numerics courses
+> MathStack-DE corpus
+> 2,403 questions stable identifiers provenance
+> Executable STACK subset
+> 1,604 question templates question text | Maxima programs 1,603 with grading contracts
+> Annotations and worked solutions
+> 271-concept vocabulary | model-generated labels 200-question expert reference 1,284 instructor-authored STACK worked solutions | 252 generated worked solutions
+> Instances and grading
+> seed-specific question text typed responses STACK scores and feedback
+
+Figure 1: Resource structure. University course question banks form a corpus of 2,403 questions with stable identifiers and provenance. Its 1,604 STACK question templates preserve executable structure and generate seed-specific instances; 1,603 support automatic grading. The corpus also includes concept labels, an expert reference, and instructor-authored and generated worked solutions. 
+
+ing, and symbolic comparison for model out-puts (Kydlíˇ cek, 2026). STACK first validates a typed response and then traverses the question’s PRT, whose nodes apply answer tests and whose branches assign scores and feedback (STACK Project, 2026a). Maxima supplies symbolic com-putation; STACK applies the authored grading contract. STACK itself supports randomized, au-tomatically graded questions and comes with a library of more than 4,200 questions, organized as examples, templates, and collections (STACK Project, 2026c). The public TH Köln Digitaler Auf-gabenpool (Knospe et al., 2026) is a German pool that includes STACK questions; 391 of our ques-tions come from it. Riyantoko et al. (2026) study model-assisted authoring of new STACK questions that are validated with a CAS and imported into STACK; this corpus instead preserves the grading rules of existing course questions. The STACK library and the TH Köln pool distribute questions with their grading contracts for teaching, whereas MathStack-DE adds 2,011 German course-bank questions and is packaged as a versioned research corpus with stable identifiers, concept labels, exe-cutable validation, and evaluation splits. 
+
+3 Corpus 
+
+3.1 Scope 
+
+The corpus (Table 1) derives primarily from instructor-developed material used in university-level mathematics and numerics courses across multiple departments and degree programs. It con-tains 2,403 uniquely identified questions: 391 come from the public TH Köln Digitaler Aufgabenpool (317 of them STACK questions), 2,011 from three contributed course banks, and one question was independently written for this project. For 1,574 questions, the source collections contain a substan-tive instructor-authored worked solution or explana-tory feedback (1,043 written by the second author). The release also adds generated worked solutions (Section 4.3). 
+
+3.2 Question Contents 
+
+MathStack-DE is released under CC BY-SA 4.0, with exceptions recorded per question. The release includes only media we can redistribute and records third-party licenses and attribution for each file. Each question has one stable identifier, irrespec-tive of how many instances it can generate. STACK questions retain their Maxima variables, answer-field definitions, teacher answers, and PRTs where present. Of the 1,604 STACK questions, 1,603 are automatically gradable; the remaining question uses a free-text response for manual assessment. Non-STACK questions use response descriptions and structured answer keys appropriate to their question types. The release separates STACK question templates from seed-specific instances. Public instances con-tain the rendered question text and the names and types of the answer fields; paired key-bearing in-stances, also released, add their teacher answers, worked solutions, and grading contracts. 
+
+3.3 From Question Template to Instance 
+
+Table 2 follows one question template through ex-ecution. The template contains placeholders and a short Maxima program; STACK evaluates it at a seed and substitutes the values into the question text shown to learners, the teacher answer, and the worked solution. The question template has one algebraic an-swer field and a one-node PRT. Its AlgEquiv 
+
+test, STACK’s algebraic-equivalence answer test, awards full credit when the response is equivalent to sol and zero otherwise. The worked solution is Questions 2,403 STACK questions 1,604 with detected randomization code 1,081 Question types 13 Instructor-authored solution or explanatory feedback 1,574 substantive STACK worked solution 1,284 Generated worked solutions 252 Concept labels / thematic groups 271 / 22  
+
+> Table 1: Corpus composition. Executable-grading and randomized-instance claims apply to the STACK subset. Randomization is counted by static rand -call detection, not by checking whether every seed produces a distinct instance. Appendix D gives the full type distribution.
+
+rendered at the same seed; for seed 9202 it begins with log 2(11) = x.
+
+4 Executable Grading and Validation 
+
+4.1 STACK Grading 
+
+Figure 2 shows the grading path. The /grade end-point of the STACK API receives the question-template XML, a seed, and a response, then applies the full grading contract to the response: input va-lidity, answer-test options, and the path through the PRT that the response takes, including partial-credit branches (STACK Project, 2026a,b). A PRT returns a score between 0 and 1: 1 is full credit, 0 is no credit, and a value strictly between them is partial credit. The resulting verdict reflects the authored grading contract rather than a standalone Maxima equivalence comparison. Throughout the experiments, grading ran locally in the same frozen STACK environment with a version-matched Goe-Maxima service (GoeMaxima Developers, 2026). The simplest contract checks only algebraic equivalence with the teacher answer, as in Table 2. A question has strict direct-equivalence form when every answer field maps one-to-one to a PRT con-taining one terminal AlgEquiv node with default simplification, no test options, and binary scores of 1 or 0. Under this operational definition, 736/1,603 (45.9%) PRT-bearing questions contain richer logic. This is a structural classification of the authored PRTs, not an impossibility claim about alternative graders. Selected overlapping features in Figure 2B include branching (408 questions), non-AlgEquiv 
+
+answer tests (367), derived response expressions (278), test options (223), and explicit partial credit (152). Branching means that the outcome of one node leads to a further node (Appendix I traces three such PRTs). A non-AlgEquiv test checks something other than algebraic equivalence, such as a numerical tolerance, a factored form, or an antiderivative up to its constant. A derived re-sponse expression means that a node tests a quantity computed from the response, not the response as typed. A test option is a parameter of a test, such as the tolerance. Explicit partial credit means that a node assigns a score strictly between 0 and 1. In each of these cases, comparing a response with one teacher answer does not reproduce the complete authored contract. 
+
+Example: alternative valid roots. At seed 9201, one question asks for any fifth root of −8i.         
+
+> Teacher answer 23/5(cos( π/ 10) −isin( π/ 10))
+> Gemma 4-31B 23/5(cos(3 π/ 10) + isin(3 π/ 10))
+
+The response is a distinct valid root. Direct com-parison with the teacher answer rejects it, and so do SymPy and Math-Verify when given only that key. The PRT does not use the teacher answer: its feedback variables, Maxima code that runs before the node, raise the response to the fifth power nu-merically and set a flag to 1 when the result lies within 10 −10 of −8i; its single node tests that flag with AlgEquiv against 1 and awards full credit. 
+
+4.2 Validation Checks Five-seed render audit. The audited corpus was parsed, instantiated, and rendered for every STACK question at each of five seeds with STACK 4.12.0 and Maxima 5.44.0; all 8,020 render calls suc-ceeded. This checks Maxima syntax and seed-dependent rendering. 
+
+Known-verdict sanity check. A suite of hand-constructed answer pairs with known verdicts checks the STACK environment that grades the model responses (Appendix E). 
+
+Teacher answers and worked solutions. A
+
+round-trip check renders an instance and submits its teacher answer to /grade at the same seed, where the contract should return full credit. For the in-stance packaged with each of the 1,603 gradable questions, the teacher answer receives full credit for all but 29; for these 29, it receives partial or zero credit, or grading returns no score. The release marks them ( roundtrip_ok is false), and none of them occurs in our model study, in which every instance passed the check. Separately, a checker verified agreement between the displayed solution result and the teacher answer for 951 of the 1,284 STACK questions with substantive worked solu-Question template Instance A 
+
+seed 578246 
+
+Instance B 
+
+seed 9202 
+
+Question text (German): Stellen Sie die Gleichung um, sodass eine Potenzgleichung 
+
+ax = b entsteht: log a(b) = x ⇔ .
+
+English: Rearrange the equation to obtain 
+
+ax = b.
+
+Maxima variables: 
+
+a: rand_with_step(2,7,1); b: rand_with_step(8,14,1); sol: a^x=b; 
+
+log 5(10) = x ⇔
+
+Evaluated variables: 
+
+a: 5; b: 10; sol: 5^x=10; 
+
+Teacher answer: 5x = 10 log 2(11) = x ⇔
+
+Evaluated variables: 
+
+a: 2; b: 11; sol: 2^x=11; 
+
+Teacher answer: 2x = 11 
+
+Table 2: One STACK question template and two seed-specific instances. The instances retain the same question identifier. Question template 
+
+> text | code answer fields | PRT teacher answer
+> Render at seed
+> question text teacher answer worked solution
+> /grade
+> answer-field rules PRT traversal
+> Verdict
+> score feedback
+> render check 5 seeds; 8,020 calls teacher-answer check full credit at same seed known-verdict suite 39 answer pairs
+
+A STACK grading and validation   
+
+> 025 50
+> PRT-bearing questions (%)
+> Outside strict form Branching Non-AlgEquiv
+> Derived response Test options Explicit partial credit
+> 45.9 25.5 22.9 17.3 13.9 9.5
+
+B PRT structure (n=1,603) 
+
+Figure 2: Executable grading and corpus-wide PRT structure. Panel A shows the STACK grading path and our validation checks. Black-framed boxes are existing STACK processing replayed locally; blue-framed boxes are our checks. Panel B reports overlapping structural features among the 1,603 questions with a PRT; “outside strict direct-equivalence form” is defined in Section 4.1. 
+
+tions. The remaining solutions could not be vali-dated automatically and are left unverified rather than treated as incorrect. 
+
+4.3 Generating Missing Worked Solutions 
+
+Claude Sonnet 4.6 (Anthropic, 2026) received the placeholder form of each question, three rendered instances, answer-field names and types, and style examples. It did not receive the PRT or evaluated Maxima variables, and it received the teacher an-swer for only 12 questions. The model returned a German worked solution and one structured final answer for each answer field. The final answers of 255 generated solutions received full STACK credit, and 252 worked solu-tions met the release criteria: 111 were approved by the second author, a mathematics professor, and 141 satisfy the machine-only criteria stated in Appendix G. Each released solution records its tier ( release_tier ) and expert review status. For machine-only solutions, the automated checks con-firm that STACK awards full credit for the final answer. They do not verify the derivation. 
+
+5 Concept Labeling and Baselines 
+
+Every question in the corpus carries zero or more 
+
+concept labels from a fixed vocabulary of 271 entries. A concept label names mathematical knowledge or a method: 85 of the 271 labels name methods, and the others name objects, prop-erties, classes of functions, or theorems. The ques-tion in Table 2, for example, carries the single la-bel GRDL.04 ( Logarithmengesetze , laws of loga-rithms). The labels record what solving a question requires, which its grading contract does not state. We distinguish three sources of labels: Claude Son-net 4.6 labeled all 2,403 questions (Section 5.1), the vocabulary author labeled 200 questions with-out seeing the model’s labels (Section 5.2), and classifiers trained on the model-generated labels test whether such labels can be learned from the learner-visible question text and answer options (Section 5.3). All reported scores quantify agree-ment with the expert reference described below. 5.1 Vocabulary and Labeling Policy 
+
+Labeling uses a fixed, expert-developed vocabulary. It contains 271 concept labels organized into 22 thematic groups. Each label has a stable ID and a German name; its group is the prefix of the ID, for example GRDL ( Grundlagen , fundamentals) in GRDL.04. Appendix J lists all 22 groups. The re-leased vocabulary contains 20 short definitions that clarify the intended usage scope of particular la-bels. The labeling policy requires the most specific applicable label, adds a broader label only when it is independently required, and imposes no target number of labels. The corpus-scale run used Claude Sonnet 4.6 at temperature zero. The model had to return a list of entries from the 271-entry vocabulary; a German prompt held the labeling policy and the vocabulary under its group headings. For each of the 1,604 STACK questions, the model received the question rendered at Maxima seed 42; the 799 other questions have no seed, and the model re-ceived their stored question text. In both cases it also received the visible answer options and a worked solution when available (Appendix C): the instructor-authored solution or explanatory feed-back where one exists (1,574 questions of all types) and, for 255 STACK questions without one, gen-erated solution text whose structured final answer had passed the stated final-answer checks; those checks did not validate every explanatory step. The other 574 questions were labeled without a worked solution. The release records which of these in-puts each question received. Generated solutions were supplied for 36 of the 200 expert-reference questions. Sonnet produced those solutions in the separate procedure described in Section 4.3; the expert assigned reference labels independently. The output contains 9,148 assignments across 2,388 questions. For 15 questions, the output con-tains a permitted empty label list, indicating that no vocabulary entry was selected. Sonnet selected 254 of the 271 labels. These labels are released in the 
+
+annotations configuration, one row per question (Section 7). 
+
+5.2 Expert Reference and Agreement 
+
+Source-bank categories are provenance labels inher-ited from the contributing course question banks. We use 200 STACK questions as the expert ref-erence: a 140-question probability sample drawn by proportional stratification over these categories, and a separate 60-question diagnostic sample cho-sen to improve vocabulary coverage. The sec-ond author, a mathematics professor, developed the 271-label vocabulary and its scope definitions and annotated the 200-question expert reference. The reference labels were assigned without seeing the model-generated labels. The reported scores therefore quantify agreement with the vocabulary author’s application of the documented labeling policy. Concept labels are defined for a ques-tion and are intended to apply across its instances. The expert annotated independently rendered in-stances, whereas Sonnet received seed-42 render-ings; the expert’s instances were not recorded, so agreement is evaluated per question. Population estimates weight the 140-question sample by in-verse inclusion probability (Horvitz and Thomp-son, 1952) and refer to the labeling population of 1,574 STACK questions defined in Appendix B (all but 30 of the 1,604 STACK questions); the diag-nostic sample is excluded from these estimates. Confidence intervals resample whole questions (Field and Welsh, 2007) within these source-bank-category strata. The complete 200-question refer-ence, with sample membership and design weights, is in the expert_reference configuration. Against the expert reference, the Sonnet concept labels achieve design-weighted precision, recall, and micro-F1 of 61.2%, 71.1%, and 65.8% across the full vocabulary of 271 concepts (95% F1 CI [62.8, 68.9]). Mean per-question F1 is 67.7%, and 23/140 label sets match exactly. On the design-weighted probability sample, the model assigns 3.81 concept labels per question, compared with 3.27 in the expert reference. This difference is con-sistent with over-selection contributing to its lower precision. For a coarser comparison, we replace each concept label by its thematic group, that is, by the prefix of its ID, reduce each prediction and ref-erence set to binary group presence, and recompute the same design-weighted micro-F1. The resulting thematic-group agreement reaches 85.2%. Both values characterize agreement with the expert ref-erence under the documented policy; inter-expert reliability and a human agreement ceiling are out-side this study. 
+
+5.3 Learnability Baselines 
+
+We evaluate whether classifiers trained on model-generated labels transfer to the expert reference on unseen questions. To prevent leakage, ques-tions with matching normalized names or identi-cal or highly similar learner-visible text share a group (Appendix H). We exclude the 200 refer-ence questions and 83 additional group members from training and development. The remaining split contains 1,802 training and 318 development questions, with no question-ID or group overlap with the reference and no text pair at or above the .90 similarity threshold. Encoder input contains only the learner-visible question text (the seed-42 rendering for STACK questions, the stored text otherwise) and answer options, never worked solu-tions, Maxima programs, grading logic, or expert concept labels. TF–IDF regularization, encoder checkpoints, and global decision thresholds were selected only on the development split using model-generated labels. The prevalence baseline predicts one fixed label set for every question by thresholding training-set concept prevalences. Table 3 compares it with a word-and-character TF–IDF one-vs-rest logistic regression and the German pretrained encoders 
+
+deepset/gbert-base (Chan et al., 2020) and 
+
+LSX-UniWue/ModernGBERT_1B (Wunderle et al., 2026). It also reports Sonnet, the zero-shot annota-tor that produced the corpus-scale labels. This row provides context rather than a controlled compari-son: Sonnet’s prompt included the labeling policy, vocabulary definitions, and available worked solu-tions but no labeled question demonstrations; the supervised baselines used only the learner-visible content described above. ModernGBERT-1B yields the highest supervised point estimate at 52.1% design-weighted micro-F1. In paired bootstraps stratified by source-bank cat-egory and clustered by near-duplicate group, its difference from TF–IDF is 4.7 points (95% CI [2.2, 7.2]); its difference from GBERT is 2.1 points (95% CI [ −0.8, 5.0]). These intervals quantify                         
+
+> System PRF1 [95% CI] Diag. F1 Prevalence 5.4 23.2 8.8 [7.6,10.0] 7.0 TF–IDF LR 42.2 54.2 47.4 [44.1,50.7] 40.8 GBERT-base 47.8 52.4 50.0 [46.6,53.4] 39.0 ModernGBERT-1B 47.9 57.2 52.1 [48.7,55.5] 40.1 Sonnet 61.2 71.1 65.8 [62.8,68.9] 62.5
+
+Table 3: Concept agreement with the single-expert ref-erence. P/R/F1 are design-weighted percentages on the 140-question probability sample. Intervals use 10,000 bootstrap samples within source-bank-category strata: question-level samples for Sonnet and near-duplicate-group samples for the trained baselines. “Diag.” is unweighted micro-F1 on the separate 60-question diag-nostic sample. 
+
+uncertainty due to question sampling, conditional on a single trained checkpoint per encoder. They support transfer beyond the lexical baseline but do not establish a reliable advantage over GBERT. ModernGBERT’s diagnostic F1 remains close to TF–IDF and GBERT, and all three score zero on the 23 labels with no positive training examples (Table 15). 
+
+6 Outcome Consistency Across Instances 
+
+A model profile is a model with fixed quantization, reasoning mode, and decoding settings. Results de-scribe complete profiles rather than isolated model weights. We examine how consistently each profile receives full credit across instances generated from the same question template. Each instance was an-swered in a separate model call, so cross-instance disagreement combines numerical changes with call-to-call variability. 
+
+6.1 Experimental Setup Question sample. We use 60 randomized ques-tions that have one algebraic answer field, only 
+
+AlgEquiv tests, and no images (Appendix B). Each yielded four distinct valid instances within at most 12 seeds; an instance was valid when its rendered prompt was distinct from the question’s other in-stances and its teacher answer earned full credit at that seed. At most four questions come from any one source-bank category, so the 17-category sample is not proportional to category size. The 60 questions are a prespecified demonstration set, not a corpus estimate: the remaining 1,543 gradable questions include eligible questions that were not selected and questions with other answer tests or several answer fields. Restricting questions to one algebraic answer field lets each extracted expression be submitted un-changed to one PRT, at the cost of coverage. Of the 60 questions, 34 have the strict direct-equivalence form of Section 4.1 and 26 contain richer PRT logic. Overlapping features include 20 branching con-tracts, 13 derived response expressions, eight ques-tions with partial credit, and one with test options. Thus, all sampled answer-test nodes are AlgEquiv ,but the sample is not limited to questions in strict direct-equivalence form. 
+
+Model profiles. Table 9 lists the five evaluated profiles: four models ran locally through Ollama (Ollama Project, 2026) with Q4_K_M quantization, and GPT-5 (snapshot 2025-08-07) was accessed 0 30 60     
+
+> Randomized questions
+> GPT-5 Qwen3-32B Gemma 4-31B GLM-Z1-32B GLM-4-32B
+> 54 54 50 30 35 14 22 7
+> 95.0 [90.0, 98.8] 93.3 [87.5, 98.3] 88.8 [81.2, 95.0] 78.8 [71.7, 85.4] 77.5 [69.2, 85.0]
+> STACK full-credit rate (%) [95% CI]
+> All four full credit Mixed: gradable Mixed: invalid-only No full-credit instance
+
+Figure 3: Outcomes across four separately answered instances of each question; disagreement between instances includes call-to-call variability (Table 12). Bars partition 60 questions into four categories: full credit on all four instances, mixed with a gradable non-full-credit response, mixed only through invalid output, and no full-credit instance. The mixed subdivision is post hoc; the prespecified scoring, which counts invalid output as a non-full-credit outcome, remains primary. The STACK full-credit rate with a 95% question-clustered interval appears at right; exact counts and replicate results are in Appendix F. 
+
+through OpenAI’s API. The profiles were fixed be-fore data collection. Each profile ran with its own sampling settings, so the study compares complete profiles and does not isolate the effect of the model weights. Each profile received the same German question text and was instructed to return one Max-ima expression between <answer> tags. A format failure is a returned response without these tags, and a STACK-ungradable response is an extracted answer that STACK does not accept as valid input; we call both invalid output . Invalid outputs count as non-full-credit outcomes and did not trigger a new request. 
+
+Grading and diagnostics. The primary out-come is the score returned by the STACK /grade 
+
+endpoint for the corresponding question-template XML and seed; a response receives full credit only if it is gradable and the PRT returns a score of 1. Partial scores are retained separately from full credit; no response in the original 60-question study received one, so every gradable response scored 0 or 1. Appendix F reports secondary diagnos-tics : normalized exact matching, SymPy 1.14.0 (Meurer et al., 2017), and Math-Verify 0.9.0 (Ky-dlíˇ cek, 2026) applied to the same responses and compared with the STACK verdict. These diagnos-tics do not affect STACK scores. Both symbolic checkers read a response through the same conver-sion bridge, which parses Maxima-like scalar ex-pressions: SymPy compares the parsed expressions directly, whereas Math-Verify receives LaTeX gen-erated from them. A response that the bridge can-not read gets no verdict instead of a rejection, so the diagnostics share conversion coverage rather than testing independent input-conversion pipelines. Full-credit-rate intervals use 2,000 bootstrap samples clustered by question (Field and Welsh, 2007). To measure disagreement on unchanged prompts, the first two instances of 12 questions re-ceived two additional responses each (Appendix F). 
+
+6.2 Results Full-credit rate and consistency. STACK full-credit rates on the four instances range from 77.5% to 95.0% (Figure 3). As a direct measure of con-sistency, the number of questions that receive full credit on all four instances is 54, 54, 50, 30, and 35 of 60 for GPT-5, Qwen3, Gemma 4, GLM-Z1, and GLM-4. The two GLM profiles show how similar aggregate rates can conceal different failure pat-terns. GLM-4 has a slightly lower response-level full-credit rate but more questions receiving full credit on all four instances; its mixed cases more often include a gradable non-full-credit response, whereas GLM-Z1’s mixed cases are dominated by invalid output, especially format failures. This con-trast describes complete profiles under the prespeci-fied output format; it does not show that GLM-Z1’s mathematics is less consistent. When answers are recovered from GLM-Z1’s format failures by fixed rules and regraded post hoc, its full-credit rate rises from 78.8% to as much as 90.0% and the number of questions with full credit on all four instances from 30 to as many as 49 (Table 14; decomposition in Table 11, Appendix F). Only GLM-Z1’s format failures were recovered and regraded, so we do not rank profiles under a tolerant rule. On the 12-question replicate subset, every confi-dence interval for the difference between disagree-ment across instances and on repeated prompts includes zero. The experiment therefore does not establish that changing the instance adds disagree-ment beyond the variability of repeated calls on the same prompt (Appendix F). 
+
+Checker diagnostic. Among all 1,440 responses, replicates included, normalized exact matching against the teacher answer rejects 580 of the 1,254 responses that STACK awards full credit and ac-cepts none that STACK scores zero. Of these 580, SymPy accepts 361, rejects 25, and returns no verdict for 194 that the bridge does not read (Math-Verify: 362, 24, and 194). On covered re-sponses from richer contracts, SymPy and Math-Verify each disagree with STACK on 6.0% (24 of 403). All 24 Math-Verify disagreements and 24 of 25 SymPy disagreements overall occur on three questions whose PRTs transform the submit-ted response before comparison. This shows that such mismatches occur, not how common they are across the corpus. 
+
+Post-hoc pilot. A pilot on 20 selected single-field questions with non-AlgEquiv tests (400 responses, Appendix I) illustrates further mechanisms: 36 re-sponses earn partial credit for an antiderivative without its constant; exact matching rejects 139 of 260 full-credit responses; and both symbolic checkers accept nine responses that the contracts score zero, of which the second author judged six zero scores intended (a required form) and three unintended. 
+
+7 Release 
+
+MathStack-DE version 1.0.0 is available at https: //huggingface.co/datasets/mathstack-d e/MathStack-DE (DOI 10.57967/hf/11896); the code is available at https://github.com/mat hstack- de/mathstack-de . The release pro-vides source questions, concept labels, the expert reference, paired solving data with and without grading material, and 252 generated worked solu-tions with row-level review status. Concept labels are in the annotations configuration, keyed by the question identifier rc_id , not in the STACK questions’ Moodle XML. The data use CC BY-SA 4.0, with exceptions recorded per question, and the code uses the MIT license. Appendix K lists the supporting artifacts. 
+
+8 Conclusion 
+
+MathStack-DE contains 2,403 German university mathematics questions, including 1,604 STACK questions, of which 1,603 are automatically grad-able. The resource also provides concept labels and worked solutions. It preserves the connection between natural-language questions, symbolic pro-grams, and authored grading rules. Under these rules and the prespecified output format, two simi-larly scoring profiles fail differently. 
+
+Limitations 
+
+Corpus and evaluation scope. MathStack-DE reflects the contributing German university math-ematics and numerics courses. The model study deliberately evaluates four instances of 60 ques-tions with one answer field across 17 source-bank categories. Of these, 26 contain branching, de-rived response expressions, partial credit, or test op-tions; non-AlgEquiv tests remain outside the main study. The post-hoc pilot in Appendix I adds 20 selected single-field questions with such tests but is not a prevalence estimate. Questions with mul-tiple answer fields remain untested. The reported full-credit rates describe this evaluation set rather than a corpus-wide average. Comparisons apply to complete model profiles, not to isolated archi-tecture effects. Some contributed-bank questions are adapted from a public course or the STACK question library or closely match TH Köln pool questions in the corpus; further overlap with these or other public pools was not audited. 
+
+Transfer and conventions. Question text is Ger-man only, and the curricular concentration in the contributing engineering programs limits transfer to other curricula and languages. Media are re-leased only where rights are cleared; 80 question texts contain images, and about half of the im-ages carry alternative text, so text-only use of these questions is limited. The public instances of the 88 questions with selection inputs do not list the choices, which the templates define (details of both in Appendix K). Authored grading contracts en-code instructor-specific conventions, such as a re-quired answer form, a numerical tolerance, or a forbidden operator; full credit means acceptance under those conventions, which are not universal mathematical or pedagogical standards. 
+
+Validation scope. Automated validation checks rendering, executability, and final-answer grading under the authored contracts. Full credit estab-lishes acceptance by a contract, not independent mathematical validation of the question, teacher answer, grading rule, or worked derivation. When a worked solution exposes a recoverable final ex-pression, automated checks can compare it with the teacher answer, but they cannot establish that every intermediate step is logically valid, complete, or pedagogically effective. These checks also do not constitute exhaustive linguistic proofreading of the preserved German text, and no English translations of the question text are provided. 
+
+Diagnostic scope. The 12-question replicate comparison does not separate instance effects from call-to-call variability: every cross-instance-minus-same-prompt interval includes zero. With only 12 questions the comparison has little power, so these intervals are not evidence that such an effect is ab-sent (Appendix F). SymPy and Math-Verify results are conditional on the shared conversion bridge’s 61.9% coverage and do not measure either library across its full native input domain. 
+
+Concept-label scope. Corpus-scale concept la-bels are model-generated. Because the vocabulary author produced the expert reference, it reflects one reading of the label scopes. Agreement among independent experts was not estimated. With one annotator, the reported agreement cannot separate model errors from ambiguity in the label scheme, and it establishes no human ceiling. The expert and the model labeled independently rendered in-stances. Because annotator and rendering differ together, the design does not isolate seed sensitiv-ity. The agreement estimates apply to the 1,574-question STACK labeling population; they do not validate the model-generated labels for the 799 non-STACK questions or the 30 STACK questions outside that population (Appendix B). Sparse sup-port across the 271-label vocabulary limits per-concept conclusions. Each encoder was trained with one random seed, so training-run variance is not estimated. 
+
+Ethics Statement 
+
+The corpus contains instructor-developed teach-ing material and no student data. Questions are credited to their source and worked solutions to any recorded author (Appendix K). Contributed course collections are redistributed with rights-holder authorization; questions from the TH Köln Digitaler Aufgabenpool are used under CC BY-SA 4.0 (Knospe et al., 2026), and 22 questions adapted from Google’s Machine Learning Crash Course under CC BY 4.0 (Google, 2023). The dataset is distributed under CC BY-SA 4.0; licenses and attri-bution are recorded per question and per third-party media file. Model-generated content is marked as such, and its review status is recorded. Because the key-bearing data expose teacher answers and grad-ing logic, instructors should not deploy released questions unchanged in high-stakes assessments. 
+
+Acknowledgments 
+
+We thank the Curriculum Innovation Hub (CIH) of HTW Berlin for the course question banks, the SKATING project of Hochschule Karlsruhe for STACK questions shared under CC BY-SA 3.0 DE, TH Köln for the openly licensed Digitaler Auf-gabenpool Mathematik (Knospe et al., 2026), and the Deutsches Zentrum für digitale Aufgaben in der Hochschullehre (DZdA) for supporting this work. Appendix L describes our use of AI. 
+
+References          
+
+> Mubashara Akhtar, Omar Benjelloun, Costanza Con-forti, Luca Foschini, Pieter Gijsbers, Joan Giner-Miguelez, Sujata Goswami, Nitisha Jain, Michalis Karamousadakis, Satyapriya Krishna, Michael Kuchnik, Sylvain Lesage, Quentin Lhoest, Pierre Marcenac, Manil Maskey, Peter Mattson, Luis Oala, Hamidah Oderinwale, Pierre Ruyssen, and 12 others. 2024. Croissant: A metadata format for ML-ready datasets. In Advances in Neural Information Pro-cessing Systems (Datasets and Benchmarks Track) ,volume 37, pages 82133–82148. Anthropic. 2026. Introducing Claude Sonnet 4.6. An-thropic announcement, 17 February 2026. https:// www.anthropic.com/news/claude-sonnet-4-6 .Mislav Balunovi´ c, Jasper Dekoninck, Nikola Jovanovi´ c, Ivo Petrov, and Martin Vechev. 2025. MathConstruct: Challenging LLM reasoning with constructive proofs. In Proceedings of the 42nd International Conference on Machine Learning , volume 267 of Proceedings of Machine Learning Research , pages 2742–2769. PMLR. Branden Chan, Stefan Schweter, and Timo Möller. 2020. German’s next language model. In Proceedings of the 28th International Conference on Computational Linguistics , pages 6788–6796. International Commit-tee on Computational Linguistics. Cheng Cheng, Zhenya Huang, GuanHao Zhao, Yuxiang Guo, Xin Lin, Jinze Wu, Xin Li, and Shijin Wang.
+
+2025. From objectives to questions: A planning-based framework for educational mathematical ques-tion generation. In Proceedings of the 63rd An-nual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pages 12836– 12856. Association for Computational Linguistics. Zerui Cheng, Jiashuo Liu, Chunjie Wu, Jiayang Sun, Jianzhu Yao, Pramod Viswanath, Ge Zhang, and Wen-hao Huang. 2026. VeRA: Verified reasoning data aug-mentation at scale. Preprint , arXiv:2602.13217v3. Konstantin Chernyshev, Vitaliy Polshkov, Vlad Stepanov, Alex Myasnikov, Ekaterina Artemova, Alexei Miasnikov, and Sergei Tilga. 2025. U-MATH: A university-level benchmark for evaluating mathe-matical skills in large language models. In Proceed-ings of the Fourth Workshop on Generation, Evalua-tion and Metrics (GEM 2), pages 974–1001. Associa-tion for Computational Linguistics. Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Mark Chen, Heewoo Jun, Lukasz Kaiser, Matthias Plappert, Jerry Tworek, Jacob Hilton, Reiichiro Nakano, Christopher Hesse, and John Schulman. 2021. Training verifiers to solve math word prob-lems. Preprint , arXiv:2110.14168. Leonardo de Moura and Nikolaj Bjørner. 2008. Z3: An efficient SMT solver. In Tools and Algorithms for the Construction and Analysis of Systems , volume 4963 of Lecture Notes in Computer Science , pages 337–340. Springer. Tu Anh Dinh, Carlos Mullov, Leonard Bärmann, Zhaolin Li, Danni Liu, Simon Reiß, Jueun Lee, Nathan Lerzer, Jianfeng Gao, Fabian Peller-Konrad, Tobias Röddiger, Alexander Waibel, Tamim Asfour, Michael Beigl, Rainer Stiefelhagen, Carsten Dachs-bacher, Klemens Böhm, and Jan Niehues. 2024. SciEx: Benchmarking large language models on sci-entific exams with human expert grading and auto-matic grading. In Proceedings of the 2024 Confer-ence on Empirical Methods in Natural Language Pro-cessing , pages 11592–11610. Association for Com-putational Linguistics. C. A. Field and A. H. Welsh. 2007. Bootstrapping clus-tered data. Journal of the Royal Statistical Society: Series B (Statistical Methodology) , 69(3):369–390. Bofei Gao, Feifan Song, Zhe Yang, Zefan Cai, Yibo Miao, Qingxiu Dong, Lei Li, Chenghao Ma, Liang Chen, Runxin Xu, Zhengyang Tang, Benyou Wang, Daoguang Zan, Shanghaoran Quan, Ge Zhang, Lei Sha, Yichang Zhang, Xuancheng Ren, Tianyu Liu, and Baobao Chang. 2025. Omni-MATH: A univer-sal olympiad level mathematic benchmark for large language models. In The Thirteenth International Conference on Learning Representations .Timnit Gebru, Jamie Morgenstern, Briana Vecchione, Jennifer Wortman Vaughan, Hanna Wallach, Hal Daumé III, and Kate Crawford. 2021. Datasheets for datasets. Communications of the ACM , 64(12):86– 92. GoeMaxima Developers. 2026. GoeMaxima: A Max-ima CAS server for STACK. Software. https: //github.com/mathinstitut/goemaxima . Image 
+
+mathinstitut/goemaxima:2026042200-latest .Google. 2023. Machine Learning Crash Course. Online course, Google for Developers. Pages as archived on 9 December 2023; the course has since been rewritten. Content licensed under CC BY 4.0. https://deve lopers.google.com/machine-learning/cras h-course/ .Google DeepMind. 2026. Gemma 4 model card. Gemma documentation. https://gemma.ai/model s/gemma-4/model-card/ .Dan Hendrycks, Collin Burns, Saurav Kadavath, Akul Arora, Steven Basart, Eric Tang, Dawn Song, and Jacob Steinhardt. 2021. Measuring mathematical problem solving with the MATH dataset. In Proceed-ings of the Neural Information Processing Systems Track on Datasets and Benchmarks , volume 1. Heriot-Watt University and University of Edinburgh. 2021. STACK – Online aided assessment of reason-ing. Impact case study, Research Excellence Frame-work 2021, Unit of Assessment 10 (Mathematical Sci-ences). https://results2021.ref.ac.uk/impa ct/1c6a18ba-1fd1-49ae-89d1-a4bdd84c088a .D. G. Horvitz and D. J. Thompson. 1952. A gener-alization of sampling without replacement from a finite universe. Journal of the American Statistical Association , 47(260):663–685. Heiko Knospe, Jan-Philipp Schmidt, Angela Schmitz, Patricia Maria Graf, Jan Siegfried Reißner, and An-dreas Schwenk. 2026. Digitaler Aufgabenpool Ma-thematik – Kompetenzorientiertes digitales Prüfen. TH Köln, public mathematics question pool. Li-censed under CC BY-SA 4.0. https://aufgabenpo ol.th-koeln.de/pool.php .Hynek Kydlíˇ cek. 2026. Math-Verify. Software, version 0.9.0. https://github.com/huggingface/Mat h-Verify .Hyun Seung Lee, Seungtaek Choi, Yunsung Lee, Hyeongdon Moon, Shinhyeok Oh, Myeongho Jeong, Hyojun Go, and Christian Wallraven. 2023. Cross encoding as augmentation: Towards effective educa-tional text classification. In Findings of the Associa-tion for Computational Linguistics: ACL 2023 , pages 2184–2195. Association for Computational Linguis-tics. Qintong Li, Leyang Cui, Xueliang Zhao, Lingpeng Kong, and Wei Bi. 2024. GSM-Plus: A compre-hensive benchmark for evaluating the robustness of LLMs as mathematical problem solvers. In Proceed-ings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Pa-pers) , pages 2961–2984. Association for Computa-tional Linguistics. Li Lucy, Tal August, Rose E. Wang, Luca Soldaini, Courtney Allison, and Kyle Lo. 2024. Math-Fish: Evaluating language model math reasoning via grounding in educational curricula. In Findings of the Association for Computational Linguistics: EMNLP 2024 , pages 5644–5673. Association for Computa-tional Linguistics. Maxima Project. 2020. Maxima, a computer algebra system. Version 5.44.0. https://maxima.sourcef orge.io/versions.html .Aaron Meurer, Christopher P. Smith, Mateusz Pa-procki, Ondˇ rej ˇ Certík, Sergey B. Kirpichev, Matthew Rocklin, AMiT Kumar, Sergiu Ivanov, Jason K. Moore, Sartaj Singh, Thilina Rathnayake, Sean Vig, Brian E. Granger, Richard P. Muller, Francesco Bonazzi, Harsh Gupta, Shivam Vats, Fredrik Johans-son, Fabian Pedregosa, and 8 others. 2017. SymPy: Symbolic computing in Python. PeerJ Computer Science , 3:e103. Iman Mirzadeh, Keivan Alizadeh, Hooman Shahrokhi, Oncel Tuzel, Samy Bengio, and Mehrdad Farajtabar. 2025. GSM-Symbolic: Understanding the limita-tions of mathematical reasoning in large language models. In The Thirteenth International Conference on Learning Representations .Ollama Project. 2026. Ollama. Software. https: //github.com/ollama/ollama .OpenAI. 2025. GPT-5 model documentation. OpenAI API documentation. Snapshot gpt-5-2025-08-07 .
+
+https://developers.openai.com/api/docs/m odels/gpt-5 , accessed 19 November 2026. Qwen Team. 2025. Qwen3-32B model card. Hugging Face model card. https://huggingface.co/Qwe n/Qwen3-32B .Prismahardi Aji Riyantoko, Nobuo Funabiki, Ko-mang Candra Brata, Noprianto, Sischa Wahyuning Tyas, and Dwi Arman Prasetya. 2026. A proposal of a mathematics problem generation tool using genera-tive AI for STACK online assessment system. Math-ematics , 14(14):2481. Chris Sangwin. 2013. Computer Aided Assessment of Mathematics . Oxford University Press. Michael Shalyt, Rotem Elimelech, and Ido Kaminer. 2026. ASyMOB: Algebraic symbolic mathemati-cal operations benchmark. In Proceedings of the 43rd International Conference on Machine Learning ,volume 306 of Proceedings of Machine Learning Research , pages 109814–109835. PMLR. Freda Shi, Mirac Suzgun, Markus Freitag, Xuezhi Wang, Suraj Srivats, Soroush Vosoughi, Hyung Won Chung, Yi Tay, Sebastian Ruder, Denny Zhou, Dipanjan Das, and Jason Wei. 2023. Language models are multi-lingual chain-of-thought reasoners. In The Eleventh International Conference on Learning Representa-tions .Mahbub E Sobhani, Md. Faiyaz Abdullah Sayeedi, Tas-nim Mohiuddin, Md Mofijul Islam, and Swakkhar Shatabda. 2026. MathMist: A parallel multilingual benchmark dataset for mathematical problem solving and reasoning. In Findings of the Association for Computational Linguistics: EACL 2026 , pages 2524– 2550. Association for Computational Linguistics. STACK Project. 2026a. Potential response trees. STACK documentation. https://docs.stack-ass essment.org/en/Authoring/Potential_respo nse_trees/ .STACK Project. 2026b. STACK API. STACK documentation. The routes are documented in 
+
+api/README.md of the STACK distribution; image 
+
+stackmaths/stackapi:2026042200- latest .
+
+https://docs.stack-assessment.org/en/I nstallation/API/ .STACK Project. 2026c. The STACK question library. STACK documentation. https://docs.stack-ass essment.org/en/STACK_question_admin/Libr ary/ , accessed 19 November 2026. Julia Wunderle, Anton Ehrmanntraut, Jan Pfister, Fotis Jannidis, and Andreas Hotho. 2026. New encoders for German trained from scratch: Comparing Mod-ernGBERT with converted LLM2Vec models. In Pro-ceedings of the Fifteenth Language Resources and Evaluation Conference , pages 10424–10446. ELRA Language Resource Association. Weihao Xuan, Rui Yang, Heli Qi, Qingcheng Zeng, Yunze Xiao, Aosong Feng, Dairui Liu, Yun Xing, Jun-jue Wang, Fan Gao, Jinghui Lu, Yuang Jiang, Huitao Li, Xin Li, Kunyu Yu, Ruihai Dong, Shangding Gu, Yuekang Li, Xiaofei Xie, and 13 others. 2025. MMLU-ProX: A multilingual benchmark for ad-vanced large language model evaluation. In Proceed-ings of the 2025 Conference on Empirical Methods in Natural Language Processing , pages 1513–1532. Association for Computational Linguistics. Jian Yao, Ran Cheng, and Kay Chen Tan. 2025. VAR-MATH: Probing true mathematical reasoning in LLMs via symbolic multi-instance benchmarks. 
+
+Preprint , arXiv:2507.12885v2. Z.ai. 2025a. GLM-4-32B-0414 model card. Hugging Face model card. https://huggingface.co/zai -org/GLM-4-32B-0414 .Z.ai. 2025b. GLM-Z1-32B-0414 model card. Hugging Face model card. https://huggingface.co/zai -org/GLM-Z1-32B-0414 .A Terminology 
+
+Table 4 collects the distinctions used throughout the paper. 
+
+Term Meaning Release field or artifact Question One corpus entry with a stable identifier. 
+
+rc_id 
+
+Question template The stored executable STACK definition, including question text with placeholders and Maxima code. Automatically gradable templates also contain answer-field definitions, teacher answers, and PRT logic. Template-bearing fields in source 
+
+Instance The seed-specific form produced from a question template. 
+
+variant_id 
+
+Teacher answer The structured expression that STACK uses when grading an answer field. 
+
+expected_ responses 
+
+Worked solution Explanatory text describing how to solve a question. 
+
+generalfeedback_ html /
+
+generalfeedback_ rendered ; generated: 
+
+worked_ solution_html 
+
+Grading contract The answer-field definitions, evaluated question variables, teacher answers, answer-test options, and PRT logic used to grade a response. Key-bearing fields in 
+
+source and solving_ with_keys 
+
+Full or partial credit A PRT score of 1, or a score strictly between 0 and 1. STACK score Strict direct-equivalence form Every answer field maps one-to-one to a PRT with one terminal AlgEquiv 
+
+node, default simplification, no test options, and scores of 1 or 0. Structural PRT feature Round-trip check Grading the teacher answer of an instance at its own seed. 
+
+roundtrip_ok 
+
+Invalid output A format failure (no answer tags) or an extracted answer that STACK does not accept as input. Status in the study bundle Concept label One entry in the fixed 271-concept vocabulary, assigned when the concept is required to solve a question. 
+
+concept_ids 
+
+Thematic group One of 22 broad groups that organize concept labels. Prefix of the concept ID Expert-reference set The 200 questions of the probability and diagnostic samples. 
+
+sample 
+
+Model profile A model together with its quantization, reasoning mode, and decoding settings. Experiment manifest Dataset configuration One loadable Parquet configuration: source ,
+
+annotations ,
+
+expert_reference ,
+
+solving_public , or 
+
+solving_with_keys .Hugging Face configuration name 
+
+Table 4: Controlled terminology and corresponding re-lease names. STACK, Maxima, CAS, and PRT are de-fined in the Introduction. Generated worked solutions, splits, and attribution records are auxiliary Parquet ta-bles. 
+
+B Evaluation Sets 
+
+Table 5 names the question sets and their uses. 
+
+Set Size Definition and use Corpus 2,403 All questions (Section 3). STACK 1,604 All STACK questions; 1,603 are automatically gradable and one free-text question requires manual assessment (Sections 3 and 4). Labeling exclusion 30 Prespecified questions excluded only from the labeling population; 3 occur in the randomized evaluation. Labeling population 1,574 STACK questions after removing the preceding 30-question set; the population for design-weighted agreement (Section 5). Expert reference 200 A 140-question probability sample plus a separate 60-question diagnostic sample (Section 5). Train / dev. 1,802/318 Questions remaining after removing the expert reference and 83 near-duplicates of reference questions (Section 5). Randomized-evaluation exclusions 75 Union of two prespecified, disjoint question sets; 5 questions also occur in the expert reference. Randomized evaluation 60 Prespecified, category-capped seeded draw of eligible questions outside the expert reference and the randomized-evaluation exclusions; four instances per question (Section 6). Replicate comparison 12 First 12 randomized-evaluation questions in draw order; the first two instances were each answered three times. Post-hoc pilot 20 Seeded draw, stratified by answer-test family, of eligible single-field questions with a non-AlgEquiv test; disjoint from the randomized evaluation; four instances per question (Appendix I). 
+
+Table 5: Question sets, their sizes, and where they are used. 
+
+C Information Boundaries 
+
+Table 6 states the information supplied in the two model-facing procedures summarized in the main paper. Concept labeling uses question text, visible answer options, and instructor-authored or gener-ated worked solutions, and produces concept IDs; it does not read raw question-variable code, PRTs, or teacher-answer fields. Its inputs include the 12 generated solutions that were produced with the teacher answer (Section 4.3). Procedure Information provided Concept labeling Question text (STACK questions: fully evaluated seed-42 rendering; other question types: stored text), visible answer options, and a worked solution when present (instructor-authored, or generated for 255 STACK questions). Worked-solution generation Placeholder question structure, three rendered instances, answer-field names and types, and style examples; the PRT, evaluated Maxima variables, and (except for 12 questions) the teacher answer are withheld. 
+
+Table 6: Information supplied to the model-facing pro-cedures. The code repository retains the model inputs and outputs for generated solutions; its README lists the changes made for publication. 
+
+D Question-Type Distribution 
+
+Table 7 gives the distribution of question types. 
+
+E Known-Verdict Sanity Check 
+
+The hand-constructed suite contains 39 pairs with a fixed verdict (29 equivalent and 10 non-equivalent). Five hard-equivalence forms are adapted from ASyMOB (Shalyt et al., 2026); the remaining pairs target classic algebraic equivalences and selected matrix, unit, and piecewise failure classes (Table 8). All three verifiers miss at least one piecewise identity involving max , min , or signum ; an auxil-iary Z3 proof establishes the three tested identities by showing that their negations are unsatisfiable (de Moura and Bjørner, 2008). 
+
+F Detailed Randomized-Instance Results 
+
+Each profile contributes 240 instance responses and 48 additional same-prompt responses, giving 288 responses per profile and 1,440 overall. For the first 12 questions in draw order, the first two instances were each answered three times. Per question, same-prompt disagreement averages the three pairs for each of those two prompts, while cross-instance disagreement averages all six pairs among the four instances. Both rates distinguish full credit from every other outcome, average questions equally, and are paired by question rather than by response pair. The prespecified separation criterion requires the paired 2,000-sample question-clustered boot-strap interval to exclude zero. This comparison does not isolate an instance effect, which would require repeated calls for every instance or a hierar-chical design that separates template, instance, and decoding variance.                       
+
+> Question type nAuto-gradable STACK 1,604 1,603 Multichoice 331 331 Drag-and-drop into text 218 218 Essay 94 0Description 61 0True/false 40 40 Numerical 34 34 Cloze 99Other five types 12 12 Total 2,403 2,247
+
+Table 7: Question types in the corpus. The single non-gradable STACK question is explicitly flagged as free text. “Other” contains matching, short-answer, select-missing-words, drag-and-drop onto image, and multiple true/false.              
+
+> Verifier Equivalent accepted Equivalent missed False accepts Not supported STACK 26 30/10 0SymPy simplify 22 50/8 4Math-Verify 0.9.0 21 60/8 4
+
+Table 8: Known-verdict sanity check on 39 pairs. Ac-cepted and missed partition each verifier’s supported equivalent pairs. False accepts are equivalence claims over supported non-equivalent pairs. SymPy and Math-Verify do not evaluate four unit-bearing pairs (two equiv-alent and two non-equivalent), whereas STACK evalu-ates all 39. The three configurations produced no ex-ecution errors on supported pairs. The suite is neither a population estimate nor a checker ranking. Com-plete row-level outputs and converter settings are in the code repository.                     
+
+> Model Runtime Reasoning / sampling GPT-5 (2025-08-07) API medium effort Qwen3-32B local Q4 thinking, T= 0 .6
+> Gemma 4-31B local Q4 thinking, T= 1 .0
+> GLM-Z1-32B-0414 local Q4 thinking, T= 0 .6
+> GLM-4-32B-0414 local Q4 standard, T= 0 .6
+
+Table 9: Evaluated model profiles. Model documenta-tion is cited for the local profiles (Qwen Team, 2025; Google DeepMind, 2026; Z.ai, 2025a,b); the table records the study settings. GPT-5 supports configurable reasoning effort, fixed here at medium (OpenAI, 2025). Complete generation options are in the study bundle (Appendix K). 
+
+When each of the four instances is scored sepa-rately, the two GLM profiles are ordered oppositely from their four-instance aggregate on one instance. This is a descriptive single-instance observation rather than a leaderboard claim. Across all 1,440 responses, terminal outcomes are 1,254 full-credit, 112 gradable non-full-credit, 41 STACK-ungradable (status syntax_invalid ), Profile Full-credit rate (%) [95% CI] Questions with 0/1/2/3/4 full-credit instances Format failures (of 288) GPT-5 95.0 [90.0, 98.8] 1/1/1/3/54 0/288 Qwen3-32B 93.3 [87.5, 98.3] 2/2/0/2/54 1/288 Gemma 4-31B 88.8 [81.2, 95.0] 4/1/3/2/50 0/288 GLM-Z1-32B 78.8 [71.7, 85.4] 3/0/12/15/30 31/288 GLM-4-32B 77.5 [69.2, 85.0] 4/6/5/10/35 1/288 
+
+Table 10: Complete per-profile summary when answers are graded exactly as submitted. The full-credit-rate column uses 240 instances; the third column counts the 60 questions by the number of instances receiving full credit. Format failures use all 288 responses per profile.                      
+
+> Profile Mixed (all) Mixed gradable Invalid-only Format-only GPT-5 5140Qwen3-32B 4221Gemma 4-31B 6420GLM-Z1-32B 27 522 19 GLM-4-32B 21 14 71
+
+Table 11: Post-hoc decomposition of mixed outcomes among the 60 questions. “Mixed (all)” means that one to three of four submitted responses receive full credit. “Mixed gradable” contains both full- and non-full-credit STACK-gradable responses. “Invalid-only” means that every STACK-gradable response receives full credit and at least one other output is either a format failure or STACK-ungradable; “format-only” is the subset caused solely by format failures. The prespecified result re-mains primary.                         
+
+> Profile Same prompt Cross instance Difference 95% CI GPT-5 0.0 0.0 0.0 [0.0, 0.0] Qwen3-32B 5.6 4.2 −1.4 [−4.2, 0.0] Gemma 4-31B 5.6 5.6 0.0 [0.0, 0.0] GLM-Z1-32B 19.4 26.4 +6.9 [−9.7, 23.6] GLM-4-32B 13.9 16.7 +2.8 [−6.9, 13.9]
+
+Table 12: Outcome disagreement (percentage points) on the 12-question replicate subset. Same-prompt and cross-instance rates use six pairwise comparisons per question. The difference is cross instance minus same prompt; intervals use the paired question-clustered boot-strap. Every interval includes zero. An interval is [0.0, 0.0] when every bootstrap resample yields a zero paired difference. 
+
+and 33 format-failure responses. The study bundle (Appendix K) contains the complete response grid, separated thinking channels, generation options, and checker verdicts. Table 13 reports the diagnostics. For covered re-sponses from contracts in strict direct-equivalence form, agreement is 99.8% for SymPy and 100.0% for Math-Verify; both reach 94.0% on richer con-tracts. All 24 Math-Verify disagreements and 24 of 25 SymPy disagreements occur on three questions whose PRTs transform the submitted response be-fore comparison.                 
+
+> Method Verdicts Agreement False reject False accept Normalized exact 1,366/1,366 786/1,366 (57.5%) 580 0SymPy 845/1,366 820/845 (97.0%) 25 0Math-Verify 845/1,366 821/845 (97.2%) 24 0
+
+Table 13: Diagnostic agreement with full- or zero-credit STACK outcomes. Agreement is conditional on a verdict. Normalized exact matching always returns a Boolean comparison. For each symbolic method, the allowlisted conversion bridge reads 845 of the 1,366 responses (61.9%); the other 521 responses have no ver-dict because the bridge does not support their syntax; this is not an incorrect verdict or a failure of the under-lying library. 
+
+Answer-extraction sensitivity (post hoc). The prespecified protocol reads the answer from the 
+
+<answer> tags and records a returned response without them as a format failure. GLM-Z1 ac-counts for 31 of the 33 format failures in the 1,440 responses. Without new model calls, we recov-ered answers from these 31 outputs under three fixed rules of increasing tolerance and graded them with STACK (Table 14). Closing tag accepts an output that begins with the bare word answer and ends with the closing tag; answer marker accepts any output that begins with answer ; single expres-sion additionally accepts an output that consists of one line. STACK awards full credit to 30 of the 31 recovered answers and zero to one; recov-ered answers are graded, not assumed correct. The prespecified result remains primary: it describes the complete profile, including compliance with the requested format, whereas the tolerant rows de-scribe the content of the answers. Under every rule the cross-instance-minus-same-prompt interval for GLM-Z1 still includes zero. The other four pro-files have at most one format failure each and were not regraded, so the table does not support ranking profiles under a tolerant rule. A separate regrade that removes outer braces from extracted answers changes nine response scores from zero to full credit (five for GLM-Z1 and four for GLM-4; five of the nine are replicate responses). On the four instances, full credit then becomes 192 of 240 for GLM-Z1 and 187 of 240 for GLM-4. This regrade is not combined with the rules above. 
+
+G Generated Worked Solutions 
+
+The release contains 252 generated worked solu-tions. For each row, metadata records whether it was approved by a mathematics professor or re-Extraction rule Recovered Full credit of 240 (%) Questions with 0/1/2/3/4 full-credit instances Format failures (of 288) Prespecified 0 189 (78.8) 3/0/12/15/30 31 Closing tag 11 199 (82.9) 3/0/6/17/34 20 Answer marker 30 215 (89.6) 3/0/4/5/48 1Single expression 31 216 (90.0) 3/0/4/4/49 0
+
+Table 14: Post-hoc answer-extraction sensitivity for GLM-Z1. “Recovered” counts the format failures, of 31, from which the rule extracts an answer; each recovered answer was graded by STACK at its original seed. The first row is the prespecified result reported in Table 10. 
+
+leased under machine-only criteria. Of the 252 re-leased worked solutions, 111 are expert-approved and 141 meet the machine-only criteria. Machine-only release requires full STACK credit for the structured final answer, clean presentation, a dis-played result matching the teacher answer, and no automated derivation warning. These criteria support release and downstream review; they do not establish that every explana-tory step is logically complete or pedagogically optimal. Users seeking step-level reasoning su-pervision should restrict to rows with release_ tier equal to expert_approved ; the 141 machine-only rows are marked machine_checked_not_ expert_reviewed . The code repository preserves the model inputs and outputs of solution genera-tion, with the changes made for publication listed in its README; the released table records the row-level evidence fields and whether a solution was supplied as labeling context. 
+
+H Concept-Labeling Baseline Details 
+
+Policy compatibility. The archived corpus-scale prompt contains 19 short label definitions; the re-leased vocabulary contains 20, including clarified scopes for LA.11 and LA.20. A 200-question sen-sitivity run using those two released scopes gives 66.4% design-weighted micro-F1 on the probabil-ity sample, a paired difference of +0 .6 points (95% CI [−1.1, 2.3] ). Four probability-sample questions differ between the archived evaluation labels and the released expert reference; excluding them gives 65.7% rather than 65.8%. The prevalence baseline assigns every ques-tion the per-concept training prevalence. The TF–IDF system concatenates word uni/bi-grams and character-within-word 3–5-grams, then fits 271 class-balanced one-vs-rest logistic regressions. 
+
+C ∈ { 0.5, 1, 2} is selected on the development set (C = 2 ).                     
+
+> Training positives Concepts TF–IDF F1 GBERT F1 Modern-1B F1 023 0.0 0.0 0.0 1–4 57 36.4 27.6 33.3 5–19 86 40.7 43.9 50.4 20+ 105 49.0 51.4 53.2
+
+Table 15: Long-tail diagnostic on the 140-question prob-ability sample. Concepts are grouped by their number of positive model-generated training examples; entries are unweighted micro-F1 percentages computed within each concept bucket. The zero-support bucket provides no positive training examples to any supervised system. Modern-1B is ModernGBERT-1B. 
+
+GBERT uses a 271-dimensional sigmoid head and weighted binary cross-entropy; positive-class weights are clipped to [1 , 20] . We fine-tune with AdamW ( 2 × 10 −5 learning rate, 0.01 weight de-cay), batch size 16, and maximum length 384. Early stopping on model-generated development la-bels (patience 10) selected the checkpoint at epoch 105; 11.0% of training inputs exceed the length limit. Training took 2,463 seconds on an NVIDIA RTX 6000 Ada Generation with PyTorch 2.13.0 and Transformers 4.57.3. Global thresholds se-lected on the development split are .05, .54, and .67 for prevalence, TF–IDF, and GBERT. ModernGBERT-1B uses the same data, classifi-cation head, loss, learning rate, maximum length, batch size, seed, and early-stopping rule as GBERT. The checkpoint selected at epoch 14 reaches 52.1% F1 (95% CI [48.7, 55.5]) and uses a global thresh-old of .46. Training took 1,769 seconds on the same GPU using bfloat16 autocast. 
+
+Near-duplicate grouping. These groups control the data split; they are not author-provided lineages. We normalize names by lowercasing them and re-moving parenthetical text, numbers, punctuation, and standalone Roman numerals I–VIII or letters a–e, then join questions whose normalized names match. For learner-visible text, we lowercase, col-lapse whitespace, and retain the first 4,000 char-acters. Exact matches are joined. For approxi-mate matching, we retain lowercase letters, digits, and German letters and represent each text as the set of its consecutive three-character strings. We join a pair when its Jaccard overlap, defined as the number of shared strings divided by the number of distinct strings in either text, is at least .90. The corpus-wide approximate pass compares questions only within buckets that share the first 120 normal-ized characters and contain 2–40 questions. An additional unblocked pass tests each non-reference question against the expert-reference set and joins it to the first match at or above .90. Matches are com-bined transitively: if A matches B and B matches C, all three enter one group. A final exhaustive com-parison found no training or development text at or above .90 similarity to an expert-reference text. The 140-question probability sample contains 139 groups under this procedure; trained-baseline inter-vals keep the single two-question group together, whereas the Sonnet reference analysis resamples questions within source-bank-category strata. 
+
+I Post-Hoc Contract Pilot 
+
+The study in Section 6 contains only AlgEquiv an-swer tests. We ran a small pilot on questions whose PRTs use other tests. It is post hoc, and its proto-col and question draw were fixed before the first model call. It illustrates grading mechanisms on selected questions. It is not a prevalence estimate or a model ranking, and it does not cover questions with several answer fields. 
+
+Selection. Candidates met the question criteria of Section 6 with these changes: at least one PRT node uses a test that is neither AlgEquiv nor 
+
+Diff , the packaged instance passes the round-trip check, and the 60 study questions are excluded. To make a comparison with symbolic checkers pos-sible, a question was eligible only if the conver-sion bridge of Section 6 reads the teacher answers of all four instances. Checker coverage in the pi-lot is therefore conditional on this rule and says nothing about coverage on richer contracts in gen-eral. A seeded draw stratified by answer-test family selected 20 questions: eight with form-sensitive tests ( EqualComAss , SingleFrac , FacForm ), five with the integration test Int , four with numerical-tolerance tests, and three with SubstEquiv . Eleven of the 20 PRTs also contain AlgEquiv nodes. Struc-tural features overlap: 12 PRTs branch, 10 use test options, five test a derived response expression, and two assign an explicit partial score. The five profiles, the prompt, the extraction rule, and the grading path are those of Section 6, with four instances per question and no replicates, which gives 400 responses. One deviation: the Qwen3 model tag served a newer build than in the orig-inal study, so Qwen3 results are not comparable between the two. 
+
+Outcomes. Table 16 accounts for all 400 re-sponses.                                        
+
+> Profile Full Zero Partial (0.5) Format failure STACK-ungradable Total GPT-5 61 11 80080 Qwen3-32B 49 19 80480 Gemma 4-31B 56 16 80080 GLM-Z1-32B 45 9515 680 GLM-4-32B 49 23 70180 Total 260 78 36 15 11 400
+
+Table 16: Outcomes of the post-hoc pilot: 20 questions, four instances, five profiles. Scores are those of the authored contracts. The table is not a model ranking. 
+
+Partial credit. All 36 partial scores equal 0.5, oc-cur in all five profiles, and come from the two inte-gration questions whose PRT assigns a partial score. In both, a first node applies Int to the response; if it fails, a second node compares the derivative of the response with the integrand and awards 0.5 when they are equal, with feedback that asks for the constant of integration. In all 36 cases the re-sponse omitted the constant. Exact matching and both symbolic checkers, which compare with the single key, reject all 36. 
+
+Comparison with generic checks. For the 338 responses with full or zero credit, Table 17 com-pares the three secondary diagnostics with the STACK verdict. Normalized exact matching re-jects 139 of the 260 full-credit responses. The sym-bolic checkers return a verdict for 326 responses. SymPy rejects 22 full-credit responses and Math-Verify 16. Sixteen in each case are answers to one question that asks for the imaginary unit to be written j, which our conversion bridge reads as a free variable; this is a limitation of the bridge, not an effect of the authored contract. The other six SymPy rejections do reflect the contract: five an-swers lie within a numerical tolerance that an exact comparison ignores, and one names the constant of integration differently. 
+
+Zero scores that both checkers accept. Both checkers accept the same nine responses that STACK scores zero, in three groups of three. (i) An exponent left as a product, such as 4*2 for the teacher answer 8, in a question that asks for the exponent x in (ca)b = cx. The first node tests equality up to commutativity and associativity (EqualComAss ), which does not evaluate the prod-uct, and no later node awards credit. (ii) A sum of fractions left uncomputed, in a question that asks to compute and reduce (trace B). (iii) A correct complex root written differently from the stored expression (trace C). The second author judged Method Verdicts Agree Rejects full credit Accepts zero credit Normalized exact 338 199 139 0SymPy 326 295 22 9Math-Verify 326 301 16 9
+
+> Table 17: Secondary diagnostics against the STACK ver-dict on the 338 pilot responses with full or zero credit. Symbolic-checker coverage is conditional on the selec-tion rule.
+
+the six zero scores in (i) and (ii) intended and the three in (iii) unintended: these answers are correct and deserve full credit. An authored contract can thus also misgrade, and a STACK verdict is the verdict of that contract, not independent ground truth. Contracts are also not uniformly demand-ing: a numerical-tolerance question that asks for a rounded decimal gave full credit to unevaluated sums with the right value. 
+
+Invalid output. GLM-Z1 produced all 15 format failures: 14 lack the answer tags, and one stopped at the token limit before writing them. Of the 11 STACK-ungradable responses, six contain a multi-plication sign that the answer field of one question forbids, a restriction the prompt did not state; two call a function with the wrong number of argu-ments; one omits a multiplication sign; and two an-swers wrapped in float were rejected at validation for a reason we could not determine, although the same answers without the wrapper earn full credit. These last two may reflect our pipeline rather than the model. 
+
+Grading traces. Each path below is read from the stored PRT and the recorded score and was confirmed by replaying the response in STACK. Feedback is translated from German. 
+
+Trace A: partial credit. Task (seed 9201): ∫︁ 
+
+(e2x − e−2x) e5x dx . Teacher answer: 
+
+%e^(7*x)/7-%e^(3*x)/3+c . GPT-5: 
+
+exp(7*x)/7-exp(3*x)/3 . The PRT first sets 
+
+f: diff(ans1,v) , the derivative of the response with respect to the integration variable v (here x). Node 0, Int(ans1, ta) : true gives score 1 and stops; false leads to node 1. Node 1, AlgEquiv(f, p) , where p is the integrand: true adds 0.5 with the feedback “Do not forget the constant of integration!” Path: node 0 false, node 1 true; score 0.5. Exact matching, SymPy, and Math-Verify reject the response. 
+
+Trace B: intended zero for a required form. Task (seed 9201): compute 45 + 86 and reduce. Teacher answer: 32/15 . GLM-4: (4/5)+(8/6) . Node 0, 
+
+EqualComAss(ans, ta) : true gives 1; false leads to node 2. Node 2, AlgEquiv(ans, ta) : true gives 0 with the feedback “You still need to combine and reduce the fractions.” Path: node 0 false, node 2 true; score 0. Exact matching rejects the response; SymPy and Math-Verify accept it. 
+
+Trace C: unintended zero. Task (seed 9202): give a non-real root of a cubic equation in the form 
+
+x + iy . Teacher answer: (3*%i)/2+3^(3/2)/2 .Qwen3: 3*sqrt(3)/2 + 3*%i/2 , the same number. Nodes 0 and 1, EqualComAss against the two non-real roots: true gives 1. Nodes 2 and 3, 
+
+AlgEquiv of the expanded response against the same roots: true gives 0 with the feedback “Your answer should be in the form x + iy .” Path: nodes 0 and 1 false, node 2 true; score 0, although the response has that form. The credit-bearing nodes accept only rearrangements of the stored expression, and at this seed Maxima stores 3√3/2
+
+as 3^(3/2)/2 ; the same value entered as 
+
+3^(3/2)/2+(3*%i)/2 earns full credit. Exact matching rejects the response; SymPy and Math-Verify accept it. 
+
+J Thematic Groups 
+
+Table 18 lists the 22 thematic groups of the concept vocabulary. A concept label names mathematical knowledge or a method (Section 5); its group is the prefix of its ID (GRDL in GRDL.04), and the groups are the top-level keys of the released vo-cabulary file. Reducing a label set to its groups is therefore a deterministic string operation, not a fur-ther model prediction. The German names are the group headings under which the vocabulary was shown to the labeling model; the English names are our translations. The counts are numbers of vocabulary labels, not of assignments. 
+
+K Reproducibility Artifacts 
+
+The code repository includes corpus builders, val-idation tests, labeling prompts, near-duplicate-separated split manifests, saved baseline probabili-ties, the five-seed render audit, the known-verdict suite, and the randomized-instance evaluation pro-tocol. The study bundle in that repository con-tains the sampled questions, prompts, raw model outputs, grading records, analysis code, and boot-strap outputs. It also preserves 170 responses at seeds retained in source-course exports and their prespecified secondary analysis. Because Prefix German name English name Labels LOG Logik Logic 8SET Mengenlehre Set theory 5GRDL Grundlagen Fundamentals 21 FKN Funktionen Functions 34 C Komplexe Zahlen Complex numbers 8VEC Vektoren Vectors 13 GEO Geometrie Geometry 6LA Lineare Algebra Linear algebra 20 SEQ-LIM Folgen und Grenzwerte Sequences and limits 6DR Differentialrechnung Differential calculus 13 SER Zahlenreihen Series 3INT Integralrechnung Integral calculus 12 ODE Gewöhnliche Differentialgleichungen Ordinary differential equations 12 PR Potenzreihen Power series 7FR Fourierreihen Fourier series 4FT Fouriertransformation Fourier transform 5LT Laplace-Transformation Laplace transform 5PROB Wahrscheinlichkeitsrechnung Probability 20 STAT Statistik Statistics 13 FINA Finanzmathematik Financial mathematics 9MULTI Mehrdimensionale Analysis Multivariable calculus 17 NUM Numerik Numerical methods 30 Total 271 
+
+Table 18: The 22 thematic groups of the concept vocab-ulary. 
+
+the source-course seed-selection process is undocu-mented, these rows are archived but excluded from manuscript aggregates. For rights clearance after the baseline runs, one non-STACK training ques-tion was independently rewritten, and question text was reworded where rights required it. The release substitutes the new wording, retains the outputs obtained on the earlier wording, and lists each re-placement in a manifest. The software package submitted with the reviewed version of this pa-per contained per-response files of the randomized-instance study from the outer-brace regrade of Ap-pendix F, not from the primary run (nine scores and the checker outputs of three other responses differ). The repository ships the primary results, keeps the regrade as a sensitivity analysis, and documents the correction; no number in this paper is affected. The dataset release contains the vocabulary and the labeling policy, and the code repository contains the prompt of the corpus-scale labeling run. The dataset ships with Croissant metadata (Akhtar et al., 2024) and a datasheet (Gebru et al., 2021). Media are released only where rights are cleared; replacements and omissions are recorded in the release manifests, and omitted media can reduce the usability of affected questions. In the label-ing input, 80 question texts contain images (101 images, 51 of them with alternative text) and five questions use images as answer options; text-only use of these questions is limited, and the model study excluded questions with images. For the 88 questions with a selection input (a dropdown, radio, checkbox, or Boolean answer field), the public in-stances mark where a choice is made but do not list the choices, which the question templates define. The release credits TH Köln pool questions to the pool’s authors, questions taken or adapted from an-other source to that source, and other questions to their source-bank institution; AUTHORS.md names the known contributors. Worked solutions retain any author recorded in the source. An institutional host name and local file-path prefixes in question content were replaced by neutral placeholders. 
+
+L Use of AI 
+
+We used Claude Sonnet 4.6 to generate concept labels across the corpus (Section 5) and candidate worked solutions (Section 4.3). The release marks both kinds of content as model-generated and records the review status of the released worked solutions. We also used AI assistants to improve the clarity, grammar, and style of the author-written text, for proofreading and LaTeX formatting, and for coding and code review; the authors reviewed and tested all changes.

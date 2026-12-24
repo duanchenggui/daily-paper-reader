@@ -1,0 +1,924 @@
+Title: Expertise-Aware Curriculum Planning over Skill Hierarchies under Uncertainty about the Learner
+
+URL Source: https://arxiv.org/pdf/2612.39150v1
+
+Published Time: Thu, 24 Dec 2026 03:28:28 GMT
+
+Number of Pages: 19
+
+Markdown Content:
+# Expertise-Aware Curriculum Planning over Skill Hierarchies under Uncertainty about the Learner 
+
+## Sharmil Basa 1, Ayush Raj 1, Keerthana Urella 1, Rohan Chitnis 2,Nitin Kamra 3, Alborz Geramifard 4∗, Pulkit Verma 1
+
+> 1
+
+Indian Institute of Technology Madras 2Meta AI 
+
+> 3
+
+Meta Reality Labs Research 4LinkedIn AI Research {cs23b014, cs25m015, cs23b031}@smail.iitm.ac.in, {ronuchit, nitinkamra}@meta.com, agf@linkedin.com, pulkitv@cse.iitm.ac.in 
+
+Abstract 
+
+It is essential for a teacher to know what a learner can already do in order to teach them efficiently. However, the problem of planning what to teach next under uncertainty about the learner’s existing skills is relatively understudied. This paper presents a new approach, Expertise-aware Curriculum Plan-ning (ECP), for computing personalized curricula over hierar-chies of skills, where a teacher can either demonstrate a skill or query the learner on it. We formulate this problem as a stochas-tic shortest path problem over the teacher’s beliefs about the learner, and identify structural properties that reduce the size of the search. Theoretical analysis shows that, for the teacher’s model of the learner, the proposed heuristic is admissible and the planning problem decomposes exactly into independent sub-problems. Empirical evaluation on robot skills, handwrit-ing, and symbolic hierarchical planning domains shows that this approach efficiently computes personalized curricula that teach simulated learners at a 9–17% lower cost than fixed cur-ricula when the learners use the teacher’s knowledge curve, and at a 2–8% lower cost for other learners. 
+
+## 1 Introduction 
+
+Teaching a complex skill to a person or a robot is most ef-fective when the teacher adapts to what the learner already knows (Bloom 1984; VanLehn 2011). E.g., consider a teacher training learners to prepare a solution in a chemistry labora-tory, where some learners can already add a liquid to a flask through a funnel, and others have only practiced picking up the glassware. How would the teacher determine which skills to demonstrate, which skills to ask the learner about, and in what order? Although there is steady progress in as-sessing what a learner knows and in planning what to teach, the problem of computing curricula that interleave the two under uncertainty about the learner remains largely unad-dressed. Moreover, as the example above illustrates, a fixed curriculum either re-teaches skills that the learner already knows or spends time on questions that the learner cannot answer. This paper presents a new approach, Expertise-aware Cur-riculum Planning (ECP), for computing personalized cur-ricula over hierarchies of skills (Gagné 1968) (Fig. 1). Our 
+
+> ∗
+
+This work was done before the author joined LinkedIn. 
+
+approach takes as input a hierarchy that specifies the prereq-uisites of each skill, such as the procedures of a laboratory task and the steps of each procedure. At each step, the teacher can either demonstrate a skill, which is costly but ensures the learner acquires it, or query the learner on it, which is cheaper but has an uncertain outcome. A learner who knows a skill also knows its prerequisites (Doignon and Falmagne 1985), so a single correct answer on a procedure shows that the learner knows all of its steps. ECP models the learner using a single hidden parameter, the learner’s expertise, and uses each answer to update the teacher’s estimate of it. It then plans the next action over the teacher’s updated belief using LAO* (Hansen and Zilberstein 2001), so that the resulting curriculum adapts to the learner as teaching proceeds. We assume that the hierarchy of skills is available as input, and that a learner acquires a skill once it is demonstrated. These are not restrictive assumptions, as such hierarchies are available for many tasks in the form of task decomposi-tions (Erol, Hendler, and Nau 1994) and annotated demon-strations (Gao et al. 2014), and a demonstration can be re-peated until the learner acquires the skill, with the repetitions counted in its cost. Learning such hierarchies from data is an interesting but orthogonal direction of research. ECP does not require data from past learners, as its learner model has a single parameter that is estimated during teaching, so it can be used with a new learner in a new domain. The main technical problem for ECP is to compute the next action when the answer to each query depends on the learner’s knowledge, which the teacher cannot observe. Since the number of possible knowledge states of a learner can be exponential in the number of skills, naive approaches that maintain a belief over all such states are infeasible. Ap-proaches that select each action by looking one step ahead are tractable. However, they can miss curricula in which a correct answer on one skill makes a later query on a skill that shares its prerequisites worthwhile. ECP addresses this by (i) representing the teacher’s belief compactly using the skills that are known, the skills that are still unsure, and a distribu-tion over the learner’s expertise; (ii) decomposing the unsure skills into groups that can be planned for independently; and (iii) using an admissible heuristic derived from the hierarchy to guide the search. arXiv:2612.39150v1 [cs.AI] 23 Dec 2026 (a) Input: skill hierarchy for preparing a hot NaCl solution Task Procedures Steps Actions                 
+
+> points from a skill to a prerequisite of it Pour NaCl through funnel Pour water through funnel Return funnel to stand Place flask on heater Turn on heater Add NaCl to flask Add water to flask Heat flask
+> Prepare hot NaCl solution
+> pick up weighing funnel
+> pour NaCl
+> return weighing funnel
+> pick up funnel
+> place funnel
+> pick up cylinder
+> pour water
+> return cylinder
+> remove funnel
+> return funnel
+> pick up flask
+> place flask
+> turn on heater
+> (b) Teaching loop Teacher keeps a belief about the learner
+> ??????
+> ???
+> ×??known
+> ?unsure
+> ×believed unknown estimate of expertise
+> 1demonstrates or queries a skill 2
+> answers correct, incorrect, or don’t know
+> Learner
+> knowledge is hidden from the teacher knows the skill does not know the skill input
+
+Figure 1: Overview of Expertise-aware Curriculum Planning (ECP). (a) The input is a hierarchy of skills, shown here for the laboratory task of preparing a hot NaCl solution from the LabDex dataset (Tang et al. 2026), which is used in our evaluation. The image below each robot action is a frame from the LabDex videos. (b) The teacher maintains a belief about each skill and an estimate of the learner’s expertise, and plans the next action, which is either a demonstration of a skill or a query on it. The learner’s knowledge is hidden from the teacher. Here, a correct answer on the procedure Add water to flask has confirmed it, along with its two steps and the corresponding robot actions, while a query on Add NaCl to flask was not answered correctly. 
+
+Main contributions The main contributions of this paper are as follows: 
+
+• We develop an approach that computes personalized cur-ricula over skill hierarchies by interleaving demonstra-tions and queries under uncertainty about the learner. 
+
+• We formulate this problem as a stochastic shortest path problem over the teacher’s beliefs, in which a correct an-swer confirms a skill together with all of its prerequisites. 
+
+• We present a learner model in which a single parameter, the learner’s expertise, determines the probability of each answer to a query. The teacher infers expertise from the learner’s answers during teaching, in addition to main-taining its beliefs about individual skills. 
+
+• We present an admissible heuristic for the resulting SSP and prove that this SSP decomposes exactly into indepen-dent sub-problems. Related work on the problem addresses assessing what a learner knows (Corbett and Anderson 1994; Falmagne et al. 2006) and planning what to teach as a POMDP (Rafferty et al. 2016; Whitehill and Movellan 2018). However, the former leaves the choice of what to teach to a later step, and the latter treats the skills as unrelated when predicting a learner’s answers. Planning over prerequisite graphs has also been studied (Brunskill and Russell 2010), but with actions that each target a single skill (see Sec. 6 for details). Our empirical evaluation on 37 skill hierarchies from robot skills, handwriting, and hierarchical planning domains shows that: (i) ECP teaches simulated learners at a 9–17% lower cost than the best fixed curriculum when they follow its learner model, and at a 2–8% lower cost for other learners; (ii) using the prerequisites to predict the answers accounts for 62–89% of the gap that ECP closes for the learners that follow its model; and (iii) estimating the expertise helps the most for novices. 
+
+## 2 Preliminaries 
+
+In this section, we present the notation for skill hierarchies and the background on stochastic shortest path problems that our formulation uses. 
+
+Skill hierarchies. A skill hierarchy is a directed acyclic graph G = ⟨S , R ⟩, where S is a finite set of skills and R ⊆S × S is a set of edges such that (s, s ′) ∈ R denotes that s′ is a prerequisite of s. For a skill s, we use ↓s to denote the set consisting of s and all of its direct and indirect prerequisites, and ↑s to denote the set consisting of s and all the skills that have s as a direct or indirect prerequisite. We use the hierarchy in Fig. 1(a) as a running example, where the task has three procedures as its prerequisites, each procedure has steps as its prerequisites, and each step has robot actions as its prerequisites. E.g., ↓s for the procedure Add water to flask 
+
+consists of this procedure, its two steps, and their seven robot actions. The step Return funnel to stand and the two robot actions that place the funnel on the flask are also prerequisites of Add NaCl to flask . A knowledge state K∗ ⊆ S is the set of skills that a learner knows. Following knowledge space theory (Doignon and Falmagne 1985, 1999), we consider knowledge states that are closed under prerequisites, i.e., if 
+
+s ∈ K∗ then ↓s ⊆ K∗. Hence, a learner who knows s knows every skill in ↓s, and a learner who does not know s does not know any skill in ↑s.
+
+Stochastic shortest path problems. A stochastic shortest path (SSP) problem (Bertsekas and Tsitsiklis 1991) is a tuple 
+
+⟨X , A, T, C, x 0, XG⟩, where X is a finite set of states; A is a finite set of actions; T (x′ | x, a ) is the probability of reaching state x′ on executing action a in state x; C(x, a ) > 0 is the cost of executing a in x; x0 ∈ X is the initial state; and XG ⊆X is a set of goal states. A policy π : X → A maps each state to an action, and its value V π (x) is the expected total cost of reaching a goal state from x by following π. A solution to an SSP is an optimal policy π∗, i.e., a policy that minimizes 
+
+V π (x0). Its value V ∗ satisfies the Bellman equation V ∗(x) = min a∈A [︁ C(x, a ) + ∑︁ x′∈X T (x′ | x, a ) V ∗(x′)]︁ for every 
+
+x / ∈ X G, with V ∗(x) = 0 for every x ∈ X G.
+
+Heuristic search for SSPs. LAO* (Hansen and Zilberstein 2001) computes an optimal policy for an SSP while evalu-ating only a subset of its states. It maintains a partial policy from x0, expands the states that are reachable under this pol-icy, and updates the values of their ancestors using dynamic programming. The value of a state that is yet to be expanded is estimated using a heuristic h, and LAO* is guaranteed to return an optimal policy when a goal state is reachable from every state and h is admissible, i.e., h(x) ≤ V ∗(x) for every state x ∈ X .
+
+## 3 Problem Formulation 
+
+In this work, we aim to compute curricula that teach a learner every skill in a given skill hierarchy at a minimum cost, when the teacher cannot observe which of these skills the learner already knows. The teacher can interact with the learner only by demonstrating skills and by querying the learner on them. We formally define this problem as follows. 
+
+Definition 1 A curriculum planning task is a tuple 
+
+⟨G , c, α, γ, β, Λ⟩, where G = ⟨S , R ⟩ is a skill hierarchy; 
+
+c assigns to each skill s ∈ S a cost cs > 0 of teaching s to a learner who knows all the prerequisites of s; α, γ, and β
+
+are positive cost weights with α > γ ; and Λ is a distribution over learners. A learner λ = ⟨K∗, I ⟩ is drawn from Λ and is unknown to the teacher. Here, K∗ ⊆ S is the knowledge state of the learner, and I ⊆ S \ K∗ is the set of skills that the learner performs incorrectly. The objective of a curriculum planning task is to reach a state where the teacher knows that K∗ = S, using demonstrations and queries of minimum expected total cost. 
+
+We use c(A) = ∑︁ s∈A cs to denote the cost of a set of skills A ⊆ S , and the set I to capture learners who confuse similar skills. We now define the teacher’s belief about the learner and the actions that change it. 
+
+Teacher’s belief. The teacher maintains a belief b =
+
+⟨K, U ⟩, where K ⊆ S is the set of skills that the teacher knows to be in K∗, and U ⊆ S \ K is the set of skills that it is unsure about. The teacher believes that the remaining skills are unknown to the learner, and its initial belief is 
+
+b0 = ⟨∅ , S⟩ , i.e., it is unsure about every skill. For a skill s,we use miss b(s) = ↓s \ K to denote the skills in ↓s that are still outside K. E.g., in Fig. 1(b), miss b(s) for Add NaCl to flask consists of this procedure, the step Pour NaCl through funnel , and three of the five robot actions of this step, as the other two are already in K.
+
+Actions. In a belief b = ⟨K, U ⟩, the teacher can execute one of two actions on a skill s. (i) Demo (s) is applicable if s / ∈ K, and it demonstrates s along with the other skills in miss b(s) at a cost of α c (miss b(s)) . The learner acquires these skills, i.e., K∗ becomes K∗ ∪ ↓ s and I becomes I \ ↓ s,and the belief becomes ⟨K ∪↓ s, U \↓ s⟩. (ii) Query (s) is ap-plicable if s ∈ U , and it asks the learner to perform s, where the answer is correct if s ∈ K∗; incorrect if s ∈ I; and don’t know otherwise. A correct answer costs γ c (miss b(s)) and has the same effect on the belief as a demonstration. An in-correct answer has the same cost, a don’t-know answer costs 
+
+β, and in both cases the belief becomes ⟨K, U \ { s}⟩ . Since 
+
+γ < α , a correct answer on s costs less than a demonstra-tion of s, whereas any other answer adds to the cost of the demonstration that is still needed. 
+
+Solutions. A policy π for a curriculum planning task maps each sequence of actions and answers to an action that is applicable in the resulting belief. Executing π from b0 until 
+
+K = S yields a curriculum for the learner λ, and we use 
+
+C(π, λ ) to denote its total cost. Since λ is unknown to the teacher, a solution to a curriculum planning task is a policy that minimizes the expected cost Eλ∼Λ[C(π, λ )] .
+
+Theorem 1 Deciding whether a curriculum planning task has a policy with an expected cost of at most a given bound is NP-complete when Λ is given as a list of learners with their probabilities, even if no skill has a prerequisite. 
+
+Intuitively, the teacher has to select the queries that identify the learner at the lowest cost, which is as hard as finding an exact cover (see App. A for the proof). This result is related to the hardness of constructing optimal decision trees (Hyafil and Rivest 1976). In our setting, the teacher can also demon-strate a skill instead of querying the learner on it, and the cost of a query depends on its answer. The problem is hard due to the dependencies among the skills that a learner knows un-der an arbitrary Λ, and it remains hard for a hierarchy with a single level. The problem can be expressed as a partially ob-servable Markov decision process (Kaelbling, Littman, and Cassandra 1998) with λ as its hidden state, but the number of possible learners can be exponential in |S| . Hence, Sec. 4 presents a compact model of the learner and approximates the problem using an SSP over the teacher’s beliefs, whose complexity remains open. 
+
+Assumptions. We assume that a learner acquires a skill when it is demonstrated, where the cost cs covers any repeti-tion that the learner needs, and that it retains the skill during teaching, which is reasonable for short teaching sessions. We also assume that an answer reflects the learner’s knowledge, i.e., a learner performs a skill correctly only if it knows the skill. This holds as a query asks the learner to perform the skill and not to select one of a given set of options. 
+
+## 4 Our Approach 
+
+In this section, we present ECP, our approach for solving curriculum planning tasks. ECP interleaves planning and ex-ecution (Alg. 1) by maintaining the teacher’s belief b and a distribution w over the learner’s expertise. In each itera-tion, it (i) uses a model of the learner to predict the answers to queries under w; (ii) computes the next action by solv-ing the resulting SSP; and (iii) executes this action and uses the learner’s answer to update b and w. We now discuss the learner model, the estimation of expertise, and the computa-tion of the next action in detail. Algorithm 1: Expertise-aware Curriculum Planning (ECP) 
+
+Input : skill hierarchy G; costs c; weights α, γ, β ; learner λ
+
+Output : curriculum σ 
+
+> 1:
+
+b ← ⟨∅ , S⟩ ; w ← uniform; σ ← ⟨⟩  
+
+> 2:
+
+while K̸ = S do  
+
+> 3:
+
+Mb,w ← build_ssp (G, c, α, γ, β, b, w ) 
+
+> 4:
+
+a ← next_action (Mb,w ) 
+
+> 5:
+
+o ← execute (a, λ ); append a to σ 
+
+> 6:
+
+w ← update_expertise (w, b, a, o ) 
+
+> 7:
+
+b ← update_belief (b, a, o ) 
+
+> 8:
+
+end while  
+
+> 9:
+
+return σ
+
+4.1 Learner Model 
+
+ECP models a learner using a single parameter, the expertise 
+
+E ∈ [0 , 1] , where E = 0 denotes a learner who knows none of the skills and E = 1 denotes a learner who knows all of them. The belief b still records what the teacher knows about each skill, and the expertise is used only to predict how the learner will answer a query, i.e., it determines the transition probabilities of the SSP that ECP solves. For each value of E, the model defines a distribution over the learners 
+
+⟨K∗, I ⟩ using the following two components, so that Λ is given compactly by a distribution over E.
+
+Knowledge curve. A learner can know a skill s only if it knows all the prerequisites of s, and in that case it knows s
+
+with probability f (E, q s). Here, qs = 1 − cs/c (L(s)) is the 
+
+ease of s, where L(s) is the set of skills at the same level of G
+
+as s, so that a skill that accounts for a small share of the cost of its level is easy. Following item response theory (Rasch 1960; Lord 1980), we define f as a logistic function of the log-odds of E,
+
+logit f (E, q ) = κ(︁ logit E − logit m(q))︁ , (1) where logit x = ln x 
+
+> 1−x
+
+; κ is a constant; and m(q) =1/(κ(q + κ/ 5)) is the expertise at which a learner knows a skill of ease q with probability 12 . Note that this curve only encodes that a higher expertise or an easier skill makes it more likely that the learner knows the skill, and our evalua-tion also considers learners that deviate from it. 
+
+Confusion. A learner who knows a set of skills A can confuse some of them with other skills at the same level. We use ι(A) to denote the probability that the learner performs all the skills in A correctly (App. D). 
+
+Predicted answers. Consider a query on a skill s in a belief b = ⟨K, U ⟩. If miss b(s)̸ ⊆ U , the teacher believes that some skill in ↓s is unknown to the learner, and the predicted answer is don’t know. Otherwise, a learner with expertise E knows all the skills in miss b(s) with probability 
+
+pk =∏︁ j∈miss b(s) f (E, q j ), and the probabilities of a correct, an incorrect, and a don’t-know answer are 
+
+pc = pk ι(miss b(s)) , pinc = pk − pc, pdk = 1 − pk. (2) We use po(E; s, b ) to denote the probability of an answer 
+
+o ∈ { c, inc , dk } under this model. Eq. 2 treats the skills in 
+
+miss b(s) as independent of the earlier answers. This is an approximation, as a don’t-know answer on a skill lowers the probability that the learner knows its prerequisites, and a prerequisite that was demonstrated before it was confirmed is treated as if the learner knew it beforehand (see App. E for the exact probabilities). 
+
+4.2 Estimating Expertise 
+
+As the learner’s expertise is hidden, ECP maintains a distribu-tion w over a fixed set of values of E in [0 , 1] , which is initially uniform (line 1). After a query on s in belief b receives an answer o, it updates w (line 6) as w′(E) ∝ w(E) po(E; s, b ),i.e., it uses the predicted probability of the answer as an ap-proximate likelihood. Only the answers to queries provide in-formation about E, so a demonstration leaves w unchanged. ECP predicts the answer to a query by averaging over w,i.e., ¯po(s, b ) = ∑︁ E w(E) po(E; s, b ). Hence, each answer changes beliefs about the skills the query covers, as well as the predicted answers to all remaining queries. ECP accounts for this by replanning after every answer (Alg. 1), and it keeps 
+
+w fixed while it computes an action. 
+
+4.3 Computing the Next Action 
+
+Reduction to an SSP (line 3). Given b and w, ECP builds an SSP Mb,w whose states are the beliefs that are reachable from b; whose actions, costs, and belief updates are as defined in Sec. 3; whose transition probabilities are ¯po(s, b ′) for a query on s in a belief b′; whose initial state is b; and whose goal states are the beliefs with K = S. Every action removes a skill from S \ K or from U , so Mb,w is acyclic and a goal state is reachable from every state. As w is fixed within Mb,w 
+
+and a new SSP is built after each action, Mb,w accounts for the skills that a query can confirm, but not for the information that its answer provides about E.
+
+Pruning. Let C = c(miss b(s)) . A query on s has an ex-pected cost of (¯ pc + ¯ pinc ) γ C + ¯ pdk β, and it can save at most the cost α C of demonstrating s, and only when the answer is correct. We say that the query is dominated in b if its expected cost is at least its expected saving ¯pc α C . ECP prunes a query in every belief where it is dominated. E.g., in Fig. 1(b), a query on the task is dominated, as Add NaCl to flask is believed to be unknown and the predicted answer is don’t know. In addition, it removes a query from all the beliefs that are reachable from b if the query is dominated in 
+
+b even with its optimistic probabilities, i.e., the probabilities that it would have if all the other skills in ↓s were known. Neither of these changes V ∗.
+
+Decomposition. We say that two skills in S \ K are linked 
+
+in a belief b if both of them are in miss b(s) for a query on some s ∈ U that is not removed. The components of b are the sets M1, . . . , M k that partition S \ K such that two skills are in the same set iff they are connected through linked skills. For each Mi, let bi = ⟨S \ Mi, U ∩ Mi⟩ be the belief in which all the skills outside Mi are known. 
+
+Proposition 1 Let V ∗ be the optimal value function of 
+
+Mb,w , and let M1, . . . , M k be the components of b, ordered such that every prerequisite of a skill in Mi that is not in Kis in M1 ∪ . . . ∪ Mi. Then V ∗(b) = ∑︁ ki=1 V ∗(bi), and an action that is optimal in b1 is optimal in b.
+
+Intuitively, the cost of a demonstration is the sum of the costs of the skills it covers. Each query covers skills from a single component, so within Mb,w , where w is fixed, the costs and the answer probabilities of a component are unaf-fected by the actions taken for another (see App. B for the proofs of this result and of the pruning rules). ECP there-fore solves one SSP per component and executes an optimal action of the first component. Since each action can further split a component, the SSPs that ECP solves become smaller as teaching proceeds. 
+
+Heuristic. ECP uses a heuristic h(b) = ∑︁ j∈S\ K hj (b)
+
+that assigns a cost to each skill outside K. Here, hj (b) is the optimal expected cost of confirming j alone in a relaxed problem, where (i) each action divides its cost among the skills that it covers; (ii) each query that covers j can be asked once and is answered correctly with the highest probability that it can have in any belief; and (iii) j can be demonstrated at any time at its own cost α c j (App. C). 
+
+Proposition 2 The heuristic h is admissible for Mb,w , i.e., 
+
+h(b′) ≤ V ∗(b′) for every state b′ of Mb,w .
+
+Search (line 4). ECP solves the SSP of each component using LAO* with h. It uses the cost of demonstrating all the remaining skills as an upper bound on V ∗, and stops when the gap between the upper and the lower bounds cer-tifies that the policy is within a factor of 1 + ε of optimal for this SSP. An action that is within this factor of optimal for the first component is within the same factor of opti-mal for Mb,w (Corollary 1 in App. B). If LAO* reaches a time limit, ECP selects the action that is optimal when fol-lowed only by demonstrations. Mb,w can also be expressed in PPDDL (Younes and Littman 2004) for use with other planners (App. G). 
+
+## 5 Empirical Evaluation 
+
+We implemented ECP in Python and evaluated it using sim-ulated learners on 37 skill hierarchies from five families. Our evaluation shows that (i) ECP teaches at a lower cost than fixed curricula, and most of this reduction comes from ac-counting for prerequisites when predicting the answers of a learner; (ii) estimating expertise recovers most of the addi-tional reduction that is obtained when the true expertise is known, particularly for novices; (iii) ECP remains cheaper than fixed curricula for learners that do not follow its learner model; and (iv) planning ahead is cheaper than a one-step lookahead only when the learner model is accurate. 
+
+5.1 Setup 
+
+Domains. We use skill hierarchies from five families (Ta-ble 1). HTN hierarchies are derived from eight hierarchical task network (HTN) planning domains of the International Planning Competition (Höller et al. 2020), where each com-pound task is a skill that has the subtasks of its method as prerequisites, and the primitive actions are the skills with-out prerequisites. Omniglot hierarchies decompose a sen-tence into words, characters, and stroke primitives obtained                                     
+
+> Family #|S| Levels Leaves Max |↓ s|
+> HTN 17 7–25 3–14 4–13 7–23 Omniglot 714–29 44–11 14–22 JIGSAWS 614–23 44–11 14–23 Handwriting 37–19 3–4 4–8 7–17 LabDex 418–31 410–19 18–31 All 37 7–31 3–14 4–19 7–31
+
+Table 1: Skill hierarchies used in the evaluation. The columns show the number of hierarchies and the ranges of the number of skills, levels, and skills without prerequisites (leaves), and of the size of the largest set ↓s.from the pen trajectories of three Omniglot alphabets (Lake, Salakhutdinov, and Tenenbaum 2015). JIGSAWS hierarchies decompose a surgical task into maneuvers, gestures, and mo-tion primitives obtained from the gesture transcriptions of the JIGSAWS dataset (Gao et al. 2014). Handwriting hierarchies decompose words into letters and letters into strokes. The 
+
+LabDex hierarchies decompose four laboratory tasks, such as preparing a hot NaCl solution, into procedures, steps, and the robot actions recorded in the LabDex dataset (Tang et al. 2026), as in Fig. 1(a). In the Omniglot, JIGSAWS, and Lab-Dex hierarchies, 3–50% of the skills are prerequisites of more than one skill. The costs cs are a part of each hierarchy (see App. G for the hierarchies and an example from each family). 
+
+Simulated learners. A learner is generated from a hierar-chy in two steps. First, starting from the skills without pre-requisites, a skill whose prerequisites are all known is added to K∗ with a probability given by a knowledge curve. Sec-ond, each pair of skills at the same level, except for the two lowest levels, is confused with probability 0.8, which defines 
+
+I. We use three kinds of learners that differ in the first step. 
+
+Logit learners use the curve in Eq. 1 with its right-hand side multiplied by a steepness σ, which is drawn for each learner from [0 .35 , 3] , whereas ECP assumes σ = 1 . We say that these learners follow the learner model of ECP, as they use its knowledge curve up to this steepness. Quadratic learners use a different curve, f (E, q ) = E + (2 q − 1) E (1 − E).
+
+Uniform learners have a knowledge state that is drawn ap-proximately uniformly from all the sets of skills that are closed under prerequisites, and hence it is independent of the expertise and the ease of a skill. For each hierarchy, we generate 100 learners of each kind, with 20 learners for each E ∈ { 0.1, 0.3, 0.5, 0.7, 0.9} for the logit and quadratic learners (App. F). 
+
+Compared methods. We compare ECP with three fixed curricula, with variants of ECP that differ only in how they predict the answer to a query (Table 2), and with an ora-cle. Bottom-up and Top-down query the skills level by level, starting from the skills without prerequisites and from the task, respectively, and demonstrate a skill when its query is not answered correctly. Random selects an applicable action uniformly at random. Oracle observes K∗ and I and demon-strates only the skills that the learner does not know correctly, so its cost is a lower bound on the cost of every method. For Method Probability that the learner knows all the skills in                                  
+
+> miss b(s)
+> Flat a constant for every query, with (¯ pc,¯pinc ,¯pdk )set to (.33 , . 33 , . 34) or (.7,0, . 3)
+> Depth p|miss b(s)|with p= 0 .7for every skill ECP-Prior as in ECP, with wuniform and never updated ECP ∑︁ Ew(E)∏︁ j∈miss b(s)f(E, q j), with wupdated after every answer ECP-True ∏︁ j∈miss b(s)f(E, q j)for the true Eof the learner
+
+Table 2: ECP and its variants. All the methods use the same planner and differ only in the learner model that is used to predict the answer to a query on a skill s in a belief b.each variant of ECP, we also evaluate a Greedy version that replaces LAO* with a one-step lookahead in which all the skills that remain unknown after an action are demonstrated. 
+
+Settings and metrics. We use α = 10 and γ = 5 , i.e., a correct answer costs half as much as a demonstration of the same skills, and β ∈ { 10 , 25 , 50 }. ECP maintains w
+
+over 21 equally spaced values of E, and it uses κ = 3 .14 ,
+
+ε = 0 .01 , and a time limit of 1 second per action. We report the total cost of teaching a learner, averaged over the learners of a hierarchy and then over the hierarchies. We also report the gap closed by a method, which is the percentage of the difference between the costs of Bottom-up and Oracle that the method removes. All the experiments were run on a single core of a laptop. All the methods are evaluated on the same learners, and Table 5 reports 95% confidence intervals for the paired differences (App. I). 
+
+5.2 Results 
+
+Comparison with fixed curricula. ECP has a lower cost than all three fixed curricula for all the kinds of learners and all the values of β (Table 3), and demonstrating every skill is cheaper than ECP in only one of the nine settings. Compared to the best fixed curriculum in each setting, its cost is 9–17% lower for logit learners, which follow its learner model, and 2–8% lower for quadratic and uniform learners, which deviate from it. It closes 26–42% of the gap between Bottom-up and Oracle for logit learners, and these reductions are statistically significant in all nine settings. For β = 25 ,ECP has a lower mean cost than the best fixed curriculum on all 37 hierarchies for logit learners, and on 31 of them for uniform learners (Fig. 2). 
+
+Effect of the prerequisite structure. Flat, which predicts the same answer probabilities for every query, is not bet-ter than the fixed curricula. With (.33 , . 33 , . 34) , it finds ev-ery query too costly and demonstrates every skill, and with 
+
+(.7, 0, . 3) , it queries almost every skill, and its cost is within 3% of that of Bottom-up. In contrast, Depth closes 23–26% of the gap for logit learners using only the number of skills that a query covers, and this result changes by less than 0.4% for p ∈ { 0.3, 0.5, 0.7, 0.9}. The reason for this difference is that Flat asks fewer queries than Bottom-up, but as many of them are not answered correctly. In contrast, Depth avoids           
+
+> 01000 2000 3000 01000 2000 3000
+> Best fixed curriculum ECP (a) Logit learners
+> 01000 2000 3000
+> Best fixed curriculum (b) Uniform learners
+> HTN Omniglot JIGSAWS Handwriting LabDex
+
+Figure 2: Mean cost of ECP and of the best fixed curriculum for each hierarchy, with β = 25 . ECP has a lower cost for the points below the diagonal. The error bars show 95% confidence intervals.              
+
+> 0.10.30.50.70.9020 40 60
+> Expertise E
+> Reduction in cost (%)  (a) All 37 hierarchies
+> 0.10.30.50.70.9
+> Expertise E
+> (b) Robot-skill hierarchies
+> Depth ECP ECP-True Oracle
+
+Figure 3: Reduction in the mean cost relative to Bottom-up for logit learners with β = 25 , over (a) all the hierarchies and (b) the ten JIGSAWS and LabDex hierarchies. The error bars show 95% confidence intervals. queries about skills with many unconfirmed prerequisites and reduces the number of don’t-know answers from 6.1 to 4.3 per learner (Table 4). 
+
+Effect of estimating expertise. ECP-Prior is within 0.7% of Depth in all the settings, so the knowledge curve helps only when the distribution over the expertise is updated. ECP closes 26–42% of the gap for logit learners, compared to 28– 46% for ECP-True and 23–26% for Depth. Thus, it recovers 56%, 66%, and 82% of the improvement of ECP-True over Depth for β = 10 , 25 , and 50 , respectively. This improvement comes from novices (Fig. 3): for E = 0 .1, Depth expects some skills to be known and receives don’t-know answers for them, whereas ECP infers, after a few answers, that the learner knows very little and then demonstrates the remaining skills. For E ≥ 0.5, the costs of the three methods are within 1.0% of each other. For E = 0 .3, ECP has a higher cost than Depth on the robot-skill hierarchies (Fig. 3(b)) and ECP-True does not, so this is due to the error in the estimate of E. The mean of w at the end of teaching is 0.15, 0.28, 0.48, 0.69, and 0.77 for learners with E = 0 .1, 0.3, 0.5, 0.7, and 0.9,respectively. 
+
+Learners that deviate from the learner model. For quadratic learners, ECP closes 17%, 31%, and 49% of the gap for the three values of β, and for β = 50 it has a lower cost than ECP-True. This is because the true E of a quadratic Logit learners Quadratic learners Uniform learners Method β = 10 β = 25 β = 50 β = 10 β = 25 β = 50 β = 10 β = 25 β = 50 
+
+Oracle 914 914 914 1135 1135 1135 1169 1169 1169 Bottom-up 1395 1487 1639 1498 1650 1903 1507 1667 1935 Top-down 1582 ( −39) 1593 ( −18) 1611 (4) 1600 ( −28) 1618 (6) 1646 (34) 1607 ( −30) 1625 (8) 1656 (36) Random 1540 ( −30) 1563 ( −13) 1601 (5) 1574 ( −21) 1612 (7) 1675 (30) 1583 ( −23) 1626 (8) 1696 (31) Flat (.33 , . 33 , . 34) 1601 ( −43) 1601 ( −20) 1601 (5) 1601 ( −28) 1601 (10) 1601 (39) 1601 ( −28) 1601 (13) 1601 (44) Flat (.7, 0, . 3) 1434 ( −8) 1525 ( −7) 1676 ( −5) 1503 ( −1) 1653 ( −1) 1905 (0) 1509 ( −1) 1668 (0) 1934 (0) Depth 1284 (23) 1350 (24) 1448 (26) 1439 (16) 1544 (21) 1709 (25) 1463 (13) 1572 (19) 1751 (24) ECP-Prior 1287 (23) 1354 (23) 1458 (25) 1442 (15) 1550 (20) 1718 (24) 1464 (13) 1575 (19) 1751 (24) ECP (ours) 1271 (26) 1303 (32) 1331 (42) 1436 (17) 1490 (31) 1529 (49) 1480 (8) 1573 (19) 1618 (41) ECP-True 1260 (28) 1279 (36) 1306 (46) 1421 (21) 1486 (32) 1588 (41) 1464 (13) 1580 (18) 1750 (24) 
+
+Table 3: Mean cost of teaching a learner over the 37 hierarchies, with 100 learners per hierarchy and kind of learner. The numbers in parentheses show the gap closed, i.e., the percentage of the difference between Bottom-up and Oracle that a method removes. The lowest cost in each column, excluding Oracle, is in bold. 
+
+β = 10 β = 50 
+
+Method Q C I DK Q C I DK Bottom-up 17.8 10.1 1.6 6.1 17.8 10.1 1.6 6.1 Flat (.7, 0, . 3) 12.2 4.1 2.0 6.1 12.0 4.0 2.0 6.1 Depth 12.0 7.6 0.1 4.3 12.9 8.9 0.0 4.0 ECP-Prior 9.8 5.2 0.1 4.5 9.1 4.9 0.0 4.2 ECP 7.7 5.6 0.1 2.0 5.8 4.8 0.1 1.0 ECP-True 7.9 6.4 0.1 1.4 7.9 6.6 0.1 1.2 
+
+Table 4: Mean number of queries (Q) per logit learner over the 37 hierarchies, and the number of these queries that received a correct (C), an incorrect (I), and a don’t-know (DK) answer. learner is the parameter of a different curve, whereas ECP estimates the value of E for which its own curve explains the answers of the learner. For uniform learners, whose knowl-edge is unrelated to the ease of a skill, Depth is as cheap as ECP for β ≤ 25 , and ECP closes 41% of the gap for β = 50 
+
+compared to 24% for Depth. In this setting, demonstrating every skill incurs a slightly lower cost than ECP (1601 vs. 1618), indicating that queries have little value for these learn-ers when a don’t-know answer is expensive. For β = 10 , ECP has a 1.2% higher cost than Depth for uniform learners, and for β = 25 their costs do not differ significantly. 
+
+Planning ahead. For logit learners, planning with LAO* reduces the cost of ECP and ECP-True by 1.3–2.2% com-pared to their Greedy versions (Table 6), which is statistically significant for all three values of β. When the learner model is inaccurate, Greedy is often cheaper, by up to 8.3% for Depth on quadratic learners. This is because LAO* asks more queries to benefit from the correct answers that it expects, and these queries are not answered correctly when the model overestimates what the learner knows, which the approxima-tion in Eq. 2 can also cause (App. E). ECP is less affected, as each such answer updates w, and its cost stays within 0.2% of that of its Greedy version for quadratic and uniform learners. With a 1-second time limit, LAO* reaches the time limit for 0.9–4.6 actions per learner on average. Without a time limit,                                           
+
+> Learners βBest fixed Depth Greedy Logit 10 8.9 [7.5, 10.4] 1.1 [0.9, 1.3] 2.2 [1.3, 3.1] Logit 25 12.4 [10.8, 13.8] 3.5 [2.8, 4.1] 1.8 [1.1, 2.6] Logit 50 16.9 [15.7, 18.0] 8.0 [6.8, 9.3] 1.6 [1.0, 2.2] Quad. 10 4.2 [3.4, 4.9] 0.2 [ −0.1, 0.6] 0.2 [ −0.1, 0.4] Quad. 25 7.5 [6.8, 8.2] 3.5 [2.5, 4.5] −0.1 [ −0.3, 0.1] Quad. 50 7.1 [5.8, 8.2] 10.5 [9.0, 12.1] −0.1 [ −0.4, 0.1] Unif. 10 1.8 [0.8, 2.7] −1.2 [ −1.8, −0.5] 0.0 [ −0.4, 0.5] Unif. 25 3.2 [2.0, 4.3] −0.1 [ −1.2, 1.1] −0.2 [ −0.5, −0.0] Unif. 50 2.3 [1.0, 3.4] 7.6 [6.0, 9.2] −0.2 [ −0.5, 0.0]
+
+Table 5: Reduction in the mean cost of ECP (%) relative to the best fixed curriculum, to Depth, and to its Greedy version, with 95% confidence intervals. A negative value denotes a higher cost for ECP. the Greedy version of ECP has a 2.6% higher cost than ECP for logit learners with β = 10 (App. J). LAO* minimizes the expected cost under its belief, so Greedy can still be cheaper for a particular learner. 
+
+Analysis across hierarchies. ECP closes more of the gap than Depth for every family of hierarchies and every value of β (Table 7). The reduction in cost depends on how many skills a single answer can confirm. Over the 37 hierarchies, the gap closed by Depth for logit learners with β = 10 has a Spearman correlation of 0.75 with the mean size of ↓s,and that of ECP with β = 50 has a correlation of 0.85. For β = 25 , Depth does not close any of the gap on the HTN hierarchies with a mean size of ↓s below 3.5, and it closes 32–51% of the gap on the Rover, Depots, and Hiking hierarchies, which have more levels, where ECP closes 56– 57%. On 11 deeper hierarchies with five or six levels and up to 56 skills, ECP has a 14–17% lower cost than the best fixed curriculum for logit learners, although LAO* reaches the time limit more often (App. J). Finally, even ECP-True closes at most half of the gap to Oracle. The remaining gap is largest for experts (Fig. 3), as an incorrect answer on a skill does not show which skills under it are unknown, and Logit Quadratic Uniform Method 10 25 50 10 25 50 10 25 50 Depth +1 .5 −0.1 −4.0 −1.0 −3.1 −8.3 −1.3 −3.3 −7.7                     
+
+> ECP-Prior +1 .8 +0 .9−0.1−0.6−1.6−2.5−0.9−1.9−2.8
+> ECP +2 .2 +1 .8 +1 .6 +0 .2−0.1−0.10.0−0.2−0.2
+> ECP-True +2 .2 +1 .8 +1 .3−0.3−1.1−2.2−1.2−2.7−3.5
+
+Table 6: Percentage by which the cost of the Greedy version of a method exceeds the cost of the method, over the 37 hierarchies. The method is cheaper than its Greedy version for positive values. The columns show the kind of learner and the value of β.                                           
+
+> Depth ECP Family #10 25 50 10 25 50 HTN 17 28 28 29 31 39 49 Omniglot 725 26 27 28 33 42 JIGSAWS 618 19 24 19 23 34 Handwriting 320 21 23 23 32 42 LabDex 417 17 22 19 25 35
+
+Table 7: Gap closed (%) by Depth and by ECP for logit learners, for each family of hierarchies and each value of β.finding the few unknown skills takes more queries. 
+
+## 6 Related Work 
+
+Planning what to teach. Planning the sequence of instruc-tional actions for a learner is a well-studied problem, and Doroudi, Aleven, and Brunskill (2019) present a compre-hensive review. They find that RL-based approaches that sequence interdependent content have been the least suc-cessful with students, and that the successful approaches constrain the learner model using theories of learning. The approaches closest to ours model teaching as a POMDP over the learner’s hidden knowledge. Rafferty et al. (2016) and Whitehill and Movellan (2018) select among teaching and testing actions for learners whose skills are not related by prerequisites. Tio, Sinha, and Varakantham (2026) learn a policy that selects the next concept to teach in a prerequisite graph. In robotics, Yu et al. (2022) model the proficiency of a human on independent sub-skills using item response theory, Srivastava et al. (2022) select the skills that a learner should practice, and Lee, Simmons, and Admoni (2024) in-terleave demonstrations with tests and adapt to the learner’s answers. Automated planning has also been used to compute personalized learning routes for learners with known knowl-edge (Garrido, Morales, and Serina 2012). Among these, Rafferty et al. (2016) choose between teaching and testing actions with different costs, but without a prerequisite hi-erarchy, whereas Brunskill and Russell (2010) plan over a prerequisite graph with actions that each target a single skill. In contrast, a single query in our setting can confirm a skill along with all of its prerequisites, and the cost of an action depends on the skills already confirmed. 
+
+Assessing what a learner knows. Knowledge space the-ory (Doignon and Falmagne 1985; Falmagne et al. 2006) considers knowledge states that are closed under prerequi-sites, as we do, and its assessment procedures maintain a distribution over these states and select the questions that identify the state of a learner using as few answers as pos-sible (Falmagne and Doignon 1988). Tatsuoka and Fergu-son (2003) and Desmarais, Meshkinfam, and Gagnon (2006) study the same problem for partially ordered sets of states and of questions, respectively. Bayesian student models over granularity hierarchies (Collins, Greer, and Huang 1996) and with prerequisite links (Carmona et al. 2005) use the same two inferences as our teacher, i.e., a learner who knows a skill knows its prerequisites and a learner who does not know a prerequisite is unlikely to know the skill, to shorten a test. Knowledge tracing estimates the skills of a learner from a se-quence of answers (Corbett and Anderson 1994; Piech et al. 2015), also when the skills are related by prerequisites (Käser et al. 2014). Item response theory (Rasch 1960; Lord 1980) relates the probability of a correct answer to the ability of the learner. These approaches solve the orthogonal problem of assessment, where each question has the same cost and teaching is left to a later step. E.g., Dowling, Hockemeyer, and Ludwig (1996) first assess the knowledge state of a learner and then select exercises on the skills at its boundary. In contrast, ECP stops querying as soon as demonstrating the remaining skills is cheaper. 
+
+Sequential testing and troubleshooting. Outside of teaching, the problem of sequencing tests to minimize the expected cost has been studied extensively, also under prece-dence constraints among the tests (Ünlüyurt 2004), and Patti-pati and Alexandridis (1990) compute optimal test sequences using AO* with admissible heuristics. Decision-theoretic troubleshooting (Heckerman, Breese, and Rommelse 1995) additionally chooses, using a myopic approximation, be-tween observing a component and repairing it, which is anal-ogous to our choice between a query and a demonstration. In contrast, the outcome of a query in our setting confirms a set of skills determined by the hierarchy, and the cost of a demonstration depends on the skills already confirmed. 
+
+Heuristic search under uncertainty. ECP instantiates planning with incomplete information as heuristic search in the space of beliefs (Bonet and Geffner 2000), using LAO* (Hansen and Zilberstein 2001). Its decomposition is related to AND/OR search for graphical models (Dechter and Mateescu 2007), where independent subproblems are solved separately, and its heuristic can be viewed as a cost parti-tioning for SSPs (Klößner et al. 2022) that is specific to skill hierarchies (see App. H for an extended related work). 
+
+## 7 Conclusion 
+
+We presented ECP, an approach for computing personal-ized curricula over a skill hierarchy when the learner’s ex-isting skills are unknown to the teacher. ECP plans over the teacher’s beliefs to decide which skills to demonstrate and which to query. It estimates a single parameter, the expertise of the learner, from the learner’s answers alone. We showed that the SSP that ECP solves at each step decomposes exactly into independent components and that the proposed heuristic is admissible for it, which allows LAO* to select each ac-tion within a given factor of optimal for the teacher’s model. Our evaluation on 37 hierarchies shows that ECP teaches simulated learners at a 9–17% lower cost than the best fixed curriculum when the learners follow its learner model, and at a 2–8% lower cost for other learners. More than half of this reduction comes from using a skill’s prerequisites to predict whether a query about it will be answered correctly, and the rest comes from estimating expertise, which helps most for novices. 
+
+Limitations. Our evaluation uses simulated learners. This allowed us to evaluate ECP on learners whose knowledge is known and who deviate from its learner model in controlled ways, but human learners can make other kinds of errors. ECP also ignores the information that an answer provides about the expertise when it selects a query. Accounting for it exactly would couple all the skills and remove the decompo-sition that makes planning feasible, and ECP instead updates its estimate after every answer. The predictions of ECP also ignore the earlier don’t-know answers, and they treat a pre-requisite that was demonstrated in the same way as one that was confirmed, so Mb,w can overestimate the probability of a correct answer (App. E). Finally, we assume that the hier-archy is fixed and that a learner has the same expertise across it, which is reasonable for a hierarchy that describes a single task. 
+
+Future Work. In the future, we plan to evaluate ECP with human learners, to model demonstrations after which the learner may not have acquired the skill, and to extend ECP with queries that locate the unknown skills under a skill. 
+
+## References 
+
+Amir, E.; and Engelhardt, B. 2003. Factored Planning. In 
+
+Proceedings of the 18th International Joint Conference on Artificial Intelligence (IJCAI) , 929–935. Argall, B. D.; Chernova, S.; Veloso, M.; and Browning, B. 2009. A Survey of Robot Learning from Demonstration. 
+
+Robotics and Autonomous Systems , 57(5): 469–483. Bengio, Y.; Louradour, J.; Collobert, R.; and Weston, J. 2009. Curriculum Learning. In Proceedings of the 26th Interna-tional Conference on Machine Learning (ICML) , 41–48. Bertsekas, D. P.; and Tsitsiklis, J. N. 1991. An Analysis of Stochastic Shortest Path Problems. Mathematics of Opera-tions Research , 16(3): 580–595. Bloom, B. S. 1984. The 2 Sigma Problem: The Search for Methods of Group Instruction as Effective as One-to-One Tutoring. Educational Researcher , 13(6): 4–16. Bonet, B.; and Geffner, H. 2000. Planning with Incomplete Information as Heuristic Search in Belief Space. In Pro-ceedings of the 5th International Conference on Artificial Intelligence Planning Systems (AIPS) , 52–61. Bonet, B.; and Geffner, H. 2003. Labeled RTDP: Improving the Convergence of Real-Time Dynamic Programming. In 
+
+Proceedings of the 13th International Conference on Auto-mated Planning and Scheduling (ICAPS) , 12–21. Bonet, B.; and Geffner, H. 2012. Action Selection for MDPs: Anytime AO* Versus UCT. In Proceedings of the 26th AAAI Conference on Artificial Intelligence , 1749–1755. Brunskill, E.; and Russell, S. 2010. RAPID: A Reachable Anytime Planner for Imprecisely-sensed Domains. In Pro-ceedings of the 26th Conference on Uncertainty in Artificial Intelligence (UAI) , 91–100. Cakmak, M.; and Thomaz, A. L. 2012. Designing Robot Learners that Ask Good Questions. In Proceedings of the 7th ACM/IEEE International Conference on Human-Robot Interaction (HRI) , 17–24. Carmona, C.; Millán, E.; Pérez-de-la Cruz, J.-L.; Trella, M.; and Conejo, R. 2005. Introducing Prerequisite Relations in a Multi-layered Bayesian Student Model. In Proceedings of the 10th International Conference on User Modeling (UM) ,volume 3538 of LNAI , 347–356. Chen, P.; Lu, Y.; Zheng, V. W.; and Pian, Y. 2018. Prerequisite-Driven Deep Knowledge Tracing. In Proceed-ings of the IEEE International Conference on Data Mining (ICDM) , 39–48. Cheng, Y. 2009. When Cognitive Diagnosis Meets Comput-erized Adaptive Testing: CD-CAT. Psychometrika , 74(4): 619–632. Clement, B.; Roy, D.; Oudeyer, P.-Y.; and Lopes, M. 2015. Multi-Armed Bandits for Intelligent Tutoring Systems. Jour-nal of Educational Data Mining , 7(2): 20–48. Collins, J. A.; Greer, J. E.; and Huang, S. X. 1996. Adap-tive Assessment Using Granularity Hierarchies and Bayesian Nets. In Proceedings of the 3rd International Conference on Intelligent Tutoring Systems (ITS) , volume 1086 of LNCS ,569–577. Corbett, A. T.; and Anderson, J. R. 1994. Knowledge Tracing: Modeling the Acquisition of Procedural Knowledge. User Modeling and User-Adapted Interaction , 4(4): 253–278. Dechter, R.; and Mateescu, R. 2007. AND/OR Search Spaces for Graphical Models. Artificial Intelligence , 171(2–3): 73– 106. Desmarais, M. C.; Meshkinfam, P.; and Gagnon, M. 2006. Learned Student Models with Item to Item Knowledge Struc-tures. User Modeling and User-Adapted Interaction , 16(5): 403–434. Doignon, J.-P.; and Falmagne, J.-C. 1985. Spaces for the Assessment of Knowledge. International Journal of Man-Machine Studies , 23(2): 175–196. Doignon, J.-P.; and Falmagne, J.-C. 1999. Knowledge Spaces . Berlin: Springer. Doroudi, S.; Aleven, V.; and Brunskill, E. 2019. Where’s the Reward? A Review of Reinforcement Learning for In-structional Sequencing. International Journal of Artificial Intelligence in Education , 29(4): 568–620. Dowling, C. E.; Hockemeyer, C.; and Ludwig, A. H. 1996. Adaptive Assessment and Training Using the Neighbourhood of Knowledge States. In Proceedings of the 3rd International Conference on Intelligent Tutoring Systems (ITS) , volume 1086 of LNCS , 578–586. Erol, K.; Hendler, J.; and Nau, D. S. 1994. HTN Planning: Complexity and Expressivity. In Proceedings of the Twelfth National Conference on Artificial Intelligence (AAAI) , 1123– 1128. Falmagne, J.-C.; Cosyn, E.; Doignon, J.-P.; and Thiéry, N. 2006. The Assessment of Knowledge, in Theory and in Prac-tice. In Formal Concept Analysis , volume 3874 of Lecture Notes in Computer Science , 61–79. Springer. Falmagne, J.-C.; and Doignon, J.-P. 1988. A Class of Stochastic Procedures for the Assessment of Knowledge. 
+
+British Journal of Mathematical and Statistical Psychology ,41(1): 1–23. Folsom-Kovarik, J. T.; Sukthankar, G.; and Schatz, S. 2013. Tractable POMDP Representations for Intelligent Tutoring Systems. ACM Transactions on Intelligent Systems and Tech-nology , 4(2): 1–22. Gagné, R. M. 1968. Learning Hierarchies. Educational Psychologist , 6(1): 1–9. Gao, Y.; Vedula, S. S.; Reiley, C. E.; Ahmidi, N.; Varadarajan, B.; Lin, H. C.; Tao, L.; Zappella, L.; Béjar, B.; Yuh, D. D.; Chen, C. C. G.; Vidal, R.; Khudanpur, S.; and Hager, G. D. 2014. JHU-ISI Gesture and Skill Assessment Working Set (JIGSAWS): A Surgical Activity Dataset for Human Motion Modeling. In MICCAI Workshop: Modeling and Monitoring of Computer Assisted Interventions (M2CAI) .Garey, M. R.; and Johnson, D. S. 1979. Computers and Intractability: A Guide to the Theory of NP-Completeness .W. H. Freeman. Garrido, A.; Morales, L.; and Serina, I. 2012. Using AI Planning to Enhance E-Learning Processes. In Proceedings of the 22nd International Conference on Automated Planning and Scheduling (ICAPS) , 47–55. Ghonasgi, K.; Mirsky, R.; Narvekar, S.; Masetty, B.; Haith, A. M.; Stone, P.; and Deshpande, A. D. 2021. Capturing Skill State in Curriculum Learning for Human Skill Acquisition. In Proceedings of the IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , 771–776. Golovin, D.; and Krause, A. 2011. Adaptive Submodularity: Theory and Applications in Active Learning and Stochastic Optimization. Journal of Artificial Intelligence Research , 42: 427–486. Guzmán, E.; Conejo, R.; and Pérez-de-la Cruz, J.-L. 2007. Adaptive Testing for Hierarchical Student Models. User Modeling and User-Adapted Interaction , 17(1–2): 119–157. Hansen, E. A.; and Zilberstein, S. 2001. LAO*: A Heuristic Search Algorithm that Finds Solutions with Loops. Artificial Intelligence , 129(1–2): 35–62. Harris, T. E. 1960. A Lower Bound for the Critical Probabil-ity in a Certain Percolation Process. Mathematical Proceed-ings of the Cambridge Philosophical Society , 56(1): 13–20. Hayes, B.; and Scassellati, B. 2016. Autonomously Con-structing Hierarchical Task Networks for Planning and Human-Robot Collaboration. In Proceedings of the IEEE In-ternational Conference on Robotics and Automation (ICRA) ,5469–5476. Heckerman, D.; Breese, J. S.; and Rommelse, K. 1995. Decision-Theoretic Troubleshooting. Communications of the ACM , 38(3): 49–57. Höller, D.; Behnke, G.; Bercher, P.; Biundo, S.; Fiorino, H.; Pellier, D.; and Alford, R. 2020. HDDL: An Extension to PDDL for Expressing Hierarchical Planning Problems. In 
+
+Proceedings of the AAAI Conference on Artificial Intelli-gence , volume 34, 9883–9891. Howard, R. A. 1966. Information Value Theory. IEEE Trans-actions on Systems Science and Cybernetics , 2(1): 22–26. Hunziker, A.; Chen, Y.; Mac Aodha, O.; Gomez Rodriguez, M.; Krause, A.; Perona, P.; Yue, Y.; and Singla, A. 2019. Teaching Multiple Concepts to a Forgetful Learner. In 
+
+Advances in Neural Information Processing Systems 32 (NeurIPS) .Hyafil, L.; and Rivest, R. L. 1976. Constructing Optimal Binary Decision Trees is NP-Complete. Information Pro-cessing Letters , 5(1): 15–17. Kaelbling, L. P.; Littman, M. L.; and Cassandra, A. R. 1998. Planning and Acting in Partially Observable Stochastic Do-mains. Artificial Intelligence , 101(1–2): 99–134. Käser, T.; Klingler, S.; and Gross, M. 2016. When to Stop? Towards Universal Instructional Policies. In Proceedings of the 6th International Conference on Learning Analytics and Knowledge (LAK) , 289–298. Käser, T.; Klingler, S.; Schwing, A. G.; and Gross, M. 2014. Beyond Knowledge Tracing: Modeling Skill Topologies with Bayesian Networks. In Proceedings of the 12th International Conference on Intelligent Tutoring Systems (ITS) , 188–198. Klößner, T.; Pommerening, F.; Keller, T.; and Röger, G. 2022. Cost Partitioning Heuristics for Stochastic Short-est Path Problems. In Proceedings of the 32nd Interna-tional Conference on Automated Planning and Scheduling (ICAPS) , 193–202. Kocsis, L.; and Szepesvári, C. 2006. Bandit Based Monte-Carlo Planning. In Proceedings of the 17th European Con-ference on Machine Learning (ECML) , 282–293. Lake, B. M.; Salakhutdinov, R.; and Tenenbaum, J. B. 2015. Human-Level Concept Learning through Probabilistic Pro-gram Induction. Science , 350(6266): 1332–1338. Lee, M. S.; Simmons, R.; and Admoni, H. 2024. Closed-loop Teaching via Demonstrations to Improve Policy Trans-parency. arXiv:2406.11850. Lord, F. M. 1980. Applications of Item Response Theory to Practical Testing Problems . Hillsdale, NJ: Lawrence Erl-baum Associates. Mariani, A.; Pellegrini, E.; and De Momi, E. 2021. Skill-Oriented and Performance-Driven Adaptive Curricula for Training in Robot-Assisted Surgery Using Simulators: A Feasibility Study. IEEE Transactions on Biomedical En-gineering , 68(2): 685–694. Mausam; and Kolobov, A. 2012. Planning with Markov Decision Processes: An AI Perspective . Morgan & Claypool. McMahan, H. B.; Likhachev, M.; and Gordon, G. J. 2005. Bounded Real-Time Dynamic Programming: RTDP with Monotone Upper Bounds and Performance Guarantees. In Proceedings of the 22nd International Conference on Ma-chine Learning (ICML) , 569–576. Melo, F. S.; Guerra, C.; and Lopes, M. 2018. Interactive Optimal Teaching with Unknown Learners. In Proceedings of the 27th International Joint Conference on Artificial In-telligence (IJCAI) , 2567–2573. Meuleau, N.; Hauskrecht, M.; Kim, K.-E.; Peshkin, L.; Kael-bling, L. P.; Dean, T.; and Boutilier, C. 1998. Solving Very Large Weakly Coupled Markov Decision Processes. In Pro-ceedings of the 15th National Conference on Artificial Intel-ligence (AAAI) , 165–172. Mu, T.; Guo, Y.; Xu, J.; Goyal, A.; Su, H.; Fox, D.; and Garg, A. 2024. AdaDemo: Data-Efficient Demonstration Expansion for Generalist Robotic Agent. arXiv preprint arXiv:2404.07428 .Murray, R. C.; VanLehn, K.; and Mostow, J. 2004. Look-ing Ahead to Select Tutorial Actions: A Decision-Theoretic Approach. International Journal of Artificial Intelligence in Education , 14(3–4): 235–278. Nakagawa, H.; Iwasawa, Y.; and Matsuo, Y. 2019. Graph-based Knowledge Tracing: Modeling Student Proficiency Using Graph Neural Network. In Proceedings of the IEEE/WIC/ACM International Conference on Web Intelli-gence (WI) , 156–163. Narvekar, S.; Peng, B.; Leonetti, M.; Sinapov, J.; Taylor, M. E.; and Stone, P. 2020. Curriculum Learning for Re-inforcement Learning Domains: A Framework and Survey. 
+
+Journal of Machine Learning Research , 21(181): 1–50. Pattipati, K. R.; and Alexandridis, M. G. 1990. Application of Heuristic Search and Information Theory to Sequential Fault Diagnosis. IEEE Transactions on Systems, Man, and Cybernetics , 20(4): 872–887. Pauker, S. G.; and Kassirer, J. P. 1980. The Threshold Ap-proach to Clinical Decision Making. New England Journal of Medicine , 302(20): 1109–1117. Piech, C.; Bassen, J.; Huang, J.; Ganguli, S.; Sahami, M.; Guibas, L. J.; and Sohl-Dickstein, J. 2015. Deep Knowledge Tracing. In Advances in Neural Information Processing Sys-tems (NeurIPS) , 505–513. Rafferty, A. N.; Brunskill, E.; Griffiths, T. L.; and Shafto, P. 2016. Faster Teaching via POMDP Planning. Cognitive Science , 40(6): 1290–1332. Ramachandran, A.; Sebo, S. S.; and Scassellati, B. 2019. Per-sonalized Robot Tutoring Using the Assistive Tutor POMDP (AT-POMDP). In Proceedings of the 33rd AAAI Conference on Artificial Intelligence , 8050–8057. Rasch, G. 1960. Probabilistic Models for Some Intelligence and Attainment Tests . Copenhagen: Danish Institute for Ed-ucational Research. Siddiqui, M. N.; Gupta, A.; Reddig, J. M.; and MacLellan, C. J. 2024. HTN-Based Tutors: A New Intelligent Tutoring Framework Based on Hierarchical Task Networks. In Pro-ceedings of the 11th ACM Conference on Learning @ Scale (L@S) , 491–495. Silver, D.; and Veness, J. 2010. Monte-Carlo Planning in Large POMDPs. In Advances in Neural Information Pro-cessing Systems 23 (NeurIPS) , 2164–2172. Singla, A.; Bogunovic, I.; Bartók, G.; Karbasi, A.; and Krause, A. 2014. Near-Optimally Teaching the Crowd to Classify. In Proceedings of the 31st International Confer-ence on Machine Learning (ICML) .Srivastava, M.; Bıyık, E.; Mirchandani, S.; Goodman, N.; and Sadigh, D. 2022. Assistive Teaching of Motor Control Tasks to Humans. In Advances in Neural Information Processing Systems 35 (NeurIPS) , 28517–28529. Tang, Z.; Chen, S.; Zhang, S.; Yang, P.; Liu, Y.; Zhao, W.; Liu, X.; Huang, R.; Du, W.; Huang, Y.; Deng, J.; Wang, L.; Zhang, Y.; and Zhang, Y. 2026. LabDex: A Hierarchical Benchmark for Dexterous Manipulation in Laboratories. arXiv preprint arXiv:2608.18618 .Tatsuoka, C.; and Ferguson, T. 2003. Sequential Classifica-tion on Partially Ordered Sets. Journal of the Royal Statistical Society: Series B , 65(1): 143–157. Tio, S.; Sinha, A.; and Varakantham, P. 2026. Hey Chat, Can You Teach Me? Structuring Socratic Dialogue for Human Learning in the Wild. arXiv:2606.11744. Trevizan, F.; Thiébaux, S.; and Haslum, P. 2017. Occupa-tion Measure Heuristics for Probabilistic Planning. In Pro-ceedings of the 27th International Conference on Automated Planning and Scheduling (ICAPS) , 306–315. Ünlüyurt, T. 2004. Sequential Testing of Complex Systems: A Review. Discrete Applied Mathematics , 142(1–3): 189– 205. VanLehn, K. 2011. The Relative Effectiveness of Human Tutoring, Intelligent Tutoring Systems, and Other Tutoring Systems. Educational Psychologist , 46(4): 197–221. Wei, W.; Coolen, K.; and Leus, R. 2013. Sequential Testing Policies for Complex Systems under Precedence Constraints. 
+
+Expert Systems with Applications , 40(2): 611–620. Whitehill, J.; and Movellan, J. 2018. Approximately Op-timal Teaching of Approximately Optimal Learners. IEEE Transactions on Learning Technologies , 11(2): 152–164. Younes, H. L. S.; and Littman, M. L. 2004. PPDDL1.0: An Extension to PDDL for Expressing Planning Domains with Probabilistic Effects. Technical Report CMU-CS-04-167, Carnegie Mellon University. Yu, C.; Xu, Y.; Li, L.; and Hsu, D. 2022. COACH: Cooper-ative Robot Teaching. In Proceedings of the 6th Conference on Robot Learning (CoRL) .Zhu, X. 2015. Machine Teaching: An Inverse Problem to Machine Learning and an Approach Toward Optimal Edu-cation. In Proceedings of the AAAI Conference on Artificial Intelligence , 4083–4087. Appendix 
+
+## A Complexity of Curriculum Planning 
+
+This section proves Theorem 1, which we restate below. We consider the following decision problem: given the hierarchy, the costs, and the weights of a curriculum planning task, a distribution Λ given as a list of learners with their probabili-ties, and a bound B, is there a policy whose expected cost is at most B?
+
+Theorem 1 Deciding whether a curriculum planning task has a policy with an expected cost of at most a given bound is NP-complete when Λ is given as a list of learners with their probabilities, even if no skill has a prerequisite. Proof. Membership in NP. Every action removes a skill from 
+
+S \ K or from U , so a policy executes at most 2 |S| actions for a learner. Hence, it is sufficient to specify the actions of a policy for the sequences of answers that the listed learners give. These form a tree with at most one leaf per learner and a depth of at most 2 |S| , so a policy can be guessed and its expected cost can be computed in polynomial time. 
+
+Reduction. We use a reduction from exact cover by 3-sets (Garey and Johnson 1979): given a set X with |X| = 3 ℓ
+
+and subsets Y1, . . . , Y m of X with three elements each, are there ℓ of these subsets that are pairwise disjoint? From such an instance, we construct a hierarchy in which no skill has a prerequisite. It has a test skill ti with cost 1 for each subset 
+
+Yi, and a reward skill re with cost R = 6 ℓ(ℓ + 1)( ℓ + 2) for each element e ∈ X. The weights are α = 2 , γ = 1 , and 
+
+β = 1 . With δ = 1 /(2 ℓ + 4) , the learner λ0 has probability 
+
+1 − δ and knows no skill. For each e ∈ X, the learner λe
+
+has probability δ/ 3ℓ and knows re and the test skills ti with 
+
+e ∈ Yi. No learner performs a skill incorrectly. As no skill has a prerequisite, miss b(s) = {s} for every skill s that is not in K. Hence, a skill s adds γ c s to the cost of a curriculum if a query on it is answered correctly, 
+
+α c s if it is demonstrated without a query, and β + α c s if a query on it is answered with don’t know, as it then has to be demonstrated. Let W = α c (S) be the cost of demonstrating all the skills, let de be the number of subsets that contain e,and let We = W − (α − γ)( R + de). No curriculum for λe
+
+costs less than We, which is the cost of querying the skills that λe knows and demonstrating the others. We set 
+
+B = (1 − δ) W + δ
+
+3ℓ∑︂ e∈X
+
+We + ℓ + δ. 
+
+From an exact cover to a policy. Let Yi1 , . . . , Y iℓ be pair-wise disjoint. The policy queries ti1 , . . . , t iℓ in this order while the answers are don’t know. If all of them are, it demonstrates every skill, so its cost for λ0 is W + ℓ. A learner λe answers correctly on the test skill of the sub-set that contains e, after at most ℓ − 1 don’t-know answers. The policy then queries the reward skills of the three ele-ments of this subset until one is answered correctly, which takes at most two more don’t-know answers and identifies the learner. It then queries the remaining skills that λe knows and demonstrates the others, so its cost for λe is at most 
+
+We + ℓ + 1 . The expected cost of this policy is at most 
+
+(1 − δ)( W + ℓ) + δ
+
+> 3ℓ
+
+∑︁ e(We + ℓ + 1) = B.
+
+From a policy to an exact cover. Let π be a policy with an expected cost of at most B, and let Z be the set of skills that π
+
+queries while all the answers are don’t know. The cost of π for 
+
+λ0 is W +|Z|. We say that an element e is hit if Z contains re
+
+or a test skill ti with e ∈ Yi. If e is not hit, λe gives the same answers as λ0, and the cost of π for λe is W +|Z| ≥ We +R.For every other λe, the cost is at least We. Suppose that some element is not hit. Then the expected cost of π is at least 
+
+(1 −δ) W + δ
+
+> 3ℓ
+
+(︁∑︁ e We +R)︁ = B+1 −δ, as δ R/ 3ℓ = ℓ+1 ,which is greater than B. Hence, every element is hit. Now suppose that |Z| ≥ ℓ + 1 . Then the expected cost of π is at least (1 − δ)( W + ℓ + 1) + δ
+
+> 3ℓ
+
+∑︁ e We = B + 1 − δ (ℓ + 2) = 
+
+B + 12 . Hence, Z has at most ℓ skills that together hit all the 3ℓ elements. A test skill hits three elements and a reward skill hits one, so Z consists of ℓ test skills whose subsets are pairwise disjoint. The construction takes polynomial time. The reduction uses a hierarchy with a single level and learners who never answer incorrectly, so the problem is hard due to the selection of the queries that identify the learner, as in the construction of optimal decision trees (Hyafil and Rivest 1976). This result is for the problem of Sec. 3, where 
+
+Λ is arbitrary. For Mb,w , this case is easy. When no skill has a prerequisite, every skill is a component of its own, and by Proposition 1 an optimal policy for Mb,w is obtained by comparing, for each skill, the cost of its demonstration with the expected cost of querying it first. The complexity of solving Mb,w for general hierarchies remains open. 
+
+## B Proofs for Pruning and Decomposition 
+
+Throughout this appendix, we fix a belief b0 and a distribution 
+
+w, and all beliefs are states of Mb0,w or of one of its local problems defined below. For a belief b = ⟨K, U ⟩ and an action a that is applicable in b, we use Q(b, a ) to denote the expected cost of executing a in b and acting optimally thereafter, so that V ∗(b) = min a Q(b, a ). We use n(b) = 2 |S \ K| + |U |, and note that every action leads to a belief with a smaller value of n. For a query on s in b, we use 
+
+pk(s, b ) = ∑︁ E w(E)∏︁ j∈miss b(s) f (E, q j ) if miss b(s) ⊆ U
+
+and pk(s, b ) = 0 otherwise, so that ¯pc = pk(s, b ) ι(miss b(s)) 
+
+and ¯pdk = 1 − pk(s, b ). The optimistic probabilities of this query are ˆps =∑︁ E w(E) f (E, q s) and ˆιs = ι({s}). We assume that ι(A) ≤ ι(A′) whenever A′ ⊆ A, which holds as 
+
+ι(A) is the probability that none of the skills in A is confused. Hence, pk(s, b ) ≤ ˆps and ι(miss b(s)) ≤ ˆιs in every belief b
+
+where the query is applicable. Writing P = pk(s, b ), ι = ι(miss b(s)) , and C =
+
+c(miss b(s)) , a query on s is dominated in b iff 
+
+β + P(︁ C (γ − ι α ) − β)︁ ≥ 0, (3) and it is removed in b iff Eq. 3 holds with ˆps and ˆιs in place of P and ι.Lemma 1 If Eq. 3 holds with ˆps, ˆιs, and a cost C, then it holds with ˆps, ˆιs, and every cost C′ with 0 ≤ C′ ≤ C. Hence, a query that is removed in a belief is removed in every belief in which the cost of its missing skills is not larger. Proof. If γ ≥ ˆιsα, the left-hand side of Eq. 3 is at least 
+
+β (1 − ˆps) ≥ 0 for every C′ ≥ 0. Otherwise, it does not increase with the cost, so its value at C′ is at least its value at C.
+
+Lemma 2 Let ⟨K, U ⟩ and ⟨K, U ′⟩ be beliefs with U ′ ⊆ U .Then V ∗(⟨K, U ⟩) ≤ V ∗(⟨K, U ′⟩).Proof. We use induction on n(b′) for b′ = ⟨K, U ′⟩, with 
+
+b = ⟨K, U ⟩. If K = S, both values are 0. Otherwise, let a be an optimal action in b′. If a = Demo (t), then 
+
+a is applicable in b at the same cost, and it leads to 
+
+⟨K ∪ ↓ t, U \ ↓ t⟩ from b and to ⟨K ∪ ↓ t, U ′ \ ↓ t⟩ from b′.By the induction hypothesis, Q(b, a ) ≤ Q(b′, a ) = V ∗(b′).If a = Query (t) and miss b′ (t) ⊆ U ′, then a has the same costs and probabilities in b and in b′, as these depend only on miss b′ (t) = miss b(t) and w, and the same argument ap-plies to each of its outcomes. Finally, if a = Query (t) and 
+
+miss b′ (t)̸ ⊆ U ′, then the answer is don’t know with proba-bility 1, so V ∗(b′) = β + V ∗(⟨K, U ′ \ { t}⟩ ) ≥ V ∗(b) by the induction hypothesis, as U ′ \ { t} ⊆ U .
+
+Lemma 3 Every belief b with K̸ = S has an optimal action that is not a dominated query. Moreover, a query on s that is removed in b is dominated in every belief that is reachable from b and in which it is applicable. Proof. For the first claim, we use induction on n(b). Let a
+
+be an optimal action in b = ⟨K, U ⟩, and suppose that a is a dominated query on s. Let b+ = ⟨K ∪ ↓ s, U \ ↓ s⟩ and 
+
+b− = ⟨K, U \ { s}⟩ be the beliefs after a correct answer and after any other answer, respectively. Demo (s) is applicable in b− and leads to b+, so V ∗(b+) ≥ V ∗(b−) − α C . Hence, 
+
+Q(b, a ) = (¯ pc + ¯ pinc ) γ C + ¯ pdk β
+
++ ¯ pcV ∗(b+) + (1 − ¯pc)V ∗(b−)
+
+≥ (¯ pc + ¯ pinc ) γ C + ¯ pdk β − ¯pc α C + V ∗(b−)
+
+≥ V ∗(b−),
+
+where the last step holds as the query is dominated. To-gether with Lemma 2, this gives V ∗(b−) = V ∗(b). By the induction hypothesis, b− has an optimal action a′ that is not a dominated query in b−. If a′ is a query on t, then 
+
+miss b− (t) ⊆ U \ { s}, as otherwise pk(t, b −) = 0 and the query would be dominated. Thus, a′ is applicable in b with the same costs and probabilities as in b−, it is not a dominated query in b, and Q(b, a ′) ≤ Q(b−, a ′) = V ∗(b) by applying Lemma 2 to its outcomes. For the second claim, let b′ be reachable from b, with P ′, ι′,and C′ the values for the query on s in b′. We have P ′ ≤ ˆps,
+
+ι′ ≤ ˆιs, and C′ ≤ C, as actions only add skills to K. Let 
+
+g = C′(γ − ι′α) − β. If g ≥ 0, Eq. 3 holds in b′. Otherwise, 
+
+β + P ′g ≥ β + ˆ ps g and g ≥ C′(γ − ˆιsα) − β. If γ ≥ ˆιsα,this gives β + ˆ ps g ≥ β (1 − ˆps) ≥ 0. If γ < ˆιsα, then 
+
+C′(γ − ˆιsα) ≥ C (γ − ˆιsα), and β + ˆ ps g ≥ 0 as the query is removed in b.Lemma 3 implies that pruning does not change V ∗: by backward induction on n, the optimal value of every belief re-mains the same when dominated queries are not considered, and a removed query is dominated wherever it is applicable. 
+
+Local problems. For a belief b = ⟨K, U ⟩ and a set N ⊆S \ K, we use bN = ⟨S \ N, U ∩ N ⟩ to denote the belief in which all the skills outside N are known, so that bi = bMi
+
+in Proposition 1. We say that N is closed in b if it is a union of components of b. We use the following three properties, which follow from the definitions. (P1) If a query on s ∈ U
+
+is not removed in b, then miss b(s) lies within one component of b. If N is closed in b and contains s, the query thus has the same costs and probabilities in b and in bN , and each of its outcomes changes b and bN in the same way. (P2) If N is closed in b, the components of bN are the components of b
+
+that are contained in N . This holds as a query that is removed in b is also removed in bN , where its optimistic probabilities are the same and c(miss bN (s)) ≤ c(miss b(s)) (Lemma 1), and all the other queries are unchanged by (P1). (P3) If N
+
+is closed in b and b′ = ⟨K′, U ′⟩ is reachable from b, then 
+
+N \ K′ is closed in b′, as actions only make the sets miss b(s)
+
+smaller, and hence the set of queries that are not removed smaller (Lemma 1). 
+
+Proposition 1 Let V ∗ be the optimal value function of Mb,w ,and let M1, . . . , M k be the components of b, ordered such that every prerequisite of a skill in Mi that is not in K is in 
+
+M1 ∪ . . . ∪ Mi. Then V ∗(b) = ∑︁ ki=1 V ∗(bi), and an action that is optimal in b1 is optimal in b.Proof. We first show that V ∗(b) ≥∑︁ l V ∗(bNl ) for every partition of S \ K into sets N1, . . . , N m that are closed in 
+
+b, using induction on n(b). By Lemma 3, b has an optimal action a that is a demonstration or a query that is not removed. If a is a query on s ∈ Nl, then by (P1) it has the same costs and probabilities in bNl , and each of its outcomes b′
+
+differs from b only on skills in Nl. By (P3) and the induction hypothesis, V ∗(b′) ≥ V ∗(b′ 
+
+> Nl\K′
+
+) + ∑︁ l′̸ =l V ∗(bNl′ ), where 
+
+b′ 
+
+> Nl\K′
+
+is the corresponding outcome of a in bNl . Taking the expectation over the outcomes gives V ∗(b) = Q(b, a ) ≥
+
+Q(bNl , a ) + ∑︁ l′̸ =l V ∗(bNl′ ) ≥∑︁ l V ∗(bNl ).If a = Demo (t), let Al = miss b(t) ∩ Nl, so that the cost of a is ∑︁ l α c (Al) and a leads to a belief b′
+
+with K′ = K ∪ miss b(t). By the induction hypothesis, 
+
+V ∗(b′) ≥∑︁ l V ∗(b′ 
+
+> Nl\Al
+
+). For each l, demonstrating the skills of Al one after another in bNl charges each skill of Al
+
+exactly once, as ↓u ∩ Nl ⊆ Al for every u ∈ Al, and it leads to b′ 
+
+> Nl\Al
+
+. Hence, V ∗(bNl ) ≤ α c (Al) + V ∗(b′ 
+
+> Nl\Al
+
+), and summing over l gives V ∗(b) ≥∑︁ l V ∗(bNl ).We now show that V ∗(b) ≤∑︁ i V ∗(bi) for the compo-nents M1, . . . , M k of b, and that an optimal action a of b1
+
+attains this bound, again using induction on n(b). Due to the ordering of the components, miss b(t) ⊆ M1 for every 
+
+t ∈ M1. Such an ordering exists. For a query on s, the set 
+
+miss b(s) contains every prerequisite of each of its skills that is not in K. A component with more than one skill is a union of such sets, so it has the same property and can be placed anywhere in the order. Every other component con-sists of a single skill, and placing these components after all the others, in an order in which the prerequisites of a skill precede it, satisfies the condition. As miss b(t) ⊆ M1 for every t ∈ M1, the action a is applicable in b with the same costs and probabilities as in b1, and each of its outcomes b′
+
+differs from b only on skills in M1. Consider a query on a skill in Mi with i ≥ 2. If it is not removed in b, its miss-ing skills lie within Mi by (P1), so it has the same set of missing skills in b′ as in b, and it is not removed in b′. If it is removed in b, it is removed in b′ by Lemma 1. Hence, two skills of Mi are linked in b′ iff they are linked in b, so 
+
+M2, . . . , M k are components of b′, and by (P3) the remain-ing components M ′
+
+> 1
+
+, . . . , M ′ 
+
+> r
+
+of b′ partition M1 \ K′. By the induction hypothesis, (P2), and the first part of the proof ap-plied to the corresponding outcome b′ 
+
+> M1\K′
+
+of a in b1, we get 
+
+V ∗(b′) ≤∑︁ l V ∗(b′ 
+
+> M′
+> l
+
+) + ∑︁ i≥2 V ∗(bi) ≤ V ∗(b′ 
+
+> M1\K′
+
+) + ∑︁  
+
+> i≥2
+
+V ∗(bi). Taking the expectation over the outcomes gives Q(b, a ) ≤ Q(b1, a ) + ∑︁ i≥2 V ∗(bi) = ∑︁ i V ∗(bi).Together with the first part, V ∗(b) = ∑︁ i V ∗(bi) = Q(b, a ),so a is optimal in b.ECP executes an action that is within a factor of 1 + ε of optimal for the first component. The following result shows that such an action is within the same factor of optimal for 
+
+Mb,w .
+
+Corollary 1 Let M1, . . . , M k be the components of b, or-dered as in Proposition 1, and let a be an action that is applicable in b1. Then a is applicable in b and Q(b, a ) = 
+
+Q(b1, a ) + ∑︁ ki=2 V ∗(bi). In particular, if Q(b1, a ) ≤ (1 + 
+
+ε) V ∗(b1), then Q(b, a ) ≤ V ∗(b) + ε V ∗(b1) ≤ (1 + 
+
+ε) V ∗(b).Proof. The action a is a demonstration of a skill t ∈ M1 or a query on a skill t ∈ U ∩ M1. Due to the ordering of the components, miss b(t) ⊆ M1, so miss b1 (t) = ↓t ∩ M1 =miss b(t). Hence, a is applicable in b with the same costs and probabilities as in b1, each of its outcomes b′ = ⟨K′, U ′⟩
+
+differs from b only on skills in M1, and the corresponding outcome of a in b1 is b′ 
+
+> M1\K′
+
+. As in the proof of Proposi-tion 1, M2, . . . , M k are components of b′ with b′ 
+
+> Mi
+
+= bi for 
+
+i ≥ 2, and the remaining components M ′
+
+> 1
+
+, . . . , M ′ 
+
+> r
+
+of b′ par-tition M1 \ K′. By (P2), they are the components of b′ 
+
+> M1\K′
+
+.Applying Proposition 1 to b′ and to b′ 
+
+> M1\K′
+
+gives 
+
+V ∗(b′) = 
+
+> r
+
+∑︂ 
+
+> l=1
+
+V ∗(b′ 
+
+> M′
+> l
+
+) + 
+
+> k
+
+∑︂ 
+
+> i=2
+
+V ∗(bi)= V ∗(b′ 
+
+> M1\K′
+
+) + 
+
+> k
+
+∑︂ 
+
+> i=2
+
+V ∗(bi).
+
+Taking the expectation over the outcomes of a gives the first claim. The second claim follows from V ∗(b) = ∑︁ i V ∗(bi)
+
+and V ∗(b1) ≤ V ∗(b).
+
+## C The Heuristic and its Admissibility 
+
+For a belief b = ⟨K, U ⟩ and a skill j / ∈ K, let Aj (b) be the set of skills s ∈ U with j ∈ ↓ s such that the query on s is not removed in b. For each such s, we use ˆpc,s = ˆ ps ˆιs to denote the optimistic probability of a correct answer, and 
+
+κs,j = ˆ ps γ c j + (1 − ˆps) β/ |↓ s| (4) to denote the share of the expected cost of the query that is assigned to j. For a set A of such skills, let vj (A) be the minimum expected cost of confirming j when each query in 
+
+A can be asked at most once, a query on s costs κs,j and confirms j with probability ˆpc,s , and j can be demonstrated at a cost of α c j , i.e., 
+
+vj (A) = min {︂ α c j , min 
+
+> s∈A
+
+[︁ κs,j + (1 − ˆpc,s ) vj (A \ { s})]︁}︂ .
+
+(5) The heuristic is h(b) =∑︁ j / ∈K hj (b) with hj (b) =
+
+vj (Aj (b)) . We note that vj (A) ≤ vj (A′) whenever A′ ⊆ A.To compute vj (A), ECP sets v ← α c j and then, for each s ∈ A in the decreasing order of κs,j /ˆpc,s , sets 
+
+v ← min {v, κ s,j +(1 − ˆpc,s ) v}. This is exact, as exchanging two consecutive queries s and s′ in a sequence changes its expected cost by a positive multiple of ˆpc,s ′ κs,j − ˆpc,s κs′,j ,so an optimal sequence asks its queries in the increasing order of this ratio. 
+
+Proposition 2 The heuristic h is admissible for Mb,w , i.e., 
+
+h(b′) ≤ V ∗(b′) for every state b′ of Mb,w .Proof. We show that h(b) ≤ Q(b, a ) for every belief 
+
+b = ⟨K, U ⟩ with K̸ = S and every action a that is a demon-stration or a query that is not removed in b, assuming that 
+
+h(b′) ≤ V ∗(b′) for every outcome b′ of a. The result then follows by induction on n(b) using Lemma 3, as h(b) = 0 
+
+when K = S. We use the fact that Aj (b′) ⊆ Aj (b) for every belief b′ that is reachable from b and every j / ∈ K′, so that 
+
+hj (b′) ≥ hj (b).If a = Demo (t), its cost is ∑︁ j∈miss b(t) α c j ≥∑︁  
+
+> j∈miss b(t)
+
+hj (b), and hj (b′) ≥ hj (b) for all the remain-ing skills, so Q(b, a ) ≥ h(b).If a = Query (s), let P = pk(s, b ), ι = ι(miss b(s)) ,and m = |miss b(s)|. The expected cost of a is ∑︁ 
+
+> j∈miss b(s)
+
+[︁ P γ c j +(1 −P ) β/m ]︁ . A skill j / ∈ K that is not in miss b(s) remains unknown in both the outcomes, where 
+
+hj is at least hj (b). A skill j ∈ miss b(s) becomes known with probability P ι , and otherwise hj (b−) ≥ vj (Aj (b) \ { s}).Let v = vj (Aj (b) \ { s}). Since m ≤ |↓ s| and ι ≤ ˆιs, the contribution of j to Q(b, a ) is at least 
+
+x(P ) = P γ c j + (1 − P ) β/ |↓ s| + (1 − P ˆιs) v. 
+
+This is an affine function of P , and 0 ≤ P ≤ ˆps, so x(P ) ≥
+
+min {x(0) , x (ˆ ps)}. We have x(0) ≥ v ≥ hj (b), and x(ˆ ps) = 
+
+κs,j + (1 − ˆpc,s ) v ≥ hj (b) by Eq. 5, as s ∈ Aj (b). Summing over all j / ∈ K gives Q(b, a ) ≥ h(b).The same argument shows that h is consistent, i.e., h(b) ≤
+
+C(b, a ) + ∑︁ b′ T (b′ | b, a ) h(b′) for every such action a.
+
+Stopping rule. During the search, LAO* maintains a lower bound L(b) ≤ V ∗(b) for every belief that it has generated, initialized to h(b). Let J be the expected cost of the policy that follows the current best actions from the initial belief b and demonstrates all the remaining skills at every belief bt that is not yet expanded, at a cost of α c (S \ Kt). As Mb,w is acyclic, one backward pass over the expanded beliefs makes L satisfy the Bellman equation at each of them, with the current best action attaining the minimum. Since J and L thus satisfy the same recursion at the expanded beliefs, J − L(b) = ∑︁  
+
+> t
+
+ρt(︁ α c (S \ Kt) − L(bt))︁ , where ρt is the probability of reaching bt under this policy. ECP stops when this sum is at most ε L (b). The policy starts with the current best action a
+
+of b, so Q(b, a ) ≤ J ≤ (1 + ε) L(b) ≤ (1 + ε) V ∗(b).
+
+## D Confusion Model 
+
+This section defines the set I of a learner ⟨K∗, I ⟩ and the probability ι(A) used in Sec. 4. A learner can confuse two skills that are at the same level of the hierarchy, i.e., perform one of them when asked for the other. We model this using a random exchange of the names of the skills. For each level of the hierarchy, except for the two lowest levels, we consider every pair of skills at that level in a fixed order, and exchange the names of the two skills with a probability ρ. As the exchanges are applied one after the other, a later exchange can undo an earlier one, and the result is a random permutation of the names at each level. We say that a skill s is intact if the skill that carries the name of s after the exchanges has the same prerequisites as s, and it performs a skill s that it has learned incorrectly if some skill in ↓s is not intact. The set I consists of these skills, which are not in K∗. The skills at the two lowest levels are always intact. Hence, a learner answers a query on s correctly if it has learned s and every skill in ↓s is intact, it gives an incorrect answer if it has learned s and some skill in ↓s is not intact, and it answers that it does not know s otherwise. For a set of skills 
+
+A, ι(A) is the probability that every skill in A is intact. The exchanges at different levels are independent, so ι(A) is the product, over the levels, of the probability that all the skills of 
+
+A at that level are intact. ECP computes these probabilities exactly by enumerating the permutations of a level that has at most eight skills, and estimates them using 20,000 samples for larger levels. As ι(A) is the probability of an event that requires every skill in A to be intact, ι(A) ≤ ι(A′) whenever 
+
+A′ ⊆ A, which is the property used in App. B. The same samples are used for all the sets A of a level, so the estimates also satisfy this property. We use ρ = 0 .8 for the simulated learners and for ECP in all the experiments. 
+
+## E Exact Answer Probabilities 
+
+This section gives the exact probabilities of the answers un-der the learner model of Sec. 4, which Eq. 2 approximates. We consider a learner whose knowledge state is drawn once before teaching, and for whom a demonstration of s adds only the skills in ↓s. The prediction pk =∏︁ j∈miss b(s) f (E, q j )
+
+of Sec. 4 differs from the exact probability in three cases. (i) After a don’t-know answer on s, a query on a prerequisite of 
+
+s is predicted as if this answer was not observed. E.g., let a be the only prerequisite of s, and let both be known with proba-bility p. After a don’t-know answer on s, the prediction for a
+
+is p, whereas the exact probability is p/ (1 + p). (ii) A prereq-uisite that was demonstrated before it was confirmed by an         
+
+> (a) Knot tying (JIGSAWS) Task Maneuvers Gestures
+> points from a skill to a prerequisite of it Reach needle (right hand) Reach needle (left hand) Make C-loop Reach suture Pull suture Drop suture Reach needle Tie loop Tie loop and release
+> Knot tying
+> (b) Writing a sentence (Omniglot, Latin) Sentence Words Characters Strokes
+> points from a skill to a prerequisite of it Sentence
+> Word 1 Word 2 Word 3
+> (c) Taking an image with a satellite (HTN, Satellite) Task Methods Subtasks Actions
+> points from a skill to a prerequisite of it Do observation
+> Method 1 Method 2 Activate instrument Auto-calibrate Switch on Calibrate Turn to Take image
+
+Figure 4: Examples of the hierarchies used in the evaluation. (a) A part of a JIGSAWS hierarchy for knot tying, with motion primitives omitted. The image below each gesture is a frame from the JIGSAWS videos (Gao et al. 2014). (b) An Omniglot hierarchy for writing a sentence of three words using six Latin characters (Lake, Salakhutdinov, and Tenenbaum 2015). Each character has the stroke primitives that it is drawn with as its prerequisites, and a dot marks the start of a stroke. (c) The hierarchy of an HTN problem from the Satellite domain (Höller et al. 2020), where the two methods of the task are skills, and the action Turn to is a prerequisite of three skills. answer is treated as if the learner knew it beforehand. E.g., if a is demonstrated and s is then queried, the prediction is 
+
+f (E, q s), whereas the exact probability is f (E, q a) f (E, q s),as a learner who did not know a cannot have known s. (iii) An incorrect answer on s shows that the learner has learned every skill in ↓s, whereas the belief update only removes s
+
+from U .Exact probabilities. We fix an expertise E and use fj =
+
+f (E, q j ). The knowledge curve of Sec. 4 is equivalent to drawing an independent variable Xj for each skill j, with 
+
+Xj = 1 with probability fj and Xj = 0 otherwise, such that the learner has learned a skill s iff Xj = 1 for every 
+
+j ∈ ↓ s. A query is asked only on a skill that has not been demonstrated, so its answer is don’t know iff the learner had not learned the skill before teaching. Let h be a sequence of actions and answers, let K+ be the union of the sets ↓s over the queries in h that were answered correctly or incorrectly, let s1, . . . , s r be the queries in h that were answered with don’t know, and let Di = ↓si \ K+. For a collection D of sets of skills, let 
+
+νE (D) = ∑︂ 
+
+> T ⊆D
+
+(−1) |T | ∏︂  
+
+> j∈⋃︁ T
+
+fj , (6) which is the probability that no set in D has Xj = 1 for all of its skills. It is 0 if D contains the empty set. 
+
+Proposition 3 Let Dh = {D1, . . . , D r }. Under the learner model of Sec. 4, (i) the probability of the answers in h for an expertise E is proportional to Lh(E) = ∏︁ j∈K+ fj νE (Dh)
+
+with a factor that does not depend on E, so the posterior over the expertise is wh(E) ∝ w0(E) Lh(E) for an initial distribution w0; and (ii) for a skill s that has not been demon-strated, with G = ↓s \ K+, the probability that the answer to a query on s is correct or incorrect is 
+
+pk(E; s, h ) = ∏︂ 
+
+> j∈G
+
+fj
+
+νE(︁ {Di \ G}ri=1 )︁ 
+
+νE (Dh) . (7) 
+
+Proof. Let Bs be the event that Xj = 1 for every j ∈ ↓ s.A query on s receives a correct or an incorrect answer iff 
+
+Bs holds, and which of the two it receives depends only on the confusion of the learner, which is independent of E
+
+and of the variables Xj . Hence, up to a factor that does not depend on E, the probability of the answers in h is the probability that Xj = 1 for every j ∈ K+ and that no 
+
+Bsi holds. When Xj = 1 for every j ∈ K+, the event 
+
+Bsi holds iff Xj = 1 for every j ∈ Di. We use Ai to de-note this event. As the variables are independent and the sets Di are disjoint from K+, the probability of the an-swers is ∏︁ j∈K+ fj times the probability that no Ai holds, which is ∑︁ T (−1) |T | Pr[ ⋂︁ i∈T Ai] = νE (Dh) by inclusion– exclusion. This shows (i). For (ii), Bs holds together with the answers in h iff Xj = 1 for every j ∈ K+ ∪ G and, for each 
+
+i, some j ∈ Di \ G has Xj = 0 . The probability of this event is ∏︁ j∈K+∪G fj νE ({Di \ G}ri=1 ), and dividing it by the probability of the answers in h gives Eq. 7. The probabilities of the three answers are then obtained from pk(E; s, h ) as in Eq. 2. Eq. 7 is the same as the product in Sec. 4 when no query was answered with don’t know and no skill was demonstrated before it was confirmed. It is 0
+
+when Di ⊆ G for some i, i.e., when a query on s or on one of its prerequisites was answered with don’t know. A set Di that contains another set Di′ can be dropped from 
+
+Dh as it does not change νE , and νE is a product over the groups of sets that share no skills, so the sum in Eq. 6 is needed only within such a group. Moreover, a don’t-know answer can only lower the probability of Bs (Harris 1960), so 
+
+pk(E; s, h ) ≤∏︁ j∈G fj ≤ fs, and the optimistic probability 
+
+ˆps of App. B remains an upper bound. We leave the use of these probabilities in ECP to future work, as it requires the belief to record K+ and the sets Di, and the results of App. B and App. C to be extended to them. 
+
+## F Knowledge Curves of the Learners 
+
+This section describes the knowledge curves that are used to generate the simulated learners, and how they differ from the curve that ECP uses to predict the answers of a learner (Fig. 5). In each case, a curve gives the probability that a learner with expertise E knows a skill of ease q when it knows all the prerequisites of the skill. 
+
+The curve used by ECP. The curve in Eq. 1 is S-shaped, with f (0 , q ) = 0, f (1 , q ) = 1, and f (m(q), q ) = 12
+
+(Fig. 5(a)). The expertise m(q) at which a learner knows a skill with probability 12 decreases from 0.51 for the hardest skills, which have q = 0 , to 0.20 for the easiest skills, which have q = 1 . Hence, a learner with E = 0 .1 is unlikely to know any skill, and a learner with E = 0 .9 is likely to know every skill whose prerequisites it knows. 
+
+Logit learners. A logit learner uses the same curve with its right-hand side multiplied by a steepness σ, i.e., 
+
+logit fσ (E, q ) = σ κ (logit E − logit m(q)) . The steepness is drawn for each learner from [0 .35 , 3] such that ln σ is uni-formly distributed. It leaves m(q) unchanged and changes how fast the probability increases around it (Fig. 5(b)). For 
+
+σ < 1 the curve is flatter, so a learner with a low expertise knows more skills, and a learner with a high expertise knows fewer skills, than ECP predicts. For σ > 1 the curve is closer to a step at m(q). ECP fixes σ = 1 , so the logit learners follow its learner model only up to this steepness. 
+
+Quadratic learners. A quadratic learner uses the curve 
+
+f (E, q ) = E + (2 q − 1) E (1 − E), which is E2 for q = 0 ,
+
+E for q = 0 .5, and 2E − E2 for q = 1 (Fig. 5(c)). This curve is not S-shaped, and the expertise at which a learner knows a skill with probability 12 decreases from 0.71 for q = 0 to 0.29 for q = 1 . Hence, a quadratic learner with a high expertise knows fewer skills than Eq. 1 predicts, e.g., for E = 0 .7 and 
+
+q = 0 it knows a skill with probability 0.49, compared to 0.93. A quadratic learner with E = 0 .1 knows more skills than predicted, e.g., it knows a skill of ease q = 0 .5 with probability 0.10, compared to 0.02. 
+
+Uniform learners. The knowledge state of a uniform learner is drawn approximately uniformly from all the sets of skills that are closed under prerequisites. It uses no knowl-edge curve, and hence it is independent of E and of the ease of a skill. 
+
+## G Hierarchies, Costs, and PPDDL Encoding 
+
+Hierarchies. Table 8 lists the hierarchies of each family. The HTN hierarchies come from 17 problems of eight do-mains, and a problem of the same domain can lead to a hierarchy with a different number of levels, as the methods 0 0.25 0.5 0.75 1                        
+
+> 00.51
+> Expertise E
+> Probability of knowing a skill (a) ECP and logit learners with σ= 1
+> q= 0
+> q= 0 .5
+> q= 1
+> 00.25 0.5 0.75 1
+> Expertise E
+> (b) Logit learners with q= 0 .5
+> σ= 0 .35
+> σ= 1
+> σ= 3
+> 00.25 0.5 0.75 1
+> Expertise E
+> (c) Quadratic learners
+> q= 0
+> q= 0 .5
+> q= 1
+
+Figure 5: Probability that a learner with expertise E knows a skill of ease q when it knows all the prerequisites of the skill. (a) The knowledge curve of Eq. 1, which ECP uses, and which a logit learner with a steepness of σ = 1 follows. (b) The curves of logit learners with different values of the steepness σ. (c) The curve of the quadratic learners. that decompose its task are different. We build an HTN hier-archy from the task network of a problem. The goal tasks of the problem are the top skills, and a primitive action is a skill without prerequisites. A compound task with one method has the subtasks of that method as its prerequisites, and a compound task with several methods has each method as a prerequisite, which in turn has its subtasks as prerequi-sites. Tasks and actions are lifted, i.e., their parameters are dropped, so a task that occurs several times, such as pick-ing up each of the two balls in Gripper, is a single skill that can be used several times by the same skill. A recursive task, such as clearing a block in Blocksworld, is unrolled to the depth that the problem needs, and each level of the recursion is a separate skill. The JIGSAWS hierarchies con-sist of two hierarchies for each of the three surgical tasks of the dataset, the Omniglot hierarchies use characters from the Greek, Korean, and Latin alphabets, the Handwriting hierarchies decompose the three phrases shown in the table, and the LabDex hierarchies decompose four laboratory tasks. Fig. 4 shows a JIGSAWS hierarchy, an Omniglot hierarchy, and an HTN hierarchy, in addition to a LabDex hierarchy in Fig. 1(a). In all four, several skills are prerequisites of more than one skill, e.g., the first stroke primitive in Fig. 4(b) is a prerequisite of four characters. 
+
+Costs. The cost cs of each skill is a part of the hierarchy. In the Omniglot hierarchies, a stroke primitive has a cost of 5, or of 10 if the stroke turns by more than π in total, and every other skill has a cost of 5 for each of its prerequisites, where a prerequisite that is used twice is counted twice. The JIGSAWS hierarchies use the same costs, where a motion primitive takes the place of a stroke primitive. In the HTN hierarchies, an action has a cost of 5, a method without subtasks has a cost of 1, and every other skill has a cost of 5 for each of its prerequisites. In the LabDex hierarchies, the costs are 5, 10, 15, and 20 for a robot action, a step, a procedure, and the task, respectively. A demonstration of s
+
+in a belief b costs α · c(miss b(s)) , so the cost of teaching a skill includes the costs of the prerequisites that the learner is not yet known to know. 
+
+PPDDL encoding. Mb,w can be written in PPDDL (Younes and Littman 2004) using two propo-sitions for each skill s: one that holds iff s ∈ K, and one that holds iff s ∈ U . The initial state encodes b, and the goal requires the first proposition to hold for every skill. A demonstration of s is applicable if s / ∈ K, and it adds every skill in ↓s to K and removes it from U . Its cost is encoded using one conditional effect for each skill j ∈ ↓ s,which decreases the reward by αc j if j / ∈ K. A query on s
+
+is applicable if s ∈ U , and it has a probabilistic effect with three outcomes. The first outcome has the same effect on K
+
+and U as a demonstration, and the other two remove s from 
+
+U . The probabilities and the costs of these outcomes depend on miss b(s), and we write them for the belief b in which the problem is generated. Hence, the encoding is exact for the next action, and a new problem is generated after every answer, in the same way as ECP builds a new SSP in each iteration of Alg. 1. 
+
+## H Extended Related Work 
+
+This section discusses the related work that is not covered in the main paper. 
+
+Decision-theoretic tutoring. Murray, VanLehn, and Mostow (2004) select tutorial actions by looking ahead in a dynamic decision network, Folsom-Kovarik, Sukthankar, and Schatz (2013) present compact POMDP representations for tutoring, and Ramachandran, Sebo, and Scassellati (2019) use a POMDP to decide the kind of help that a robot tutor gives. Multi-armed bandits select exercises using the ob-served progress of a learner (Clement et al. 2015), and Käser, Klingler, and Gross (2016) learn when to stop practicing a skill. These approaches decide how to tutor a learner on a given skill, whereas ECP decides which skills to demonstrate and which to query. 
+
+Machine teaching and curriculum learning. Machine teaching selects the examples that lead a learner to a target model (Zhu 2015). It has been extended to human learn-ers (Singla et al. 2014), including ones who learn several concepts (Hunziker et al. 2019), and to learners whose pa-rameters are unknown to the teacher, who then interacts with the learner while teaching (Melo, Guerra, and Lopes 2018). Curriculum learning orders the training examples (Bengio et al. 2009) or the training tasks (Narvekar et al. 2020) for a Family Domain # |S| Levels Leaves Shared HTN Barman 2 14–15 3 10 3–4 Blocksworld 3 16–18 7–12 5 4–5 Childsnack 1 9 3 6 2Depots 2 18–19 8–9 6 9Gripper 1 7 4 4 1Hiking 3 18–23 9–14 7 2–3 Rover 3 19–25 5 10–13 2–3 Satellite 2 7–9 4–5 4 1–2 JIGSAWS Knot tying 2 14–17 4 4–7 4–7 Needle passing 2 17–21 4 5–9 3–6 Suturing 2 18–23 4 6–11 3–7 Omniglot Greek 1 15 4 5 6Korean 1 18 4 8 4Latin 5 14–29 4 4–11 1–8 Handwriting “is” 1 7 3 4 0“this” 1 12 4 5 4“this that” 1 19 4 8 8LabDex Hot NaCl solution 1 22 4 13 3Hot water and mixture 1 31 4 19 1Mixed NaCl solution 1 25 4 16 3Weighed mixture 1 18 4 10 2
+
+Table 8: The 37 hierarchies used in the evaluation. For each domain, the columns show the number of hierarchies, and the ranges of the number of skills, the number of levels, the number of skills without prerequisites, and the number of skills that are prerequisites of more than one skill. machine learner. Unlike our approach, these approaches do not use prerequisites among skills, and in curriculum learn-ing the teacher can observe the state of the learner. 
+
+Learner models with prerequisites. Cognitive diagnos-tic adaptive testing (Cheng 2009) selects the questions that identify which of a set of attributes a learner has mastered, and Guzmán, Conejo, and Pérez-de-la Cruz (2007) apply item response theory to a tree of concepts related by ag-gregation, without prerequisites. Recent knowledge tracing approaches use prerequisites as constraints on the predicted answers (Chen et al. 2018) or as a graph over which a neural network operates (Nakagawa, Iwasawa, and Matsuo 2019). These approaches estimate the knowledge of a learner using data from past learners, and they do not plan what to teach. 
+
+Demonstrations, queries, and skill hierarchies. In learn-ing from demonstration (Argall et al. 2009), a robot learns a skill from the demonstrations of a teacher. Robot learners can reduce the number of demonstrations that they need by asking questions (Cakmak and Thomaz 2012) or by request-ing demonstrations only where their current policy fails (Mu et al. 2024). These approaches address the same trade-off as ours with the robot as the learner. For human learners, Mari-ani, Pellegrini, and De Momi (2021) adapt training curricula for robot-assisted surgery using the performance of a trainee, and Ghonasgi et al. (2021) formulate human skill acquisition as a curriculum MDP with a hidden skill state. Skill hierar-chies originate in the learning hierarchies of Gagné (1968). Hierarchical task networks (Erol, Hendler, and Nau 1994; Höller et al. 2020) have been used as the expert model of a tutor (Siddiqui et al. 2024), and they can be constructed automatically (Hayes and Scassellati 2016), which is com-plementary to our approach as it assumes that the hierarchy is given. 
+
+Testing with precedence constraints and the value of in-formation. Wei, Coolen, and Leus (2013) study sequential testing when the tests have precedence constraints, and adap-tive submodularity (Golovin and Krause 2011) provides ap-proximation guarantees for greedy policies in active learning and stochastic optimization. These settings do not include an action that corresponds to a demonstration. Our rule for prun-ing a query compares its expected cost with its expected sav-ing, which is an instance of the value of information (Howard 1966) and is similar to the thresholds used to decide between testing and treating a patient (Pauker and Kassirer 1980). 
+
+Probabilistic planning. Labeled RTDP (Bonet and Geffner 2003) and bounded RTDP (McMahan, Likhachev, and Gordon 2005) are trial-based alternatives to LAO*, and Monte Carlo tree search (Kocsis and Szepesvári 2006; Silver and Veness 2010) samples large state and belief spaces. Mausam and Kolobov (2012) present a comprehen-sive overview of these methods. For acyclic problems such as ours, Bonet and Geffner (2012) compare AO* with Monte Carlo tree search. Domain-independent admissible heuris-tics for SSPs (Trevizan, Thiébaux, and Haslum 2017) could replace our heuristic, and the decomposition of an MDP into weakly coupled sub-problems (Meuleau et al. 1998), like fac-tored planning for deterministic domains (Amir and Engel-hardt 2003), generalizes our setting, where the components are fully independent and the decomposition is exact. 
+
+## I Statistical Significance 
+
+Every method is evaluated on the same 100 learners for each hierarchy, so we compare two methods using the paired difference of their costs. Table 5 reports the reduction in the mean cost of ECP relative to three other methods, along with a 95% confidence interval. As the learners of a hierarchy are not independent, we compute the intervals using a bootstrap with 2000 samples that resamples the hierarchies and then the learners of each sampled hierarchy. An interval that excludes zero corresponds to a difference that is significant at the 5% level. ECP has a lower mean cost than the best fixed curriculum on all 37 hierarchies for logit learners, and on 24 to 37 of them for quadratic and uniform learners. Its improvement over its Greedy version for logit learners holds on 25 to 30 of the hierarchies. 
+
+## J Additional Results 
+
+Planning without a time limit. We ran ECP and its Greedy version without a time limit on 15 logit learners per hierarchy with β = 10 , for all the hierarchies except the LabDex ones. The runs finished for 23 of these 33 hierarchies, and on these the Greedy version has a 2.6% higher cost than ECP. With β = 10 β = 25                                                                                                                 
+
+> Family Levels # |S| Depth ECP Greedy TL Depth ECP Greedy TL LabDex 44 18–31 17 19 13 24 17 25 21 24 53 33–49 34 36 32 55 34 41 38 40 6151 44 45 42 71 44 47 44 60 JIGSAWS 43 14–18 20 22 17 20 21 26 23 19 52 33–50 37 38 36 47 40 42 41 40 6152 39 40 39 58 42 45 44 53 Omniglot 42 24–29 37 39 39 437 43 42 452 25–30 37 40 38 29 39 43 42 41 6156 39 41 41 76 42 44 44 100 Handwriting 4119 27 30 29 629 38 38 65120 28 31 27 15 29 41 38 14
+
+Table 9: Gap closed (%) by Depth, ECP, and its Greedy version for logit learners on hierarchies with more levels. The rows with four levels show the hierarchies from which the deeper ones are built. TL is the percentage of the decisions of ECP for which LAO* reaches the time limit of 1 second.   
+
+> 456020 40 60
+
+Levels Gap closed (%) (a) Gap closed by ECP   
+
+> 20 40 60 050 100
+
+Number of skills Decisions (%) (b) Time limit reached    
+
+> LabDex JIGSAWS Omniglot Handwriting
+
+Figure 6: Results on deeper hierarchies for logit learners with β = 25 . (a) Gap closed by ECP for each family and number of levels, where the error bars show 95% confidence intervals. (b) Percentage of the decisions of ECP for which LAO* reaches the time limit of 1 second, for each hierarchy. the time limit of 1 second, the difference on the same learners is also 2.6%, so the actions for which LAO* does not stop in time have little effect on the cost. 
+
+Cheap correct answers. With γ = 1 and β = 10 , the mean costs for logit learners are 1011 for Bottom-up, 991 for ECP-Prior, 975 for ECP, 966 for ECP-True, and 914 for Oracle. Hence, ECP closes 38% of the gap, compared to 26% for γ = 5 .
+
+Deeper hierarchies. To evaluate how ECP scales with the depth of a hierarchy, we add one or two levels on top of the LabDex, JIGSAWS, Omniglot, and Handwriting hierarchies. E.g., a new skill has several laboratory tasks as its prereq-uisites. This gives 11 hierarchies with five or six levels and 20–56 skills, which we do not include in the 37 hierarchies as they contain the same tasks. The LabDex tasks have several steps and robot actions in common, which are shared in the deeper hierarchies, whereas the other families do not share skills across their source hierarchies. We use 100 logit learn-ers per hierarchy with β ∈ { 10 , 25 }, and these experiments were run on two desktop computers. ECP has a lower cost than all the fixed curricula and than Depth on each of the 11 hierarchies for both values of β. Its mean cost is 14.1% and 16.9% lower than that of the best fixed curriculum for β = 10 and 25 , respectively. The gap that it closes does not decrease with the number of levels for any family (Table 9 and Fig. 6(a)). As adding a level also adds skills, we compare two pairs of hierarchies that contain the same tasks and differ by at most two skills. For β = 25 ,ECP closes 44% of the gap with five levels and 47% with six levels for LabDex, and 42% and 45% for JIGSAWS. However, LAO* reaches the time limit more often on larger hierarchies (Fig. 6(b)). With 50 or more skills, it does so for 49–100% of the decisions, in which case ECP executes the greedy action and its cost is not guaranteed to be within a given factor of optimal. The Greedy version has only a 0.8–0.9% higher cost than ECP on the deeper hierarchies, and the two have almost the same cost on the largest one. A longer time limit does not change this: with 10 seconds per decision, β = 10 , and 15 learners per hierarchy, the cost of ECP changes on only one of the 11 hierarchies, by 0.3%. 
+
+Sensitivity of Depth. Depth predicts that a skill is known with a probability p for each skill in miss b(s), and we use 
+
+p = 0 .7. For p ∈ { 0.3, 0.5, 0.9} and β = 10 , its mean cost changes by at most 0.4% for logit and uniform learners.

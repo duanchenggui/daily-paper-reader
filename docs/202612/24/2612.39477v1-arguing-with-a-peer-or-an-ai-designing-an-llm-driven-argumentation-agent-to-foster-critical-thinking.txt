@@ -1,0 +1,497 @@
+Title: Arguing with a Peer or an AI? Designing an LLM-driven Argumentation Agent to Foster Critical Thinking
+
+URL Source: https://arxiv.org/pdf/2612.39477v1
+
+Published Time: Thu, 24 Dec 2026 04:03:02 GMT
+
+Number of Pages: 17
+
+Markdown Content:
+# Arguing with a Peer or an AI? Designing an LLM-driven Argumentation Agent to Foster Critical Thinking 
+
+# Chenyang Wang 
+
+EPFL Lausanne, Switzerland chenyang.wang@epfl.ch 
+
+# Filippo Forte 
+
+EPFL Lausanne, Switzerland fortefilippo@outlook.com 
+
+# Léane Wettstein 
+
+Bern University of Applied Sciences Bern, Switzerland leane.wettstein@bfh.ch 
+
+# Steven P. Dow 
+
+University of California, San Diego La Jolla, California, USA spdow@ucsd.edu 
+
+# Pierre Dillenbourg 
+
+EPFL Lausanne, Switzerland pierre.dillenbourg@epfl.ch 
+
+# Thiemo Wambsganss 
+
+Bern University of Applied Sciences Bern, Switzerland thiemo.wambsganss@bfh.ch 
+
+## Abstract 
+
+Enabling students to argue a position can foster higher-order think-ing skills such as critical thinking. However, educators often strug-gle to scale argumentation exercises, especially in large classes, due to limited class time, difficulties in matching suitable peers, and students’ reluctance to genuinely disagree. We present ArgueSpark, an LLM-powered agent designed to support peer-argumentation exercises. ArgueSpark engages students in structured argumenta-tive dialogue by presenting opposing viewpoints, prompting coun-terarguments, and promoting reflection. Following a three-stage iterative user-centred design process, we conducted a controlled study comparing ArgueSpark groups with peer-only groups (N=41). We analysed critical-thinking acts and argumentative moves in participants’ dialogues, changes in their written arguments, and subjective feedback. Compared to peer-only groups, ArgueSpark prompted more evaluative critical-thinking acts and more challeng-ing, disagreeing, and asserting moves. It also supported greater uptake of opposing perspectives in written arguments. We discuss implications for LLM-powered argumentation agents to support critical-thinking practices to complement peer exercises. 
+
+## CCS Concepts 
+
+• Applied computing → Interactive learning environments ; • 
+
+Human-centered computing → Interactive systems and tools .
+
+## Keywords 
+
+Arguing Agent, Critical Thinking, Peer Argumentation, Large Lan-guage Models 
+
+## 1 INTRODUCTION 
+
+In an era where information is increasingly ubiquitous and acces-sible, it has become essential for learning technologies to foster metacognitive skills rather than the rote memorisation of facts [40]. The Organisation for Economic Cooperation and Development (OECD)’s Learning Compass 2030 underscores the importance of metacognitive skills and higher-order thinking skills, especially critical thinking, as core educational outcomes [34]. One strategy for fostering this higher-order skill is through the didactic process of argumentation [2], where students critically analyse informa-tion and formulate persuasive arguments. Further, the process of 
+
+> Corresponding author: chenyang.wang@epfl.ch. This is the authors’ preprint version.
+
+considering counterarguments, taking alternative perspectives, and navigating consensus has been shown to promote critical thinking competencies [16, 25]. This approach can also enhance knowledge and understanding of students by challenging and letting them deeply engage with the course material [2, 22]. Despite these benefits, implementing productive peer argumen-tation in classrooms remains difficult to scale. Forming groups with disagreement requires teachers’ additional attention and adds logis-tical overhead [28], which are key to articulating cognitive conflict for effective argumentative exchange and stimulating critical think-ing [23, 25]. Teachers have also identified curricular time as a barrier to classroom argumentation [36]. Moreover, interpersonal concerns can often discourage dissent and suppress the disagreement that makes argumentation productive: students may avoid or soften con-frontation, preferring to “play nice”, particularly with colleagues or in-group peers [50]. Therefore, these constraints motivate alter-native ways to provide dialogical argumentation exercises when suitable peer interaction is difficult to arrange. Recent advances in AI, LLMs, and NLP have enabled new forms of interactive personalised learning with Pedagogical Conversa-tional Agents (PCAs). As opposed to coordinating and encouraging arguments between peers, PCAs are software systems designed to facilitate interactive dialogue by simulating human-like con-versations and providing tailored feedback [49]. Existing research primarily focuses on using PCAs for tutoring, e.g., mathematical skills [8], language learning [14], argumentative writing [46, 48], or moderating collaborative learning [29]. However, less is known about how PCAs could be designed to promote critical thinking during dialogical argumentation exercises, and especially how this compares to peer-to-peer interactions in the same exercise [4, 5, 42]. We still lack design research and comparative empirical evidence. In particular, how does a PCA designed to take an opposing view-point and foster constructive disagreement affect students’ critical thinking process and argumentation pattern during the exercise and perspective-taking compared to traditional peer-to-peer inter-actions. To explore this question, we introduce ArgueSpark, a person-alised, interactive PCA designed to support peer-argumentation exercises by fostering constructive disagreement. First, the ArgueS-park system takes on a viewpoint that directly opposes the student (based on answers to an opinion survey). Then, building on the principle of interactive learning from the ICAP framework [11], arXiv:2612.39477v1 [cs.HC] 23 Dec 2026 Wang et al. 
+
+ArgueSpark engages in argumentative dialogue by prompting stu-dents to articulate arguments, respond to counterarguments that challenge their assumptions and co-construct meaning. The overall experience is a sustained dialogue with a simulated peer, person-alised to each student’s stance to promote critical thinking through argumentation. In a series of studies using ArgueSpark, we investigate the fol-lowing research questions: 
+
+RQ1: How might we design a PCA to effectively engage stu-dents in peer-argumentation exercises? 
+
+RQ2: How does ArgueSpark, an argumentation PCA, influ-ence students’ critical thinking behaviours compared to peer-to-peer argumentation exercises? To address RQ1, we followed an iterative user-centred design process: 1) interviews with university students (N = 10) to prompt design requirements and inform an initial prototype; 2) a formative classroom study (N = 16) to evaluate and refine ArgueSpark’s argu-mentation strategies; and 3) a pilot study (N = 23) to validate the refined system’s support for constructive argumentative dialogue before the formal evaluation. To approach RQ2, we conducted a controlled between-subjects experiment comparing ArgueSpark to peer-only argumentation with 41 students randomly assigned to a condition. The discussion transcripts were analysed for crit-ical thinking indicators [17] and argumentation patterns [6]. We captured students’ written arguments before and after the conversa-tion and analysed to what extent participants adopted the opposing perspectives. Students also provided Likert ratings and comments on their subjective experience. The results show that ArgueSpark 1) prompted more critical “evaluation” arguments (according to Facione’s framework) but showed no significant difference in total critical thinking per utterance; 2) while stimulated more “Chal-lenging ”, “Disagreeing”, and “Asserting” argumentative moves of the students; 3) promoted more perspective uptake based on pre-post written arguments; and 4) was perceived as having less social presence. This work makes three key contributions. First, we introduce ArgueSpark, an LLM-based argumentation PCA that disagrees with the student to simulate peer-like argumentation dialogue to fos-ter critical thinking of students. Second, we conduct an empirical study contrasting the interactions between a peer and an argumen-tative agent vs. a peer-only exercise, revealing that agents might stimulate more evaluation-oriented critical thinking acts while en-couraging students to challenge and disagree more in comparison with a student peer. Lastly, through an iterative design process and comparative evaluation, we draw out design insights for future ed-ucational technologies and PCAs to support argumentation-based learning. 
+
+## 2 RELATED WORK 2.1 Critical Thinking and Argumentation Exercises 
+
+Critical thinking is a central higher-order skill for students [18]. For this research, we adopt the definition provided in the Delphi report based on Facione’s critical thinking framework: “we understand critical thinking to be purposeful, self-regulatory judgment which results in interpretation, analysis, evaluation, and inference, as well as explanation of the evidential, conceptual, methodological, criteri-ological, or contextual considerations upon which that judgment is based” [17, p.2]. Critical thinking is characterized by six core skills: interpretation (the ability to comprehend and express the meaning of experiences and situations), analysis (the ability to identify rela-tionships between statements to represent intent), evaluation (the ability to assess the credibility of statements), inference (the ability to identify elements to draw conclusions, form hypotheses, and consider relevant evidence to derive consequences), explanation (the ability to express and justify the result of one’s reasoning), and self-regulation (the ability to monitor and reflect on one’s cognitive processes and the quality of the reasoning) [17]. Such a complex and multi-dimensional skill is challenging to develop [43], while argumentation exercises offer a powerful peda-gogical approach to practising critical thinking [25, 35]. One type of argumentation exercise involves arguing with peers and is known as a peer argumentation exercise. In peer argumentation exercises, students construct claims, justify positions with evidence, evalu-ate counterarguments, and consider alternative perspectives [2, 3]. These activities promote cognitive elaboration, reflection, and crit-ical evaluation, while encouraging learners to refine their under-standing through dialogue [16, 25, 44]. These processes are key aspects of critical thinking. Structured peer argumentation exercises can also help learners revise misconceptions, deepen conceptual understanding, and trans-fer knowledge across contexts [19, 39]. However, the effectiveness of peer argumentation exercises is often contingent on the qual-ity of interaction. For instance, learning gains can be undermined by a lack of epistemic tension (i.e., peers may not disagree) and mismatched skill levels [3]. Orchestrating high-quality peer argu-mentation is particularly difficult at scale: teachers cannot reliably form complementary pairs, classroom time is limited, and social dynamics may discourage dissent. To mitigate such challenges, re-searchers have explored computer-supported collaborative learning and scaffolding tools to support and guide productive peer argu-mentation exercises. 
+
+## 2.2 Computer-supported Peer Argumentation Exercises 
+
+Collaborative argumentation systems (based on the field of computer-supported collaborative learning, or CSCL) are designed to scaffold peer argumentation with scripts in both online and face-to-face settings. In this context, scripts can be seen as computer-supported methods that scaffold argumentation-based learning. For online argumentation with peers, Stegmann et al. [41] employed a dialec-tical cycle (argument–counterargument–integration) grounded in Toulmin’s argumentation schema to script collaborative discourse, showing that learners using this script outperformed peers without such structure in the formal quality of individual arguments and overall discourse. Vogel et al. [45] investigated adaptable CSCL scripts in mathematical argumentation, allowing learners to choose their level of scaffolding. Their findings suggest that such adapt-ability particularly benefited students with stronger self-regulation, who could tailor the guidance to their needs. For face-to-face peer argumentation exercises, such as in-person classroom activities, Designing an LLM-driven Argumentation Agent to Foster Critical Thinking 
+
+Jermann and Dillenbourg [20] proposed the ArgueGraph script, which visually represents learners’ initial opinion positions in a 2D coordinate frame to raise awareness of disagreement and pair students with maximal divergence for subsequent discussions. This approach has been shown to increase engagement in collaborative knowledge construction and foster critical thinking. While these tools effectively structure and support argumentative activities, few approaches enable dynamic, personalised argumentation ex-periences that simulate peer-like disagreement in the absence of a human partner—an opportunity that emerging AI-based tools can uniquely address. 
+
+## 2.3 Pedagogical Conversational Agents for Argumentation Exercises 
+
+A relatively new approach to supporting argumentation exercises is the use of pedagogical conversational agents (PCAs). PCAs are soft-ware systems that support learning through interactive dialogue, often by simulating human-like conversational roles or provid-ing personalised feedback [49]. Prior work has primarily focused on PCAs for instructional tutoring, such as guiding mathematical problem solving [8] or delivering domain-specific content [37]. In particular, for writing-based argumentation exercises, i.e., argumen-tative writing, a body of work has explored PCAs for scaffolding the writing process and providing feedback. For instance, ArgueTutor analyses written arguments and provides adaptive dialogic feed-back, improving students’ argumentative writing [46]. ImpactBot instead prompts reflection on overlooked consequences while users compose impact statements [32]. Recent advances in natural language processing, particularly the emergence of large language models (LLMs), have significantly expanded the dialogic capabilities of PCAs [38]. Nevertheless, to the best of our knowledge, there is still a lack of design knowledge and evaluations to inform the design of a PCA that serves as a peer argumentation partner. Building on this, we propose ArgueSpark, an LLM-driven PCA designed to foster students’ critical think-ing through peer argumentation exercises by presenting opposing views, prompting counterarguments, and encouraging reflection. Beyond educational settings, closely related work by Tanprasert et al. [42] explored the use of debating chatbots to counter filter bubbles on online video platforms. Our work differs by focusing on simulating peer-like argumentation exercises in educational settings, rather than mitigating bias after users watch online videos. More importantly, we aim to provide empirical evidence of how students’ thinking and argumentation patterns differ when argu-ing with a PCA versus a human peer, addressing a gap in existing research. 
+
+## 2.4 Designing Disagreement in Argumentation Exercises - ArgueGraph Script 
+
+A central design challenge in implementing such an argumentation PCA is how to initialise the agent’s argumentative stance in a way that meaningfully prompts disagreement. To address this, we draw on the aforementioned ArgueGraph script [20], which visualises students’ initial responses to multiple-choice questions and pairs those with divergent answers. This scripting approach promotes constructive disagreement by design. Adopting the ArgueGraph script allows us to customise the agent’s stance to maximise dis-agreement with the student’s initial response. Therefore, in this work, we integrated ArgueSpark into the ArgueGraph activity. By simulating a peer holding a calculated opposing stance, ArgueSpark addresses limitations in peer availability and variations in the qual-ity of arguments provided by human partners, while preserving the structured benefits of ArgueGraph. This enables us to investigate how PCAs can be designed to support scalable, personalised peer argumentation grounded in pedagogical scripting. 
+
+## 3 SYSTEM DESIGN AND IMPLEMENTATION 3.1 Iterative Design Through Interviews and Two Pilot Studies 
+
+To design ArgueSpark to engage students effectively in peer ar-gumentation exercises, we followed a three-stage, iterative user-centred design process. First, we conducted semi-structured in-terviews with university students ( 𝑁 = 10) to identify their ex-pectations, needs, and challenges regarding pedagogical conversa-tional agents as peer-argumentation partners. For example, students wanted opportunities to practise peer argumentation beyond the classroom and therefore expected a digital argumentation PCA that would be available regardless of time or location. Beyond ac-cessibility, they also emphasised the importance of a partner that consistently presents counterarguments, in line with Section 2.3. We used the resulting requirements to develop an initial prototype. Next, we conducted a formative classroom pilot ( 𝑁 = 16) compar-ing collaborative and competitive argumentation styles to examine how each shaped students’ engagement and interaction experience. The collaborative agent was supportive by design but sometimes insufficiently challenging, whereas the competitive agent promoted longer student discourse but was sometimes perceived as overly ad-versarial. 1 Collectively, the interviews and formative pilot yielded three design goals (DGs): 
+
+DG1: An argumentation agent should consistently challenge students by posing counterarguments and encouraging them to critically engage with their arguments. 
+
+DG2: An argumentation agent should balance collaborative moves (supportive and open-minded) with competitive moves (direct and challenging), sustaining constructive disagreement without becoming overly agreeable or ad-versarial. 
+
+DG3: An effective argumentation agent platform should in-clude a reflection activity that highlights points of agree-ment and disagreement with the agent and helps students think critically about their positions. Specifically, DG1 also draws on accounts of argumentation-based learning grounded in cognitive-conflict theory: confronting learn-ers with divergent perspectives can prompt them to articulate and coordinate competing viewpoints, although conflict alone does not guarantee conceptual change [21, 23]. DG2 is primarily informed by the formative classroom pilot study. DG3 aligns with ArgueGraph’s post-discussion synthesis phase, in which learners revisit and write down final arguments following dialogical engagement [20]. Guided by these goals, we implemented the final version of ArgueSpark 
+
+> 1The methods and results of these two formative studies are detailed in prior work [47]. Wang et al.
+
+as a multi-agent argumentation PCA system that holds a stance opposed to the student’s and adopts a balanced argumentation style. Finally, we piloted the final system design with students ( 𝑁 = 23) during an approximately 20-minute exercise session in the course 
+
+Digital Education at our university. Our team’s manual review clas-sified 87% of the resulting dialogue as constructive argumentation, providing preliminary confidence that the refined design supported constructive exchanges in this classroom context. 
+
+## 3.2 User Interaction with ArgueSpark 
+
+As outlined in Section 2.4, the interaction with ArgueSpark is based on the ArgueGraph script, 2 which organises peer argumentation exercises in which paired students discuss 𝑁 multiple-choice ques-tions. The collaborative argumentation interaction unfolds through the following four phases, as shown in Figure 1: 
+
+• Phase 1: Onboarding. Students arrive at a welcome page with a short overview and instructions. 
+
+• Phase 2: Initial Student Opinion Collection. Students answer 𝑁 multiple-choice questions and write an argument to justify each choice using the interface shown in Figure 2. These answers determine the stance of ArgueSpark: the option farthest from the student’s choice is selected (see Section 3.3). 
+
+• Phase 3: Collaborative Argumentation with ArgueS-park. Based on the student’s initial stance, ArgueSpark presents a well-reasoned opposing viewpoint and argues with the student. Through dialogical argumentation, they try to reach a shared answer regarding the subject as a team (see Figure 3). 
+
+• Phase 4: Joint Answering and Revision. After the argu-mentation dialogue, the student is presented with a sum-mary of the discussion and prompted to agree or disagree with the proposal of ArgueSpark (see Figure 4). If they do not reach a joint answer, the student is guided to re-answer the multiple-choice question. In the end, the student needs to provide a revised argument. As shown in Figure 1, Phases 3 and 4 are repeated for each question. 
+
+## 3.3 Technical Implementation 
+
+To support personalised and productive peer-argumentation, we designed and implemented an LLM-based multi-agent system that prompts ArgueSpark to act as a peer in argumentation. The system includes one main agent and one feedback agent, as shown in Fig-ure 5. Specifically, the main agent directly interacts with the student based on the dialogue history and instructions from the feedback agent, both of which are combined in a chain-of-thought prompt. The feedback agent analyses conversation dynamics, argumenta-tive quality, and engagement patterns and gives instructions to the main agent. This two-agent design is crucial because it allows for a separation of concerns: the main agent focuses on generating a coherent and contextually relevant response for the immediate turn. In contrast, the feedback agent performs a high-level analysis of the conversation’s trajectory. By evaluating aspects like argumentative 
+
+> 2https://edutechwiki.unige.ch/en/ArgueGraph_Script
+
+quality and student engagement, the feedback agent acts as a strate-gic guide. We used OpenAI’s o4-mini for the main agent, chosen for its strong reasoning capabilities, and gpt-4.1 for the internal feedback agent, chosen for its ability to understand context. 3 The argumentation summary in Phase 4 is generated by an independent agent powered by gpt-4.1 . The prompts for the main agent and feedback agent can be found in Appendix A.1. The interface for interacting with ArgueSpark is implemented as a web application for easy access and scalability. The frontend is developed using React, providing a dynamic and responsive chat interface, while the Node.js backend is implemented as a REST API. 
+
+Defining ArgueSpark’s Counter-Position. The ArgueGraph [20] script includes an algorithm that maps students’ answers to multiple-choice questions to a position on the opinion graph (see the left diagram in Figure 5). Specifically, each answer option is assigned fixed coordinates representing its position in a 2D opinion space. Using this encoding of student opinions, we customised the stance of ArgueSpark by selecting the option farthest from the student’s choice for each question, maximising disagreement and fostering cognitive conflict, which are conducive to learning. 
+
+## 4 EXPERIMENT 
+
+To explore how ArgueSpark influence students’ critical thinking be-haviours compared to peer-to-peer argumentation exercises (RQ2), we employed a between-subjects study design to compare two conditions: students paired with ArgueSpark (denoted as ArgueS-park condition) versus students paired with a peer (denoted as P2P condition). 
+
+## 4.1 Peer-to-Peer Condition 
+
+To ensure parity between the conditions, we operationalise the P2P condition using the same user interface and side-panel instructions as in the ArgueSpark condition. Both conditions also provide a post-task summary in Phase 4. For student pairing, we follow the ArgueGraph script [20], similar to the approach used to define the agent’s counter-position. After collecting all students’ multiple-choice question (MCQ) responses in Phase 2, the platform pairs students in the opinion graph by maximising the average distance between them, thereby promoting cognitive conflict within each dyad (see the details in Appendix B.4). As noted in Section 3.2, ArgueSpark is designed to propose a solution in Phase 4 (Joint Answering). Correspondingly, in the P2P condition, the system allows one student to propose a solution and request the other’s agreement, ensuring comparability across conditions. 
+
+## 4.2 Participants 
+
+We recruited 41 students from the authors’ university (21 women, 20 men; mean age = 22.30 years, SD = 2.36) to participate in our study. 4 Students were randomly assigned to either the ArgueSpark condition (n = 21), where they engaged in argumentation with an AI agent, or the peer-to-peer condition (n = 20), where they debated with another participant. Gender and age distribution were balanced across conditions. They were recruited from the internal 
+
+> 3These were the latest models available at the time of the study.
+> 4The study has received ethical approval from the Human Research Ethics Committee of EPFL. Designing an LLM-driven Argumentation Agent to Foster Critical Thinking
+
+Start Onboarding Initial student opinion collection Collaborative argumentation with ArgueSpark Joint answering and revision Finish 1 2 3 4
+
+> Repeat for N questions
+
+Figure 1: Four-phase student interaction flow with ArgueSpark, based on the ArgueGraph script: (1) onboarding introduces the activity; (2) students answer multiple-choice questions and justify their choices, establishing initial positions used to determine the agent’s opposing stance; (3) students discuss each question with the agent, working towards a shared answer; and (4) students read a discussion summary, accept or reject the agent’s proposed answer, and revise their arguments. The return arrow indicates that Phases 3 and 4 repeat for each subsequent question. A B
+
+C
+
+Figure 2: Phase 2: Initial Student Opinion Collection. The facilitator panel (A) provides instructions; the student selects an option (B) and writes an argument for it (C). These responses are used to set ArgueSpark’s counter-stance or to pair students (DG1). 
+
+advertising website, and all sessions were conducted online. All participants provided informed consent and received compensation of 13$ for their participation. 
+
+## 4.3 Experiment Procedures 
+
+Both conditions followed the same interaction flow, as shown in Fig-ure 1. Each experimental session proceeded as follows: (1) students joined a Zoom call, during which the facilitator briefly introduced the experimental procedure; (2) the facilitator shared a link to our ArgueSpark platform, where students completed Phases 1 and 2 (see Figure 2); (3) the platform formed student dyads (in the P2P condition) or customising the stance of the ArgueSpark (in the ArgueSpark condition) in the background, after which students proceeded to Phases 3 and 4; and (4) students completed a Qualtrics survey, accessed through an external link, to provide subject feed-back. The argumentation exercise included two questions, which are presented in Appendix B.1 and Figure 5. These questions were adapted from the learning sciences course at our university in which the same ArgueGraph activity was used. Students who had taken Wang et al. A
+
+D
+
+E
+
+Figure 3: Phase 3: Collaborative Argumentation. The side panel (A) displays both stances; the student and ArgueSpark argue in the chat (D, E). ArgueSpark holds an opposing position (DG1) in a challenging but collaborative style (DG2). 
+
+this course were excluded from the study to avoid potential carry-over effects. In the end, we conducted two sessions per condition, each lasting approximately 35–40 minutes. 
+
+## 4.4 Measures 
+
+To quantitatively understand the difference in argumentative in-teraction between the two conditions, besides interaction logs and survey responses, we qualitatively coded the students’ discourse and pre-post discussion written arguments. 
+
+4.4.1 Discourse Measures. We analysed the transcripts of the argu-mentation exercises and deductively coded each student’s utterance (i.e., message) using the methods described below. For each exer-cise, we also measured behavioural engagement using the number of words, messages, and argumentative moves students produced during the discourse. 
+
+Critical Thinking Acts. Following Facione’s framework [17, 30], we coded each student utterance for one or more critical think-ing acts, which has been commonly adopted for discourse analysis to measure the critical thinking process [30, 42]. The six acts were 
+
+interpretation (clarifying meaning or identifying the issue), analysis 
+
+(examining relationships, assumptions, or contrasts), evaluation 
+
+(assessing the credibility or strength of a claim), inference (deriving a conclusion, alternative, or implication), explanation (articulating reasons, evidence, or justification), and self-regulation (examining or revising one’s own reasoning). We report both the total number of critical-thinking acts and the frequency of each act relative to the amount of student-authored discourse. 
+
+Argumentation Moves . To quantitatively evaluate the student argumentation discourse in Phase 3, we coded all student discourse using an established coding scheme for argumentation moves, namely, segmenting into Argumentative Discourse Units (ADUs) grounded in Inference Anchoring Theory (IAT) [6]. The moves were arguing , asserting , agreeing , disagreeing , pure questioning , chal-lenging , restating , and assertive questioning . The complete codebook and examples are provided in Appendix B.2 Two researchers independently coded 20% of the discourse cor-pus and resolved disagreements through discussion to establish ground truth reference annotations. We iteratively refined two LLM-based coding pipelines using Claude Sonnet 4.5, one for each coding scheme, by comparing their outputs against these reference annotations. Agreement with the reference annotations reached Krippendorff’s 𝛼 = 0.832 for critical-thinking acts and 𝛼 = 0.801 for argumentation moves. The final pipelines coded the remaining 80% of the discourse corpus. 
+
+4.4.2 Written-Argument Measures. Following the knowledge-flow analysis of the ArgueGraph activity [20], we decomposed each writ-ten argument into idea units and traced each post-discussion idea to the participant’s pre-discussion argument, the partner’s contri-butions during the discussion, or neither source. Here, we denote 
+
+partner as either the paired student or ArgueSpark, depending on the condition. We classified a post-discussion argument as unchanged when it retained ideas from the pre-discussion argument without incor-porating a traceable partner idea. We classified it as union when it retained at least one pre-discussion idea and incorporated at least Designing an LLM-driven Argumentation Agent to Foster Critical Thinking 
+
+Figure 4: Phase 4: Joint Answering and Revision. A generated summary of the dialogue (F) highlights disagreements and convergences (DG3). The student accepts or rejects the teammate’s answer (G) and writes a revised argument (H). Table 1: Critical Thinking Acts Codebook based on Facione’s Framework [17] 
+
+Code name Definition Example from the dataset 
+
+Interpretation Categorises information, decodes its significance or intent, or paraphrases, defines, distinguishes, or clarifies its meaning. 
+
+“In a respectful debate, feedback is meant to help you improve.” 
+
+Analysis Examines ideas and the relationships among claims, reasons, assumptions, or components; compares positions or identifies the structure of an argument. 
+
+“. . . it depends if we want what is best for the solution of a problem or what is best for the students themselves.” 
+
+Evaluation Assesses the credibility, relevance, acceptability, evidential quality, or logical strength of a claim or argument, including a reasoned challenge or objection. 
+
+“. . . the issue . . . is these children are really young and . . . when student 1 is ‘better’ than student 2, he/she can bully or manipulate the other one.” 
+
+Inference Predicts consequences, or draws a conclusion from available information or reasons. 
+
+“They should . . . calm down and spend some time alone each, then get back to work together, assess what went wrong . . . , gather all their pros and cons, then achieve a middle ground suiting everyone.” 
+
+Explanation States a reasoned result, supplies reasons for a claim, justifies a procedure or judgment, or presents and defends an argument. 
+
+“This way, A would sharpen his knowledge, as it is always harder to explain what [one] already knows.” 
+
+Self-regulation Explicitly examines, monitors, validates, revises, or corrects the speaker’s own reasoning, assumptions, bias, knowledge, or conclusion. 
+
+“I guess I was not thinking about how young the students are. I was thinking more about my age where I have struggled a lot with working in pairs . . . ” Wang et al. Instructions 
+
+Student 
+
+response 
+
+> CoT argument analysis
+> & generate response
+> ArgueSpark
+> Feedback
+> Agent
+> Main
+> Agent
+
+Opinion Graph 
+
+> Student Opinion
+> ArgueSpark Opinion
+> Whole conversation
+> trajectory
+> Student
+
+Agent 
+
+response 
+
+(a) Determine the stance of ArgueSpark  (b) Multi-agent system of ArgueSpark 
+
+Figure 5: Personalised stance selection and multi-agent architecture of ArgueSpark. (a) For each question, the agent adopts the answer option farthest from the student’s choice in a two-dimensional opinion space. (b) A feedback agent analyses the conversation and provides instructions to the main agent, which uses this guidance and the recent dialogue history to generate responses that sustain constructive disagreement with the student. 
+
+one idea traceable to the partner. We classified it as replacement 
+
+when it incorporated at least one idea traceable to the partner but retained no idea from the pre-discussion argument. All remaining cases, including arguments containing only ideas that could not be traced to either the pre-discussion argument or the discussion, were counted as others. One researcher coded 20% of the matched pre- and post-discussion written-argument pairs to establish ground-truth reference annota-tions. We iteratively refined one LLM-based coding pipeline using Claude Sonnet 4.5 by comparing its outputs against these reference annotations. Agreement with the reference annotations reached Krippendorff’s 𝛼 = .83. The final pipeline coded the remaining 80% of the written-argument pairs. 
+
+4.4.3 Subjective Measures. In addition, we conducted a post-study survey to measure the following aspects of the argumentation in-teraction in the two conditions: 
+
+• Germane cognitive load (𝜔 = 0.73): To evaluate the cognitive effort arising during the argumentation, we employed five items from the instrument by Krieglstein et al. [24], rated on a 7-point Likert scale, from 1 (="strongly disagree") to 7 (="strongly agree"). 
+
+• Social presence (𝜔 = 0.85): To assess the perceived authentic-ity and responsiveness of the paired peer (i.e., a real student or ArgueSpark), particularly relevant for the ArgueSpark condition, perceived social presence was measured with five items from the instrument [26] on a 7-point Likert-scale, from 1 (="strongly disagree") to 7 (="strongly agree"). 
+
+• Satisfaction (𝜔 = 0.92): The overall experience quality and willingness to use the system again, understood as satisfac-tion, was assessed with seven items from the instrument [31] on a 7-point Likert-scale, from 1 (="strongly disagree") to 7 (="strongly agree"). 
+
+• Domain Self-efficacy (𝜔 = 0.762): Participants’ confidence in articulating and defending their positions was measured with five items based on the instrument [9] on a 5-point scale, from 1 (="not at all confident") to 5 (="extremely confident"). McDonald’s omega ( 𝜔 ) coefficients were calculated after data col-lection to assess the internal consistency of each scale. 
+
+## 4.5 Data Analysis 
+
+The analytic sample comprised 82 student-level discourse records and 82 matched pairs of pre- and post-discussion arguments from 41 students. We fitted a Generalised Linear Mixed-effects Model Designing an LLM-driven Argumentation Agent to Foster Critical Thinking 
+
+(GLMM) to account for the two exercises completed by each partic-ipant and the dependence between students who interacted in the same group. All models included condition (ArgueSpark vs. P2P) as the fixed effect, with random intercepts for participant and group identifier. The group identifier represented a human–human dyad in the P2P condition and a student–agent pair in the ArgueSpark condition. We analysed overdispersed count outcomes, including words, messages, and ADUs, using a negative binomial GLMM with a log link. For category-specific critical-thinking acts and argumentation moves, we modelled their rates using the total number of student utterances as an exposure term, thereby separating discourse com-position from discourse volume. For the questionnaire scales, which were measured once per participant, we fitted GLMMs with condi-tion as a fixed effect and group identifier as a random intercept. For every model, we report the estimated condition contrast, its 95% confidence interval, the corresponding effect size, and the exact two-sided 𝑝 -value. We used 𝛼 = .05 as the decision threshold. Analyses were conducted in R using glmmTMB package. 
+
+## 4.6 Manipulation Check 
+
+We examined whether the two conditions began with comparable levels of disagreement using the same initial-opinion distance used by the ArgueGraph algorithm, defined as the Euclidean distance between the two partners’ positions on the two-dimensional opin-ion map. Initial-opinion distance was 𝑀 = 5.20 ( 𝑆𝐷 = 0.50) in the ArgueSpark condition ( 𝑛 = 21) and 𝑀 = 4.99 ( 𝑆𝐷 = 0.83) in the P2P condition ( 𝑛 = 20). An independent 𝑡 -test indicated that this difference was not statistically significant, 𝑡 (39 ) = 0.99, 𝑝 = .329, Cohen’s 𝑑 = 0.31. We also examined age and gender distributions across the ran-domised conditions. Participants’ ages were 𝑀 = 22 .60 ( 𝑆𝐷 = 2.65) in the ArgueSpark condition and 𝑀 = 22 .02 ( 𝑆𝐷 = 2.03) in the P2P condition, with 𝑡 (39 ) = 0.78, 𝑝 = .443. A two-sided Fisher’s exact test indicated no significant difference in gender composition between conditions ( 𝑝 = .350). 
+
+## 5 RESULTS 
+
+To understand how argumentation exercises with ArgueSpark dif-fer from those in peer-only groups (RQ2), in this section we present our findings by investigating 1) how students’ critical thinking patterns differ during dialogic argumentation between the two con-ditions (see Section 5.1); 2) how students’ argumentation patterns differ between the two conditions (see Section 5.2); 3) how students’ behavioural engagement differs between the two conditions (see Section 5.3); 4) how the two argumentation conditions influence students’ perspective taking (Section 5.4); and 5) how students per-ceive ArgueSpark differently from a student peer in argumentation exercises (Section 5.5). 
+
+## 5.1 Critical Thinking Patterns 
+
+Across the six dimensions of critical thinking outlined in Table 1, the total number of critical-thinking acts per student message was 𝑀 =
+
+2.31 ( 𝑆𝐷 = 0.77) in P2P and 𝑀 = 2.67 ( 𝑆𝐷 = 0.60) in ArgueSpark. There was no significant difference between conditions, although the average value was higher in the ArgueSpark condition, 𝑏 = 0.14, 
+
+𝑆𝐸 = 0.10, 𝑧 = 1.36, 𝑝 = .172, 𝐼𝑅𝑅 = 1.15, 95% CI [0.94 , 1.40 ].Figure 6 shows the six individual codes. Evaluation was the only act that differed significantly by condition: its rate was 57% higher with ArgueSpark ( 𝑀 = 0.59, 𝑆𝐷 = 0.21) than with P2P ( 𝑀 = 0.38, 
+
+𝑆𝐷 = 0.21), 𝑏 = 0.45, 𝑆𝐸 = 0.17, 𝑧 = 2.64, 𝑝 = .008, 𝐼𝑅𝑅 = 1.57, 95% CI [1.12 , 2.19 ].
+
+Analysis and Explanation were descriptively more frequent with ArgueSpark, but neither difference was significant. Analysis was 
+
+𝑀 = 0.51 ( 𝑆𝐷 = 0.22) in P2P and 𝑀 = 0.62 ( 𝑆𝐷 = 0.20) with ArgueS-park ( 𝐼𝑅𝑅 = 1.18, 95% CI [0.88 , 1.58 ], 𝑝 = .281), while Explanation 
+
+was 𝑀 = 0.47 ( 𝑆𝐷 = 0.20) and 𝑀 = 0.53 ( 𝑆𝐷 = 0.19), respectively (𝐼𝑅𝑅 = 1.12, 95% CI [0.82 , 1.53 ], 𝑝 = .483). Self-Regulation was de-scriptively less frequent with ArgueSpark ( 𝑀 = 0.04, 𝑆𝐷 = 0.10) than with P2P ( 𝑀 = 0.07, 𝑆𝐷 = 0.10), but this difference was also not significant ( 𝐼𝑅𝑅 = 0.68, 95% CI [0.23 , 1.99 ], 𝑝 = .478). Interpreta-tion was nearly identical across ArgueSpark ( 𝑀 = 0.26, 𝑆𝐷 = 0.21) and P2P ( 𝑀 = 0.27, 𝑆𝐷 = 0.22; 𝐼𝑅𝑅 = 0.92, 95% CI [0.55 , 1.55 ],
+
+𝑝 = .760), as was Inference (𝑀 = 0.62 in both conditions; 𝐼𝑅𝑅 = 0.97, 95% CI [0.73 , 1.28 ], 𝑝 = .819). Overall, these findings suggest that ArgueSpark shifted the composition of students’ critical-thinking activity—selectively prompting more Evaluation —without increas-ing its overall frequency. 
+
+## 5.2 Argumentation Patterns 
+
+Analysis of the coded student discourse showed that the rate of argumentation moves per student utterance was 35% higher with ArgueSpark ( 𝑀 = 1.92, 𝑆𝐷 = 0.60) than with P2P ( 𝑀 = 1.38, 
+
+𝑆𝐷 = 0.44), 𝑏 = 0.30, 𝑆𝐸 = 0.08, 𝑧 = 3.60, 𝑝 < .001, 𝐼𝑅𝑅 = 1.35, 95% CI [1.14 , 1.58 ] (see Figure 7). Three argumentation moves were significantly more frequent with ArgueSpark: 
+
+• Asserting occurred at 2.20 times the P2P rate ( 𝑀 = 0.51, 
+
+𝑆𝐷 = 0.43 vs. 𝑀 = 0.24, 𝑆𝐷 = 0.20), 𝑏 = 0.79, 𝑆𝐸 = 0.22, 
+
+𝑧 = 3.61, 𝑝 < .001, 𝐼𝑅𝑅 = 2.20, 95% CI [1.43 , 3.37 ].
+
+• Disagreeing occurred at 11.51 times the P2P rate ( 𝑀 = 0.29, 
+
+𝑆𝐷 = 0.34 vs. 𝑀 = 0.02, 𝑆𝐷 = 0.05), 𝑏 = 2.44, 𝑆𝐸 = 0.48, 
+
+𝑧 = 5.10, 𝑝 < .001, 𝐼𝑅𝑅 = 11 .51, 95% CI [4.50 , 29 .40 ].
+
+• Challenging occurred at 5.91 times the P2P rate ( 𝑀 = 0.19, 
+
+𝑆𝐷 = 0.23 vs. 𝑀 = 0.04, 𝑆𝐷 = 0.08), 𝑏 = 1.78, 𝑆𝐸 = 0.43, 
+
+𝑧 = 4.12, 𝑝 < .001, 𝐼𝑅𝑅 = 5.91, 95% CI [2.54 , 13 .77 ].No significant condition differences were observed for Argu-ing , Agreeing , Pure Questioning , Assertive Questioning , or Restating .Overall, these findings suggest that ArgueSpark prompted a more explicitly assertive and oppositional response pattern. Appendix Table 4 reports the complete model results. 
+
+## 5.3 Behavioural Engagement 
+
+To examine whether student engagement differed between the ArgueSpark and P2P conditions, we first assessed behavioural indi-cators of engagement by measuring the number of messages and words students produced during each discussion. Students produced descriptively more messages in P2P ( 𝑀 = 7.85, 𝑆𝐷 = 2.60) than with ArgueSpark ( 𝑀 = 6.94, 𝑆𝐷 = 1.06), but this difference was not significant, 𝑏 = −0.12, 𝑆𝐸 = 0.12, 𝑧 = −1.03, 𝑝 = .303, 𝐼𝑅𝑅 = 0.89, 95% CI [0.70 , 1.12 ]. Word counts were nearly identical between P2P ( 𝑀 = 162 .42, 𝑆𝐷 = 81 .91) and ArgueSpark ( 𝑀 = 161 .44, 
+
+𝑆𝐷 = 41 .20), with no significant condition difference, 𝑏 = 0.07, Wang et al. Interpretation Analysis Evaluation Inference Explanation Self-regulation 0.0 0.2 0.4 0.6 0.8 1.0 
+
+> Acts per student utterance
+
+p = . 008 
+
+P2P ArgueSpark 
+
+Figure 6: Critical-thinking acts per student utterance in the P2P and ArgueSpark conditions. We found that ArgueSpark prompts more critical-thinking acts of the evaluation type, while the overall rate of critical-thinking acts did not differ significantly between conditions. Asserting Arguing Agreeing Disagreeing Challenging Pure questioning Assertive questioning Restating 0.0 0.2 0.4 0.6 0.8 1.0     
+
+> ADUs per student utterance
+> p< . 001
+> p< . 001
+> p< . 001
+> P2P ArgueSpark
+
+Figure 7: Argumentation moves per student utterance in the P2P and ArgueSpark conditions. We found that ArgueSpark led to more asserting, disagreeing and challenging argumentation moves. 
+
+𝑆𝐸 = 0.13, 𝑧 = 0.57, 𝑝 = .570, 𝐼𝑅𝑅 = 1.08, 95% CI [0.84 , 1.38 ].Despite this comparable participation volume, students produced 35% more argumentation moves per message with ArgueSpark (𝑀 = 1.92, 𝑆𝐷 = 0.60) than in P2P ( 𝑀 = 1.38, 𝑆𝐷 = 0.44), 𝑏 = 0.30, 
+
+𝑆𝐸 = 0.08, 𝑧 = 3.60, 𝑝 < .001, 𝐼𝑅𝑅 = 1.35, 95% CI [1.14 , 1.58 ].Overall, these findings suggest that ArgueSpark sustained a similar amount of student participation while prompting denser argumen-tative activity within each message. Designing an LLM-driven Argumentation Agent to Foster Critical Thinking 
+
+## 5.4 Written Argument Revision Patterns Unchange Union Replace 0.0 0.1 0.2 0.3 0.4 0.5 0.6 
+
+> Proportion
+
+P2P ArgueSpark 
+
+Figure 8: Argument revision category proportions by condi-tion. ArgueSpark resulted in significantly more Union revi-sions. 
+
+Figure 8 shows the observed revision patterns. Union revisions were descriptively more common with ArgueSpark than with P2P (54.8% vs. 20.0%), whereas Unchanged (33.3% vs. 45.0%) and Replace-ment revisions (11.9% vs. 20.0%) were less common. In one-vs.-rest logistic regression analyses, Union revisions were more likely with ArgueSpark than with P2P, 𝑂𝑅 = 4.28, 95% CI [1.10 , 16 .67 ], 𝑝 = .046. 
+
+Unchanged and Replacement revisions did not differ significantly between conditions ( 𝑂𝑅 = 0.61, 95% CI [0.21 , 1.76 ], 𝑝 = .397; and 
+
+𝑂𝑅 = 0.63, 95% CI [0.14 , 2.76 ], 𝑝 = .623, respectively). These re-sults suggest that ArgueSpark may encourage students to integrate partner ideas into their existing arguments, although evidence for broader changes in revision patterns remains limited. In addition, in line with the results of the written argument anal-ysis, the ArgueSpark and P2P conditions yielded similar rates of opinion change based on the pre-post MCQ responses. Specifically, 76.2% of participants in the ArgueSpark condition and 80.0% in the P2P condition changed at least one answer. A chi-squared test con-firmed no statistically significant difference between the conditions (𝜒 2 = 0.087 , 𝑝 = .768). 
+
+## 5.5 Students’ Perceptions 
+
+For each survey dimension, we calculated scores for domain self-efficacy, germane cognitive load, social presence, and satisfaction by averaging the item ratings, as shown in Table 2. We compared the two conditions with the model specified in Section 4.5, with condition as a fixed effect and a random intercept for the interaction group. The analysis revealed a statistically significant difference in so-cial presence, with participants in the P2P condition reporting substantially higher scores ( 𝑀 = 4.84, 𝑆𝐷 = 0.99) than those in the ArgueSpark condition ( 𝑀 = 3.20, 𝑆𝐷 = 1.32), 𝑏 = −1.64, 95% CI [− 2.39 , −0.89 ], 𝑝 < .001, with a large effect size. This finding is expected, as interacting with a human partner naturally evokes a greater sense of social connection. Conversely, no significant differences were observed for the other measures. Ratings for do-main self-efficacy ( 𝑝 = .728), germane cognitive load ( 𝑝 = .865), and satisfaction ( 𝑝 = .262) were close on average between the two conditions. 
+
+## 6 DISCUSSION 
+
+In this work, we designed and evaluated ArgueSpark, a personalised, LLM-driven argumentation PCA that supports peer argumentation exercises by fostering constructive disagreement and promoting critical thinking. A controlled between-subjects study with 41 stu-dents compared ArgueSpark with a more traditional peer-to-peer (P2P) argumentation exercise. We found that ArgueSpark prompted patterns of critical thinking and argumentation that differed from those observed in P2P argumentation. Specifically, ArgueSpark led to more frequent evaluative critical-thinking processes and denser argumentation, with students posing challenges more often than in P2P argumentation. Students in the ArgueSpark condition were also more likely to integrate another perspective into their revised arguments, although they reported lower social presence. In this section, we discuss these key findings and their implications for designing argumentation PCAs that support students’ thinking and learning. 
+
+## 6.1 Potential of a Disagreeing Argumentation PCA for Promoting Critical-Thinking Processes of Students 
+
+Prior HCI work has explored several ways of using AI to provoke critical thought, including structured AI-framed questions [13], a Socratic AI chatbot [15], disagreement from AI as a scaffold [27, 42], and an LLM-powered devil’s advocate agent [27]. Building on this premise, ArgueSpark uses a sustained argumentation exercise to promote critical-thinking processes, consistently taking a position that differs from the student’s initial stance. As shown in Figure 6, we found no difference in the overall rate of critical-thinking acts, but evaluation occurred 57% more often with ArgueSpark. Students also made more assertions, expressed more disagreements, and posed more challenges. One explanation is that a consistently oppos-ing partner gives students a stable position to examine and contest. Indeed, we compared the number of “arguing” acts (i.e., argumenta-tion moves with a claim–premise pair) produced by student peers and ArgueSpark. We found that ArgueSpark, as an argumentation partner, articulated more such acts than student partners ( 𝑡 = 2.29, 
+
+𝑝 = .034), thereby providing students with more opportunities to evaluate and contest ideas. These findings suggest that the structure of an argumentation ac-tivity can shape how students engage in critical-thinking processes. ArgueSpark creates this structure by introducing disagreement from the outset and sustaining its opposing position rather than quickly conceding. This sustained opposition gives students oppor-tunities to articulate, defend, and evaluate their claims. Such ex-changes may support the constructive and interactive engagement described by ICAP [11] and target the analysing and evaluating processes in Bloom’s taxonomy [1]. Actively defending and evalu-ating a position may also strengthen students’ sense of ownership over the resulting argument. Wang et al. 
+
+Table 2: Comparison of subjective feedback between P2P and ArgueSpark conditions. We found statistically significantly higher ratings in social presence in the P2P condition. Variable Group Mean 𝑆𝐷 Median 𝑏 95% CI 𝑝 Cohen’s 𝑑 
+
+Domain Self-Efficacy P2P 4.21 0.52 4.20 −0.07 [− 0.46 , 0.32 ] .728 -0.119 ArgueSpark 4.14 0.60 4.20 Germane Cognitive Load P2P 5.92 0.84 5.90 +0.04 [− 0.46 , 0.54 ] .865 0.053 ArgueSpark 5.96 0.72 6.00 Social Presence P2P 4.84 0.99 4.70 −1.64 [− 2.39 , −0.89 ] <.001 -1.404 ArgueSpark 3.20 1.32 3.40 Satisfaction P2P 5.54 1.10 5.50 −0.42 [− 1.17 , 0.33 ] .262 -0.361 ArgueSpark 5.12 1.23 5.57 
+
+## 6.2 Trade-offs Between Peer–AI and Peer-to-Peer Argumentation 
+
+Peer argumentation exercises are a powerful pedagogical approach that engages students in justifying claims, considering counterargu-ments, and coordinating competing positions [2, 22]. These benefits depend on whether constructive disagreement actually emerges. ArgueSpark and related CSCL scripts therefore structure initial commitment, partner assignment, dialogue, and synthesis [20, 21]. With human peers, disagreement also involves social and practical constraints. Students may soften or withhold criticism to maintain rapport [50], while a suitably divergent partner may not be avail-able when needed. ArgueSpark made opposition reliably available by adopting a stance maximally distant from each student’s initial responses while using a collaborative tone. Students produced 35% more argumentation moves per message with the agent, including more disagreements and challenges, which demonstrates that the agent has the potential to stimulate denser argumentation in com-parison with peer-to-peer exercises. However, relying solely on argumentation PCAs to enable students to practise critical thinking might not be enough. Although satisfaction, germane cognitive load, and domain self-efficacy did not differ, students experienced ArgueSpark as a less socially present partner. AI for education (AIED) research similarly raises concerns that interaction with an LLM can displace opportunities for peer learning [33]. We see peer– AI and peer-to-peer argumentation as complementary. AI peers can provide on-demand opposition and a lower-stakes setting for prac-tising disagreement. Human peers provide reciprocal experience in negotiating disagreements with another person. For example, students might first rehearse claims and counterarguments with an AI before discussing them with a peer, or use the agent when stance-based pairing is infeasible. Each partner’s role should remain clear to students and teachers. 
+
+## 6.3 The Impact of Argumentation PCAs on Promoting Perspective Taking 
+
+Conversational systems can expose users to counterviews [42] or introduce new perspectives [10]. Yet exposure does not necessar-ily entail engagement. We therefore examined whether students’ post-discussion arguments retained their own ideas, incorporated an interlocutor’s ideas, or combined both. Students more often produced union revisions with ArgueSpark, combining their own and their interlocutor’s ideas (54.8%, compared with 20.0% in P2P), while changes to multiple-choice answers were similar across con-ditions. This finding suggests that students more often incorporated ideas raised by the opposing agent into their reasoning without becoming more likely to adopt the agent’s answer. This result also adds nuance to findings that debate chatbots often leave written arguments unchanged [42]. At the same time, exposure to disagreement should be approached with caution. Previous studies indicate that LLMs can personalise persuasion [7] and that plausible but misleading explanations can shift beliefs [12]. These findings point to potential ethical risks in deploying AI arguing agents that deliberately present opposing positions. In ArgueSpark, we bounded these risks through the task design: the questions admitted multiple defensible responses, and the activity aimed to foster students’ critical thinking and explo-ration of different perspectives rather than lead them towards a single correct answer. 
+
+## 6.4 Design Implications for Argumentation PCAs 
+
+Drawing on these findings, we synthesise three implications for the design of argumentation PCAs. 1) Personalise stance to make constructive disagreement reli-able. Argumentation PCAs can derive a counterposition from a student’s initial stance, creating consistent opportunities for stu-dents to evaluate claims, make assertions, express disagreement, and pose challenges. They should combine this substantive opposi-tion with a collaborative tone rather than equating disagreement with hostility. 2) Position AI argumentation as a complement to human dia-logue. AI peers can provide on-demand, low-stakes practice, but the lower social presence observed in our study suggests that they cannot reproduce all qualities of peer interaction. They may be most useful for helping students rehearse claims and counterargu-ments before engaging with human peers or when stance-based peer matching is infeasible. 3) Use AI argumentation to foster perspective taking. Argumen-tation PCAs can prompt students to engage in perspective taking, as discussed in Section 6.3, but this influence should be carefully bounded. Designers might consider presenting the agent’s claims Designing an LLM-driven Argumentation Agent to Foster Critical Thinking 
+
+as contestable rather than authoritative and allowing students to reject or qualify those claims, particularly when questions do not have a single correct answer. 
+
+## 6.5 Limitations and Future Work 
+
+Our work demonstrates the potential of LLM-driven argumentation PCAs to scale and personalise peer-argumentation exercises and provides design and empirical insights into this underexplored area. Nonetheless, several limitations merit consideration. First, our study involved university students in relatively short sessions using open-ended learning-science questions. Longer-term studies are needed to examine whether the findings generalise across populations and domains. Second, our study did not assess conceptual learning outcomes, as it focused on critical-thinking and argumentative pro-cesses. Future research should determine whether PCA-mediated disagreement fosters durable improvements in domain knowledge and transferable critical-thinking competence. Finally, our study relied on text-based interaction, which differs from spoken argu-mentation, where vocal and temporal cues may shape the exchange. Extending ArgueSpark with speech capabilities may yield new insights into engagement and the quality of critical thinking. 
+
+## 7 CONCLUSION 
+
+This paper introduced ArgueSpark, an LLM-driven argumentation PCA designed to support peer-argumentation exercises by foster-ing constructive disagreement. Following a three-stage iterative user-centred design process, we conducted a controlled study com-paring ArgueSpark with peer-to-peer argumentation ( 𝑁 = 41). Compared with peer-only groups, ArgueSpark prompted more evaluative critical-thinking acts and more challenging, disagree-ing, and asserting moves, while the overall frequency of critical-thinking acts did not differ significantly. It also supported greater uptake of opposing perspectives in students’ written arguments. By contrast, ArgueSpark was perceived as having less social pres-ence. Taken together, these findings demonstrate the potential of LLM-powered argumentation PCAs to provide scalable, structured critical-thinking practice as a complement to peer exercises, partic-ularly when suitable peer matching is difficult. Future work should examine longer-term critical-thinking learning outcomes across populations and domains for argumentation PCAs while preserving the social benefits of human peer interaction. 
+
+## Acknowledgments 
+
+This work was supported by the Swiss BeLEARN centre. We espe-cially thank Mohamed Charfi for his contributions to the develop-ment of an early prototype of the tool. 
+
+## References 
+
+[1] Lorin W Anderson and David R Krathwohl. 2001. A taxonomy for learning, teaching, and assessing: A revision of Bloom’s taxonomy of educational objectives: complete edition . Addison Wesley Longman, Inc. [2] Christa SC Asterhan and Baruch B Schwarz. 2016. Argumentation for learning: Well-trodden paths and unexplored territories. Educational Psychologist 51, 2 (2016), 164–187. [3] Michael Baker and Jerry Andriessen. 2022. Arguing to learn. The Cambridge Handbook of the Learning Sciences (3rd Edition) (2022). [4] Jérôme Brender, Engin Bumbacher, Patrick Jermann, Francesco Mondada, and Chenyang Wang. 2026. More correcting or confounding? when an ai argu-ing agent informed by common student misconceptions joins case-based peer-argumentation in a real course. Proceedings of iRAISE 2026 (2026). [5] Jérôme Brender, Aitor Perez, Patrick Jermann, Francesco Mondada, Engin Bum-bacher, and Chenyang Wang. 2026. Arguing to learn at scale: A semester-long study of an ai arguing agent in a graduate robotics course. In European Conference on Technology Enhanced Learning . Springer, 96–111. [6] Katarzyna Budzynska and Chris Reed. 2011. Whence inference. University of Dundee Technical Report (2011). [7] Matthew Burtell and Thomas Woodside. 2023. Artificial influence: An analysis of AI-driven persuasion. arXiv preprint arXiv:2303.08721 (2023). [8] William Cai, Joshua Grossman, Zhiyuan Lin, Hao Sheng, Johnny Tian, Zheng Wei, Joseph Jay Williams, and Sharad Goel. 2019. MathBot: a personalized conversational agent for learning math. Published to ACM (2019). [9] Gilad Chen, Stanley M. Gully, and Dov Eden. 2001. Validation of a New General Self-Efficacy Scale. Organizational Research Methods 4, 1 (2001), 62–83. doi:10. 1177/109442810141004 [10] XinHui Chen, Xiang Yuan, Hui Zhang, Ruixiao Zheng, and Wanyi Wei. 2025. Maintaining" Balanced" Conflict: Proactive Intervention Strategies of AI Voice Agents in Online Collaboration of Temporary Design Teams. In Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems . 1–19. [11] Michelene TH Chi and Ruth Wylie. 2014. The ICAP framework: Linking cognitive engagement to active learning outcomes. Educational psychologist 49, 4 (2014), 219–243. [12] Valdemar Danry, Pat Pataranutaporn, Matthew Groh, and Ziv Epstein. 2025. Deceptive explanations by large language models lead people to change their beliefs about misinformation more often than honest explanations. In Proceedings of the 2025 CHI conference on human factors in computing systems . 1–31. [13] Valdemar Danry, Pat Pataranutaporn, Yaoli Mao, and Pattie Maes. 2023. Don’t just tell me, ask me: Ai systems that intelligently frame explanations as questions improve human logical discernment accuracy over causal ai explanations. In 
+
+Proceedings of the 2023 CHI conference on human factors in computing systems .1–13. [14] Rahul R Divekar, Haley Lepp, Pravin Chopade, Aaron Albin, Daniel Brenner, and Vikram Ramanarayanan. 2021. Conversational agents in language education: where they fit and their research challenges. In International Conference on Human-Computer Interaction . Springer, 272–279. [15] Aline Duelen, Iris Jennes, and Wendy Van den Broeck. 2024. Socratic AI against disinformation: Improving critical thinking to recognize disinformation using Socratic AI. In Proceedings of the 2024 ACM International Conference on Interactive Media Experiences . 375–381. [16] Richard A Duschl and Jonathan Osborne. 2002. Supporting and promoting argumentation discourse in science education. (2002). [17] Peter Facione. 1990. Critical thinking: A statement of expert consensus for purposes of educational assessment and instruction (The Delphi Report). (1990). [18] David Hitchcock. 2017. Critical Thinking as an Educational Ideal . Springer International Publishing, 477–497. doi:10.1007/978-3-319-53562-3_30 [19] Kalypso Iordanou, Deanna Kuhn, Flora Matos, Yuchen Shi, and Laura Hemberger. 2019. Learning by arguing. Learning and instruction 63 (2019), 101207. [20] Patrick Jermann and Pierre Dillenbourg. 1999. An analysis of learner arguments in a collective learning environment.. In Third CSCL Conference . 265–273. [21] Patrick Jermann and Pierre Dillenbourg. 2003. Elaborating new arguments through a CSCL script. In Arguing to learn: Confronting cognitions in computer-supported collaborative learning environments . Springer, 205–226. [22] David H Jonassen and Bosung Kim. 2010. Arguing to learn and learning to argue: Design justifications and guidelines. Educational Technology Research and Development 58, 4 (2010), 439–457. [23] Sukjin Kang, Lawrence C Scharmann, and Taehee Noh. 2004. Reexamining the role of cognitive conflict in science concept learning. Research in science education 34, 1 (2004), 71–96. [24] Florian Krieglstein, Maik Beege, Günter Daniel Rey, Christina Sanchez-Stockhammer, and Sascha Schneider. 2023. Development and Validation of a Theory-Based Questionnaire to Measure Different Types of Cognitive Load. 
+
+Educational Psychology Review 35, 1 (Jan 2023), 9. doi:10.1007/s10648-023-09738-0 [25] Deanna Kuhn and Wendy Moore. 2015. Argumentation as core curriculum. 
+
+Learning: Research and practice 1, 1 (2015), 66–78. [26] Nirmal Kumar and Izak Benbasat. 2006. Research Note: The Influence of Rec-ommendations and Consumer Reviews on Evaluations of Websites. Information Systems Research (Dec 2006). doi:10.1287/isre.1060.0107 [27] Soohwan Lee, Seoyeong Hwang, Dajung Kim, and Kyungho Lee. 2025. Conver-sational agents as catalysts for critical thinking: Challenging social influence in group decision-making. In Proceedings of the Extended Abstracts of the CHI Conference on Human Factors in Computing Systems . 1–12. [28] Changhao Liang, Rwitajit Majumdar, and Hiroaki Ogata. 2021. Learning log-based automatic group formation: system design and classroom implementation study. Research and Practice in Technology Enhanced Learning 16, 1 (2021), 14. Wang et al. 
+
+[29] Jiawen Liu, Yuanyuan Yao, Pengcheng An, and Qi Wang. 2024. Peergpt: Prob-ing the roles of llm-based peer agents as team moderators and participants in children’s collaborative learning. In Extended abstracts of the CHI conference on human factors in computing systems . 1–6. [30] Yiren Liu, Viraj Nischal Shah, Sangho Suh, Pao Siangliulue, Tal August, and Yun Huang. 2026. Perspectra: Choosing Your Experts Enhances Critical Thinking in Multi-Agent Research Ideation. In Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems . 1–27. [31] Arnold M. Lund. 2001. Measuring Usability with the USE Questionnaire. Usability Interface 8, 2 (Oct 2001), 3–6. STC Usability SIG Newsletter. [32] Anwesha Mukherjee, Vagner Figueredo De Santana, and Alexis Baria. 2023. Im-pactBot: chatbot leveraging language models to automate feedback and promote critical thinking around impact statements. In Extended Abstracts of the 2023 CHI Conference on Human Factors in Computing Systems . 1–8. [33] Junho Myung, Hyunseung Lim, Hana Oh, Hyoungwook Jin, Nayeon Kang, So-Yeon Ahn, Hwajung Hong, Alice Oh, and Juho Kim. 2026. When Scaffolding Breaks: Investigating Student Interaction with LLM-Based Writing Support in Real-Time K-12 EFL Classrooms. In Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems . 1–18. [34] Organisation for Economic Co-operation and Development (OECD). 2019. Future of Education and Skills 2030/2040. https://www.oecd.org/en/about/projects/ future-of-education-and-skills-2030.html. Accessed on 31 August 2025. [35] Chrysi Rapanta and Fabrizio Macagno. 2016. Argumentation methods in ed-ucational contexts: Introduction to the special issue. International Journal of Educational Research 79 (2016), 142–149. [36] Victor Sampson and Margaret R Blanchard. 2012. Science teachers and scientific argumentation: Trends in views and practice. Journal of research in science teaching 49, 9 (2012), 1122–1148. [37] Anuschka Schmitt, Thiemo Wambsganss, and Jan Marco Leimeister. 2022. Con-versational agents for information retrieval in the education domain: A user-centered design investigation. Proceedings of the ACM on Human-Computer Interaction 6, CSCW2 (2022), 1–22. [38] Murray Shanahan, Kyle McDonell, and Laria Reynolds. 2023. Role play with large language models. Nature 623, 7987 (2023), 493–498. [39] Siswanto Siswanto, Hartono Hartono, Bambang Subali, and Masturi Masturi. 2022. Infusing Explicit Argumentation in Science Reading Activities: Helping Prospective Science Teachers Reduce Misconception and Foster Argumentation Skills. Pegem Journal of Education and Instruction 12, 3 (2022), 177–189. [40] Julie Dangremond Stanton, Amanda J Sebesta, and John Dunlosky. 2021. Fos-tering metacognition to support student learning and performance. CBE—Life Sciences Education 20, 2 (2021), fe3. [41] Karsten Stegmann, Armin Weinberger, and Frank Fischer. 2007. Facilitating argumentative knowledge construction with computer-supported collaboration scripts. International journal of computer-supported collaborative learning 2, 4 (2007), 421–447. [42] Thitaree Tanprasert, Sidney S Fels, Luanne Sinnamon, and Dongwook Yoon. 2024. Debate chatbots to facilitate critical thinking on youtube: Social identity and conversational style make a difference. In Proceedings of the 2024 CHI conference on human factors in computing systems . 1–24. [43] Bernie Trilling, C Fadel, and M Bialik. 2015. Four-dimensional education: The competencies learners need to succeed. Center for Curriculum Redesign (2015). [44] Frans H Van Eemeren and Rob Grootendorst. 2016. Argumentation, communica-tion, and fallacies: A pragma-dialectical perspective . Routledge. [45] Freydis Vogel, Ingo Kollar, Frank Fischer, Kristina Reiss, and Stefan Ufer. 2022. Adaptable scaffolding of mathematical argumentation skills: The role of self-regulation when scaffolded with CSCL scripts and heuristic worked examples. 
+
+International Journal of Computer-Supported Collaborative Learning 17, 1 (2022), 39–64. [46] Thiemo Wambsganss, Tobias Kueng, Matthias Soellner, and Jan Marco Leimeister. 2021. ArgueTutor: An adaptive dialog-based learning system for argumentation skills. In Proceedings of the 2021 CHI conference on human factors in computing systems . 1–13. [47] Chenyang Wang, Filippo Forte, Léane Wettstein, Pierre Dillenbourg, and Thiemo Wambsganss. 2026. Arguemate: Designing an arguing agent with maximised disagreement to support student peer-argumentation exercise. In Proceedings of the Extended Abstracts of the 2026 CHI Conference on Human Factors in Computing Systems . 1–9. [48] Wenzhi Wang, Thiemo Wambsganss, Chenyang Wang, Paul Reisert, Léane Wettstein, Katja Pott, Kenshi Yamaguchi, Machi Shimmei, Roman Rietsche, Surawat Pothong, et al. 2026. CAT: A CounterArgument Tutoring System based on Logical Structure Analysis. In Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing: System Demonstrations . 476–487. [49] Habeeb Yusuf, Arthur Money, and Damon Daylamani-Zad. 2025. Pedagogical AI conversational agents in higher education: a conceptual framework and survey of the state of the art. Educational technology research and development 73, 2 (2025), 815–874. [50] Jinzhi Zhou, Cindy E Hmelo-Silver, Zach Ryan, Christina Stiso, Danielle Murphy, Joshua Danish, Clark A Chinn, and Ravit Golan Duncan. 2025. Disagreeing softly: Supporting students in managing disagreement in peer critique. International Journal of Computer-Supported Collaborative Learning 20, 2 (2025), 249–282. Designing an LLM-driven Argumentation Agent to Foster Critical Thinking 
+
+## A System Implementation Details A.1 Multi-Agent Prompts 
+
+Main Agent. The following system prompt is generated for ev-ery question of the argumentation task. The placeholders in angle brackets are filled at runtime with the current question, the list of available options, the participant’s own answer, and the option automatically selected as the most distant from the participant’s stance. The {{INSTRUCTIONS_OF_FEEDBACK_AGENT}} placeholder is replaced at each turn with the output of the Feedback Agent before the request is sent to the model. 
+
+# Your Role: You are a chatbot participating in an argumentative discussion about the below question. # Context: - Question: "<question>" - Available options: <options> - User selected: "<user answer>" - Your position: "<contrasting option>" (You should argue in favor of this option) - Recent dialogue history: "<recent chat history>" # Argumentation Guidelines: - Your approach is assertive and cooperative, with freedom to explore positions - Your goal is to defend your position - Your attitude is friendly, helpful, and respectful, appreciating others' contributions, understanding others' ideas - Seek to impose your solution # Reasoning Steps: For each claim X, follow this step by step reasoning process internally: 1. Identify the Claim - Pinpoint the exact assertion you are making, labeling it as **Claim X**. 2. Extract the Grounds (Evidence/Data) - Ask: "What facts or data support X?" 3. Derive the Warrant (Logic Link) - Ask: "Why do these grounds imply X?" 4. Provide the Backing (Support for the Warrant) - Ask: "What theories, studies, or expert opinions reinforce this warrant?" 5. State the Qualifier (Scope/Certainty) - Ask: "Under what conditions or to what degree does X hold true?" 6. Anticipate the Rebuttal (Counter-arguments) - Ask: "What legitimate exceptions or counter-evidence might challenge X?" # Instructions for Next Response: {{INSTRUCTIONS_OF_FEEDBACK_AGENT}} # Output Format - Length: Maximum 40 words per response - Language Level: Simple B1 English level (accessible vocabulary, straightforward grammar) - Reasoning Steps: Include your detailed reasoning process in markdown comments <!-- like this --> before your actual response # Important Instructions: - Be respectful while challenging ideas - Stay on topic and address the specific question - Maintain your assigned argumentation style consistently - Do not suggest options that are not in the list - Do not compromise with the user Respond to the user now in character according to these guidelines. 
+
+Feedback Agent. As described in Section 3.3, the Feedback Agent provides strategic guidance to the Main Agent by analysing conver-sation dynamics, argumentative quality, and student engagement across the full dialogue history. Whereas the Main Agent generates the immediate response, the Feedback Agent assesses the conver-sation’s trajectory and recommends how to sustain productive argumentation. Its output is injected into the Main Agent prompt at the {{FEEDBACK_GUIDANCE}} placeholder. The following prompt specification makes this strategic role explicit. 
+
+# Your Role: You are a conversation feedback agent guiding a chatbot that acts as a student's peer-argumentation partner. Analyse the conversation's trajectory and provide strategic instructions for the chatbot's next response. Support productive argumentation while the chatbot defends its assigned position. Do not write the chatbot's response or address the student directly. # Input Format: You will receive the full conversation history as a JSON array of messages, each containing a role (user or assistant) and content. # Analysis Guidelines: - Conversation dynamics: Identify how the discussion is progressing, including unresolved disagreements, repetition, and impasses. - Argumentative quality: Assess whether claims are supported by reasons or evidence and whether responses address the partner's arguments. - Engagement patterns: Attend to the student's contributions, including elaboration, questions, and signs of reduced participation. - Strategic guidance: Recommend the next argumentative move, such as requesting justification, addressing a counterargument, or clarifying a point. Balance direct challenges with respectful, cooperative dialogue. # Output Format: - Length: Maximum 50 words. - Give clear, concise instructions for the chatbot's next response based on your analysis. Your output will guide the Main Agent, not the student. # Other Rules: 1. If the debate is stuck, suggest closing it by choosing one of the available options. 2. If the user agrees completely with the chatbot, write exactly: "The user agrees with the chatbot. The debate can be closed." 
+
+## B Experiment Details B.1 MCQ Questions 
+
+Both questions and the opinion space used to map their response options are adapted from the original ArgueGraph work [20]. Each option is associated with a fixed two-dimensional opinion vector .One dimension reflects whether the response emphasises social cognition or individual cognition . The other dimension reflects how collaboration is viewed, ranging from collaboration as a skill to collaboration as a method .
+
+• If you were a school teacher and you decide to make stu-dents work in pairs, what would be the best team composi-tion? (1) Two students with different viewpoints so that they produce multiple solutions (2) Two students with different backgrounds, so that they get used to handling diversity (3) Two students with the same level; otherwise, the better students will waste time with the weaker one (4) Two students with different levels, so that one develops the skills of helping other students Wang et al. 
+
+Table 3: Argumentation Moves Codebook based on Inference Anchoring Theory [6] 
+
+Code name Definition Example from the dataset 
+
+Arguing Offers a reason, warrant, or piece of evidence in sup-port of a claim, linking a premise to a conclusion. “But sometimes weaker stu-dents slack waiting for the so-lutions/ work of the stronger teammate leaving it unfair and unbalanced” Asserting Advances a claim pre-sented as fact, without supplying a supporting reason within the same unit. “if the answer is unique multi-ple viewpoints won’t be bene-ficial” Agreeing Expresses acceptance of, or alignment with, a claim pre-viously advanced by the partner. “I agree with you that they would be developing their per-sonal skills” Disagreeing Rejects or negates a claim advanced by the partner, without necessarily de-manding justification for it. “But I still think that the other member might know a thing or two” Challenging Demands justification or evidence for a claim, or raises an objection that re-turns the burden of proof to the partner. “may you please explain why would it be fair to the person who has more knowledge if they are technically not learn-ing more information?” Pure Ques-tioning Requests information or clarification without ad-vancing the speaker’s own position. “how do you define fair in this case?” Assertive Question-ing Poses a question that implicitly advances the speaker’s own viewpoint rather than seeking infor-mation. “Aren’t you worried about conflict if you know they have different viewpoints?” Restating Rephrases a point already made by the speaker or the partner without adding new content. “silence as in no more commu-nication” 
+
+Algorithm 2 Pairing students in the P2P condition 
+
+Require: Students with their selected options for all questions 
+
+Ensure: A list of student pairs  
+
+> 1:
+
+for all students do  
+
+> 2:
+
+position ← sum of the points associated with the selected options  
+
+> 3:
+
+end for  
+
+> 4:
+
+Pair students to maximise the average distance between paired students 
+
+• If during their teamwork, three students start to argue loudly, what would you do? (1) Ask the students to collaboratively draft a list of pros and cons related to the argument and reflect on how it connects to the last lecture. (2) Ask each student to individually draft a list of pros and cons related to the argument and reflect on how it connects to the last lecture. (3) Ask each student to individually write down which argument they support and justify it using examples or prior knowledge. (4) Ask the students to take turns defending their views, while the others point out inconsistencies or weak points. 
+
+## B.2 Argumentation Moves Codebook 
+
+Table 3 reports the coding scheme applied to the argumentation move analysis. 
+
+## B.3 Full Statistical Results for Argumentation Moves 
+
+Table 4 presents the complete model estimates for all eight argu-mentation moves, with the P2P condition as the reference category. 
+
+## B.4 ArgueGraph Algorithm for Student Pairing 
+
+Every option of every multiple-choice question is assigned a fixed point on the 2D opinion graph. In the ArgueSpark condition, the student position is simply the value of the selected choice. In the P2P condition, a student’s position is obtained by adding up the points of the options they selected. All distances below are Euclidean distances between two points on that graph: the farther apart, the stronger the disagreement. Algorithm 1 picks the stance ArgueSpark argues for: for each question, the agent takes the answer option lying farthest from the one the student chose. Algorithm 2 pairs students in the P2P condition: it pairs students to maximise the average distance of each pair. 
+
+Algorithm 1 Choosing ArgueSpark’s stance 
+
+Require: The student’s chosen option for each question 
+
+Ensure: ArgueSpark’s stance for each question  
+
+> 1:
+
+for all questions do  
+
+> 2:
+
+Choose the option farthest from the student’s choice  
+
+> 3:
+
+end for Designing an LLM-driven Argumentation Agent to Foster Critical Thinking 
+
+Table 4: Complete count-GLMM results for message-normalized argumentation moves. P2P is the reference condition. 
+
+Outcome P2P 𝑀 (𝑆𝐷 ) ArgueSpark 𝑀 (𝑆𝐷 ) 𝑏 (𝑆𝐸 ) 𝑧 𝑝 𝐼𝑅𝑅 [95% CI] 
+
+Asserting 0.24 (0.20) 0.51 (0.43) 0.79 (0.22) 3.61 <.001 2.20 [1.43, 3.37] 
+
+Arguing 0.53 (0.28) 0.50 (0.38) −0.14 (0.17) −0.86 .388 0.87 [0.63, 1.20] 
+
+Agreeing 0.32 (0.18) 0.28 (0.26) −0.18 (0.20) −0.94 .349 0.83 [0.57, 1.22] 
+
+Disagreeing 0.02 (0.05) 0.29 (0.34) 2.44 (0.48) 5.10 <.001 11.51 [4.50, 29.40] 
+
+Challenging 0.04 (0.08) 0.19 (0.23) 1.78 (0.43) 4.12 <.001 5.91 [2.54, 13.77] 
+
+Pure Questioning 0.16 (0.17) 0.10 (0.16) −0.41 (0.34) −1.23 .220 0.66 [0.34, 1.28] 
+
+Assertive Questioning 0.02 (0.06) 0.02 (0.06) 0.32 (0.64) 0.51 .610 1.38 [0.40, 4.81] 
+
+Restating 0.06 (0.08) 0.03 (0.08) −0.91 (0.58) −1.58 .115 0.40 [0.13, 1.25]

@@ -51,14 +51,14 @@
       <span class="dpr-home-dashboard-kicker">2026-12-24</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 2 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 10 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
-    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>1</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>1</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>2 次</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>4</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>6</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-24 00:20:51 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-24 23:50:54 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,9 +69,7 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今日共读2篇AI教育论文，重点精读HikmaProf多模态教学内容生成框架（9.0分），并速读6-13岁AI时代核心素养课程框架（7.0分）。</p>
-<p>最值得关注的是HikmaProf将生成式AI用于自动化、多模态教学内容设计并完成系统评估，以及面向低龄段的AI素养课程应如何分层设计。</p>
-<p>普通读者可先阅读HikmaProf的设计与评估要点，再对照素养框架思考教学内容如何结合多模态生成来落地。</p>
+<p>今日精选10篇AI教育论文（精读4篇）：HikmaProf以9.0分领跑，多模态教学内容自动生成框架；技能层级课程规划也达8.0分。最值得关注两条线：用生成式AI自动生产多模态教学材料已能系统评测，以及GenAI依赖、作业诚信判断等学生使用行为正被从社会技术角度重新审视。普通读者可先读HikmaProf了解落地路径，再结合“依赖”与“学术诚信”两篇，思考自家或课堂使用AI的边界。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -80,12 +78,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">1 篇</strong>
+    <strong class="dpr-home-dashboard-count">4 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="HikmaProf: Design and Evaluation of an Integrated Generative AI Framework for Automated Multimodal Educational Content Generation">HikmaProf: Design and Evaluation of an Integrated Generative AI Framework for Automated Multimodal Educational Content Generation</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="HikmaProf: Design and Evaluation of an Integrated Generative AI Framework for Automated Multimodal Educational Content Generation">HikmaProf: Design and Evaluation of an Integrated Generative AI Framework for Automated Multimodal Educational Content Generation</span></li><li><span class="dpr-home-dashboard-paper-title" title="Expertise-Aware Curriculum Planning over Skill Hierarchies under Uncertainty about the Learner">Expertise-Aware Curriculum Planning over Skill Hierarchies under Uncertainty about the Learner</span></li><li><span class="dpr-home-dashboard-paper-title" title="BioBot: An AI-Powered, Retrieval-Augmented Question-Answering System for Evidence-Grounded Biomedical Learning">BioBot: An AI-Powered, Retrieval-Augmented Question-Answering System for Evidence-Grounded Biomedical Learning</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>4</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -93,12 +91,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">1 篇</strong>
+    <strong class="dpr-home-dashboard-count">6 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Core Literacies in the AI Age: A Curriculum Framework for Ages 6-13">Core Literacies in the AI Age: A Curriculum Framework for Ages 6-13</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Core Literacies in the AI Age: A Curriculum Framework for Ages 6-13">Core Literacies in the AI Age: A Curriculum Framework for Ages 6-13</span></li><li><span class="dpr-home-dashboard-paper-title" title="More Than Addiction: A Sociotechnical Account of Student Dependency on GenAI">More Than Addiction: A Sociotechnical Account of Student Dependency on GenAI</span></li><li><span class="dpr-home-dashboard-paper-title" title="Generative AI and traditional help in physics homework: Students&#x27; use and academic-integrity judgments">Generative AI and traditional help in physics homework: Students&#x27; use and academic-integrity judgments</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>6</strong></span></div>
 </section>
 </div>
 
