@@ -1,0 +1,1830 @@
+Title: SAT: A SOM-Attention Transformer for Topology-Preserving and Interpretable Student Orientation Prediction
+
+URL Source: https://arxiv.org/pdf/2612.41157v1
+
+Published Time: Fri, 25 Dec 2026 03:35:55 GMT
+
+Number of Pages: 31
+
+Markdown Content:
+# SAT: A SOM-Attention Transformer for Topology-Preserving and Interpretable Student Orientation Prediction 
+
+Mohammed Amine EL Mrabet 1, Morad Badrani 2, Hicham EL Mrabet 3,4 , Khalid EL Makkaoui 1, and Ibrahim Ouahbi 1
+
+> 1
+
+IRIS Team, MIASI Laboratory, Faculty of Applied Sciences of Nador, Mohammed Premier University, Oujda, Morocco; mamine.elmrabet@gmail.com; k.elmakkaoui@ump.ac.ma; i.ouahbi@ump.ac.ma 
+
+> 2
+
+MASI Team, LIRMO-MSI Laboratory, ENCG, Mohammed Premier University, Oujda, Morocco; m.badrani@ump.ac.ma 
+
+> 3
+
+LARI Laboratory, Faculty of Sciences, Mohammed Premier University, Oujda, Morocco; hi.elmrabet@gmail.com 
+
+> 4
+
+Regional Center for Education and Training Professions, Oujda, Morocco 
+
+Abstract 
+
+Accurate prediction of student academic orientations is key to effective academic advising and individualized academic counseling. This requires models that are not only highly predictive but also produce interpretable, population-level representations of student profiles. Kohonen Self Organizing Maps (SOMs) do preserve the topology of the data but are not trained end-to-end for the purpose of prediction. We present the SOM-Attention Transformer (SAT) which incorporates a differentiable Kohonen SOM into the Transformer’ s multi-head attention mechanism. Attention logits are regularized by a topological proximity derived from soft Best Matching Unit (BMU) assignments and a population head maps each student onto a 5x5 prototype grid. The model is evaluated on a custom dataset of 485 real records from Moroccan early post-secondary students. Each record consists of self reported academic ratings, Holland RIASEC interests, ten self reported skills, three categorical context variables and one of five orientation labels. Under nested 5-fold cross validation with two seeds the reference SAT achieves a macro-F1 of 0.818 and 0.820 and a population topographic error of 0.014 and 0.010 respectively, compared to 0.058 and 0.062 for a post-hoc SOM fitted to a Vanilla Transformer. The SAT’s macro-F1 is on par with the MLP and Vanilla Transformer baselines whereas the Random Forest and XGBoost models achieve higher macro-F1 (0.855 to 0.895). The ablation study shows that the population topology term is responsible for the organization of the map. In contrast the attention bias and the soft assignment both increase the reference’s attention TE with no observable effect on accuracy or on the population map. The results do support the idea of joint training as a route to an interpretable population map with competitive accuracy, though the classical ensembles still outperform on this cohort. 
+
+Keywords: student orientation prediction; career counseling; self-organizing map; transformer attention; educational data mining; interpretable AI; Holland RIASEC; topology-preserving clustering; deep learning; machine learning 
+
+## 1 Introduction 
+
+Students must choose the right academic path because this decision affects their academic performance, perseverance, career prospects, and long-term professional satisfaction [1, 2]. A mismatch between the student’s skills, interests, and aptitudes and the field they choose is associated with higher dropout rates (particularly in the STEM fields) and poorer academic and career outcomes [3]. In response to this, institutions are increasingly turning to intelligent decision support systems that use a wide variety 1arXiv:2612.41157v1 [cs.LG] 24 Dec 2026 of student data to provide personalized advice [5], to provide an interpretable picture of the student population structure [4, 6], and improve the effectiveness of their counseling. Predicting student orientation falls squarely within Educational Data Mining (EDM), but strong predictive performance alone is not sufficient for practical application [3, 7]. The systems that are developed need to be able to not just predict the outcome, but to provide interpretable representations of the student groups, flag borderline cases, and communicate recommendations to both the student and the parent [4]. The existing approaches can be broadly categorized into two. The first is the use of supervised learning models (logistic regression, random forests, multilayer perceptrons, deep neural networks, etc.) [8, 9]. Recent progress in deep learning has led to the emergence of hybrid approaches that learn repre-sentations and preserve topology simultaneously. DESOM [10, 11] is an example of such an approach where the learning of latent representations and the formation of SOM topology are carried out in parallel. Similarly, Transformer-based models [12] have been shown to be very effective in the context of tabular learning tasks, albeit their attention mechanisms are still topology agnostic and so they do not in any way preserve the interpretable population structure [13, 14]. The balance between prediction performance and topological interpretability remains an issue with current methods. Each orientation class is represented by a single cluster in the feature space. All students of the same orientation are grouped together, ignoring internal diversity and relationships between orientations.     
+
+> Student representation in feature space
+> (schematic) Dim 1 Dim 2
+> Arts Business Engineering Humanities Sciences Prediction output Orientation = Engineering
+> (discrete class label) Each orientation is represented by multiple clusters connected by topology. Clusters of the same orientation are learned to be neighbors, capturing sub-groups, diverse pro fi les, and smooth transitions between orientations.
+> Student representation in feature space
+> (schematic) Dim 1 Dim 2
+> Arts Business Engineering Humanities Sciences Prediction output Orientation = Engineering
+> with con fi dence and similar pro fi les (topology-aware)
+
+Single Semantic Discrete Orientation Prediction Semantic & Topology Orientation Prediction 
+
+(Our Proposed SAT Model) Single-cluster representation (one cluster per orientation class) More than one cluster of the same orientation with neighborhood relationship 
+
+VS 
+
+Figure 1: Single-cluster discrete orientation prediction (left) compared with the semantic and topology-aware orientation prediction proposed in this work (right). 
+
+Figure 1 shows the two prediction paradigms. The single cluster classifier represents each orientation as a single region in the feature space and thus produces a class label only. The topology aware representation can have each orientation span multiple connected clusters and so a prediction can also indicate similar profiles and the transitions between orientations. The experimental evidence for this is in Section 4.1. To address this gap we propose the SOM-Attention Transformer (SAT), an end-to-end framework that incorporates a differentiable Kohonen Self Organizing Map directly into the Transformer’s multi-head attention mechanism. Rather than simply use softmax attention we employ a topology aware 2formulation in which the attention scores are softly regularized via soft Best Matching Unit (BMU) assignments. This enables the classification supervision to directly influence the topology of the latent space, resulting in both highly discriminative representations and a very readable population map that is easily interpretable by a human. A single unified objective is used which jointly optimizes classification supervision, SOM quantization, topology preservation and prototype diversity to produce both highly discriminative and well structured representations in a single forward pass. The primary contributions of this work are summarized as follows: • Supervised attention-topology coupling : We propose SAT, an end-to-end framework that incorporates a differentiable Kohonen SOM directly into the Transformer attention mechanism to enable student orientation prediction, jointly optimizing for both discriminative classification and population topology preservation. • Theoretical foundation : We establish the theoretical connection between classical SOM learning and scaled dot-product attention and derive the corresponding optimization formulation. • Comprehensive evaluation : We conduct experiments on 485 clean genuine student records across five educational orientations, using nested five-fold cross-validation. The results show a lower population topographic error than post-hoc SOM baselines, with competitive classification; random forest and XGBoost achieve higher macro-F1 on this cohort. The rest of the paper is structured as follows. Section 2 covers the relevant work in the areas of educational prediction, topology preserving learning and transformer based methods. Section 3 describes the SAT methodology and the optimization framework. Section 4 details the experimental setup, the evaluation protocol and the results (including the component ablation). Section 5 contains a discussion of the results, their limitations and future work. Section 6 concludes the paper. 
+
+## 2 Literature review 
+
+To demonstrate the link between the classic psychological theories, the empirical data mining systems and the more modern deep learning applications in the field of EDM, the literature review is split into three broad areas. 
+
+2.1 Classical Psychological and Vocational Models 
+
+Vocational guidance stems from person-environment fit theories, the idea that matching an individual’s characteristics to the requirements of education or a career will lead to greater long term satisfaction and persistence. The most well known of these is John Holland’s typology (RIASEC) [1] which divides both individuals and their environments into six types: Realistic (R), Investigative (I), Artistic (A), Social (S), Enterprising (E) and Conventional (C). The RIASEC model posits a hexagonal arrangement in which adjacent types are psychologically close and opposite types are psychologically distant [1]. There is now a good deal of empirical evidence for the psychometric validity of the RIASEC model, with it having been shown to be a highly reliable predictor of student specialisation and of student performance in general, particularly in the STEM areas where an Investigative interest is a very strong predictor of success [2, 15]. Moreover, according to Lent et al.’s Social Cognitive Career Theory (SCCT), it is through the intermediary factors of self-efficacy (which refers to one’s confidence in carrying out tasks) and outcome expectations that interests are transformed into specific academic goals and actions [16]. The main cognitive factor for self-efficacy is personal mastery experience, while positive social persuasion and vicarious modeling are important secondary inputs [16]. Nonetheless traditional paper-and-pencil psychometric inventories (the Self-Directed Search and UNIACT amongst them) have a number of practical drawbacks [17]. A fairly thorough meta-analysis of career choice outcomes over the last century has established that the overall predictive hit rate of traditional interest inventories is 50.8%. The predictive power is clearly a function of the width of 3the scales with the inventories that have the narrowest basic interest scales achieving the highest hit rate (55.2%) and those with the broadest general RIASEC scales achieving the lowest (45.8%) thus demonstrating the bandwidth-fidelity dilemma. The traditional models are also constrained by their inflexible structure, their failure to take account of the base rates of occupations in the workforce and their reliance on linear and symmetric difference scores which do not capture the multi-dimensional and non-linear nature of student fit [1, 17]. 
+
+2.2 Statistical and Educational Data Mining Models 
+
+To overcome the limitations of manual psychometric scoring, the field of Educational Data Mining (EDM) has developed computational methods to extract predictive patterns from student records in institutions. Earlier statistical and data mining approaches have tended to rely on demographic profiles, socioeconomic variables, and cumulative academic transcripts to predict student trajectories. Oyedeji et al. [18] and Alsariera et al. [3] showed that supervised statistical methods can effectively predict student performance and identify students at risk of dropping out. This suggests that standard academic measures can be used to determine whether a student is a good fit. In the Moroccan higher education context, Majjate et al. [19] created academic guidance models using Huber Regressors to connect the results of the high school examinations with the university entry requirements, achieving an R-squared of 0.93 and showing how regression analysis can be used to simplify the process of making enrollment decisions. At the same time, unsupervised clustering algorithms have been used to look at student behavior with no predefined labels. Self-Organizing Maps (SOMs) have become one of the most popular techniques in this area due to their ability to map high-dimensional observations onto a low-dimensional grid whilst preserving the topological relationships. Delgado et al. [20] used SOMs to cluster online learners based on their clickstream data and behavioral profiles and demonstrated that topological mapping is capable of identifying different types of learner profiles. In a similar vein, Purbasari et al. [21] applied a standard SOM to visualize and cluster the distribution of incoming students based on their high school grades, again confirming the value of topological neural networks in supporting institutional decision-making. The downside, of course, is that these traditional statistical and unsupervised clustering techniques are completely separate from one another. Clustering is entirely disconnected from the predictive objectives that follow, and the regression models don’t capture the structural and topological similarities in the underlying student population. 
+
+2.3 Artificial Intelligence and Deep Learning Approaches 
+
+The move towards Artificial Intelligence (AI) has resulted in the development of highly robust machine learning (ML) and deep neural network models which are capable of handling large-scale, heterogeneous student profiles. 
+
+2.3.1 Ensemble Machine Learning and Explainable AI 
+
+Ensemble methods (particularly tree-based classification methods such as Random Forest, XGBoost, and LightGBM) form the foundation of predictive modeling in the case of structured tabular educational data where the aim is to detect non-linear feature interactions without the need for extensive manual feature engineering [6, 22]. In the context of forecasting student trajectories prior to admission, Zayed et al. [22] developed an intelligent system for college pathway recommendation using an optimized Random Forest classifier which achieved a predictive accuracy of 97.7% when combining the student’s high school GPA with their scores in the national college entrance examinations. Similarly, Houngue et al. [23] were able to automate the selection of high school streams in Benin with an ensemble of optimized trees achieving 95% predictive accuracy, and Alsayed et al. [24] demonstrated that it is possible to predict a student’s choice of academic major with high accuracy from their early academic transcripts. In the area of inclusive education, Sobnath et al. [25] applied ensemble classifiers to model predictive employability pathways for disabled students on a large dataset of 270,934 records and achieved 96% accuracy in predicting Standard Occupational Classifications. 4To maintain stability in the face of highly skewed groups of students (including under-represented students in orientation majors and those in the ’at risk’ student cohort), modern approaches employ the Synthetic Minority Over-sampling Technique (SMOTE) in conjunction with ensembled decision boundaries [26]. Continuous numerical predictors (i.e. historical grades and standardized test scores) are scaled using Min-Max Normalization to ensure uniform feature weighting. Despite the fact that these highly parameterized ensemble models have proven successful in making predictions, they are essentially black boxes, and this lack of interpretability is a major impediment to their use in high-stakes educational decision-making where institutional accountability and trust are necessary [4]. To address this lack of interpretability, current research uses post-hoc Explainable AI (XAI) methods such as Shapley Additive exPlanations (SHAP) and Local Interpretable Model-agnostic Explanations (LIME) to provide mathematically justifiable explanations [4, 26, 34]. The Shapley value 
+
+ϕi(x) of feature i for a model prediction fx is derived from cooperative game theory as the weighted average marginal contribution over all possible feature subsets: 
+
+ϕi(x) = ∑︂  
+
+> S⊆F\{ i}
+
+|S|!( |F | − | S| − 1)! 
+
+|F |! [fx(S ∪ { i}) − fx(S)] (2 .2) where F is the total set of features, and S is a subset of features excluding feature i [26]. With regard to empirical research, Oubraime et al. [27] combined Support Vector Machine (SVM) models with SHAP to explain the socio-economic and preference-related factors which affect university satisfaction, while Guleria et al. [4] showed that post-hoc interpretability is important for bringing AI recommendations in line with professional counseling standards and cognitive developmental theories. 
+
+2.3.2 Deep Learning, Sequence, and Transformer Models 
+
+When educational datasets involve complex sequential, temporal, or graph-structured dependencies, researchers often turn to deep learning (DL) architectures rather than standard machine learning techniques. Sequential models, such as Long Short-Term Memory (LSTM) networks and Gated Recurrent Units (GRUs), are widely employed to capture longitudinal academic progress and temporal clickstream patterns in virtual learning environments. For instance, Ma et al. [28] designed PyTorch-based Multi-Layer Perceptrons (MLPs) using Rectified Linear Unit (ReLU) activation functions to model complex, non-linear student-course interaction matrices, while Tahir et al. [29] developed a semantic career path advisor by combining GRU networks with Bidirectional Encoder Representations from Transformers (BERT) embeddings to map natural language student queries to the appropriate course syllabi. In the area of relational educational mining, Kalyan et al. [30] proposed GraphSeqNet, which treats student activities as a heterogeneous Student-Activity-Skill graph G = ( V, E ). The node feature matrices X and the relationship-specific adjacency matrices A are defined as: 
+
+X = {Xs, X a, X k} (2 .3) 
+
+A = {ASS , A SA , A AK , A SK } (2 .4) where Xs, X a, X k represent the student, activity, and skill feature representations, respectively, and 
+
+ASS , A SA , A AK , A SK denote Student–Student, Student–Activity, Activity–Skill, and Student–Skill relations [30]. More recently, Self-Attention and Transformer-based architectures [12] have been developed to model the long-range contextual interactions between the various features of the student profile. The core scaled dot product attention mechanism evaluates the pairwise semantic compatibility between the Query ( Q), Key ( K), and Value ( V ) projections: Attention( Q, K, V ) = softmax (︄ QK T
+
+√dk)︄ V (2 .5) The dimensionality of each attention head is denoted by dk [12]. Wang et al. [31] proposed the Residual Attention Transformer (RAT) to optimize the modelling of feature interactions for use with tabular educational datasets. In the area of cognitive student tracking, Pu et al. [32] created a 5self-attention knowledge tracing model that tracks and updates the states of concept mastery over time, and Isomura et al. [14] as well as Li et al. [33] respectively investigated sparse attention and multi-branch tabular self-attention networks to eliminate redundant feature interactions and speed up training on high-dimensional student profiles. 
+
+2.3.3 Identification of the Topology Gap 
+
+Despite the fact that current AI techniques have predictive and structural capabilities they have a key drawback: they fail to preserve or expose the topological population structure of the student manifold. The supervised ML and deep learning/Transformer models provide only isolated point predictions or class probabilities, and they do not provide a continuous representation of where a student is in the wider population. The unsupervised models (e.g. the Deep Embedded Self Organizing Maps (DESOM) of Forest et al. [10, 11]) will learn both the latent representations and the clusters and do preserve the topology. Still, they remain completely unsupervised and not connected to any downstream classification tasks. The so-called’ topology gap’ (as highlighted in systematic reviews of student career prediction [6]) is a very real scientific deficiency. The educational counselor is not just looking for discrete labels but for visual/spatial maps that can show them the boundary profiles (e.g. the Sciences–Engineering boundary, the Arts–Humanities boundary), can show them the evolution of a cohort and can underpin transparent, explainable recommendations [4, 6]. This is the very real gap that the proposed SOM-Attention Transformer (SAT) is designed to address. The SAT architecture incorporates differentiable SOM prototype learning directly into the self-attention mechanism in order to jointly optimize both predictive accuracy and the topological structure of the population. 
+
+## 3 Methodology 
+
+The objective of this study is to develop a unified architecture capable of simultaneously performing accurate academic orientation prediction and interpretable topology-preserving representation learning for educational decision support. Existing educational prediction systems either optimize discriminative performance without providing interpretable population structure, or generate interpretable clusters that remain disconnected from downstream predictive objectives. To address this limitation, we introduce SOM-Attention Transformer ( SAT ), an end-to-end trainable architecture that integrates: Transformer self-attention for contextual feature interaction, Differentiable Self-Organizing Maps (SOM) for topology preservation, RIASEC vocational theory as psychological inductive structure. Unlike prior approaches where clustering and classification are performed sequentially, SAT jointly optimizes representation learning, topology organization, and orientation prediction within a unified objective. 
+
+3.1 Dataset Description 
+
+The dataset was collected from Moroccan early post-secondary students between March 2024 and January 2026 through a bilingual (French/Arabic) structured questionnaire administered online with Google Forms. The link was circulated through teachers and schools and through online student groups. Sampling was non-probability and voluntary, responses were anonymous, and an online consent statement preceded the questions. Each record combines self-reported academic self-assessment, vocational interests, self-rated skills and three categorical context variables in one student profile. The variables were chosen to address the lack of integration, in career-guidance data, between academic performance, vocational interests and employability skills. Every rating item is answered on a five-level verbal scale that is coded from 1 (lowest level) to 5 (highest level), so that all 24 numeric variables share the same scale. The subject marks use the levels 
+
+Faible to Excellent , the interests use Pas du tout intéressé(e) to Extrêmement intéressé(e) , and the skills use Très faible to Très bon . The subject marks are therefore self-reported performance levels and not transcript grades. The questionnaire blocks that feed the model are: 6• Academic self-assessment: eight subjects (mathematics, physics, chemistry, biology, literature, computing, economics and history), each rated on the 1–5 scale. • Vocational interests (RIASEC): the six Holland dimensions (realistic, investigative, artistic, social, enterprising and conventional). Each dimension is the arithmetic mean of three items on the 1–5 scale. • Vocational skills and aptitudes: ten self-rated skills (analytical, creative, leadership, commu-nication, technical, research, teamwork, problem solving, writing and numerical), each on the 1–5 scale. • Context (categorical): school type (public, private or other), region and gender. Each is stored as an integer code and has its own learned embedding. A total of 530 responses were collected. After screening for completeness, response consistency and duplication, 45 responses were removed, leaving N = 485 student records. The target has five orientation classes: Arts, Business, Engineering, Humanities and Sciences. Table 1 summarizes the feature blocks and the class counts.                       
+
+> Table 1: Feature blocks, orientation classes and class counts of the cleaned cohort ( N= 485). Ratings are on the 1–5 scale; the observation mask doubles the numeric input dimension.
+> Block Variables Scale Count
+> Academic self-assessment Mathematics, physics, chemistry, biology, literature, computing, economics, history 1–5 8Vocational interests (RIASEC) Realistic, investigative, artistic, social, enterprising, conventional 1–5 6Vocational skills Analytical, creative, leadership, communication, tech-nical, research, teamwork, problem solving, writing, numerical 1–5 10 Context (categorical) School type, region, gender Categorical 3
+> Numeric inputs Academic, interest and skill ratings (24 values, each with an observation mask) 1–5 24
+> Classes Arts: 99 (20.4%); Business: 93 (19.2%); Engineering: 52 (10.7%); Humanities: 100 (20.6%); Sciences: 141 (29.1%) Label C= 5
+> Total Cleaned records after screening 530 responses N= 485
+
+3.2 Data Preprocessing 
+
+Preprocessing is fitted on the genuine training observations of each fold only. Missing ratings (11 blank cells in the cohort) are replaced by the training-fold median, and the binary observation mask mij is recorded before imputation, so it describes the original response pattern and not the imputed values. The 24 numeric values are then standardized with the training-fold mean and standard deviation. Categorical variables are integer-coded and embedded. Class imbalance is handled by SMOTE-NC ( k = 5) applied inside the training folds only, with the missingness masks treated as categorical variables. Each class is raised to 113 students, which adds 177 synthetic students per training fold. The validation and test students of each fold never contribute to these statistics or to the oversampling. 
+
+3.3 Baselines 
+
+SAT is compared with neural baselines (a Vanilla Transformer and an MLP), post-hoc clustering and SOM baselines built on the same networks, the ablated variants of SAT, and three classical models (logistic regression, random forest and XGBoost). All models are evaluated on the same outer and 7inner partitions. The neural models use the reference architecture ( d = 384, Nh = 6, NL = 5), and the post-hoc maps use K = 25 clusters or prototypes to match the 5 × 5 grid of SAT (Table 2). 
+
+Table 2: Models compared in the experimental evaluation. Neural models use d = 384, Nh = 6 and NL = 5 unless stated. Classical models are selected by inner-fold macro-F1 over small grids. 
+
+ID Model Category Description 
+
+B1 MLP + K-Means Post-hoc clustering Feed-forward classifier clustered post-hoc with K-Means ( K = 25). B2 Vanilla Transformer + K-Means Post-hoc clustering Standard self-attention, clustered post-hoc with K-Means ( K = 25). B3 Vanilla Transformer + SOM Post-hoc SOM The B2 network with a 5 × 5 Kohonen map fitted after training. Its classification results equal those of B2. B5 SAT with γ = 0 Ablation The reference SAT with the topology-aware attention bias removed, in the forward pass and at inference. B6 Logistic regression Classical Regularization strength selected from three values. B7 Random forest Classical Tree-size setting selected from two values. B8 XGBoost Classical Depth and learning-rate setting selected from two values. 
+
+Ours SAT (reference) Proposed K = 25 on a 5 × 5 grid, γ = 0 .365 , d = 384 .
+
+The neural models were run with one candidate configuration each, whereas the classical models were tuned on inner folds. This asymmetry favours the classical models and is stated wherever their results are compared with SAT. 
+
+3.4 Evaluation Metrics 
+
+Orientation performance is measured by Macro-F1, the primary metric, because the five classes are unequal in size. For each class c, let T P c, F P c and F N c be the numbers of true positives, false positives and false negatives. The precision, recall and F1-score of class c are 
+
+Pc = T P c
+
+T P c + F P c
+
+, Rc = T P c
+
+T P c + F N c
+
+, F 1c = 2 · Pc · Rc
+
+Pc + Rc
+
+, (1) and the unweighted Macro-F1 averages them over the C classes: Macro-F1 = 1
+
+C
+
+> C
+
+∑︂ 
+
+> c=1
+
+F 1c. (2) Accuracy, balanced accuracy (the mean of the per-class recalls), the Matthews correlation coefficient (MCC) and the multi-class log-loss (the negative log probability of the true class) are reported alongside Macro-F1. The one-versus-rest macro AUC is used for the ROC analysis. Population topology is described by three quantities. Purity measures how well each cell of the map isolates one orientation. Let N be the number of evaluation students, Ω = {ω1, . . . , ω K } the K = 25 cells and C = {C1, . . . , C C } the ground-truth classes: Purity(Ω , C) = 1
+
+N
+
+> K
+
+∑︂ 
+
+> k=1
+
+max  
+
+> 1≤c≤C
+
+|ωk ∩ Cc|, (3) where |ωk ∩ Cc| is the number of students in cell ωk whose label is Cc. Occupancy is the share of the 25 cells that contain at least one student. 8Topographic error (TE) measures whether the two best-matching units of a student are neighbours on the lattice. For each student representation zi, let b1(zi) and b2(zi) be the indices of its first and second best-matching units. The adjacency indicator is 
+
+u(zi) = {︄ 0, if b1(zi) and b2(zi) are neighbours on the 8-connected lattice ,
+
+1, otherwise, (4) and TE = 1
+
+N
+
+N∑︂ 
+
+i=1 
+
+u(zi). (5) Lower values indicate better topological continuity. The same error is computed for the CLS token of each attention head and layer, giving the attention TE, which is averaged over the NLNh attention systems. Lower attention TE is therefore better, as for population TE. Population TE is undefined for models without a grid, and it is reported as N/A for them. 
+
+3.5 Proposed Model (SAT) and Architecture 1. Input Student Pro fi le 
+
+> (Tabular + Categorical) Academic marks (8) Interests: RIASEC (6) Vocational skills (10) Observation mask (24) Context (categorical)
+
+Feature Embedding 
+
+> (numerical + categorical)
+
+X ∈ ℝN×d 
+
+2. Transformer Encoder with SOM-Biased Attention 
+
+> Pre-normalization and standard residual additions across L blocks.
+
+L × 
+
+> Block input X
+
+LayerNorm Multi-head SOM-biased attention 
+
++ Dropout 
+
+LayerNorm Feed-forward 
+
+> Linear / GELU / dropout
+
++ Dropout Block output 
+
+SOM-Biased Multi-Head Attention     
+
+> U = LayerNorm(X) Q = UWQ K = UWK V = UWV
+> Query SOM
+> BMUs of Q Tᵢⱼ=Φσ (b ᵢ, b ⱼ)
+> Content similarity
+
+E = QK ᵀ / √dₖ  
+
+> SOM bias B
+> γlog(max(T, ε))
+> A = softmax
+
+(E + B) Oh = AV Concat heads → dropout → WO One independent SOM per head and block 
+
+Final LayerNorm → token states H CLS representation z 
+
+> z = H[:, 0, :]
+
+3. Topology-Aware Latent Space Population SOM (Self-Organizing Map) 
+
+> Map CLS representations on a shared 2D grid Preserving neighborhood structure.
+
+SOM Grid (K = M × N) BMU Distance to prototypes 
+
+dk = ||z - mk|| 
+
+> Soft assignment
+
+pk = softmax(-dk) 
+
+Prototypes {mk} ... 
+
+mk ∈ ℝd
+
+> Topology-aware representation
+
+4. Task Heads 
+
+> Joint prediction and interpretability
+> Orientation Head
+> (CLS token)
+
+RIASEC Orientation      
+
+> Arts 0.12 Business 0.28 Engineering 0.05 Humanities 0.40 Sciences 0.15
+
+SOM Head 
+
+> (Topology)
+
+2D Student Map 
+
+> Student position (BMU) population SOM Orientation
+
+5. Training Objectives (Multi-Task Learning) 
+
+Ltask 
+
+> (Orientation Classi fi cation) Cross-Entropy
+
++ Lquant 
+
+> (Prototype Quantization)
+
+||z - mbmu||² 
+
++ Ltopo 
+
+> (Topology Preservation) (Neighbor consistency)
+
++ Ldiv 
+
+> (Prototype Diversity) (Prevent collapse)
+
+Total Loss           
+
+> L = αtask Ltask + Jatt + Ipop(e)Jpop Jatt = αqLquant + αtLtopo + αdLdiv, Jpop = αpq Lpop-quant + αpt Lpop-topo + αpd Lpop-div
+> Standard operations / shared representations Orientation prediction SOM / topology mechanisms and regularization
+
+Figure 2: Detailed architecture of the SOM-Attention Transformer (SAT) for Topology-Preserving and Interpretable Student Orientation Guidance. 
+
+This work introduces the Self-Organizing Map Attention Transformer (SAT), an end-to-end framework for academic orientation prediction. SAT projects each student profile onto a shared two-dimensional population map and learns topology-preserving and orientation-relevant representations jointly. Its detailed architecture is illustrated in Figure 2. Deep embedded self-organizing maps (DESOM) couple representation learning with topology-preserving clustering [10], establishing a latent space topology representative of the underlying data distribution. However, DESOM operates under a strictly unsupervised autoencoding paradigm, leaving its learned representations decoupled from downstream discriminative objectives and classification feedback. SAT extends the Transformer encoder architecture by integrating self-organizing map (SOM) mechanisms into multi-head self-attention, coupling attention-based representation learning with topology-preserving learning under a supervised academic orientation prediction objective. At the attention level, each attention head incorporates learnable SOM prototypes to promote local topological coherence among token-level query 9representations. At the population level, a dedicated SOM operates on the final student embeddings produced by the encoder, organizing student profiles on a shared two-dimensional grid according to their latent similarities and observed academic orientations. Through joint optimization, SAT provides two complementary outputs in a single forward pass: individual academic orientation predictions and an interpretable population map that supports counsellors in examining student similarities, orientation-specific regions, and neighbourhood relationships. 
+
+3.5.1 Student Profile Modeling and Tokenization 
+
+For student i in a mini-batch of size B, the numerical input concatenates eight subject marks, six Holland RIASEC scores and ten self-rated skills in a fixed order, 
+
+xnum  
+
+> i
+
+= concat( xmarks  
+
+> i
+
+, xRIASEC  
+
+> i
+
+, xskills  
+
+> i
+
+) ∈ R24 . (6) The target yi is the observed academic orientation, with C = 5 classes (Arts, Business, Engineering, Humanities and Sciences). The observation mask oi ∈ { 0, 1}24 records which entries of Equation (6) were observed before imputation. For each feature, missing values are replaced by the training-fold median. The imputed features are standardized using training-fold statistics to obtain ˜︁ xi. Region, school type and gender are encoded separately as categorical variables ai1, a i2, a i3.Each profile yields S = 6 tokens of dimension dmodel . A learned classification token precedes one token for all numerical features, one for the mask and three categorical embeddings, 
+
+vi0 = eCLS ,
+
+vi1 = Wnum ˜︁ xi + bnum ,
+
+vi2 = Wmask oi + bmask ,
+
+vi,r +2 = Er(air ), r = 1 , 2, 3.
+
+(7) Stacking the tokens in Equation (7) as rows of Xi gives the encoder input 
+
+H(0)  
+
+> i
+
+= Dropout(LN( Xi + PE)) ,
+
+where PE denotes sinusoidal positional encodings and LN denotes layer normalization. 
+
+3.5.2 Pre-Norm Transformer Encoder Architecture 
+
+The encoder comprises NL pre-normalized layers with Nh attention heads per layer, following the multi-head design of Vaswani et al. [12]. Suppressing the student index, layer ℓ computes (︁ 
+
+Y (ℓ), {C (ℓ,h )}Nh
+
+> h=1
+
+)︁ = SOM-MHA ℓ(︁ LN( H(ℓ−1) ))︁ , (8) 
+
+U (ℓ) = H(ℓ−1) + Dropout( Y (ℓ)), (9) 
+
+H(ℓ) = U (ℓ) + FFN ℓ(LN( U (ℓ))) . (10) In Equation (8), Y (ℓ) carries the contextualized tokens into the residual update in Equation (9). Each 
+
+C(ℓ,h ) collects the quantities that head h supplies to the three attention losses. The feed-forward network uses two linear layers, a GELU activation and dropout. After the last residual update in Equation (10), the encoder applies layer normalization and extracts the first token, ¯Hi = LN( H(NL) 
+
+> i
+
+), zi = ( ¯Hi, 0: )⊤ ∈ Rdmodel . (11) 
+
+3.5.3 SOM-based self-attention 
+
+In Equation (8), each head projects the normalized tokens of one student into queries, keys and values of dimension dk = dmodel /N h. Let b = ( ℓ, h ) index the Nb = NLNh layer–head pairs. Each pair has a separate set of K = 25 prototypes m(b) 
+
+> k
+
+∈ Rdk on a fixed 5 × 5 grid. For token t ∈ { 0, . . . , S − 1}, the squared distance is 
+
+D(b) 
+
+> itk
+
+= ∥q(b) 
+
+> it
+
+− m(b) 
+
+> k
+
+∥22. (12) 10 The soft assignment at temperature τ > 0 and the best-matching unit (BMU) follow from Equation (12), 
+
+s(b) 
+
+> itk
+
+= exp( −D(b)
+
+> itk
+
+/τ )∑︁  
+
+> Kr=1
+
+exp( −D(b) 
+
+> itr
+
+/τ ) , (13) 
+
+u(b) 
+
+> it
+
+= arg min 
+
+> 1≤k≤K
+
+D(b)
+
+> itk
+
+. (14) 
+
+Topological bias in self-attention For grid coordinates gj , gk ∈ R2 and radius σg > 0, the Gaussian kernel is Ωjk = exp (︄ − ∥gj − gk∥22
+
+2σ2
+
+> g
+
+)︄ 
+
+. (15) Let T (b) 
+
+> ipq
+
+denote the grid proximity of tokens p and q in student i’s sequence. In the soft-assignment formulation, Equations (13) and (15) give the expected proximity 
+
+T (b) 
+
+> ipq
+
+=
+
+> K
+
+∑︂ 
+
+> k=1
+> K
+
+∑︂ 
+
+> r=1
+
+s(b)
+
+> ipk
+
+Ωkr s(b)
+
+> iqr
+
+. (16) For a hard lookup using Equation (14), the corresponding proximity is Ω u(b) 
+
+> ip ,u (b)
+> iq
+
+. Only the soft expression in Equation (16) permits gradients through the assignment probabilities. Both formulations use the same attention logits for a given proximity matrix, 
+
+e(b) 
+
+> ipq
+
+= (q(b) 
+
+> ip
+
+)⊤k(b)
+
+> iq
+
+√dk
+
++ γ ln (︂ max {T (b) 
+
+> ipq
+
+, 10 −8})︂ . (17) For γ > 0, a smaller proximity reduces the logit more strongly until the numerical floor is reached. Setting the effective γ to zero recovers scaled dot-product logits. The attention losses remain active whenever their respective coefficients are nonzero. Normalizing Equation (17) over the S keys of the same student gives the attention weights and head output, 
+
+P (b) 
+
+> ipq
+
+= exp( e(b)
+
+> ipq
+
+)∑︁  
+
+> S−1
+> r=0
+
+exp( e(b)
+
+> ipr
+
+) , O(b) 
+
+> i
+
+= P (b) 
+
+> i
+
+V (b) 
+
+> i
+
+, (18) where V (b) 
+
+> i
+
+contains the projected value vectors. 
+
+From multi-head attention to the three SOM losses For a batch of students, stacking the outputs in Equation (18) gives O(ℓ,h ). The two outputs of Equation (8) are 
+
+Y (ℓ) = Dropout (︂ Concat Nh 
+
+> h=1
+
+O(ℓ,h ))︂ W (ℓ) 
+
+> O
+
+,
+
+C(b) = ( D(b), s (b), u (b)).
+
+(19) Here W (ℓ) 
+
+> O
+
+projects the concatenated features to dmodel dimensions. Each head computes the distances in Equation (12) once. It retains these distances and the soft assignments as B × S × K tensors, together with the B × S BMU indices. The three losses reuse these quantities from Equation (19) as follows, ⎛⎜⎝
+
+Lquant 
+
+Ltopo 
+
+Ldiv 
+
+⎞⎟⎠ = 1
+
+NbNL∑︂ 
+
+> ℓ=1
+> Nh
+
+∑︂ 
+
+> h=1
+
+⎛⎜⎝
+
+fquant (D(b), s (b))
+
+ftopo (D(b), u (b); Ω) 
+
+fdiv (s(b))
+
+⎞⎟⎠ , b = ( ℓ, h ). (20) Each f is a normalized per-head loss. Quantization differentiates through both the distances and their soft weights. Diversity differentiates through the assignment probabilities. Topology uses the discrete BMU to select a neighbourhood and propagates gradients through the distances to neighbouring prototypes. No gradient passes through the arg min in Equation (14). These training signals are distinct from the bias in Equation (17). 11 3.5.4 Output heads and joint learning objective 
+
+The orientation classifier and population head share the vector in Equation (11). The training objective includes classification, three attention losses, three population losses and, when enabled, one auxiliary regression loss. We denote raw errors by E and the resulting loss terms by L. For a non-negative error x and scale 
+
+s > 0, SAT uses 
+
+F(x, s ) = 1 − exp( −x/s ). (21) For a fixed scale, this transformation preserves the ordering of errors and maps them to [0 , 1). The scales vary across components. 
+
+(1) Academic orientation classification. The classifier projects zi to a hidden layer of width 
+
+⌊dmodel /2⌋ and then to C logits, 
+
+ai = W2 Dropout (︁ GELU( W1zi + b1))︁ + b2,pic = exp( aic )/︁ 
+
+> C∑︂
+> r=1
+
+exp( air ). (22) With label smoothing ϵls = 0 .05, the target is ˜︁ 
+
+yic = (1 − ϵls )1[yi = c] + ϵls /C. (23) Equations (22) and (23) yield the mean cross-entropy and its bounded form, 
+
+Etask = − 1
+
+B
+
+> B∑︂
+> i=1
+> C∑︂
+> c=1 ˜︁
+
+yic ln pic ,
+
+Ltask = F(Etask , ln C).
+
+(24) 
+
+(2) Attention-level SOM regularization. For each function in Equation (20), SAT averages errors over all BS queries including the classification tokens. It applies Equation (21) to each pair’s mean before averaging over pairs. This order matters because F is nonlinear. 
+
+(2.1) Attention quantization. For each query, the probabilities in Equation (13) weight the squared distances in Equation (12). The mean expected distance is 
+
+E(b)quant = 1
+
+BS 
+
+> B∑︂
+> i=1
+> S−1∑︂
+> t=0
+> K∑︂
+> k=1
+
+s(b)
+
+> itk
+
+D(b)
+
+> itk
+
+. (25) A prototype with a larger assignment probability contributes more to the error for a given distance. Using the head dimension as the scale in Equation (21) gives 
+
+fquant (D(b), s (b)) = F(︁ E(b)quant , d k)︁ . (26) 
+
+(2.2) Attention topology-preserving loss. Permuting the prototypes across cells leaves Equa-tion (25) unchanged. The topology term uses the grid coordinates to distinguish such arrangements. For both types of map, the reference neighbourhood weight is computed at the upper-left corner, indexed by 1, excluding its self-weight, 
+
+Znb (σg) = max {︄ 
+
+> K∑︂
+> k=2
+
+Ω1k, 10 −6}︄ . (27) We abbreviate this factor as Znb . It is common to all BMUs at a given radius, so it retains differences in neighbourhood weight between boundary and interior cells. 12 Using Equations (14) and (15), the neighbourhood error is 
+
+E(b)topo = 1
+
+BS 
+
+> B
+
+∑︂ 
+
+> i=1
+> S−1
+
+∑︂ 
+
+> t=0
+
+∑︂ 1≤k≤Kk̸ =u(b)
+
+> it
+
+Ωu(b) 
+
+> it k
+
+D(b)
+
+> itk
+
+. (28) The BMU selects the centre of the neighbourhood and contributes no direct error in Equation (28). Nearby cells receive larger weights, encouraging their prototypes to represent queries that select the same BMU. With the reference factor in Equation (27), the loss is 
+
+ftopo (D(b), u (b); Ω) = F(︁ E(b)topo , Z nb dk)︁ . (29) 
+
+(2.3) Attention assignment diversity loss. To discourage overly concentrated assignments, SAT evaluates the entropy of each query’s distribution over prototypes. For a probability vector p of length 
+
+K, the implementation uses 
+
+HεH (p) = −
+
+> K
+
+∑︂ 
+
+> k=1
+
+pk ln( pk + εH ), εH = 10 −10 . (30) Using the assignment vector s(b) 
+
+> it
+
+from Equation (13), the entropy deficit is 
+
+E(b)div = ln K − 1
+
+BS 
+
+> B
+
+∑︂ 
+
+> i=1
+> S−1
+
+∑︂ 
+
+> t=0
+
+HεH (s(b) 
+
+> it
+
+). (31) For K > 1, applying Equation (21) with scale ln K gives 
+
+fdiv (s(b)) = F(︁ E(b)div , ln K)︁ . (32) With exact Shannon entropy, Equation (31) equals the mean Kullback–Leibler divergence from the uniform distribution. Equation (30) approximates this identity by stabilizing the logarithm. The diversity term encourages broader assignments for individual queries. It does not impose equal BMU frequencies across students. 
+
+(3) Population-level SOM losses. The population head uses zi from Equation (11) and a separate set of K prototypes mpop  
+
+> k
+
+∈ Rdmodel on the same grid geometry. Each prototype coordinate in the embedding space is initialized independently from N (0 , 0.02 2). For each student, the squared distance to prototype k is 
+
+dik = ∥zi − mpop  
+
+> k
+
+∥22. (33) These distances determine both the soft assignment at temperature τpop > 0 and the BMU, 
+
+spop  
+
+> ik
+
+= exp( −dik /τ pop )∑︁  
+
+> Kr=1
+
+exp( −dir /τ pop ) , (34) 
+
+upop  
+
+> i
+
+= arg min 
+
+> 1≤k≤K
+
+dik . (35) In Equation (35), the coordinate gupop  
+
+> i
+
+locates student i on the map. The three population losses regulate assignment concentration, agreement with observed orientations and local neighbourhood structure, respectively. 
+
+(3.1) Population assignment diversity loss. Applying Equation (30) to the student-level distribu-tions in Equation (34) gives 
+
+Epop-div = ln K − 1
+
+B
+
+> B
+
+∑︂ 
+
+> i=1
+
+HεH (spop  
+
+> i
+
+),
+
+Lpop-div = F(Epop-div , ln K).
+
+(36) 13 Each student contributes one assignment distribution. As in Equation (31), the entropy is evaluated before averaging. Students can therefore occupy distinct cells while each retaining a highly concentrated assignment. 
+
+(3.2) Supervised population quantization loss. To relate prototype regions to observed aca-demic orientations, SAT uses a relative margin inspired by generalized learning vector quantization (GLVQ) [35]. Each prototype maintains an exponential moving average ˆ pkc of the fraction of its mini-batch assignment mass attributable to class c, using the soft weights in Equation (34). These estimates start uniformly over the C classes. The dominant class is 
+
+ck = arg max 
+
+> 1≤c≤C
+
+ˆpkc . (37) Let V contain the indices of students for whom the map has at least one prototype with ck = yi and at least one with ck̸ = yi. For i ∈ V , Equations (33) and (37) give the nearest matching and competing squared distances, 
+
+d+ 
+
+> i
+
+= min   
+
+> k:ck=yi
+
+dik , d− 
+
+> i
+
+= min   
+
+> k:ck̸=yi
+
+dik . (38) The distances in Equation (38) define the relative margin 
+
+μi = d+ 
+
+> i
+
+− d−
+
+> i
+
+max {d+ 
+
+> i
+
++ d− 
+
+> i
+
+, 10 −8} . (39) The margin is positive only when the competing prototype is closer. For |V| > 0, the mean penalty is 
+
+Epop-quant-sup = 1
+
+|V| ∑︂ i∈V 
+
+max(0 , μ i). (40) If V is empty, the penalty is set to zero. Since Equation (39) bounds μi in [ −1, 1], the error in Equation (40) lies in [0 , 1]. SAT uses a unit scale in Equation (21), 
+
+Lpop-quant-sup = F(Epop-quant-sup , 1) . (41) 
+
+(3.3) Population topology-preserving loss. The margin in Equation (39) depends on class membership and distance, independently of grid position. To encourage local coherence, SAT applies the Gaussian kernel in Equation (15) around each student’s BMU from Equation (35). Using the distances in Equation (33), the grid error is 
+
+Egrid = 1
+
+B
+
+> B
+
+∑︂ 
+
+> i=1
+
+∑︂ 1≤k≤Kk̸ =upop 
+
+> i
+
+Ωupop   
+
+> ik
+
+dik . (42) A second component weights each neighbour by its similarity to the winning prototype in the learned representation space. Define ∆jk = ∥mpop  
+
+> j
+
+− mpop  
+
+> k
+
+∥22,Ajk = exp (︁ −∆jk /(2 σ2
+
+> m
+
+))︁ . (43) The bandwidth σ2 
+
+> m
+
+is the median of the strictly positive entries of ∆, with a lower bound of 10 −8. If there are no positive entries, σ2 
+
+> m
+
+= 1. SAT recomputes the affinities from the current prototypes and holds them constant during backpropagation. Gradients still propagate through dik .Weighting Equation (42) by the pairwise affinities in Equation (43) gives 
+
+Eaff = 1
+
+B
+
+> B
+
+∑︂ 
+
+> i=1
+
+∑︂ 1≤k≤Kk̸ =upop 
+
+> i
+
+Ωupop  
+
+> ik
+
+Aupop   
+
+> ik
+
+dik . (44) 14 The grid term retains the spatial penalty even for low-affinity neighbours. The second term gives relatively greater weight to neighbours similar to the BMU. SAT transforms the errors in Equations (42) and (44) separately using Equations (21) and (27), then averages the results. 
+
+Lpop-topo-sup = 12 F(Egrid , Z nb dmodel )+ 12 F(Eaff , Z nb dmodel ). (45) Unlike the attention loss in Equation (29), this term uses the full embedding dimension and a separate affinity component. The affinity depends on prototype geometry. Orientation labels influence the shared representation through classification and the supervised margin in Equation (41). 
+
+(4) Joint optimization and warm start. Averaging the per-head terms in Equations (26), (29) and (32) according to Equation (20) yields the three losses in 
+
+Jatt = αqLquant + αtLtopo + αdLdiv . (46) The population losses in Equations (36), (41) and (45) give 
+
+Jpop = αpd Lpop-div + αpq Lpop-quant-sup 
+
++ αpt Lpop-topo-sup . (47) Let Ipop (e) equal one if population supervision is enabled and epoch e exceeds the warm-start length 
+
+w, and zero otherwise. . Combining Equations (24), (46) and (47) yields 
+
+LSAT (e) = αtask Ltask + Jatt 
+
++ Ipop (e)Jpop . (48) For the eight component indices J = {task , q, t, d, pd, pq, pt, s }, the weighting convention is 
+
+αj ≥ 0 (j ∈ J ),∑︂ 
+
+> j∈J
+
+αj = 1 . (49) Under Equation (49), the total loss lies in [0 , 1). The group sums in Equation (48) receive no further transformation. Inactive terms contribute zero without rescaling the remaining coefficients. When population supervision is enabled, prototype class statistics are updated during warm start even though the three population losses enter only at epoch w + 1. For w = 55 in the 120-epoch reference schedule, this is epoch 56. The temperature and neighbourhood schedules begin with the first training iteration. 
+
+Effect of loss scaling. For any raw error E with fixed scale s at a training step, Equation (21) gives 
+
+∇ΘF(E, s ) = exp( −E /s )
+
+s ∇ΘE, (50) where Θ denotes the trainable parameters. This factor applies separately to each head’s error and to each branch of Equation (45). It decreases as E/s increases. The resulting gradient also depends on 
+
+∇ΘE, so the bounded loss alone gives no guarantee on the gradient norm. The training loop separately clips the accumulated gradient to a global norm of one before the AdamW update. At inference, a single forward pass yields both the class probabilities in Equation (22) and the population location in Equation (35). The classifier can select a different orientation from the dominant class of the winning prototype. 
+
+## 4 Experimental Analysis and Evaluation 
+
+This section reports the experimental evaluation of the reference SOM-Attention Transformer, SAT at d = 384, for predicting academic orientation. It examines three things: orientation classification, the topology of the attention layers (internal topology), and the topology of the population map (population topology). The reference is compared with neural, post-hoc, ablated and classical baselines under the same nested cross-validation. The analysis also covers the component ablation, the training dynamics and the computational cost. All results are reported for two fixed seeds (42 and 43) as outer-fold means, with fold standard deviations, and no significance test is claimed. Where a difference is smaller than the fold spread, it is described as comparable and not as an established effect. 15 4.1 Experimental Environment and Implementation 
+
+The models were implemented in Python 3.13.16 with PyTorch 2.11.0 (cu130 build) for the neural networks, scikit-learn 1.6.1 for the classical models and the evaluation metrics, XGBoost for gradient boosting, and NumPy 2.1.3 and pandas 2.2.3 for numerical work and data handling. All neural experiments were run on a CUDA GPU server with an NVIDIA RTX PRO 6000 Blackwell Server Edition (Table 3). 
+
+Table 3: Computational environment and software. 
+
+Component Specification or purpose 
+
+Execution platform CUDA GPU server GPU NVIDIA RTX PRO 6000 Blackwell Server Edition (neural training and evaluation) Programming language Python 3.13.16 Deep learning framework PyTorch 2.11.0 (cu130 build) Machine learning library scikit-learn 1.6.1 (classical models and metrics); XGBoost Numerical computing and data NumPy 2.1.3; pandas 2.2.3 
+
+4.2 Evaluation Protocol and Model Configuration 
+
+Every model is evaluated by nested stratified cross-validation with five outer folds and three inner folds. The five outer test folds partition the 485 students, so each student is tested exactly once. Each outer test fold holds 97 students and the remaining 388 form the outer training set. Preprocessing and SMOTE-NC oversampling are fitted on the training observations only (Section 3.1). Inside each outer training set, the inner folds select the hyperparameters of the classical models by mean inner-fold macro-F1. The classical grids are three values of the logistic-regression regularization strength, two tree-size settings for random forest, and two depth and learning-rate settings for XGBoost. Each neural model was run with a single candidate configuration, so no SAT or neural hyperparam-eter was selected by search. Training runs for a fixed budget of 120 epochs, the final epoch is scored, and there is no early stopping. The reference configuration is listed in Table 4. Its values were fixed before the reported evaluation, and no inner-fold search was run for SAT, so the SAT results are not tuned on the reported outer folds. The comparisons remain exploratory, because the neural models used one candidate configuration each while the classical models were tuned on inner folds. A frozen protocol evaluated on untouched data is needed for confirmatory claims. 
+
+Table 4: Settings of the reference configuration, SAT at d = 384 (seeds 42 and 43). Values are those of the executed configuration.                                                             
+
+> Setting Value
+> Tokens CLS, numeric, mask and three categorical tokens (region, school type, gender) Encoder d= 384; Nh= 6 heads (head dimension 64); NL= 5 layers; feed-forward width 4 d
+> Population map K= 25 prototypes on a 5 ×5 grid; top-ksoft assignment with k= 4 (Sparse-T)Attention bias γ= 0 .365 Attention-level weights αquant = 0 .02, αtopo = 0 .02, αdiv = 0 .002 Population-level weights αpop-quant = 0 .0507, αpop-topo = 0 .02, αpop-div = 5 ×10 −5
+> task weights αtask = 0 .887, equal to one minus the sum of the other weights Scales sjin 1 −exp( −L j/s j)ln 5 (task), dk= 64 (quantization), z d k(topology), ln 25 (diversity) Annealing Cosine schedule over the first 70% of training steps: σfrom 2.5 to 0.5; τfrom 1.0 to 0.05; population τfrom 0.30 to 1.0 Warmstart Epoch 55 of 120 Task loss Cross-entropy with label smoothing 0.05 Optimizer AdamW, learning rate 3 ×10 −4, weight decay 10 −4; dropout 0.10 in attention, feed-forward and head layers Training 120 epochs, final-epoch scoring, no early stopping; batch 16; gradient accumulation 1 Augmentation SMOTE-NC ( k= 5) on the training fold only, raising each class to 113 students
+
+16 4.3 Training Dynamics 
+
+Figure 3 shows the inner-fold training curves for seed 43. Each model has 15 recorded runs (five outer by three inner folds), each of 120 epochs. The curves are validation values from the inner folds and not outer test results. The validation macro-F1 of each model reaches 95% of its final value at epoch 13 for SAT, at epoch 13 for SAT with γ = 0, at epoch 16 for the Vanilla Transformer and at epoch 8 for the MLP. The final validation macro-F1 values are 0.784, 0.781, 0.765 and 0.778 respectively. The SAT variants therefore finish within about 0.005 of each other, and the Vanilla Transformer ends about 0.02 lower. The SAT variants reach their plateau well before the 120-epoch budget, so the budget does not appear to limit them. Longer training was not tested. For SAT the minimum occurs at epoch 114 (0.715), so its validation log-loss is still decreasing at the end of the budget. 0 20 40 60 80 100 120 Epoch 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 Macro-F1 Validation macro-F1              
+
+> SAT (reference) SAT ( = 0)
+> VT MLP
+> 020 40 60 80 100 120 Epoch 0.6 0.8 1.0 1.2 1.4 1.6 Log-loss Validation log-loss 020 40 60 80 100 120 Epoch 0.2 0.4 0.6 0.8 1.0 1.2 1.4 1.6 1.8 Objective Training objective (per model)
+
+Figure 3: Inner-fold learning curves, seed 43, for five models (mean ± SD over 15 runs): validation macro-F1, validation log-loss and training objective. Training objectives are not comparable across models, because only the SAT variants include the topology and diversity terms. 
+
+4.4 Orientation Classification 
+
+Table 5 reports the orientation and probability metrics of the reference and of the comparison models, for both seeds. Each cell gives the mean over the five outer folds for seed 42 and seed 43, separated by a slash. Fold standard deviations of macro-F1 range from 0.016 to 0.068 across models and seeds. The reference reaches a macro-F1 of 0.818 on seed 42 and 0.820 on seed 43. On seed 42 this is 0.004 above the MLP and 0.045 above the Vanilla Transformer with K-Means. On seed 43 it is 0.018 above the MLP and 0.011 above the Vanilla Transformer. The difference to the MLP is smaller than the fold standard deviation on both seeds. On seed 43 the difference to the Vanilla Transformer lies within the fold spread, and on seed 42 the difference of 0.045 is larger than the standard deviation of either model. The two seeds agree in direction, but the margins over the neural baselines are small, so SAT is comparable to the neural baselines and does not establish an advantage over them. Random forest and XGBoost have a higher macro-F1 than the reference on both seeds. Random forest reaches 0.875 and 0.872, and XGBoost reaches 0.895 and 0.855. XGBoost has the lowest log-loss (0.322 and 0.350) of all models on both seeds. Among the neural models, the MLP has the lowest log-loss (0.519 and 0.561). The reference has log-loss 0.662 on seed 42 and 0.640 on seed 43, which is the lowest among the SAT variants and the Vanilla Transformer. The classical ensembles and the neural models therefore rank differently on accuracy and on calibrated probabilities. The attention bias does not change orientation accuracy in these runs. Removing the bias lowers macro-F1 by 0.033 on seed 42 and by 0.024 on seed 43 against 0.818 and 0.820 for the reference, which is within the fold spread. The effect of the bias therefore appears in the attention pattern (Section 4.7) and not realy in classification. Figure 4 shows the one-versus-rest ROC curves of all seven models on seed 43, and the macro AUC is given in Table 5. SAT ranks fifth of seven on macro AUC: the reference reaches 0.939, behind the 17 Table 5: Orientation metrics on the outer test folds, seed 42 / seed 43 (mean over five folds). Macro AUC is reported for seed 43 only, from pooled out-of-fold predictions. Fold standard deviations of macro-F1 range from 0.016 to 0.068. SAT ( γ = 0) uses γ = 10 −6 on seed 42 and γ = 0 on seed 43. VT + SOM is fitted after the VT classifier, so its classification metrics equal those of VT. Best values among the SAT variants are in bold.                 
+
+> Model Macro-F1
+> ↑
+> Accuracy
+> ↑
+> Balanced acc. ↑
+> MCC ↑Log-loss ↓Macro AUC ↑
+> SAT (reference) 0.818 / 0.820 0.833 / 0.833 0.821 / 0.821 0.789 / 0.788 0.662 / 0.640 0.939
+> SAT ( γ= 0) 0.785 / 0.796 0.804 / 0.808 0.788 / 0.796 0.753 / 0.757 0.701 / 0.725 0.931 Vanilla Transformer + K-Means 0.773 / 0.809 0.802 / 0.829 0.771 / 0.804 0.749 / 0.783 0.789 / 0.718 0.933 Vanilla Transformer + SOM 0.773 / 0.809 0.802 / 0.829 0.771 / 0.804 0.749 / 0.783 0.789 / 0.718 0.933 MLP + K-Means 0.814 / 0.802 0.833 / 0.821 0.811 / 0.803 0.788 / 0.773 0.519 / 0.561 0.953 Logistic regression 0.776 / 0.783 0.796 / 0.800 0.779 / 0.784 0.741 / 0.747 0.586 / 0.574 0.955 Random forest 0.875 / 0.872 0.897 / 0.889 0.866 / 0.865 0.870 / 0.860 0.597 / 0.608 0.983
+> XGBoost 0.895 / 0.855 0.907 / 0.874 0.892 / 0.852 0.882 / 0.841 0.322 / 0.350 0.981
+
+MLP (0.953), logistic regression (0.955), random forest (0.983) and XGBoost (0.981), and above only the Vanilla Transformer (0.933) and the γ = 0 variant (0.931). Arts is the highest-AUC class for every model. Engineering is the lowest-AUC class for six of the seven models, including the reference (0.865), the γ = 0 variant (0.867) and the Vanilla Transformer (0.881). The exception is the MLP, whose lowest class is Business (0.932), 0.005 below its Engineering AUC (0.937). Random forest and XGBoost keep the Engineering AUC at 0.965 to 0.967. 
+
+4.5 Per-Class Performance 
+
+Table 6 gives the per-class F1 from the pooled out-of-fold predictions on seed 43, so each student is scored once. The supports sum to N = 485. 
+
+Table 6: Per-class F1 from pooled out-of-fold predictions, seed 43. Bold marks the highest value in each class column among the SAT variants. 
+
+Model Arts Business Engineering Humanities Sciences 
+
+Support 99 93 52 100 141 
+
+SAT (reference) 0.879 0.843 0.712 0.829 0.840 
+
+SAT ( γ = 0) 0.863 0.820 0.686 0.800 0.813 Vanilla Transformer + K-Means 0.897 0.834 0.681 0.786 0.855 MLP + K-Means 0.901 0.809 0.680 0.798 0.838 Logistic regression 0.836 0.827 0.623 0.804 0.820 Random forest 0.935 0.885 0.737 0.898 0.903 XGBoost 0.928 0.882 0.720 0.871 0.889 
+
+Engineering is the smallest class and has the lowest F1 of the five classes for every model, ranging from 0.623 (logistic regression) to 0.737 (random forest). Random forest has the highest F1 on all five classes, and XGBoost is second on every class. Removing the attention bias changes the per-class F1 by at most 0.022 on any class, in either direction, so the bias is not identified as the source of any class-level difference. These differences rest on 52 to 141 students and are observations rather than established effects. The ROC curves in Figure 4 show the Engineering weakness as a ranking problem. The Engineering curves of SAT and the Vanilla Transformer plateau at a true-positive rate of about 0.8 to 0.85 over a 18 0.00 0.25 0.50 0.75 1.00 
+
+False positive rate 
+
+0.0 0.2 0.4 0.6 0.8 1.0 
+
+> True positive rate
+
+SAT (reference) macro AUC 0.939 
+
+Arts (AUC 0.984) Business (AUC 0.947) Engineering (AUC 0.865) Humanities (AUC 0.955) Sciences (AUC 0.942) 
+
+0.00 0.25 0.50 0.75 1.00 
+
+False positive rate 
+
+0.0 0.2 0.4 0.6 0.8 1.0 
+
+> True positive rate
+
+SAT ( = 0) 
+
+macro AUC 0.931 
+
+Arts (AUC 0.967) Business (AUC 0.942) Engineering (AUC 0.867) Humanities (AUC 0.946) Sciences (AUC 0.933) 
+
+0.00 0.25 0.50 0.75 1.00 
+
+False positive rate 
+
+0.0 0.2 0.4 0.6 0.8 1.0 
+
+> True positive rate
+
+VT macro AUC 0.933 
+
+Arts (AUC 0.973) Business (AUC 0.945) Engineering (AUC 0.881) Humanities (AUC 0.917) Sciences (AUC 0.951) 
+
+0.00 0.25 0.50 0.75 1.00 
+
+False positive rate 
+
+0.0 0.2 0.4 0.6 0.8 1.0 
+
+> True positive rate
+
+MLP macro AUC 0.953 
+
+Arts (AUC 0.989) Business (AUC 0.932) Engineering (AUC 0.937) Humanities (AUC 0.954) Sciences (AUC 0.952) 
+
+0.00 0.25 0.50 0.75 1.00 
+
+False positive rate 
+
+0.0 0.2 0.4 0.6 0.8 1.0 
+
+> True positive rate
+
+RF macro AUC 0.983 
+
+Arts (AUC 0.995) Business (AUC 0.988) Engineering (AUC 0.967) Humanities (AUC 0.983) Sciences (AUC 0.982) 
+
+0.00 0.25 0.50 0.75 1.00 
+
+False positive rate 
+
+0.0 0.2 0.4 0.6 0.8 1.0 
+
+> True positive rate
+
+XGBoost macro AUC 0.981 
+
+Arts (AUC 0.991) Business (AUC 0.985) Engineering (AUC 0.965) Humanities (AUC 0.982) Sciences (AUC 0.980) 
+
+0.00 0.25 0.50 0.75 1.00 
+
+False positive rate 
+
+0.0 0.2 0.4 0.6 0.8 1.0 
+
+> True positive rate
+
+LR macro AUC 0.955 
+
+Arts (AUC 0.975) Business (AUC 0.965) Engineering (AUC 0.921) Humanities (AUC 0.964) Sciences (AUC 0.952) Figure 4: One-versus-rest ROC curves for seven models, seed 43, from pooled out-of-fold predictions. Macro AUC is the mean of the five one-versus-rest AUCs; per-class AUCs are given in the legends. The panel SAT is the reference configuration; SAT ( γ = 0) is the variant without the attention bias. 
+
+19 wide range of false-positive rates, which indicates a subset of Engineering students that these models rank low. The MLP ranks Engineering students well (AUC 0.937), yet its Engineering F1 (0.680) is below that of the reference (0.712), and only logistic regression is lower (0.623). The ROC is threshold-free whereas F1 depends on the argmax decision, so this gap reflects the decision threshold rather than a failure of ranking. The main confusion lies between Engineering and Sciences. Of the 485 students, 404 are classified correctly by the reference (accuracy 0.833). Twelve Engineering students are predicted as Sciences and 13 Sciences students as Engineering. Humanities and Arts account for 15 errors (4 and 11 in the two directions), and Business and Humanities for 15 (8 and 7). Engineering has the lowest recall, with 37 of 52 students (71%) correctly classified. Figure 5 compares the row-normalized confusion matrices of the reference with those of the comparison models, on the same seed. The Engineering–Sciences confusion appears in every model, with 23 to 33% of Engineering students predicted as Sciences, from 23% for the reference to 33% for the Vanilla Transformer, and Engineering recall is lowest for the Vanilla Transformer (62%). The Business–Humanities confusion also appears in every model, at 5 to 10% in each direction. These pairs therefore reflect the data and are shared by all architectures. Arts Business Engineering Humanities Sciences 
+
+> Predicted orientation
+> Arts Business Engineering Humanities Sciences
+> Chosen orientation (true)  91 92% 11% 00% 44% 33% 00% 78 84% 22% 89% 55% 12% 24% 37 71% 00% 12 23% 11 11% 77% 00% 80 80% 22% 54% 43% 13 9% 11% 118 84%
+
+SAT (reference) 
+
+> Arts Business Engineering Humanities Sciences
+> Predicted orientation
+> Arts Business Engineering Humanities Sciences
+> Chosen orientation (true)  88 89% 00% 00% 66% 55% 11% 75 81% 11% 910% 78% 12% 24% 36 69% 12% 12 23% 11 11% 88% 00% 78 78% 33% 43% 54% 16 11% 11% 115 82%
+
+SAT ( = 0) 
+
+> Arts Business Engineering Humanities Sciences
+> Predicted orientation
+> Arts Business Engineering Humanities Sciences
+> Chosen orientation (true)  91 92% 00% 00% 77% 11% 00% 78 84% 11% 910% 55% 00% 24% 32 62% 12% 17 33% 12 12% 88% 11% 77 77% 22% 11% 64% 86% 21% 124 88%
+
+VT 
+
+> Arts Business Engineering Humanities Sciences
+> Predicted orientation
+> Arts Business Engineering Humanities Sciences
+> Chosen orientation (true)  91 92% 00% 00% 66% 22% 00% 76 82% 22% 910% 66% 00% 24% 35 67% 12% 14 27% 11 11% 10 10% 00% 77 77% 22% 11% 75% 14 10% 00% 119 84%
+
+MLP 
+
+> Arts Business Engineering Humanities Sciences
+> Predicted orientation
+> Arts Business Engineering Humanities Sciences
+> Chosen orientation (true)  93 94% 11% 11% 33% 11% 11% 85 91% 00% 55% 22% 00% 48% 35 67% 00% 13 25% 55% 66% 00% 88 88% 11% 11% 32% 75% 00% 130 92%
+
+RF 
+
+> Arts Business Engineering Humanities Sciences
+> Predicted orientation
+> Arts Business Engineering Humanities Sciences
+> Chosen orientation (true)  90 91% 11% 00% 66% 22% 11% 82 88% 11% 89% 11% 00% 24% 36 69% 00% 14 27% 33% 66% 11% 88 88% 22% 11% 21% 10 7% 00% 128 91%
+
+XGBoost 
+
+> Arts Business Engineering Humanities Sciences
+> Predicted orientation
+> Arts Business Engineering Humanities Sciences
+> Chosen orientation (true)  84 85% 33% 11% 99% 22% 11% 79 85% 44% 66% 33% 12% 36% 33 63% 12% 14 27% 10 10% 88% 00% 78 78% 44% 64% 54% 16 11% 00% 114 81%
+
+LR 
+
+Figure 5: Row-normalized pooled out-of-fold confusion matrices for the reference SAT (panel SAT) and the comparison models, seed 43. Rows are the true orientations and columns the predicted orientations; each cell shows the count and the row percentage. 
+
+4.6 Population Topology 
+
+Population topology is described by three quantities: the population topographic error (TE), the purity of the cells and the occupancy of the 25 cells. Table 7 reports them for the reference, its ablated variants and the post-hoc baselines. The K-Means baselines have no grid, so their TE is not defined. Joint training gives a lower population TE than the post-hoc map on both seeds. The reference has TE 0.014 on seed 42 and 0.010 on seed 43, against 0.058 and 0.062 for the post-hoc Vanilla Transformer and SOM. This corresponds to reductions of about 76% and 84%. The fold standard deviations are of the same size as the means, however, and the reference’s TE is zero in four of the five folds on seed 43. Its single non-zero fold corresponds to five students out of 97, so the difference rests on a small number 20 Table 7: Population topology, seed 42 / seed 43 (mean over five outer folds; TE also shows fold SD). SAT (γ = 0) uses γ = 10 −6 on seed 42. N/A: no population grid.                             
+
+> Model Population TE
+> ↓
+> Purity ↑Occupancy SAT (reference) 0.014 ±0.027 / 0.010 ±0.023 0.847 / 0.843 0.864 / 0.864 SAT ( γ= 0) 0.006 ±0.009 / 0.019 ±0.026 0.849 / 0.841 0.880 / 0.848 Vanilla Transformer + SOM (post-hoc) 0.058 ±0.031 / 0.062 ±0.034 0.841 / 0.854 0.784 / 0.752 Vanilla Transformer + K-Means N/A 0.823 / 0.835 0.952 / 0.928
+> MLP + K-Means N/A 0.845 / 0.821 0.960 / 0.928
+
+of students per fold (Figure 7). The reference has lower TE than the post-hoc map on every fold of seed 43, and the post-hoc map has TE 0.031, 0.072, 0.093, 0.093 and 0.021 across the five folds. Purity does not separate the two maps. The reference has purity 0.847 and 0.843, and the post-hoc Vanilla Transformer and SOM has 0.841 and 0.854, so the post-hoc map is higher on seed 43 and lower on seed 42. The K-Means baselines reach purities of 0.821 to 0.845, and all models lie in a narrow band. The joint map occupies more cells than the post-hoc map (0.864 against 0.784 and 0.752), but the K-Means baselines occupy more cells still (0.928 to 0.960). Occupancy therefore favours the flat partitions, and the topology advantage of SAT is a property of the neighbourhood structure rather than of cell usage. Figure 6 shows the population map of the reference on each outer test fold of seed 43. The maps are fitted separately within each fold and are not pooled, so cells have no shared coordinates across folds. Occupied cells per fold are 21, 21, 22, 21 and 23 of the 25. Several occupied cells contain three or fewer students, so their purity is unstable and must be read together with the student count in each cell. For this reason the map is used here as a measured organization of the cohort, and its cell-level interpretation is not claimed. 
+
+4.7 Internal Topology and Component Ablation 
+
+The internal topology refers to the attention layers. The attention TE is computed on the CLS token of each attention head and layer, and it measures the same neighbourhood error as the population TE. The ablation separates the internal and population parts of each term, and it isolates each component of the reference at d = 384 and d = 128 on both seeds. Each variant is compared with the reference of the same seed on the same five outer folds, and the differences are paired fold by fold. Each non-reference entry is the mean of five paired differences; the reference row gives absolute values with the fold SD. No significance test is claimed. Removing the population topology term is the only change that moves the population map at both widths. At d = 384, population TE rises by 0 .69 and 0 .86 on seeds 42 and 43, and occupancy falls by 0.11 and 0 .14. The F1 cost is −0.014 and −0.015, and the fold-spread bars of the F1 change reach zero in the figure, so the cost is small relative to the fold spread. At d = 128, the same removal raises population TE by 0.72 to 0.76 and costs −0.005 to −0.006 in F1, but it also lowers purity by 0.023 and 0.027, a loss that is absent at d = 384. Removing this term also raises attention TE by 0.08 to 0.11 at d = 384 and by 0.07 to 0.15 at d = 128, so the term affects the internal attention as well as the population map. Because of this, the topology term is not separable from the attention structure in these runs. Removing the quantization terms lowers purity by 0 .078 and 0 .080 at d = 384, while the F1 change is between −0.010 and +0 .001. At d = 128 the purity drop is smaller ( −0.016 and −0.006), and attention TE rises by 0.16 to 0.18. The quantization term therefore controls purity at the larger width, and its effect on classification is not detectable here. Population TE changes by at most 0.014 at both widths. Removing the diversity terms has the largest mean F1 cost at d = 384 ( −0.024 and −0.014, mean −0.019, against a mean of −0.015 for the topology term), but its effect on population TE and 21 Scie 
+
+100% n=3 
+
+Scie 
+
+94% n=16 
+
+Engi 
+
+50% n=4 
+
+Engi 
+
+57% n=7 
+
+Engi 
+
+100% n=2 
+
+Scie 
+
+100% n=1 
+
+Huma 
+
+50% n=2 
+
+Scie 
+
+100% n=2 
+
+Engi 
+
+50% n=2 
+
+Engi 
+
+100% n=1 
+
+Huma 
+
+100% n=2 
+
+Huma 
+
+100% n=7 
+
+Huma 
+
+83% n=6 
+
+Busi 
+
+90% n=10 
+
+Busi 
+
+50% n=4 
+
+Arts 
+
+60% n=5 
+
+Arts 
+
+100% n=3 
+
+Busi 
+
+100% n=5 
+
+Busi 
+
+100% n=2 
+
+Arts 
+
+100% n=4 
+
+Arts 
+
+100% n=9 
+
+Fold 1: 21/25 cells 
+
+Busi 
+
+100% n=3 
+
+Busi 
+
+100% n=6 
+
+Arts 
+
+100% n=1 
+
+Arts 
+
+100% n=3 
+
+Arts 
+
+100% n=10 
+
+Busi 
+
+75% n=4 
+
+Busi 
+
+100% n=3 
+
+Arts 
+
+100% n=2 
+
+Arts 
+
+60% n=5 
+
+Engi 
+
+100% n=1 
+
+Engi 
+
+50% n=2 
+
+Scie 
+
+78% n=9 
+
+Scie 
+
+100% n=5 
+
+Engi 
+
+100% n=3 
+
+Huma 
+
+100% n=2 
+
+Busi 
+
+50% n=2 
+
+Scie 
+
+67% n=6 
+
+Scie 
+
+92% n=12 
+
+Engi 
+
+100% n=2 
+
+Huma 
+
+86% n=7 
+
+Huma 
+
+89% n=9 
+
+Fold 2: 21/25 cells 
+
+Busi 
+
+100% n=6 
+
+Busi 
+
+100% n=5 
+
+Arts 
+
+50% n=2 
+
+Arts 
+
+100% n=2 
+
+Arts 
+
+100% n=5 
+
+Busi 
+
+50% n=2 
+
+Busi 
+
+43% n=7 
+
+Engi 
+
+100% n=1 
+
+Scie 
+
+60% n=5 
+
+Arts 
+
+100% n=6 
+
+Engi 
+
+67% n=3 
+
+Engi 
+
+100% n=3 
+
+Arts 
+
+100% n=1 
+
+Huma 
+
+89% n=9 
+
+Busi 
+
+40% n=5 
+
+Scie 
+
+80% n=10 
+
+Scie 
+
+100% n=1 
+
+Huma 
+
+75% n=4 
+
+Huma 
+
+67% n=6 
+
+Huma 
+
+100% n=1 
+
+Scie 
+
+100% n=2 
+
+Scie 
+
+100% n=11 
+
+Fold 3: 22/25 cells 
+
+Busi 
+
+50% n=2 
+
+Busi 
+
+50% n=2 
+
+Busi 
+
+100% n=5 
+
+Busi 
+
+60% n=5 
+
+Scie 
+
+100% n=5 
+
+Scie 
+
+43% n=7 
+
+Busi 
+
+100% n=4 
+
+Huma 
+
+75% n=4 
+
+Huma 
+
+100% n=5 
+
+Scie 
+
+100% n=11 
+
+Scie 
+
+100% n=3 
+
+Huma 
+
+80% n=5 
+
+Huma 
+
+80% n=5 
+
+Engi 
+
+50% n=4 
+
+Engi 
+
+100% n=1 
+
+Arts 
+
+50% n=2 
+
+Arts 
+
+86% n=7 
+
+Scie 
+
+67% n=3 
+
+Engi 
+
+100% n=5 
+
+Arts 
+
+89% n=9 
+
+Arts 
+
+100% n=3 
+
+Fold 4: 21/25 cells 
+
+Huma 
+
+100% n=3 
+
+Huma 
+
+100% n=5 
+
+Busi 
+
+100% n=1 
+
+Busi 
+
+67% n=6 
+
+Busi 
+
+100% n=6 
+
+Huma 
+
+100% n=4 
+
+Huma 
+
+100% n=5 
+
+Busi 
+
+75% n=4 
+
+Busi 
+
+60% n=5 
+
+Arts 
+
+100% n=1 
+
+Scie 
+
+100% n=2 
+
+Scie 
+
+93% n=14 
+
+Scie 
+
+67% n=9 
+
+Arts 
+
+100% n=4 
+
+Arts 
+
+100% n=2 
+
+Engi 
+
+100% n=1 
+
+Engi 
+
+75% n=4 
+
+Engi 
+
+50% n=2 
+
+Arts 
+
+82% n=11 
+
+Arts 
+
+75% n=4 
+
+Engi 
+
+50% n=2 
+
+Busi 
+
+100% n=1 
+
+Engi 
+
+100% n=1 
+
+Fold 5: 23/25 cells Majority class (cell colour) Arts Business Engineering Humanities Sciences Figure 6: Population map of SAT on each outer test fold, seed 43. Cells show the dominant orientation, its purity and the number of students; grey cells are empty. F1 F2 F3 F4 F5 0.00 0.02 0.04 0.06 0.08 0.10 Per-fold value (label: errors out of 97)  
+
+> 5
+> 6
+> 12
+> 37992
+
+Population topographic error (lower is better) F1 F2 F3 F4 F5 0.0 0.2 0.4 0.6 0.8 Purity (higher is better) 
+
+SAT (reference) SAT ( = 0) VT + SOM MLP 
+
+Figure 7: Population TE (left) and purity (right) per outer fold, seed 43. TE labels give the number of students out of 97. 
+
+22 Table 8: Paired component ablation at d = 384 and d = 128. Each entry is seed 42 / seed 43, the mean over five outer folds. Non-reference rows give variant minus reference; the reference row gives absolute values with the fold SD. Lower is better for both TE columns. 
+
+Variant (minus reference) d ∆F1 ↑ ∆population TE ↓
+
+∆purity ↑ ∆attention TE 
+
+∆occupancy 
+
+↑
+
+SAT (reference), absolute 384 0.818 ± 0.026 /0.820 ± 0.036 0.014 ± 0.027 /0.010 ± 0.023 0.847 ± 0.017 /0.843 ± 0.025 0.673 ± 0.016 /0.665 ± 0.029 0.864 ± 0.073 /0.864 ± 0.036 128 0.807 ± 0.020 /0.799 ± 0.055 0.008 ± 0.009 /0.002 ± 0.005 0.864 ± 0.011 /0.847 ± 0.027 0.516 ± 0.080 /0.547 ± 0.093 0.824 ± 0.036 /0.776 ± 0.078 Attention bias γ = 0 384 −0.004 / 
+
+−0.000 +0 .000 / 
+
+−0.004 +0 .006 / +0 .002 
+
+−0.640 / 
+
+−0.593 
+
+−0.008 / +0 .024 128 −0.003 / +0 .012 +0 .002 / +0 .002 
+
+−0.019 / 
+
+−0.002 
+
+−0.497 / 
+
+−0.526 
+
+−0.048 / +0 .024 Without quantization terms 384 −0.010 / +0 .001 
+
+−0.014 / 
+
+−0.010 
+
+−0.078 / 
+
+−0.080 +0 .031 / +0 .005 
+
+−0.056 / 
+
+−0.104 128 −0.004 / 
+
+−0.007 
+
+−0.008 / +0 .004 
+
+−0.016 / 
+
+−0.006 +0 .182 / +0 .162 +0 .000 / +0 .048 Without topology terms 384 −0.014 / 
+
+−0.015 +0 .687 / +0 .862 
+
+−0.002 / +0 .004 +0 .083 / +0 .107 
+
+−0.144 / 
+
+−0.112 128 −0.006 / 
+
+−0.005 +0 .763 / +0 .724 
+
+−0.023 / 
+
+−0.027 +0 .152 / +0 .071 
+
+−0.168 / 
+
+−0.136 Without diversity terms 384 −0.024 / 
+
+−0.014 0.000 / 
+
+−0.006 0.000 / 
+
+−0.004 
+
+−0.064 / 
+
+−0.067 
+
+−0.128 / 
+
+−0.112 128 −0.006 / 
+
+−0.017 +0 .004 / +0 .008 
+
+−0.021 / 0.000 +0 .013 / 
+
+−0.025 
+
+−0.056 / 
+
+−0.072 Hard BMU (no soft assignment) 384 −0.020 / +0 .003 
+
+−0.012 / 0.000 
+
+−0.006 / 0.000 
+
+−0.538 / 
+
+−0.533 
+
+−0.144 / 
+
+−0.152 128 −0.013 / 
+
+−0.009 
+
+−0.002 / +0 .008 
+
+−0.010 / 
+
+−0.014 
+
+−0.390 / 
+
+−0.361 
+
+−0.120 / 
+
+−0.040 0.04 0.02 0.00 0.02 0.04              
+
+> = 0
+> No quantization No topology loss No diversity loss Hard BMU (no soft assignment)
+> Macro-F1 (variant SAT reference)
+> 0.8 0.1 0.01 00.01 0.1 0.8 Population TE
+> 0.15 0.10 0.05 0.00 Purity
+> 128-d, seed 42 128-d, seed 43 384-d, seed 42 384-d, seed 43
+
+Figure 8: Paired component ablation at d = 128 and d = 384, seeds 42 and 43 shown separately. Each point is the variant minus the SAT reference trained with the same seed and folds, averaged over the five outer folds. Bars show the spread across the five folds. The panels show macro-F1, population TE and purity; attention TE and occupancy are reported only in Table 8. The rows match that table. 
+
+23 purity is close to zero (at most 0.006 and 0.004), and mainly reduces occupancy (by 0 .11 to 0 .13 at 
+
+d = 384). Its population-TE effect is not systematic. At d = 128 the F1 cost is −0.006 and −0.017, so this cost is not stable across widths or seeds. Removing the attention bias ( γ = 0) or the hard assignment lowers attention TE by 0 .53 to 0 .64 at 
+
+d = 384 and by 0 .36 to 0 .53 at d = 128. Because lower attention TE is better, the reference, which has both the bias and the soft assignment, has the higher attention error at both widths. Macro-F1 changes by at most 0 .020 in magnitude, and population TE changes by at most 0 .012. In these runs the bias and the soft assignment therefore worsen the neighbourhood structure of the attention layers while leaving classification and the population map largely unchanged. This runs against the purpose of the bias as defined in the SOM-based self-attention subsection of Section 3, which is to make attention follow the topology. A possible explanation, not tested here, is that the bias concentrates attention on a few neighbouring prototypes, which raises the nearest-two error of the CLS token. The consistent findings across both widths are the topology effect on population TE, the quantization effect on purity, and the effect of the bias and the soft assignment on attention TE, which is a rise of 0.36 to 0 .64 in the reference relative to the variants without them. The F1 effects of all five components are small, and for most of them the sign differs between seeds (the bias at d = 128 gives −0.003 on seed 42 and +0 .012 on seed 43). We therefore make no claim about which component improves classification in this cohort. The statement that the topology loss organizes the map refers to the population part of the loss, not to the internal attention terms. 
+
+4.8 Computational Cost 
+
+Table 9 reports the parameter count, the time of the final fit and of the nested search, and the inference latency per student. The attention bias adds no measurable time, since the SAT variants have the same cost. SAT has about 9.0 million parameters, comparable to the Vanilla Transformer (8.97 million), and its latency on the GPU is 0.48 ms per student, about eight times that of the Vanilla Transformer (0.061 ms) and sixty times that of the MLP (0.008 ms). Its final fit takes about 164 s, against about 22 s for the Vanilla Transformer. The cost is a real trade-off, and the population topology gain is obtained at this cost.                                                          
+
+> Table 9: Computational cost of the reference and comparison models (mean ±SD over outer folds). Latency is the forward pass per student at batch 16 on CUDA; for the post-hoc baselines it includes the post-hoc assignment.
+> Metric SAT SAT ( γ= 0 )VT + K-Means VT + SOM MLP + K-Means
+> Parameters 9,027,087 9,027,087 8,973,317 8,973,317 246,533 Final fit (s) 164.9 ±2.2 163.4 ±1.1 21.5 ±0.1 21.5 ±0.1 5.2 ±0.3 Search (s per outer fold) 436.2 ±3.4 431.9 ±2.5 58.1 ±0.4 58.1 ±0.4 16.5 ±0.1 Latency (ms per student) 0.480 ±0.003 0.479 ±0.003 0.061 ±0.001 0.061 ±0.000 0.008 ±0.000
+
+## 5 Discussion 
+
+5.1 Interpretation of the Main Findings 
+
+Joint training produces a population map with lower topographic error than a SOM fitted after training to the embeddings of the same Vanilla Transformer. On both seeds the reference has population TE of 0.014 and 0.010, against 0.058 and 0.062 for the post-hoc map, while purity is similar (0.84 to 0.85 for both). The magnitude of the difference depends on a few students per fold, and the fold spread is as large as the mean, so the result is best read as a consistent direction rather than as a precise effect size. On orientation classification the reference is comparable to the MLP and Vanilla Transformer baselines in macro-F1, and it is not the most accurate model in this study. Random forest and XGBoost reach a higher macro-F1 on both seeds (0.855 to 0.895), and XGBoost has the lowest log-loss. The 24 paper therefore does not claim that SAT outperforms the classical models on accuracy. Its distinct contribution is a population map with explicit topological organization, which none of the classical models provides, obtained with competitive accuracy. The ablation identifies the source of the topology. Removing the population topology term raises population TE by 0.69 to 0.86 and reduces occupancy. Removing the quantization terms lowers purity by 0.08 at d = 384 but by only 0.01 to 0.02 at d = 128, so the purity role of the quantization term depends on width. Removing the diversity terms has the largest mean F1 cost at d = 384 ( −0.019 on average, against −0.015 for the topology term), but that cost is −0.006 and −0.017 at d = 128, so it is not stable across widths. Attention TE is an error, so lower is better. Removing the attention bias lowers attention TE by 0.59 to 0.64 at d = 384 and by 0.50 to 0.53 at d = 128. Replacing the soft assignment with the hard BMU lowers it by 0.53 to 0.54 at d = 384 and by 0.36 to 0.39 at d = 128. The reference, which has both the bias and the soft assignment, therefore has the higher attention error in these runs, the opposite of what the bias is designed to achieve. Removing the bias leaves macro-F1 and population TE within the fold spread. The topology-aware attention bias is therefore not the source of the map quality in these runs. It remains part of the attention mechanism, but these experiments do not show a benefit from it for classification, for the population map, or for attention topology. Purity and topographic error measure different properties. Purity rewards cells that contain a single class, so a flat partition such as K-Means can score high purity by splitting the representation into many small, homogeneous groups. TE measures whether the two closest prototypes of a student are neighbours on the grid. This is the property a counsellor needs when reading the map as a gradient between related orientations, and it is why both measures are reported together. On this cohort of 485 students, random forest and XGBoost gave the most consistent class-level ranking (Engineering AUC 0.965 to 0.967, macro AUC 0.981 to 0.983), and they were more robust than the transformer models at this sample size. The mechanism was not tested. Three features of the data are compatible with it: the 24 numeric inputs are ordinal ratings on one short scale, the cohort is small, and tree ensembles separate classes with thresholds on single variables without learning an embedding. These explanations were not tested. The Engineering class is the clearest class-level limitation of the transformer models. Its AUC is 0.865 to 0.881 for SAT, its γ = 0 variant and the Vanilla Transformer, against 0.965 to 0.967 for random forest and XGBoost, a gap of about 0.09. The pattern is consistent with several factors that were not tested. The class is small, with 52 students (10.7% of the cohort). The Engineering and Sciences classes overlap in the 24 input features, which every model faces. The transformers have about 9.0 million parameters for 388 training students per fold, roughly 23,000 parameters per student, against about 630 for the MLP, which handles Engineering better. A learning curve over training-set size, or a class-stratified sample-size experiment, would be needed to separate these factors. 
+
+5.2 Scalability and Practical Relevance 
+
+The reference has about 9.0 million parameters, close to the 8.97 million of the Vanilla Transformer. Its GPU latency is 0.48 ms per student, against 0.061 ms for the Vanilla Transformer and 0.008 ms for the MLP, and its final fit takes about 164 s against about 22 s. The topology gain is therefore obtained at a substantial cost relative to the Vanilla Transformer, although the absolute latency remains small. The population map is produced in the same forward pass and adds no separate inference step. Latency was measured on a GPU only. The practical value of the map for counsellors has not been evaluated with users. 
+
+5.3 Limitations 
+
+The empirical study uses 485 students from one population of Moroccan early post-secondary students, collected through voluntary, non-probability sampling. The results may not transfer to other institutions or regions, and a larger multi-institutional sample would give a more thorough evaluation. The reference was run with two seeds, and the differences between models are of the same order as the fold standard deviations. Because each student appears in the training set of four of the five outer folds, the fold 25 scores are not independent, and the fold spread understates the uncertainty of the mean. The reference configuration was fixed before the reported evaluation, so the SAT results are not tuned on the reported outer folds, and the comparisons remain exploratory because of the asymmetric tuning. Neural models were run with one candidate configuration, whereas the classical models were tuned on inner grids, which favours the classical models. The population TE of the reference is driven by a small number of students in one fold. The Engineering result rests on 52 students in one class, and the sample-size explanation was not tested. The observation that random forest and XGBoost are more robust at this sample size is specific to this cohort. 
+
+5.4 Future Research Directions 
+
+Future work will evaluate the frozen protocol on untouched data with more seeds, test larger and multi-institutional samples, and examine whether the gap to the classical ensembles depends on sample size, through a learning curve over training-set size, or on the feature representation. The population map should be evaluated with counsellors. Longitudinal modelling of student progress and the combination of the map with structured educational records are further directions. 
+
+## 6 Conclusion 
+
+This paper presented SAT, a transformer that integrates a differentiable Self-Organizing Map into its attention and trains a supervised population map jointly with orientation classification. On a cohort of 485 Moroccan early post-secondary students, the reference SAT reaches a macro-F1 of 0.818 and 0.820 on two seeds, comparable to the MLP and Vanilla Transformer baselines. It builds a population map with lower topographic error than a post-hoc SOM fitted to the same Vanilla Transformer embeddings (0.010 to 0.014 against 0.058 to 0.062), which gives each student a position among related orientation prototypes. Random forest and XGBoost achieve a higher macro-F1 on this cohort, so SAT should not be presented as the most accurate classifier. On this cohort, these ensembles also gave the most consistent class-level ranking, and the Engineering class was the clearest class-level limitation of the transformer models. The ablation shows that the population topology term organizes the map, whereas the attention bias and the soft assignment each raise the attention TE of the reference (lower is better), with no measurable effect on accuracy or on the population map. These results are based on one cohort, two seeds and a configuration fixed before the reported evaluation, so it needs further experiments on a frozen protocol and on larger, multi-institutional data. Within these limits, joint training offers a route to an interpretable population map for educational guidance without a large loss of predictive performance relative to neural baselines. 
+
+## Abbreviations 
+
+The following abbreviations are used in this manuscript: 26 AI Artificial Intelligence BiLSTM Bidirectional Long Short-Term Memory BMU Best Matching Unit DESOM Deep Embedded Self-Organizing Maps EDM Educational Data Mining GPU Graphics Processing Unit LR Logistic Regression MCC Matthews Correlation Coefficient MLP Multilayer Perceptron RF Random Forest RIASEC Realistic, Investigative, Artistic, Social, Enterprising, Conventional SAT SOM-Attention Transformer SOM Self-Organizing Map STEM Science, Technology, Engineering, Mathematics TE Topographic Error VT Vanilla Transformer XGBoost Extreme Gradient Boosting 
+
+## Appendix A SAT Notation and Symbol Definitions 
+
+For clarity and reproducibility, Table A1 provides a comprehensive list of mathematical notation and symbols used throughout this paper. 27 Table A1: SAT Mathematical Notation and Symbol Definitions. 
+
+Symbol Definition 
+
+S Number of input tokens (6: CLS, numeric, mask, and three categorical tokens) 
+
+d Model embedding dimension (384 in the reference configuration) 
+
+Nh Number of attention heads (6) 
+
+NL Number of transformer layers (5) 
+
+Nb Number of attention blocks, NLNh
+
+K Number of SOM prototypes (25 for the 5 ×5 grid) 
+
+H ∈ RS×d Hidden state matrix 
+
+Qh, Kh, Vh Query, key and value matrices for head h
+
+Mh ∈ RK×dk Head-specific SOM prototype matrix 
+
+mhj ∈ Rdk j-th SOM prototype in head h
+
+gj ∈ R2 2D grid coordinates of prototype jshij Soft-BMU assignment probability (token i to prototype j)
+
+bhi Hard BMU index for token i in head h
+
+˜T hpq Topological proximity between tokens p and qγ Attention-topology coupling coefficient (0.365) 
+
+σ SOM neighbourhood radius (annealed from 2.5 to 0.5) 
+
+τ Soft-BMU temperature (annealed from 1.0 to 0.05; population temperature from 0.30 to 1.0) 
+
+αj Weight of bounded loss term j (Table 4); αtask = 0 .887 
+
+sj Scale of bounded loss term j in 1 − exp( −L j /s j )
+
+Ltask Cross-entropy classification loss with label smoothing 
+
+Lquant , Ltopo , Ldiv Attention-level quantization, topology and diversity losses 
+
+Lpop-div ,
+
+Lpop-quant-sup ,
+
+Lpop-topo-sup 
+
+Supervised population-level diversity, margin and topology losses 
+
+C Number of orientation classes (5) 
+
+N Number of students in the cleaned dataset (485) 
+
+B Mini-batch size (16) 
+
+η Learning rate (3 × 10 −4)
+
+T Total training epochs (120) 
+
+w Warmstart epoch after which population terms are active (55) 
+
+## References 
+
+[1] Holland, J.L. Making Vocational Choices: A Theory of Vocational Personalities and Work Envi-ronments , 3rd ed.; Psychological Assessment Resources: Odessa, FL, USA, 1997. [2] Wei, R. Examining the influence of the RIASEC theory within the Holland code on students’ academic performance in their chosen disciplines among the context of higher education. Cogent Education . 11 (2024,8), http://dx.doi.org/10.1080/2331186x.2024.2391274 [3] Alsariera, Y., Baashar, Y., Alkawsi, G., Mustafa, A., Alkahtani, A. & Ali, N. Assessment and Evalu-ation of Different Machine Learning Algorithms for Predicting Student Performance. Computational Intelligence And Neuroscience . 2022 pp. 1-11 (2022,5), http://dx.doi.org/10.1155/2022/4151487 [4] Guleria, P. & Sood, M. Explainable AI and machine learning: performance evaluation and explainability of classifiers on educational data mining inspired career counseling. Education And Information Technologies . 28 , 1081-1116 (2022), http://dx.doi.org/10.1007/s10639-022-11221-2 [5] Badrani, M., Marouan, A., Kannouf, N. & Chetouani, A. Personalized Guidance for Moroccan 28 Students: An Approach Based on Machine Learning and Big Data. International Journal of Engineering Pedagogy (iJEP) . 15 , 125-136 (2025), http://dx.doi.org/10.3991/ijep.v15i1.51985 [6] Trujillo, F., Pozo, M. & Suntaxi, G. Artificial intelligence in education: A systematic literature review of machine learning approaches in student career prediction. Journal Of Technology And Science Education . 15 , 162 (2025,3), http://dx.doi.org/10.3926/jotse.3124 [7] Ojajuni, O., Ayeni, F., Akodu, O., Ekanoye, F., Adewole, S., Ayo, T., Misra, S. & Mbarika, V. Predicting Student Academic Performance Using Machine Learning. Computational Science And Its Applications – ICCSA 2021 . pp. 481-491 (2021), http://dx.doi.org/10.1007/978-3-030-87013-3_36 [8] Yousafzai, B., Khan, S., Rahman, T., Khan, I., Ullah, I., Ur Rehman, A., Baz, M., Hamam, H. & Cheikhrouhou, O. Student-Performulator: Student Academic Performance Using Hybrid Deep Neural Network. Sustainability . 13 , 9775 (2021,8), http://dx.doi.org/10.3390/su13179775 [9] Fazil, M., Rísquez, A. & Halpin, C. A Novel Deep Learning Model for Student Perfor-mance Prediction Using Engagement Data. Journal Of Learning Analytics . 11 , 23-41 (2024,5), http://dx.doi.org/10.18608/jla.2024.7985 [10] Forest, F., Lebbah, M., Azzag, H. & Lacaille, J. Deep embedded self-organizing maps for joint representation learning and topology-preserving clustering. Neural Computing And Applications .
+
+33 , 17439-17469 (2021,8), http://dx.doi.org/10.1007/s00521-021-06331-w [11] Forest, F., Lebbah, M., Azzag, H. & Lacaille, J. Deep Architectures for Joint Clustering and Visualization with Self-organizing Maps. Trends And Applications In Knowledge Discovery And Data Mining . pp. 105-116 (2019), http://dx.doi.org/10.1007/978-3-030-26142-9_10 [12] Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., and Polosukhin, I., “Attention is all you need,” in Advances in Neural Information Processing Systems 30 (NIPS 2017) . Curran Associates, Inc., 2017, pp. 5998–6008. [Online]. Available: 
+
+https://papers.nips.cc/paper/7181-attention-is-all-you-need 
+
+[13] Hollmann, N.; Müller, S.; Eggensperger, K.; Hutter, F. TabPFN: A Transformer That Solves Small Tabular Classification Problems in a Second. arXiv preprint arXiv:2207.01848 , 2022. doi:10.48550/arXiv.2207.01848 [14] Isomura, T., Shimizu, R. & Goto, M. Sparse attention is all you need for pre-training on tabular data. 
+
+Neural Computing And Applications . 37 , 1509-1522 (2024,11), http://dx.doi.org/10.1007/s00521-024-10698-x [15] Thamrin, T., Giatman, G. & Syah, N. Reliability and Validity of RIASEC Holland’s on Pre-dicting Success Career for Vocational Students. Jurnal Kependidikan: Jurnal Hasil Penelitian Dan Kajian Kepustakaan Di Bidang Pendidikan, Pengajaran Dan Pembelajaran . 9, 740 (2023), http://dx.doi.org/10.33394/jk.v9i3.8704 [16] Sheu, H., Lent, R., Miller, M., Penn, L., Cusick, M. & Truong, N. Sources of self-efficacy and outcome expectations in science, technology, engineering, and mathematics domains: A meta-analysis. Journal Of Vocational Behavior . 109 pp. 118-136 (2018,12), http://dx.doi.org/10.1016/j.jvb.2018.10.003 [17] Hanna, A. & Rounds, J. How accurate are interest inventories? A quantitative review of career choice hit rates.. Psychological Bulletin . 146 , 765-796 (2020), http://dx.doi.org/10.1037/bul0000269 [18] Oyedeji, A., Salami, A., Folorunsho, O. & Abolade, O. Analysis and Prediction of Student Academic Performance Using Machine Learning. JITCE (Journal Of Information Technology And Computer Engineering) . 4, 10-15 (2020,3), http://dx.doi.org/10.25077/jitce.4.01.10-15.2020 29 [19] Majjate, H., Bellarhmouch, Y., Jeghal, A., Yahyaouy, A., Tairi, H. & Zidani, K. AI-Powered Academic Guidance and Counseling System Based on Student Profile and Interests. Applied System Innovation . 7, 6 (2023,12), http://dx.doi.org/10.3390/asi7010006 [20] Delgado, S., Moran, F., Jose, J. & Burgos, D. Analysis of Students’ Behavior Through User Clustering in Online Learning Settings, Based on Self Organizing Maps Neural Networks. IEEE Access . 9 pp. 132592-132608 (2021), http://dx.doi.org/10.1109/access.2021.3115024 [21] Purbasari, I., Puspaningrum, E. & Putra, A. Using Self-Organizing Map (SOM) for Clustering and Visualization of New Students based on Grades. Journal Of Physics: Conference Series . 1569 ,022037 (2020), http://dx.doi.org/10.1088/1742-6596/1569/2/022037 [22] Zayed, Y., Salman, Y. & Hasasneh, A. A Recommendation System for Selecting the Appropriate Undergraduate Program at Higher Education Institutions Using Graduate Student Data. Applied Sciences . 12 , 12525 (2022,12), http://dx.doi.org/10.3390/app122412525 [23] HOUNGUE, P., HOUNTONDJI, M. & DAGBA, T. An Effective Decision-Making Support for Student Academic Path Selection using Machine Learning. International Journal Of Advanced Computer Science And Applications . 13 (2022), http://dx.doi.org/10.14569/ijacsa.2022.0131184 [24] Alsayed, A., Rahim, M., AlBidewi, I., Hussain, M., Jabeen, S., Alromema, N., Hussain, S. & Jibril, M. Selection of the Right Undergraduate Major by Students Using Supervised Learning Techniques. Applied Sciences . 11 , 10639 (2021,11), http://dx.doi.org/10.3390/app112210639 [25] Sobnath, D., Kaduk, T., Rehman, I. & Isiaq, O. Feature Selection for UK Disabled Students’ Engagement Post Higher Education: A Machine Learning Approach for a Predictive Employment Model. IEEE Access . 8 pp. 159530-159541 (2020), http://dx.doi.org/10.1109/access.2020.3018663 [26] Almazroei, E. Ensemble machine learning framework with SHAP and LIME for accurate early prediction of student success in online learning environments. Scientific Reports . 16 (2026,4), http://dx.doi.org/10.1038/s41598-026-49894-1 [27] Oubraime, M., M’Hamdi, A. & Sabour, A. Predicting student satisfaction in career choices using machine learning: a case study. Discover Education . 5 (2026,3), http://dx.doi.org/10.1007/s44217-026-01337-9 [28] Ma, Y., Ouyang, R., Long, X., Gao, Z., Lai, T. & Fan, C. DORIS: Personalized course recommendation system based on deep learning. PLOS ONE . 18 , e0284687 (2023), http://dx.doi.org/10.1371/journal.pone.0284687 [29] Premalatha, M., Viswanathan, V. & Čepová, L. Application of Semantic Analysis and LSTM-GRU in Developing a Personalized Course Recommendation System. Applied Sciences . 12 , 10792 (2022,10), http://dx.doi.org/10.3390/app122110792 [30] Gattupalli, K., Alagarsundaram, P., Sitaraman, S., Nagarajan, H., Harish Gollavilli, V. & Khalid, H. GraphSeqNet: Enhancing Student Performance Prediction with Graph Neural Networks and Sequential Modeling. International Journal Of Innovation And Technology Management . (2026), http://dx.doi.org/10.1142/s0219877026400109 [31] Wang, A., Piao, X., Zhang, X., Guo, Y. & Zhang, Y. RAT: <u>R</u> esidual <u>A</u> ttention <u>T</u> ransformer for Tabular Data. IEEE Transactions On Big Data . 12 , 909-920 (2026), http://dx.doi.org/10.1109/tbdata.2025.3650053 [32] Pu, Y., Wu, W., Peng, T., Liu, F., Liang, Y., Yu, X., Chen, R. & Feng, P. Embedding cognitive framework with self-attention for interpretable knowledge tracing. Scientific Reports . 12 (2022,10), http://dx.doi.org/10.1038/s41598-022-22539-9 [33] Li, X., Li, Y., Liu, J., Jin, X., Yang, T. & Hu, X. Mixture of Attention Yields Accurate Results for Tabular Data. CoRR . abs/2502.12507 (2025), https://doi.org/10.48550/arXiv.2502.12507 30 [34] Badrani, M., Marouan, A., Kannouf, N. & Chetouani, A. An Explainable Chatbot for Student Orientation in Morocco: SHAP and LIME on a Hybrid Neural Network-SVM Model. International Journal of Engineering Pedagogy (iJEP) . 16 , 164-175 (2026), http://dx.doi.org/10.3991/ijep.v16i6.63255 [35] Sato, A. and Yamada, K., “Generalized learning vector quantization,” in Advances in Neural Information Processing Systems , Touretzky, D., Mozer, M. C., and Hasselmo, M., Eds., vol. 8. MIT Press. [Online]. Available: https://proceedings.neurips.cc/paper_files/paper/1995/ file/9c3b1830513cc3b8fc4b76635d32e692-Paper.pdf 
+
+[36] Chawla, N., Bowyer, K., Hall, L. & Kegelmeyer, W. SMOTE: Synthetic Minority Over-sampling Technique. Journal Of Artificial Intelligence Research . 16 pp. 321-357 (2002), http://dx.doi.org/10.1613/jair.953 [37] Qamhieh, M., Sammaneh, H. & Demaidi, M. PCRS: Personalized Career-Path Rec-ommender System for Engineering Students. IEEE Access . 8 pp. 214039-214049 (2020), http://dx.doi.org/10.1109/access.2020.3040338 [38] Kohonen, T. Self-Organizing Maps ; Springer: Berlin, Heidelberg, Germany, 1995. https://doi.org/10.1007/978-3-642-97610-0. 31

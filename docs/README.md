@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-24</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-25</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 10 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 4 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
-    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>2 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>4</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>6</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>3</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>1</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-24 23:50:54 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-26 00:03:46 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,7 +69,7 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今日精选10篇AI教育论文（精读4篇）：HikmaProf以9.0分领跑，多模态教学内容自动生成框架；技能层级课程规划也达8.0分。最值得关注两条线：用生成式AI自动生产多模态教学材料已能系统评测，以及GenAI依赖、作业诚信判断等学生使用行为正被从社会技术角度重新审视。普通读者可先读HikmaProf了解落地路径，再结合“依赖”与“学术诚信”两篇，思考自家或课堂使用AI的边界。</p>
+<p>今日精读聚焦生成式AI教育交互设计与可验证AI反馈，其中9.0分的系统性综述最值得优先阅读。另一篇8.0分研究展示了可本地部署、可验证的手写英语作文AI反馈方案，兼顾数据安全与教学实用性。普通读者可先读综述建立整体框架，再结合速读的7.0分可解释学生方向预测研究，思考如何把AI反馈真正用到课堂。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -78,12 +78,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">4 篇</strong>
+    <strong class="dpr-home-dashboard-count">3 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="HikmaProf: Design and Evaluation of an Integrated Generative AI Framework for Automated Multimodal Educational Content Generation">HikmaProf: Design and Evaluation of an Integrated Generative AI Framework for Automated Multimodal Educational Content Generation</span></li><li><span class="dpr-home-dashboard-paper-title" title="Expertise-Aware Curriculum Planning over Skill Hierarchies under Uncertainty about the Learner">Expertise-Aware Curriculum Planning over Skill Hierarchies under Uncertainty about the Learner</span></li><li><span class="dpr-home-dashboard-paper-title" title="BioBot: An AI-Powered, Retrieval-Augmented Question-Answering System for Evidence-Grounded Biomedical Learning">BioBot: An AI-Powered, Retrieval-Augmented Question-Answering System for Evidence-Grounded Biomedical Learning</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Designing Interfaces for GenAI in Education: A Systematic Survey of Interactive Systems in HCI and AIED Research">Designing Interfaces for GenAI in Education: A Systematic Survey of Interactive Systems in HCI and AIED Research</span></li><li><span class="dpr-home-dashboard-paper-title" title="Design and Evaluation of an On-Premises Verifiable AI Feedback System for Handwritten College English Writing">Design and Evaluation of an On-Premises Verifiable AI Feedback System for Handwritten College English Writing</span></li><li><span class="dpr-home-dashboard-paper-title" title="Waterproof River: An AI Tutor for Waterproof">Waterproof River: An AI Tutor for Waterproof</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>4</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>3</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -91,12 +91,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">6 篇</strong>
+    <strong class="dpr-home-dashboard-count">1 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Core Literacies in the AI Age: A Curriculum Framework for Ages 6-13">Core Literacies in the AI Age: A Curriculum Framework for Ages 6-13</span></li><li><span class="dpr-home-dashboard-paper-title" title="More Than Addiction: A Sociotechnical Account of Student Dependency on GenAI">More Than Addiction: A Sociotechnical Account of Student Dependency on GenAI</span></li><li><span class="dpr-home-dashboard-paper-title" title="Generative AI and traditional help in physics homework: Students&#x27; use and academic-integrity judgments">Generative AI and traditional help in physics homework: Students&#x27; use and academic-integrity judgments</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="SAT: A SOM-Attention Transformer for Topology-Preserving and Interpretable Student Orientation Prediction">SAT: A SOM-Attention Transformer for Topology-Preserving and Interpretable Student Orientation Prediction</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>6</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">aied-oer <strong>1</strong></span></div>
 </section>
 </div>
 
