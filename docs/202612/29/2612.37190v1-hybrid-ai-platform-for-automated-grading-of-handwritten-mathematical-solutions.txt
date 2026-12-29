@@ -1,0 +1,271 @@
+Title: Hybrid AI Platform for Automated Grading of Handwritten Mathematical Solutions
+
+URL Source: https://arxiv.org/pdf/2612.37190v1
+
+Published Time: Wed, 23 Dec 2026 03:58:44 GMT
+
+Number of Pages: 13
+
+Markdown Content:
+# Hybrid AI Platform for Automated Grading of Handwritten Mathematical Solutions ⋆
+
+Maxim Pugachev, Kristina Popova, Ilya Karsakov, and Mikhail Semenov 
+
+Sirius University of Science and Technology, Scientific Center for Information Technologies and Artificial Intelligence, Olympic Ave., 1, 354340 Sirius, Russia, 
+
+pugachev maksim@loopaai.ru , semenov.me@talantiuspeh.ru 
+
+Abstract. Automated grading of handwritten mathematical solutions remains a challenging task due to the complexity of recognizing and eval-uating unstructured responses. This paper presents the development and validation of a hybrid AI platform that integrates image preprocessing, LLM-based criteria generation, and an AI grader capable of assigning partial scores without using reference solutions. Experimental evalua-tion on 192 solution–expert score pairs from 60 applicants demonstrates substantial agreement between AI and expert assessments ( Q = 85 .9%, 
+
+κ = 0 .815). A systematic underestimation bias ( −9.9%) is identified and attributed to stricter adherence to criteria, which can be mitigated by calibrating grading rules in advance. The proposed system offers a viable path toward reducing routine grading workload while achieving consis-tency with expert judgments in this experimental setting. 
+
+Keywords: automated grading, handwritten solutions, large language models, assessment criteria 
+
+# 1 Introduction 
+
+Proctored written examinations (tests, exams, olympiads) remain practically the only reliable method for assessing mathematical knowledge. This approach is in-tended to guarantee both objectivity of assessment and procedural fairness. The development of large language models (LLMs) capable of solving mathematical problems of almost any complexity [5] calls this guarantee into question: a stu-dent’s solution becomes indistinguishable from a machine-generated one, and an expert cannot determine the difference. Consequently, it is necessary to recon-sider the very concept of assessment and evaluation: to use AI tools to create new assessment formats that operate under conditions of free access to technology. The problem of automated grading of written academic work is traditionally addressed in two weakly intersecting areas: computer-based testing systems with closed-ended questions and universal document processing systems focused on  
+
+> ⋆
+
+International Conference on Current Problems of Applied Mathematics and Com-puter Systems, CPAMCS-2026. October 5-9, 2026, North-Caucasus Federal Univer-sity. arXiv:2612.37190v1 [cs.AI] 22 Dec 2026 2 Maxim Pugachev et al. 
+
+printed texts and standardized forms. However, large-scale grading of handwrit-ten extended responses in natural language, particularly in the format of school notebooks, examination sheets, and mathematics olympiads, remains a ”manual zone” almost untouched by automation. In [3], the authors experimentally evaluated the impact of different prompt types on the quality of automatic assessment of student extended responses (507 responses to 8 questions) using LLMs. The study demonstrated that properly constructed prompts can significantly improve the accuracy and consistency of grades, bringing them closer to expert level. This result confirms the fundamental applicability of LLMs for automated grading of open-ended responses. In [1], the dataset is presented, on which the author tested the capabilities of multimodal LLMs to grade handwritten solutions to mathematics problems from the Russian Unified State Exam (EGE). The models were compared in three modes: without providing the answer, with the correct answer provided, and with a reference solution. For the standardized EGE assessment, official criteria with a one-point step are passed to the models. The Russian school system employs roughly 1.13 million teachers. According to our survey data, the average teacher spends approximately 10 hours per week on homework grading in addition to classroom teaching. Over 34 academic weeks, this translates to around 400 million person-hours of routine labour annually. Automation could substantially ease this burden, freeing up time for teachers to focus on curriculum development and creative tasks. Subjectivity of assessment remains a systemic problem: the same extended response may receive different scores from different experts. Formalized criteria and their automated application can improve objectivity and reproducibility of assessment. The aim of the research is to develop a prototype software platform for orga-nizing automated grading of handwritten academic work according to formalized assessment criteria. To achieve this aim, the following tasks are to be solved sequentially: 1. Develop a preprocessing and unification pipeline for scanned handwritten materials, guaranteeing robustness to typical shooting defects (uneven illumina-tion, noise, low contrast, and compression artifacts). 2. Design a mechanism for dynamic generation of assessment criteria based on large language models. 3. Implement and evaluate the accuracy of the AI grader based on a hybrid architecture. 
+
+# 2 Materials and Methods 
+
+Experimental validation of the automated assessment methodology was con-ducted on the basis of the Mishen software platform, into which a corpus of anonymized handwritten solutions was loaded. The materials were collected through the Olympiads and Testing system (https://uts.sirius.online/) The for-mation of assessment criteria and the mathematical verification of solutions were Hybrid AI Platform 3
+
+performed using the external Loopa system based on LLMs. The data flow dur-ing the grading of handwritten solutions is shown in Fig. 1, and the graphical interface of the Mishen platform is shown in Fig. 2.  
+
+> Fig. 1. Data flow during grading of handwritten solutions.
+
+The initial data came from the Olympiads and Testing system and included: applicant identifiers (id), short answers (numeric), and files with handwritten solutions (*.bmp, *.png, *.jpeg, *.tiff, *.heic, and multi-page *.pdf). The files were converted to the supported format (*.jpg), the correctness of their mapping to tasks was verified, and the processed materials were loaded into the Mishen platform. The platform stored the task conditions, answers, and solution images, after which it generated a request to the Loopa API. The request included the statements of tasks, the maximum score for each task, applicant identifiers, short answers, and solution files. Correct answers and reference solutions were not used at the stage of AI grad-ing of handwritten solutions. The Loopa system returned a preliminary score, a comment, grading criteria, and a flag indicating the need for manual verification (need human). The results were stored in the internal database of Mishen. Based on the data from Mishen and the results from Loopa, tables for experts (*.xlsx) were generated. For each task, they contained links to handwritten solutions, the AI score and comment, as well as separate fields for the expert’s score and comment. 4 Maxim Pugachev et al.  
+
+> Fig. 2. User graphical interface of the Mishen platform: 1 – Control panel; 2 – Applicant profile details (anonymized); 3 – Results; 4 – Score with comments and questions; 5 – Additional panels. See https://mishen-sirius.space.
+
+Experts reviewed the solutions and filled in the designated fields. The com-pleted tables were uploaded back to Mishen, where the results of expert and AI grading were compared and used for further analysis. The final decision on the score was made by the expert. The study used solutions from the entrance examinations to the IT specialist program at Sirius University [4]. The examination includes 8 tasks: 4 in mathe-matics and 4 in computer science. The written examinations took place in three waves: July 15, 21, and 23, 2026. They were attended by 66, 82, and 3 appli-cants, respectively. One expert was assigned to each mathematics task, and a maximum score was established for the tasks (10 or 15 points). The awarding of partial scores is permitted without pre-defined criteria. For developing criteria and analyzing assessment quality, the handwritten solutions to tasks 1–4 from wave 1 (July 15, 2026) were considered. A total of 192 score pairs were formed – (Loopa’s score, expert’s score) – for 60 applicants who provided a solution to at least one of tasks 1–4. The statements of these tasks are given below. 
+
+Task 1 (10 points). Find the value of the expression (︄ 
+
+√3 − √2( 3
+
+√2 + √2) 2 − 3√2 3
+
+√2 :(︄ 3
+
+> 3
+
+√2 + √2
+
+> 3
+
+√3 + √3 − 2
+
+> 3
+
+√9 − √3 3
+
+√3 + 3 
+
+> 3
+
+√4 − √2 3
+
+√2 + 2 )︄ + 12√3)︄ 
+
+> −3
+
+.
+
+Task 2 (10 points). Find all integer values of x, y that satisfy the inequality (2026+ xy )2 +(1+2026 y)2 +(1+2026 x)2 ≤ 2025 ·2026+2025 ·2027+2026 ·2027 .
+
+As an answer, indicate the number of such points. Hybrid AI Platform 5
+
+Task 3 (15 points). Find a point C on the x-axis for which the sum of distances to points A = (20 , 30) and B = (40 , 20) is minimal. In the answer, indicate the x-coordinate of point C.
+
+Task 4 (15 points). Shares of 5 companies are traded on a stock exchange. In how many ways can one purchase 20 shares? 
+
+# 3 Results 
+
+Based on the AI grading results, criteria and special rules were formulated, and a quality analysis was conducted for wave 1 (July 15, 2026). It should be recalled that the correct answers and reference solutions for tasks 1–4 were not used at the stage of AI grading of handwritten solutions; experts reviewed the AI scores after completing their own assessment, which ensured independence of expert judgment when comparing results. 
+
+3.1 Task Grading Criteria 
+
+The presented grading structure and criterion formulations are preserved in the version proposed by the AI rubricator. It should be noted that the proposed criteria do not always cover all substantive nuances of responses that go beyond the proposed score scale. In addition to the criteria, the AI rubricator formulates special rules for each task. These rules describe how scores are reduced (penalties) for recurring errors, and also regulate equivalent forms of notation and solution methods. The wording of the special rules is provided after expert verification. 
+
+Task 1 (10 points). The AI rubricator identified algebraic transformations (3 + 3 = 6 points) and final calculations (2 + 2 = 4 points) as criteria. 
+
+3 points – identification of standard algebraic forms. Expressions of the form 
+
+u2−uv +v2 are correctly recognized and the formula ( u+v)( u2−uv +v2) = u3+v3
+
+is applied to at least key fragments; 1–2 points – only one of the required fragments is correctly transformed, or one minor algebraic error is made without loss of the underlying idea; 0 points – no useful transformations. 
+
+3 points – simplification of the large fraction with a colon. The expression after division is reduced to the equivalent form − 3√3+ √36 ; 1–2 points – the solu-tion approach is correct, but there is one computational or sign error; 0 points 
+
+– a non-equivalent expression is obtained. 
+
+2 points – reduction of the expression in parentheses to a simple form. After adding 12√3 , the result is − 3√36 = − 12 3√9 ; 1 point – an equivalent intermediate form is obtained, but final simplification is not completed; 0 points – the step is missing or incorrect. 
+
+2 points – calculation of the exponent and final answer. The value (︂ 
+
+− 3√36)︂ 
+
+> −3
+
+= −72 is correctly found; 1 point – the exponent is calculated with one local error while the previous step remains correct; 0 points – the final result does not correspond to the obtained expression. 6 Maxim Pugachev et al. 
+
+Special rules. Any equivalent path for simplifying the expression is accepted as correct. For the correct answer −72 without expanded transformations, only points for item 4 are awarded. The same type of algebraic error is penalized once – at the place where it occurs. 
+
+Task 2 (10 points). The AI rubricator identified the following main criteria: justification of the search domain (4 points) and verification of all admissible pairs (4 points). The final count of solutions is worth 2 points. 
+
+4 points – restriction of possible integer x and y. It is justified that the in-equality implies x, y ∈ {− 1, 0, 1} (for example, through estimation of the squares (1 + 2026 x)2 and (1 + 2026 y)2); 2–3 points – only one variable is correctly re-stricted, or there is a minor gap in the estimation while the correct idea is preserved; 0 points – the search domain is not justified. 
+
+4 points – verification of all admissible pairs. The 9 pairs from {− 1, 0, 1}2
+
+are correctly checked, or an equivalent case partition is performed; 2–3 points 
+
+– one case is missed, or one local computational error is made; 0 points – most cases are not checked, or the verification logic is incorrect. 
+
+2 points – counting the number of solutions and final answer. The correct number of admissible points is obtained (8); 1 point – the solution set is almost correct, but exactly one point is mistakenly included or excluded; 0 points –the number of solutions is incorrect by more than 1. 
+
+Special rules. The correct list of solutions consists of eight pairs: ( −1, −1), (−1, 0), ( −1, 1), (0 , −1), (0 , 0), (0 , 1), (1 , −1), (1 , 0). If the problem is reduced to nine pairs from the set {− 1, 0, 1}2, but an error is made in checking only one of them, points for item 1 are retained. A repeated penalty for the same arithmetic error made when checking several pairs is not applied. 
+
+Task 3 (15 points). The AI rubricator identified the following main criteria: selection of the minimization method (6 points) and finding the intersection point (6 points). The final answer is worth 3 points. 
+
+6 points – selection of the correct minimization method. The problem is reduced to reflecting one of the points about the Ox -axis or to an equivalent optimization model; 3–5 points – the idea of reflection or minimization is rec-ognized but incompletely presented; 0 points – a non-working approach without connection to the minimum sum of distances is used. 
+
+6 points – finding the intersection point with the Ox -axis. The line through the reflected point and the second original point is correctly constructed, or the minimum condition is correctly obtained, yielding xC = 32; 3–5 points 
+
+– the method is correct, but there is one computational error; 0 points – the coordinate is obtained from an incorrect model. 
+
+3 points – final answer. The coordinate 32 is given; 1–2 points – the solution is almost complete, but the answer is not highlighted or is distorted by a typo; 
+
+0 points – the answer is missing or does not correspond to the solution. 
+
+Special rules. Both geometric reflection and analytical solution via the distance function are permitted. If the reflection is performed correctly but one arithmetic error is made in the equation of the line, points for the method are re-tained. The answer 32 without expanded justification is not awarded full points. Hybrid AI Platform 7
+
+Task 4 (15 points). The AI grader distributed points among the mathemat-ical model (5 points), the combinatorial method (6 points), and the calculation of the coefficient (4 points). 
+
+5 points – mathematical model. The problem is reduced to the number of non-negative integer solutions to the equation x1 + x2 + x3 + x4 + x5 = 20; 2–4 points – the model is almost correctly formulated, but it is not specified that zero quantities of shares are allowed; 0 points – permutations of purchases or another incorrect model are considered. 
+
+6 points – combinatorial method. The ”stars and bars” formula is correctly applied, yielding (︁ 24 4)︁ or an equivalent combination; 3–5 points – the method is correct, but there is one local error in the formula; 0 points – a non-equivalent counting method is chosen. 
+
+4 points – calculation of the binomial coefficient and final answer. The correct value 10626 is obtained; 2–3 points – the coefficient is correctly written, but there is one arithmetic error in the calculation; 0 points – the final result does not follow from the solution. 
+
+Special rules. The order of purchasing shares is not considered; only the quantities of shares of each of the five companies are taken into account. Any equivalent combinatorial derivation, including via generating functions, is ac-cepted. Writing (︁ 24 20 )︁ instead of (︁ 24 4)︁ is considered a correct equivalent interme-diate answer. 
+
+3.2 Experimental Validation Results and Quality Assessment 
+
+For the quality assessment analysis, we used three slices: the full dataset, the sample with the flag need human=False (the AI grader is confident in its result), and need human=True (the AI grader is uncertain about its result). For applicant i, we denote: ai – AI score, ei – expert score, Si – the maximum score for the task, N – the number of handwritten solutions in the slice. 
+
+Exact match is the proportion of handwritten solutions for which the score assigned by AI grader coincides with the expert’s score: 
+
+P = Nequal 
+
+N · 100% , (1) where Nequal is the number of handwritten solutions where AI score matches the expert’s score. 
+
+Quality score is the average closeness of scores, where the discrepancy is divided by the maximum score for the task [1]: 
+
+Q = 1
+
+N
+
+> N
+
+∑︂ 
+
+> i=1
+
+(︃ 
+
+1 − |ai − ei|
+
+Si)︃ · 100% , (2) 
+
+Kappa coefficient is a measure of relative agreement between AI and ex-pert’s ratings on a categorical scale [6]: 
+
+κ = 1 −∑︁ i,j wij Oij ∑︁  
+
+> i,j
+
+wij Eij 
+
+, wij = (i − j)2
+
+(K − 1) 2 , (3) 8 Maxim Pugachev et al. 
+
+where Oij is the number of handwritten solutions rated i by the expert and j by AI; wij is the weight of the discrepancy between scores i and j; K is the number of possible score categories. The matrix E has elements: 
+
+Eij = #(works rated i by expert) × #(works rated j by AI) 
+
+N . (4) To compute κ for tasks with different maximum scores, the scores were nor-malized by the maximum score and rounded to the nearest decile 0 , 0.1, . . . , 1.0, yielding a unified scale of K = 11 categories. 
+
+Bias indicates whether the AI grader has a systematic tendency to overesti-mate or underestimate scores compared to the expert. A negative value indicates that AI grader on average assigns lower scores than the expert (underestimates), while a positive value indicates overestimation: Mean Shift = 1
+
+N
+
+> N
+
+∑︂ 
+
+> i=1
+
+(ai − ei). (5) 
+
+Normalized shift is a relative version of the metric (5), expressing the average shift as a percentage of the maximum possible score for the task: 
+
+s = 1
+
+N
+
+> N
+
+∑︂ 
+
+> i=1
+
+ai − ei
+
+Si
+
+· 100% . (6) Table 1 presents the results of the metric calculations. On the full dataset (N = 192), the Exact match metric is 63 .5%. This metric underestimates the actual closeness of scores: a discrepancy of 1 point is treated as a complete error. We recommend using the Quality score Q = 85 .9%, which accounts for the magnitude of the discrepancy relative to the maximum score for the task. The Kappa coefficient with values above 0.6 indicates substantial agree-ment [2]. The 95% confidence intervals for κ confirm the statistical reliability of the scores for tasks 1, 2, and 4 on the full dataset and on the need human=False 
+
+subset: κ = 0 .815 (95% CI [0 .75; 0 .88]) and κ = 0 .8 (95% CI [0 .73; 0 .86]), re-spectively. The metrics for the need human=True subset ( Q = 92 .3%, κ = 0 .926) are higher than those for the need human=False subset. Nevertheless, the lim-ited size of the uncertain subset (22 pairs) prevents the estimation of confidence intervals. When analyzing the scores, we noted that the distribution is strongly skewed toward the extremes of the scoring scale. To visualize this observation, we con-structed an Agreement matrix (Fig. 3), in which the raw score was normalized by the maximum score for the task, and 20-percentile intervals were used for comparison: 72% of AI scores fall into the same interval as the expert scores, but a significant number of works are concentrated in two corner elements of the Agreement matrix: ”low–low” – 71 (37%) and ”high–high” – 63 (33%). Analysis of the direction of discrepancies showed that the mean shift is neg-ative for all tasks, regardless of the slice considered. In normalized form (per-centage of the maximum score for tasks 1–4), the mean shift is −9.9% for the Hybrid AI Platform 9                                                                                                                 
+
+> Table 1. Quality metrics of AI assessment compared to expert assessment (Wave 1), for mathematics tasks 1–4 Task nExact match, % Quality, % κ95% CI Mean shift s, %
+> Full dataset
+> 139 69.2 90.5 0.876 [0 .74; 0 .98] −0.64 −6.4245 44.4 87.3 0.896 [0 .82; 0 .94] −1.00 −10 .0352 67.3 82.1 0.724 [0 .55; 0 .87] −1.62 −10 .8456 71.4 85.0 0.790 [0 .66; 0 .89] −1.71 −11 .4
+> Total192 63.5 85.9 0.815 [0.75 ;0.88 ]−1.30 −9.9
+> AI grader confident (need human=False)
+> 130 80.0 91.3 0.879 [0 .72; 0 .99] −0.87 −8.7241 41.5 86.6 0.888 [0 .80; 0 .94] −1.05 −10 .5347 68.1 80.9 0.697 [0 .51; 0 .85] −1.81 −12 .1452 71.2 84.0 0.773 [0 .64; 0 .89] −1.83 −12 .2
+> Total170 64.7 85.0 0.800 [0.73 ;0.86 ]−1.46 −11 .1
+> AI grader uncertain (need human=True)
+> 1933.3 87.8 0.651 —0.11 1.12475.0 95.0 0.968 —−0.50 −5.03560.0 93.3 0.958 —0.20 1.34475.0 98.3 0.997 —−0.25 −1.7
+> Total 22 54.5 92.3 0.926 —−0.05 −0.5
+
+full dataset and ranges from −6.4% (task 1) to −11 .4% (task 4). These ob-servations are confirmed by the agreement matrix (Fig. 3), which shows that a substantial proportion of scores lie below the diagonal. Among the non-matching 20-percentile intervals, 22% of the scores are underestimated, compared to 6% overestimated. This indicates that when the AI and expert scores fall into dif-ferent intervals, the AI tends to assign a lower interval more frequently than a higher one. The underestimation pattern is consistent across all tasks, ranging from 21% to 51% of non-matching cases, while overestimation occurs in only 4% to 12% of such cases (Fig. 4). To investigate the observed underestimation, we manually reviewed a sub-set of discrepant cases. This preliminary analysis suggests that the AI grader’s stricter interpretation of the formal criteria may be one of the contributing fac-tors: in several instances, the AI did not award points for a correct final answer when intermediate steps were missing, whereas the expert tended to be more lenient. The underestimation of scores accumulates in the total score and affects the final outcome: whether the applicant is admitted to the interview. The Bland– Altman plot (Fig. 5) shows that the mean difference (bias) between the AI and expert total scores is negative ( −4.2 points), with the majority of points lying below the zero line. The limits of agreement [ −22 .9; 14 .5] are symmetric about the bias but asymmetric about zero, indicating a systematic underestimation. 10 Maxim Pugachev et al.  
+
+> Fig. 3. Agreement matrix: Expert’s score vs Loopa’s score for tasks 1–4. Raw score normalized by the maximum score for the task
+
+For some applicants, the discrepancy reaches 20–30 points out of 50, almost always in the direction of underestimation. 
+
+# 4 Discussion 
+
+The results obtained should be interpreted with consideration of several limita-tions. The experimental dataset includes 192 score pairs from 60 applicants and requires further expansion. The assessment criteria and special rules generated by AI (Section 3.1) re-quire expert validation. For example, the phrase ”simplification of the large fraction with a colon” should be read as ”simplification of the fraction after the division sign.” There are discrepancies in the special rules regarding the award-ing of points for an answer without expanded transformations: for task 3, ”The answer 32 without expanded justification is not awarded full points,” whereas for task 1, ”For the correct answer −72 without expanded transformations, only points for item 4 are awarded.” A further limitation concerns the reference standard used for validation. Each mathematics task was graded by a single expert. Although this reflects common practice in many examination settings, it does not allow us to assess inter-expert variability or to establish a consensus-based gold standard. Consequently, the reported agreement metrics quantify consistency between the AI grader and one particular expert, rather than the system’s alignment with an objective ground Hybrid AI Platform 11  
+
+> Fig. 4. Direction and proportion of score discrepancies between AI and the expert
+
+truth. Future studies should employ multiple independent experts to evaluate the robustness and generalizability of the observed results. The use of AI assessment for grading handwritten solutions requires consid-eration of ethical aspects. Responsibility for the final decision remains with the human; the system is a supportive tool that automates routine operations. The following directions for future research are identified. Expansion of the functionality of the Mishen software platform to prepare draft responses for ap-peals, analysis of task difficulty (expert assessment compared with the proportion of correct solutions provided by applicants), and provision of an interface for ex-perts to review AI scores (eliminating the use of external tables). Calibration of the need human flag so that the threshold for passing a work to an expert is based on the measured reliability of the automated assessment, and the propor-tion of rechecked works is determined by the required level of agreement with the expert. Expansion of the domain area and adaptation of the system to new types of tasks. This primarily concerns computer science tasks, which also require handwritten solutions but contain specific mathematical constructs: algorithm analysis, error correction in code, and interpretation of stack-based computa-tions. In a multi-stage entrance examination system, the total score for handwritten solutions determines an applicant’s admission to the interview. Discrepancies in scores for individual tasks can either compensate for or accumulate with each other. In the future, there is a need for a metric that evaluates the consistency of scores at the threshold decision – admission to the interview. 
+
+# 5 Conclusion 
+
+In this work, we developed and validated a hybrid AI platform for automated grading of handwritten mathematical solutions. The system addresses three key 12 Maxim Pugachev et al. 
+
+Fig. 5. Bland-Altman plot: horizontal axis – average total score (Loopa + expert)/2; vertical axis – score difference (Loopa − expert). Point size corresponds to the number of applicants; 60 applicants (60 paired mathematics subtotals), maximum total score 50 
+
+challenges: robust preprocessing of handwritten images, dynamic generation of assessment criteria using LLMs, and automated scoring with partial credit as-signment. Our experimental evaluation on entrance examination data (192 score pairs, 60 applicants) confirmed substantial agreement with expert assessments (Q = 85 .9%, κ = 0 .815). The identified systematic underestimation bias (nor-malized shift −9.9%) reflects the AI grader’s strict adherence to formalized cri-teria and can be reduced through preliminary calibration with experts. The platform demonstrates practical applicability, offering a scalable solution that reduces routine grading workload while preserving objectivity. Future work will focus on calibrating the need human flag for reliable uncertainty estimation, extending the system to computer science tasks, and integrating it into regular classroom assessment workflows. 
+
+# References 
+
+1. Khrulev, R.: Check-mat: Checking hand-written mathematical answers for the Rus-sian Unified State Exam. arXiv 2507.22958 (2025) 2. Landis, J.R., Koch, G.G.: The measurement of observer agreement for categorical data. Biometrics 33 (1) (1977) 159–174 3. Meshcheryakov, I.A., Lagutina, N.S.: The impact of different prompt types on the quality of automatic assessment of student answers by artificial intelligence models. Modeling and Analysis of Information Systems 32 (4) (2025) 396–416 (In Russ.). 4. Sirius: Program of entrance examinations for the specialty ”Design, Development and Management of Complex Information Systems”. https://siriusuniversity.ru/ admission/vstupitelnye-ispytaniya/ (2026) Hybrid AI Platform 13 5. TenAdvances: Ten advances in mathematics and theoretical computer science. https: //cdn.openai.com/pdf/ten-proofs-oai.pdf 6. Vanbelle, S.: Comparing dependent kappa coefficients obtained on multilevel data. Biometrical Journal 59 (5) (2017) 1016–1034

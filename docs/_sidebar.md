@@ -1,6 +1,9 @@
 * <a class="dpr-sidebar-root-link" href="#/">首页</a>
 * <a class="dpr-sidebar-root-link dpr-sidebar-noactive-link" href="javascript:void(0)" data-dpr-hash="#/tutorial/README">使用教程</a>
 * Daily Papers
+  * 2026-12-29 <!--dpr-date:20261229-->
+    * 精读区
+      * <a class="dpr-sidebar-item-link dpr-sidebar-item-structured" href="#/202612/29/2612.37190v1-hybrid-ai-platform-for-automated-grading-of-handwritten-mathematical-solutions" data-sidebar-item="{&quot;title&quot;: &quot;Hybrid AI Platform for Automated Grading of Handwritten Mathematical Solutions&quot;, &quot;link&quot;: &quot;https://arxiv.org/abs/2612.37190v1-hybrid-ai-platform-for-automated-grading-of-handwritten-mathematical-solutions&quot;, &quot;score&quot;: &quot;8.0&quot;, &quot;tags&quot;: [{&quot;kind&quot;: &quot;query&quot;, &quot;label&quot;: &quot;aied-oer&quot;}], &quot;evidence&quot;: &quot;用于手写数学解答自动评分的混合AI平台&quot;}">Hybrid AI Platform for Automated Grading of Handwritten Mathematical Solutions</a>
   * 2026-12-25 <!--dpr-date:20261225-->
     * 精读区
       * <a class="dpr-sidebar-item-link dpr-sidebar-item-structured" href="#/202612/25/2612.40831v1-designing-interfaces-for-genai-in-education-a-systematic-survey-of-interactive-systems-in-hci-and-aied-research" data-sidebar-item="{&quot;title&quot;: &quot;Designing Interfaces for GenAI in Education: A Systematic Survey of Interactive Systems in HCI and AIED Research&quot;, &quot;link&quot;: &quot;https://arxiv.org/abs/2612.40831v1-designing-interfaces-for-genai-in-education-a-systematic-survey-of-interactive-systems-in-hci-and-aied-research&quot;, &quot;score&quot;: &quot;9.0&quot;, &quot;tags&quot;: [{&quot;kind&quot;: &quot;query&quot;, &quot;label&quot;: &quot;aied-oer&quot;}], &quot;evidence&quot;: &quot;系统综述HCI与AIED中面向教育的生成式AI交互系统&quot;}">Designing Interfaces for GenAI in Education: A Systematic Survey of Interactive Systems in HCI and AIED Research</a>
