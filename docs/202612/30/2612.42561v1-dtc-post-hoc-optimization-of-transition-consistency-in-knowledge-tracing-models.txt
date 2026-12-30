@@ -1,0 +1,522 @@
+Title: DTC: Post-Hoc Optimization of Transition Consistency in Knowledge Tracing Models
+
+URL Source: https://arxiv.org/pdf/2612.42561v1
+
+Published Time: Tue, 29 Dec 2026 03:06:42 GMT
+
+Number of Pages: 10
+
+Markdown Content:
+# DTC: Post-Hoc Optimization of Transition Consistency in Knowledge Tracing Models 
+
+# Zilyu Ji 
+
+University of Wisconsin–Madison Madison, Wisconsin, USA zji57@wisc.edu 
+
+# Jionghao Lin *
+
+The University of Hong Kong Hong Kong, China jionghao@hku.hk 
+
+## Abstract 
+
+Knowledge tracing (KT) models are used to estimate students’ evolv-ing knowledge states and inform personalised instructional deci-sions. Although deep KT models achieve strong predictive perfor-mance, desirable behavioral properties of their predictions are not necessarily guaranteed, and existing approaches typically address such properties through architectural changes or training-time objectives. We focus on a complementary question: whether an already-trained KT model can be adapted post hoc to improve a spec-ified behavioral property while preserving the behavior of the orig-inal predictor. Specifically, we study transition consistency, which captures whether changes in predicted mastery across consecutive opportunities on the same knowledge component are consistent with students’ observed responses. We introduce Differentiable Transition Consistency (DTC), a differentiable surrogate for tran-sition consistency, and establish its relationship with the discrete Transition Consistency Rate (TCR). We then formulate post-hoc be-havioral adaptation as optimizing DTC while anchoring the adapted model to the frozen base predictor through prediction-space KL divergence. Across eight KT architectures and three datasets, op-timizing DTC consistently improves transition consistency with negligible changes in AUC. Prediction-space KL anchoring provides a favorable balance between behavioral improvement and preserva-tion of the original model, producing substantially smaller changes in predictive behavior than unconstrained or alternative adapta-tion strategies. Importantly, the adaptation also largely preserves the soft equal-opportunity behavior of the base model, suggest-ing that improving one behavioral property need not substantially disrupt an orthogonal validated property. These findings support post-hoc adaptation as a practical approach to improving behav-ioral properties of trained KT models. The code is available at https://github.com/GEMLab-HKU/DTC-repo 
+
+## CCS Concepts 
+
+• Computing methodologies → Machine learning algorithms ;• Applied computing → Education .
+
+## Keywords 
+
+Online Educational System, Knowledge Tracing, Post-hoc Adapta-tion, Transition-consistency, Interpretability 
+
+## 1 Introduction 
+
+The long-standing educational principle of yin cai shi jiao , adapting instruction to the needs of individual learners, is difficult to realize at the scale of modern online education [1]. Intelligent Tutoring 
+
+> ∗Corresponding author
+
+Systems (ITS) address this challenge by computationally modeling learners’ evolving states to provide individualized instruction, with many studies demonstrating benefits to student learning [23, 29]. Knowledge tracing (KT) is a central learner-modeling component of such systems, estimating students’ evolving knowledge states or mastery signals from their learning interactions [1]. These estimates enable online educational systems to adapt instruction through applications such as personalized exercise recommendation [2], learning-path planning [9], and targeted intervention [38]. A KT model’s predictions can determine which learning oppor-tunities a student receives. Consequently, its behavioral properties can have downstream educational consequences [22, 41], requiring KT models to be not only accurate but also behaviorally sensible. Yet modern deep KT models are trained and selected predominantly for next-response prediction, so desirable behavioral properties are generally neither guaranteed nor directly optimized. Existing ap-proaches typically introduce such behavior through model architec-ture or training-time objectives, leaving the post-hoc improvement of an already-trained KT model comparatively unexplored. Behavioral requirements may also arise after a model has already been trained and deployed. In production machine-learning sys-tems, modifying a model can require renewed training, evaluation, and deployment, while model changes may interact with data and surrounding system components [35]. This motivates a comple-mentary setting: Can a specified behavioral property be improved 
+
+post hoc while preserving the predictive behavior of the existing model without retraining it from scratch? Recent transition-consistency metrics make this question mea-surable. Transition Consistency Rate (TCR) evaluates if changes in predicted mastery between consecutive practices of the same knowl-edge component agree with the direction implied by the observed response [6]. However, TCR itself is discrete and non-differentiable, and optimizing it post hoc introduces a second problem: how to improve the target behavior without changing an already-trained predictor. We therefore study three research questions: 
+
+• RQ1: Can transition consistency be directly optimized? Specifically, does optimizing a differentiable surrogate, DTC, reliably improve TCR across KT architectures? 
+
+• RQ2: How should the original model be preserved during post-hoc optimization? In particular, is prediction-space KL anchoring an effective preservation mechanism relative to joint training and alternative post-hoc adaptation methods? 
+
+• RQ3: Does post-hoc transition-consistency optimization preserve other validated properties of the base model, be-yond predictive performance? We study this through preser-vation of soft equal opportunity behavior. arXiv:2612.42561v1 [cs.LG] 26 Dec 2026 Zilyu Ji and Jionghao Lin 
+
+To answer these questions, we introduce Differentiable Transition 
+
+Consistency ( DTC ), a differentiable surrogate for transition con-sistency, and establish both a surrogate bound on TCR and conver-gence to the discrete transition-consistency metrics. To our knowl-edge, this is the first work in KT to study post-hoc behavioral adap-tation while explicitly anchoring the adapted model’s predictions to those of the original model. We formulate this setting as prop-erty optimization under a KL anchor to the frozen base predictor and compare it with representative function-space, weight-space, and restricted-adaptation alternatives across diverse KT architec-tures and datasets. Finally, we examine whether the adapted models preserve both predictive performance and an orthogonal fairness property of the original model. 
+
+## 2 related work 2.1 Knowledge Tracing and Interpretability 
+
+Early KT models explicitly encoded educational assumptions into their model structure. Bayesian Knowledge Tracing (BKT) repre-sents mastery as a latent binary state and updates the posterior probability of mastery after each observed student response [13]. Its estimated knowledge state therefore evolves according to an explicit probabilistic model of how student evidence should affect mastery. AFM, in contrast, models response correctness with logis-tic regression in which the number of prior practice opportunities on a knowledge component is an explicit covariate; the correspond-ing coefficient captures the estimated contribution of additional practice [10]. Thus, the effect of practice is directly parameterized. Deep KT models relaxed these hand-specified rules in favor of more expressive sequence representations. DKT pioneered this shift by using a recurrent neural network (RNN) to model student interaction sequences and demonstrated strong predictive perfor-mance on large-scale datasets [31]. Subsequent work observed that DKT’s predictions could fluctuate inconsistently across timesteps and introduced auxiliary regularization to encourage smoother, more stable transitions [43]. In this transition from classical to deep KT, behavioral structure moved from being encoded directly in the model form to being encouraged through soft objectives. As deep KT continued to diversify, architectural inductive biases and specialized objectives became the main way to incorporate assumptions about student learning. Among attention-based mod-els, AKT combines monotonic attention with Rasch-inspired ques-tion representations [17], while DenoiseKT targets attention noise caused by cognitively irrelevant historical interactions [15], and UKT uses stochastic representations and Wasserstein self-attention to model uncertainty in knowledge-state transitions [12]. Beyond attention, PSI-KT explicitly models learner traits and prerequisite structure through a hierarchical generative model, while GRKT uses graph neural networks and a three-stage learning process to model interactions among knowledge concepts [14, 46]. CMKT in-stead introduces a counterfactual training constraint so that factual and response-flipped mastery estimates follow a prescribed order-ing [45]. Together, these works show that modern KT increasingly expresses educational structure through learned representations, architectural biases, and soft optimization objectives rather than through a single hand-specified model form. However, because these mechanisms are introduced through model design or training, incorporating a new behavioral require-ment generally entails modifying and retraining the model itself. This motivates a complementary question: whether desired behav-ior can be imposed after the predictive model has been trained. 
+
+## 2.2 Post-hoc Model Adaptation in Algorithmic Fairness 
+
+Separating predictive training from subsequent behavioral modi-fication, while unexplored among the KT community, has been a well-established practice in algorithmic fairness and large language model (LLM) post-training. Algorithmic fairness provides a clear precedent for post-hoc adjustment of potentially unfair predictors. Methods employed here usually exploit the convexity in their analysis. Early post-processing methods such as EqOdds transform the predictions of a frozen base model to satisfy equalized odds or equal opportunity without refitting the underlying predictor [18]. Building on this setting, CalEqOdds shows that, when groups have different proportions of positive outcomes, calibration is generally incompatible with equalized odds except under perfect prediction, and proposes a calibrated relaxation [32]. More recent methods formulate post-hoc fairness as an explicit optimization problem: FairProjection projects the predictions of a frozen base model onto one satisfying group-fairness constraints [3], while FRAPPE goes one step further by training a fairness-correction layer on top of the frozen predictor, optimizing the fairness objective while preserving the predictive behavior of the original model [37]. 
+
+## 2.3 Post-hoc Model Adaptation in the LLM era 
+
+Classical fairness post-processing establishes that a desired behav-ioral property can be imposed after a predictor has been trained, but often relies on convex structure specific to the fairness constraint. In the LLM era, this principle has been extended to deep models, where post-hoc adaptation is more generally formulated as optimiz-ing a new property while restricting deviation from a pretrained reference model. The restriction may act in weight space, function space, or through a restricted intervention parameterization. 
+
+2.3.1 Weight-Space. Weight space methods generally restrict the parameters’ deviation from the base model directly. 𝐿 2−𝑆𝑃 penalizes the squared error from the base model like an L2 regularization term, and EWC attaches a diagonal Fisher matrix term before the squared error penalty [21, 24]. Instead of adding the restriction into the objective, WiSE-FT designs a mixing coefficient to linearly interpolate between the base model and the model after finetuning [40]. However, weight-space measure is not always representative of how model behavioral changes, calling for a need for a more direct specification. [7] 
+
+2.3.2 Function-Space. Function-space methods control adaptation by directly limiting changes in the model’s predictions or predictive distribution. LwF provides an early example by jointly optimizing a new-task objective with a distillation loss that preserves the out-puts of the original model [25]. In reinforcement learning, TRPO formalizes a related principle by constraining policy updates within a KL-defined trust region [34]. This general idea of optimizing new DTC: Post-Hoc Optimization of Transition Consistency in Knowledge Tracing Models 
+
+behavior while controlling deviation from a reference policy subse-quently became central to LLM alignment and reasoning through PPO-based RLHF [30], DPO [33], and GRPO [36]. 
+
+2.3.3 Parameter-Efficient Finetuning (PEFT). PEFT adapts a model to a target distribution while leaving most parameters unchanged, reducing computational requirements. Recent evidence suggests that sometimes when the restriction is aggressive, like with a low rank for LoRA, the original model’s property is better preserved under PEFT than under traditional full finetuning [8]. The difference between KT community and other communities that uses post-hoc adaptation as a mature method mainly lies in evaluation. The Fairness community has long-established equalized odds or equal opportunity, while the LLM community treats it as a standard task for reasoning. Recent transition-consistency metrics provide a measurable target for post-hoc adaptation in KT. 
+
+## 3 Problem formulation 
+
+Knowledge-Tracing is a sequential modeling task from 𝑡 = 1, . . . ,𝑇 ,and at each timestep 𝑡 , the model sees the question 𝑞 𝑡 and the knowledge-component that the question belong 𝑘 𝑡 , and is tasked to predict the student’s response 𝑟 𝑡 from the history. Therefore, the shape of one practice record of a student has the shape 𝐷 =
+
+{( 𝑞 1, 𝑘 1, 𝑟 1), . . . , (𝑞 𝑇 , 𝑘 𝑇 , 𝑟 𝑇 )} . We define one such triplet as 𝑑 𝑡 at 𝑡 
+
+## 3.1 Transition-consistency metric 
+
+Conventionally, KT models are evaluated by their accuracy in pre-dicting the next response 𝑟 𝑡 . Transition-consistency metrics instead examine consecutive interactions with the same knowledge com-ponent (KC). Define a same-KC practice pair as 
+
+(𝑡, 𝑡 ′) : 𝑡 < 𝑡 ′, 𝑘 𝑡 = 𝑘 𝑡 ′ , 𝑡 ′ − 𝑡 ≤ 𝑚𝑎𝑥 _𝑔𝑎𝑝,  𝑡 ∗ ∈ ( 𝑡, 𝑡 ′) s.t. 𝑘 𝑡 ∗ = 𝑘 𝑡 .
+
+Thus, 𝑡 ′ is the student’s next opportunity, within the same student interaction sequence, to practice the KC encountered at 𝑡 , subject to the maximum-gap restriction. Let ( ˆ𝑝 𝑡 , ˆ𝑝 𝑡 ′ ) denote the model’s es-timated KC mastery scores at these two opportunities, where both predictions are obtained from the same sequence. Transition consis-tency requires the predicted mastery of the KC to increase following a correct response and decrease following an incorrect response [6]. Note that the two requirements can be written compactly as: 
+
+(2𝑟 𝑡 − 1)( ˆ𝑝 𝑡 ′ − ˆ𝑝 𝑡 ) ≥ 0.
+
+The soft transition-consistency requirement allows equality, whereas its hard counterpart requires 
+
+(2𝑟 𝑡 − 1)( ˆ𝑝 𝑡 ′ − ˆ𝑝 𝑡 ) > 0.
+
+Accordingly, Soft Transition Consistency Rate (STCR) and Hard Transition Consistency Rate (HTCR) measure the proportion of same-KC practice pairs satisfying the corresponding requirement: STCR = 1
+
+|P | ∑︁ (𝑡,𝑡 ′ ) ∈ P 
+
+I[( 2𝑟 𝑡 − 1)( ˆ𝑝 𝑡 ′ − ˆ𝑝 𝑡 ) ≥ 0] ,
+
+and HTCR = 1
+
+|P | ∑︁ (𝑡,𝑡 ′ ) ∈ P 
+
+I[( 2𝑟 𝑡 − 1)( ˆ𝑝 𝑡 ′ − ˆ𝑝 𝑡 ) > 0] ,
+
+where P denotes the set of valid same-KC practice pairs across all student sequences defined above. 
+
+## 3.2 DTC 
+
+The indicator functions in STCR and HTCR are non-differentiable and therefore cannot be directly optimized with gradient-based methods. We introduce a smooth surrogate by defining, for each same-KC practice pair (𝑡, 𝑡 ′) ∈ P ,
+
+𝑥 𝑡,𝑡 ′ = (2𝑟 𝑡 − 1) [ ℓ ( ˆ𝑝 𝑡 ′ ) − ℓ ( ˆ𝑝 𝑡 )] , ℓ (𝑝 ) = log 𝑝 
+
+1 − 𝑝 .
+
+As the logit function is strictly increasing, the transition-consistency condition is equivalently 
+
+𝑥 𝑡,𝑡 ′ ≥ 0.
+
+We replace the discrete indicator with the logistic function 
+
+𝑐 𝜏 (𝑥 ) = 𝜎 (︂ 𝑥 𝜏 )︂ = 11 + exp (− 𝑥 /𝜏 ) , 𝜏 > 0,
+
+where 𝜏 is a parameter of choice, and define DTC 𝜏 = 1
+
+|P | ∑︁ (𝑡,𝑡 ′ ) ∈ P 
+
+𝑐 𝜏 (︁ 𝑥 𝑡,𝑡 ′)︁ .
+
+The score is centered at 1 /2: a directionally consistent transition receives credit greater than 1 /2, an inconsistent transition receives credit less than 1 /2, and an unchanged prediction receives 1 /2. 
+
+## 3.3 properties of DTC 
+
+In this section, we aim to show that DTC is a nice surrogate for TCR optimization. We show that as DTC approaches 1, so does STCR: Theorem 3.1. For any 𝜏 > 0,
+
+2 DTC 𝜏 − 1 ≤ STCR ≤ 2 DTC 𝜏 .
+
+Consequently, any sequence of predictors satisfying DTC 𝜏 → 1 also satisfies STCR → 1.
+
+For a uniformly sampled same-KC practice pair, let 
+
+𝑥 = 𝑥 𝑡,𝑡 ′ .
+
+By definition, DTC 𝜏 = E[𝑐 𝜏 (𝑥 )] , STCR = Pr (𝑥 ≥ 0).
+
+Since 𝑐 𝜏 (𝑥 ) < 1/2 for 𝑥 < 0 and 𝑐 𝜏 (𝑥 ) ≤ 1, DTC 𝜏 ≤ STCR + 12 (1 − STCR ) = 1 + STCR 2 ,
+
+which implies STCR ≥ 2 DTC 𝜏 − 1.
+
+Conversely, since 𝑐 𝜏 (𝑥 ) ≥ 1/2 for 𝑥 ≥ 0 and 𝑐 𝜏 (𝑥 ) ≥ 0, DTC 𝜏 ≥ 12 STCR ,
+
+which implies STCR ≤ 2 DTC 𝜏 .
+
+This gives the stated sandwich. Finally, if DTC 𝜏 → 1, then 1 ≥ STCR ≥ 2 DTC 𝜏 − 1 → 1,
+
+so STCR → 1. We then show that STCR/HTCR are DTC’s limiting condition: Zilyu Ji and Jionghao Lin 
+
+Theorem 3.2. For any fixed set of same-KC practice pairs, 
+
+lim  
+
+> 𝜏 →0+
+
+DTC 𝜏 = 12 (HTCR + STCR ) .
+
+In particular, if no pair has an exactly tied prediction, 
+
+ˆ𝑝 𝑡 ′ ≠ ˆ𝑝 𝑡 ∀( 𝑡, 𝑡 ′) ∈ P ,
+
+then 
+
+lim  
+
+> 𝜏 →0+
+
+DTC 𝜏 = HTCR = STCR .
+
+Recall that 
+
+𝑐 𝜏 (𝑥 ) = 𝜎 (︂ 𝑥 𝜏 )︂ .
+
+For any fixed 𝑥 ∈ R,lim  
+
+> 𝜏 →0+
+
+𝑐 𝜏 (𝑥 ) =
+
+⎧⎪⎪⎪⎪⎪⎨⎪⎪⎪⎪⎪⎩
+
+1, 𝑥 > 0, 
+
+> 12
+
+, 𝑥 = 0,
+
+0, 𝑥 < 0.
+
+Equivalently, lim  
+
+> 𝜏 →0+
+
+𝑐 𝜏 (𝑥 ) = I[𝑥 > 0] + 12 I[𝑥 = 0].
+
+Since P is finite, we may take the limit termwise: lim  
+
+> 𝜏 →0+
+
+DTC 𝜏 = 1
+
+|P | ∑︁ (𝑡,𝑡 ′ ) ∈ P (︃ 
+
+I[𝑥 𝑡,𝑡 ′ > 0] + 12 I[𝑥 𝑡,𝑡 ′ = 0])︃ 
+
+= HTCR + 12 Pr    
+
+> (𝑡,𝑡 ′) ∈ P
+
+[𝑥 𝑡,𝑡 ′ = 0].
+
+Because STCR = HTCR + Pr    
+
+> (𝑡,𝑡 ′) ∈ P
+
+[𝑥 𝑡,𝑡 ′ = 0],
+
+we obtain lim  
+
+> 𝜏 →0+
+
+DTC 𝜏 = 12 (HTCR + STCR ) .
+
+If there are no tied pairs, then Pr [𝑥 𝑡,𝑡 ′ = 0] = 0,
+
+so HTCR = STCR and therefore lim  
+
+> 𝜏 →0+
+
+DTC 𝜏 = HTCR = STCR .
+
+## 3.4 From Joint Training to Post-hoc Preservation 
+
+The results above establish DTC 𝜏 as a differentiable surrogate for transition consistency: it converges to the discrete TCR metrics as 
+
+𝜏 → 0+, while Theorem 3.1 shows that increasing DTC 𝜏 raises a certified lower bound on STCR. We therefore define 
+
+Lprop (𝜃 ) = 1 − DTC 𝜏 (𝜃 ).
+
+A standard training-time approach jointly optimizes this property with the next-response objective, min  
+
+> 𝜃
+
+LBCE (𝜃 ) + 𝜆 Lprop (𝜃 ).
+
+In the post-hoc setting, however, continued BCE optimization can further fit the post-hoc sample rather than preserve the predic-tive behavior of an already-trained model. Let 𝑝 denote the base prediction, 𝑞 the adapted prediction, and 𝑦 ∈ { 0, 1} the observed response. The change in BCE after adaptation is 
+
+ΔBCE = BCE (𝑦, 𝑞 ) − BCE (𝑦, 𝑝 )
+
+= 𝑦 log 𝑝 𝑞 + ( 1 − 𝑦 ) log 1 − 𝑝 
+
+1 − 𝑞 .
+
+Meanwhile, 
+
+𝐾𝐿 (𝑝 ∥𝑞 ) = 𝑝 log 𝑝 𝑞 + ( 1 − 𝑝 ) log 1 − 𝑝 
+
+1 − 𝑞 .
+
+Subtracting gives 
+
+ΔBCE − 𝐾𝐿 (𝑝 ∥𝑞 ) = (𝑦 − 𝑝 )[︃ log 𝑝 𝑞 − log 1 − 𝑝 
+
+1 − 𝑞 ]︃ 
+
+= −( 𝑦 − 𝑝 )( 𝑧 𝑞 − 𝑧 𝑝 ),
+
+where 𝑧 𝑝 = logit (𝑝 ) and 𝑧 𝑞 = logit (𝑞 ). Hence 
+
+ΔBCE = 𝐾𝐿 (𝑝 ∥𝑞 ) + ( 𝑝 − 𝑦 )( 𝑧 𝑞 − 𝑧 𝑝 ).
+
+The KL term directly penalizes deviation from the base predic-tive distribution, whereas the residual term continues to move the adapted prediction according to the observed response. Indeed, 
+
+𝜕 BCE (𝑦, 𝑞 )
+
+𝜕𝑧 𝑞 
+
+= 𝑞 − 𝑦, 
+
+so at the base prediction 𝑞 = 𝑝 ,
+
+𝜕 BCE (𝑦, 𝑞 )
+
+𝜕𝑧 𝑞 𝑞 =𝑝 
+
+= 𝑝 − 𝑦. 
+
+Now let 𝜋 (𝑥 ) = E[𝑦 | 𝑥 ] denote the true conditional response probability. Taking expectation over 𝑦 | 𝑥 gives 
+
+E𝑦 |𝑥 [ΔBCE ] = 𝐾𝐿 (𝑝 ∥𝑞 ) + ( 𝑝 − 𝜋 )( 𝑧 𝑞 − 𝑧 𝑝 ),
+
+since E[𝑦 | 𝑥 ] = 𝜋 . Consequently, 
+
+E𝑥,𝑦 [ΔBCE ] = E𝑥 [𝐾𝐿 (𝑝 ∥𝑞 )] + E𝑥 [( 𝑝 − 𝜋 )( 𝑧 𝑞 − 𝑧 𝑝 )] .
+
+The expected first-order BCE pressure at the base model is 
+
+E𝑦 |𝑥 [︄ 𝜕 BCE (𝑦, 𝑞 )
+
+𝜕𝑧 𝑞 𝑞 =𝑝 ]︄ 
+
+= 𝑝 − 𝜋 . 
+
+Thus, BCE combines prediction-space preservation with con-tinued fitting of the response residuals, whereas KL isolates the preservation component. This motivates our post-hoc objective 
+
+Lpost (𝜃 ) = 𝜆 Lprop (𝜃 ) + 𝛽 E𝑥 [︁ KL (︁ 𝑝 𝜃 0 (𝑥 ) ∥ 𝑝 𝜃 (𝑥 ))︁]︁ .
+
+## 4 Experimental Setup 4.1 Datasets 
+
+We evaluate on three public benchmarks: XES3G5M [28] (7,652 questions, 865 KCs), ASSISTments2009 [4, 16] (17,737 questions, 123 KCs), and NIPS34 [39] (948 questions, 57 KCs). We follow pyKT preprocessing and use its five-fold train_valid split, with folds 0-3 for training both base models and post-hoc variants and fold 4 for evaluation. This yields 26,712/6,685 train/evaluation windows for XES3G5M, 5,950/747 for ASSISTments2009, and 6,018/1,528 for NIPS34. We use non-overlapping 200-step windows for both train-ing and evaluation to avoid double-counting same-KC transition pairs under sliding-window evaluation. DTC: Post-Hoc Optimization of Transition Consistency in Knowledge Tracing Models 
+
+## 4.2 Models 
+
+The following models are used as baselines: (1) DKT [31] is a recurrent network that sequentially predicts student performance. (2) DKVMN [44] is a recurrent network that utilizes an attention-inspired memory mechanism where KC are stored in a static key matrix and student mastery is stored in a dynamic value matrix. (3) Deep-IRT [42] utilizes item-response theory (IRT) to re-interpret the DKVMN output. (4) AKT [17] uses a monotonic attention mechanism to model forgetting by down-weighting practices in the past and performs an IRT theory inspired embedding. (5) simpleKT [26] uses a simple KC and student interaction representation and the ordinary dot-product attention. (6) sparseKT [20] encourages sparsity by omitting the contri-bution of history interactions with small attention scores. (7) QIKT [11] utilizes an IRT-based prediction and question-sensitive module to achieve accurate modeling and inter-pretable output. (8) UKT [12] models student knowledge states as stochastic distributions, and uses Wasserstein self-attention to track distributional state transitions. We select models to cover the main KT architecture families: deep sequential models (DKT, QIKT), memory-based models (DKVMN, Deep-IRT), and attention-based models (AKT, simpleKT, sparseKT, UKT). These models are used to evaluate the generalizability of our post-hoc method across architectures. 
+
+## 4.3 Mastery Estimate 
+
+Following the original TCR paper’s use of output-layer scores as KC mastery estimates, we extract scalar mastery scores 𝑝 𝑡 ∈ ( 0, 1)
+
+without modifying the model architectures. In our implementation, we use predicted correctness probabilities as mastery proxies when explicit scalar mastery scores are unavailable. For QIKT, we use its sigmoid-transformed KC mastery scores; for Deep-IRT, we map its ability scores 𝑎 𝑡 to 𝑝 𝑡 = 𝜎 (𝑎 𝑡 ), preserving their ordering. The same scores are used for both TCR evaluation and DTC optimization. 
+
+## 4.4 Base-model training. 
+
+We follow pyKT for standardized preprocessing and model setup [27], using each architecture’s reference implementation; UKT is taken from the authors’ official repository [12]. Base models are trained with Adam using next-response BCE as the main objec-tive, batch size 256, early stopping, and model-specific learning rates when needed for convergence. We additionally verified that continued BCE training from the selected checkpoints produced negligible further AUC improvement. Auxiliary objectives from the original models are retained. We train three paired base/post-hoc runs for each setting. 
+
+## 4.5 Post-hoc Adaptation Method 
+
+We choose QIKT as a representative base model for the main ex-periments to compare the effect of our post-hoc adaptation with other methods. The exact list of comparisons is defined below: (1) No anchor directly optimizes DTC without any preserva-tion term. (2) KL is our proposed post-hoc method, using KL (︁ 𝑝 𝜃 0 (𝑥 ) ∥ 
+
+𝑝 𝜃 (𝑥 ))︁ as the prediction-space anchor, controlled by 𝛽 .(3) Reverse-KL reverses the anchor direction to 
+
+𝐾𝐿 (︁ 𝑝 𝜃 (𝑥 ) ∥ 𝑝 𝜃 0 (𝑥 ))︁ , also controlled by 𝛽 .(4) BCE jointly optimizes DTC and the original next-response BCE, controlled by 𝛽 .(5) 𝐿 2-SP [24] penalizes the squared weight-space deviation 
+
+∥𝜃 − 𝜃 0 ∥22 from the base model. (6) Logit-MSE [5] preserves the base predictions by penalizing the squared difference between the adapted and base-model logits. (7) LoRA [8, 19] optimizes DTC while restricting adaptation to low-rank parameter updates, with low ranks. (8) WiSE-FT [40] performs no additional training, but interpo-lates between the base and DTC-finetuned model weights using coefficient 𝛼 .We compare representative methods from each adaptation family above. BCE serves as the canonical joint-training baseline from the problem formulation. Function-space baselines include forward KL (ours), reverse KL, and logit-MSE; weight-space baselines include 𝐿 2-SP and WiSE-FT; restricted-adaptation baselines include LoRA. We additionally include a no-anchor control. Across trainable methods, DTC is held fixed and only the preservation mechanism or trainable scope is varied. 
+
+## 4.6 Numerical sweep 
+
+For KL, reverse KL, and BCE, we vary the coefficient 𝛽 over 
+
+{64 , 32 , 16 , 4, 2}. For KL and reverse KL, 𝛽 controls the strength of the prediction-space anchor to the base model, whereas for BCE it controls the strength of the original next-response prediction objective. For Logit-MSE, 𝛽 likewise scales the preservation term penalizing the squared difference between the base and adapted logits, and is swept over {64 , 32 , 16 , 4, 2}. For 𝐿 2-SP, we use the broader grid {64 , 32 , 16 , 4, 2, 1, 0.5, 0.25 , 0.0625 , 0.03125 }, as the ini-tial sweep did not cover sufficiently weak weight-space regular-ization. For WiSE-FT, the interpolation coefficient is selected from 
+
+𝛼 ∈ { 0.125 , 0.25 , . . . , 0.875 , 1.0}. Finally, for LoRA, we vary the adap-tation rank over 𝑟 ∈ { 1, 2, 4, 8}.
+
+## 4.7 Use of AI assisted tools. 
+
+Claude Code was used to assist with implementation, code review, debugging, and refactoring of the experimental pipeline. All AI assisted code was manually verified by the first author before being used in the reported experiments. The research methodology, ex-perimental design, evaluation criteria, and interpretation of results were determined by the authors. 
+
+## 5 Results 
+
+We evaluate eight base models across the three datasets and apply our post-hoc adaptation to improve transition consistency. Zilyu Ji and Jionghao Lin 
+
+## 5.1 RQ1: Can DTC Improve Transition Consistency? 
+
+Each model–dataset setting is repeated with three random seeds. Table 1 reports the results for RQ1 , which asks whether optimizing DTC consistently improves STCR across architectures and datasets. We report STCR here because, as noted by the authors of the TCR metrics, STCR and HTCR are typically nearly identical in prac-tice, since exact ties in predicted probabilities are rare [6]. Across all 24 model–dataset settings, post-hoc optimization yields a sta-tistically significant improvement in transition consistency at the 
+
+𝛼 = 0.05 level. This consistent improvement across architectures and datasets provides evidence that optimizing DTC effectively improves the target TCR metric. Across all 24 model–dataset settings, STCR increases by an aver-age of 0.04, corresponding to a 6 .6% relative improvement, and no setting exhibits a decrease in transition consistency. The gains are also observed across all architecture families, suggesting that DTC is not tied to a particular model structure. The results are particularly encouraging for QIKT and Deep-IRT, which explicitly represent student ability separately from response prediction. QIKT achieves the largest average STCR gain (+0.1002), while Deep-IRT improves by +0.0354, with absolute AUC changes below 0.0005 across all six settings. Together, their average STCR gain is +0.0678, approx-imately 2.2 times the +0.0307 observed for the remaining models. This pattern, especially pronounced in QIKT, suggests that sepa-rating mastery estimation from response prediction may provide greater flexibility to improve mastery transitions while preserving predictive performance. Predictive performance remains an important consideration for model selection, and our post-hoc method largely preserves or slightly improves the base model’s predictive accuracy. Across all 24 settings, the mean AUC change is +0.0003. 14 settings show a positive AUC change, of which 10 are statistically significant at the 
+
+𝛼 = 0.05 level, while the remaining 4 positive changes are not statis-tically significant. The other 10 settings show small AUC decreases of which 4 are significant. The largest improvement is +0.0025, achieved by AKT on AS2009, whereas the largest decrease is only 0.0007, observed for UKT on XES3G5M. Overall, the substantial gains in transition consistency are obtained with negligible change in predictive performance. Overall, our experiments empirically demonstrate that the pro-posed post-hoc adaptation improves transition consistency while largely preserving the predictive performance of the original model. The consistent improvements across all evaluated model–dataset settings suggest that DTC provides a practical objective for adapt-ing the transition behavior of trained KT models. In our formula-tion, this objective encourages more consistent mastery transitions, while the preservation term penalizes deviations from the base model’s predictions. The choice of preservation strategy therefore influences the balance between improving the target behavior and retaining predictive performance. Having established the effective-ness of the adaptation itself, we next ask whether our per-step KL preservation mechanism is preferable to other post-training strategies for constraining model change. 
+
+## 5.2 RQ2: How Should the Base Model Be Preserved? 
+
+Having established that DTC can improve transition consistency, we next examine how the original model should be preserved during post-hoc adaptation. We compare our per-step KL anchor against representative function-space, weight-space, and restricted-adaptation baselines, evaluating the trade-off between transition consistency and predictive performance across their hyperparame-ter sweeps. Figure 1 summarizes these trade-offs through the corre-sponding Pareto frontiers. We use QIKT as the base model for this comparison. As shown in Figure 1, KL dominates the tight end of the trade-off frontier, where substantial gains in STCR are achieved with only small to moderate changes in AUC. Across the 18 KL-anchored configurations, 17 lie on the Pareto frontier. The related reverse-KL variant also performs strongly, with 11 of its 18 configurations lying on the frontier. Moreover, weaker anchoring can still yield favorable trade-offs. For example, on ASSIST2009 with 𝛽 = 32, KL anchoring improves STCR by +0.1108 while also slightly improving AUC by +0.00002. This suggests that relaxing the preservation constraint can permit larger gains in transition consistency without necessarily sacrificing predictive performance. Let a configuration be dominated if another achieves at least as high AUC and STCR, with a strict improvement in at least one of the two objectives. Under this definition, function-space preservation occupies a large fraction of the favorable trade-off region. As shown in Table 2, among the 93 configurations from the other adaptation families, 77 (83%) are dominated by at least one function-space con-figuration, while 85 (91%) are dominated by some configuration in the full candidate set. The effect is particularly pronounced for BCE anchoring and WiSE-FT, with 18/18 and 21/24 configurations domi-nated by a function-space point, respectively. 𝐿 2-SP and LoRA show the same tendency, with 29/36 and 8/12 configurations dominated. While some of these differences may reflect random variation, the aggregate results suggest that function-space preservation, particularly the per-step KL anchor proposed in this work, is a direction for future post-hoc adaptation in knowledge tracing. 
+
+## 5.3 RQ3: Does Post-hoc Adaptation Preserve Other Validated Properties? 
+
+Having shown that DTC improves transition consistency and that function-space anchoring provides a favorable preservation trade-off, we finally examine whether the adaptation disrupts properties of the base model beyond predictive performance. Specifically, we evaluate whether the soft equal-opportunity (EO) behavior of the original model is preserved after post-hoc transition-consistency optimization. We measure a soft equal-opportunity gap [18, 32], defined as the absolute difference in mean predicted correctness between gender groups, conditioned on correct responses. To answer this question, we run the same 8 models on the NIPS34 dataset with explicit gender label. We first use our post-hoc adapta-tion method to optimize EO, resulting in the +EO column in Table 3. Then, we run post-hoc DTC adaptation from the EO-adapted checkpoint using either our KL preservation term or the traditional BCE objective. As shown in Table 3, KL-anchored adaptation pre-serves the installed fairness property almost exactly across all eight DTC: Post-Hoc Optimization of Transition Consistency in Knowledge Tracing Models 
+
+Table 1: Post-hoc DTC optimization with KL anchoring across models and datasets. Values are mean ± standard deviation over three paired runs. Significance is computed by a two-sided paired 𝑡 -test on post–base differences: ∗𝑝 < .05 , ∗∗ 𝑝 < .01 , ∗∗∗ 𝑝 < .001 .Model Dataset Base AUC Base STCR Post AUC Post STCR 
+
+DKT XES3G5M 0.7833 ± 0.0002 0.6095 ± 0.0020 0.7834 ± 0.0002 ∗ 0.6534 ± 0.0020 ∗∗∗ 
+
+AS2009 0.7509 ± 0.0011 0.7350 ± 0.0085 0.7514 ± 0.0011 ∗∗ 0.7733 ± 0.0082 ∗∗∗ 
+
+NIPS34 0.7578 ± 0.0001 0.5719 ± 0.0017 0.7579 ± 0.0001 ∗ 0.6249 ± 0.0013 ∗∗∗ 
+
+DKVMN XES3G5M 0.7800 ± 0.0007 0.6198 ± 0.0012 0.7800 ± 0.0006 ∗ 0.6576 ± 0.0013 ∗∗∗ 
+
+AS2009 0.7468 ± 0.0009 0.7818 ± 0.0047 0.7473 ± 0.0009 ∗ 0.8106 ± 0.0065 ∗∗ 
+
+NIPS34 0.7566 ± 0.0003 0.5689 ± 0.0034 0.7566 ± 0.0003 0.6133 ± 0.0043 ∗∗∗ 
+
+Deep-IRT XES3G5M 0.7792 ± 0.0001 0.6174 ± 0.0021 0.7793 ± 0.0001 ∗∗ 0.6521 ± 0.0022 ∗∗∗ 
+
+AS2009 0.7431 ± 0.0020 0.8034 ± 0.0211 0.7435 ± 0.0021 ∗ 0.8304 ± 0.0219 ∗∗∗ 
+
+NIPS34 0.7564 ± 0.0002 0.5804 ± 0.0011 0.7564 ± 0.0002 0.6248 ± 0.0018 ∗∗∗ 
+
+AKT XES3G5M 0.8149 ± 0.0004 0.5359 ± 0.0008 0.8147 ± 0.0004 ∗∗ 0.5722 ± 0.0002 ∗∗∗ 
+
+AS2009 0.7631 ± 0.0059 0.6196 ± 0.0157 0.7656 ± 0.0062 ∗ 0.6551 ± 0.0148 ∗∗∗ 
+
+NIPS34 0.7864 ± 0.0003 0.4795 ± 0.0008 0.7863 ± 0.0003 0.5032 ± 0.0010 ∗∗∗ 
+
+simpleKT XES3G5M 0.8148 ± 0.0003 0.5348 ± 0.0001 0.8148 ± 0.0003 0.5694 ± 0.0007 ∗∗∗ 
+
+AS2009 0.7639 ± 0.0019 0.5466 ± 0.0069 0.7661 ± 0.0009 0.5643 ± 0.0074 ∗∗ 
+
+NIPS34 0.7884 ± 0.0002 0.4777 ± 0.0005 0.7885 ± 0.0002 0.4962 ± 0.0003 ∗∗∗ 
+
+sparseKT XES3G5M 0.8090 ± 0.0001 0.5439 ± 0.0010 0.8088 ± 0.0001 ∗ 0.5727 ± 0.0011 ∗∗∗ 
+
+AS2009 0.7653 ± 0.0013 0.5627 ± 0.0055 0.7668 ± 0.0011 ∗ 0.5752 ± 0.0065 ∗∗ 
+
+NIPS34 0.7849 ± 0.0001 0.4865 ± 0.0011 0.7850 ± 0.0000 ∗ 0.4995 ± 0.0013 ∗∗∗ 
+
+QIKT XES3G5M 0.8153 ± 0.0002 0.6950 ± 0.0014 0.8153 ± 0.0002 0.7927 ± 0.0022 ∗∗∗ 
+
+AS2009 0.7706 ± 0.0009 0.8232 ± 0.0079 0.7707 ± 0.0010 0.9168 ± 0.0013 ∗∗ 
+
+NIPS34 0.7928 ± 0.0001 0.7518 ± 0.0032 0.7925 ± 0.0001 ∗ 0.8610 ± 0.0009 ∗∗∗ 
+
+UKT XES3G5M 0.8180 ± 0.0008 0.5470 ± 0.0009 0.8174 ± 0.0008 ∗∗ 0.5849 ± 0.0015 ∗∗∗ 
+
+AS2009 0.7778 ± 0.0009 0.5809 ± 0.0031 0.7778 ± 0.0006 0.5977 ± 0.0041 ∗∗ 
+
+NIPS34 0.7869 ± 0.0002 0.5116 ± 0.0022 0.7865 ± 0.0003 0.5434 ± 0.0036 ∗∗∗ 
+
+Figure 1: Pareto frontier comparing post-hoc adaptation methods across the three datasets. 
+
+models. The EO gap changes only from 0 .0092 to 0 .0093 for QIKT, from 0 .0073 to 0 .0074 for Deep-IRT, and remains at 0 .0058 for sim-pleKT, while still improving STCR by +0.1204, +0.0490, and +0.0157, respectively. In contrast, BCE-based adaptation largely removes the fairness improvement, with the EO gaps returning to 0 .0146, 0 .0103, and 0 .0119, values close to or slightly worse than the original base checkpoints. This suggests that anchoring to the deployed model’s predictive distribution can preserve a previously installed behav-ioral property, whereas continued optimization toward the labels can move the model back toward its original prediction optimum and undo that property. It is worth noting preserving one behavioral property while improving another may depend on whether the model’s predictions can accommodate both objectives. The STCR gains and nearly unchanged EO gaps in Table 3 suggest that such compatibility exists in this setting. More conflicting behavioral objectives may require a trade-off between preservation and adaptation, even with KL anchoring. BCE-based adaptation also achieves larger AUC Zilyu Ji and Jionghao Lin 
+
+Table 2: Pareto dominance of non-function-space adaptation families by function-space configurations. Family # Config. Dom. by Func. Dom. by Any 
+
+BCE anchor 18 18 18 
+
+𝐿 2-SP 36 29 33 LoRA 12 8 12 WiSE-FT 24 21 21 No anchor 3 1 1
+
+Total 93 77 (83%) 85 (91%) 
+
+gains across all eight models, suggesting an empirical trade-off between retaining the EO improvement and obtaining predictive gains. 
+
+## 6 Discussion and Conclusion 
+
+Our results support post-hoc adaptation as a practical way to im-prove a specified behavioral property of an already-trained KT model. Across eight architectures and three datasets, DTC improves transition consistency while largely preserving AUC. The com-parison on QIKT favors prediction-space anchoring within the evaluated settings, and the EO experiment shows that an exist-ing behavioral property can also be retained during subsequent adaptation. The KL term directly encourages preservation of the reference predictions, while DTC specifies the behavior to improve. Our research answer each of our RQs to some extend, while raising further questions for the field to explore next. 
+
+## 6.1 RQ1: Validity beyond aggregate performance 
+
+RQ1 establishes improvements in the selected transition-consistency metric, while the AUC results describe aggregate predictive perfor-mance. AUC evaluates the ranking of responses and can remain stable even when individual predicted probabilities change. Future evaluation should therefore examine the distribution of predic-tion changes, including large changes affecting particular students, questions, or knowledge components. Measuring calibration and following individual learning trajectories would help determine whether adaptation preserves the predictive behavior relevant to instructional decisions. A further question is whether increased STCR corresponds to more faithful estimates of student learning. DTC and STCR operate on the same selected mastery scores, so their agreement primarily supports successful optimization of the intended criterion. When correctness probabilities serve as mastery proxies, changes can re-flect both student knowledge and differences in question difficulty. Evaluations using independent mastery assessments and questions matched by knowledge component and difficulty would help es-tablish whether the adapted trajectories better describe learning. Prospective studies could then examine whether these changes improve the instructional decisions supported by KT models. 
+
+## 6.2 RQ2: Generalization across settings and model sizes 
+
+Our comparison of preservation mechanisms is limited to QIKT and the evaluated hyperparameter grids. Its conclusions should there-fore be tested across architectures, model sizes, and data conditions. One relevant factor is anisotropy: equally sized parameter changes can have different effects on predictions. A uniform parameter-distance penalty, such as 𝐿 2-SP, may consequently restrict changes that improve the behavioral objective while having little effect on response predictions. Prediction-space anchoring may provide greater flexibility in these circumstances. Whether this advantage becomes stronger as models grow remains an empirical question. Future comparisons should vary model size within architecture families, use comparable tuning budgets, and account for differ-ences in parameter count and scale. Including parameter penalties that account for unequal predictive sensitivity would help separate the effect of the chosen distance measure from the broader choice between parameter-space and prediction-space preservation. 
+
+## 6.3 RQ3: Preservation of interpretable internal states 
+
+RQ3 evaluates preservation through one output-level property, the soft EO gap on NIPS34. Extending this analysis to internal represen-tations would clarify whether adaptation also preserves features used to interpret the model, such as scalar estimates of question difficulty or student ability. Similar response probabilities can arise from different internal decompositions. Compensating changes in ability and difficulty estimates, for example, may leave the response prediction nearly unchanged. Output preservation therefore leaves open whether these quantities retain the relationships that origi-nally made them interpretable. Future work could track established internal readouts before and after adaptation and examine their agreement with independent measurements. Controlled changes to student histories or question characteristics could further test whether these readouts respond in the expected direction. Such evaluation should distinguish intended corrections to mastery transitions from unintended changes to other interpretable components, allowing the target behavior to improve while retaining previously validated meanings. Preservation may also depend on whether existing and new behavioral objectives admit compatible changes. Studying multiple properties would help identify when these requirements can be satisfied together and when trade-offs become necessary. 
+
+## 6.4 Future directions 
+
+Taken together, these limitations motivate examining both the rep-resentation targeted by DTC and the properties preserved during adaptation. QIKT and Deep-IRT provide useful starting points be-cause our implementation already applies DTC to their explicit mastery or ability scores while anchoring response predictions. Their STCR gains with nearly unchanged AUC motivate a closer examination of how mastery estimates change while predictive performance remains stable. The next step is to test whether the improved trajectories agree more closely with independently mea-sured mastery and whether other components, such as question-difficulty estimates, retain their interpretation. DTC: Post-Hoc Optimization of Transition Consistency in Knowledge Tracing Models 
+
+Table 3: Soft equal-opportunity preservation under post-hoc DTC adaptation on NIPS34. Values are mean ± standard deviation over three paired runs. ΔSTCR and ΔAUC are measured relative to the EO-adapted checkpoint (+EO). Model Metric Base +EO +DTC, KL +DTC, BCE DKT EO Gap 0.0121 ± 0.0005 0.0092 ± 0.0015 0.0091 ± 0.0014 0.0120 ± 0.0003 
+
+ΔSTCR – – +0.0522 ± 0.0013 +0.0498 ± 0.0028 
+
+ΔAUC – – +0.00027 ± 0.00004 +0.00566 ± 0.00065 
+
+DKVMN EO Gap 0.0109 ± 0.0005 0.0081 ± 0.0006 0.0081 ± 0.0006 0.0110 ± 0.0006 
+
+ΔSTCR – – +0.0467 ± 0.0008 +0.0537 ± 0.0051 
+
+ΔAUC – – +0.00047 ± 0.00007 +0.00294 ± 0.00008 
+
+Deep-IRT EO Gap 0.0101 ± 0.0009 0.0073 ± 0.0009 0.0074 ± 0.0009 0.0103 ± 0.0009 
+
+ΔSTCR – – +0.0490 ± 0.0014 +0.0525 ± 0.0023 
+
+ΔAUC – – +0.00046 ± 0.00002 +0.00306 ± 0.00041 
+
+AKT EO Gap 0.0139 ± 0.0004 0.0079 ± 0.0007 0.0079 ± 0.0007 0.0133 ± 0.0005 
+
+ΔSTCR – – +0.0209 ± 0.0015 +0.0080 ± 0.0073 
+
+ΔAUC – – +0.00001 ± 0.00010 +0.01272 ± 0.00510 
+
+simpleKT EO Gap 0.0118 ± 0.0003 0.0058 ± 0.0004 0.0058 ± 0.0004 0.0119 ± 0.0005 
+
+ΔSTCR – – +0.0157 ± 0.0005 +0.0174 ± 0.0040 
+
+ΔAUC – – +0.00029 ± 0.00003 +0.01171 ± 0.00222 
+
+sparseKT EO Gap 0.0088 ± 0.0008 0.0046 ± 0.0006 0.0045 ± 0.0005 0.0083 ± 0.0006 
+
+ΔSTCR – – +0.0125 ± 0.0002 +0.0205 ± 0.0026 
+
+ΔAUC – – +0.00033 ± 0.00011 +0.01165 ± 0.00191 
+
+QIKT EO Gap 0.0141 ± 0.0006 0.0092 ± 0.0002 0.0093 ± 0.0001 0.0146 ± 0.0005 
+
+ΔSTCR – – +0.1204 ± 0.0039 +0.0668 ± 0.0009 
+
+ΔAUC – – −0.00014 ± 0.00006 +0.00647 ± 0.00085 
+
+UKT EO Gap 0.0115 ± 0.0003 0.0065 ± 0.0005 0.0064 ± 0.0005 0.0131 ± 0.0003 
+
+ΔSTCR – – +0.0265 ± 0.0023 −0.0129 ± 0.0030 
+
+ΔAUC – – +0.00010 ± 0.00010 +0.01039 ± 0.00183 
+
+## Acknowledgments 
+
+The work described in this paper was fully supported by a grant from the Research Grants Council of the Hong Kong Special Ad-ministrative Region, China (Project No. HKU 27608026). 
+
+## Ethical Considerations 
+
+Knowledge tracing models may influence educational decisions that affect students. Improving transition consistency does not by itself guarantee that model predictions are fair, calibrated, or pedagogically appropriate. Our fairness-preservation experiment illustrates one such consideration, but it is limited to the available demographic attribute and should not be interpreted as establishing fairness more generally. Post-hoc adaptation should therefore be accompanied by validation of predictive and behavioral properties relevant to the intended deployment setting. 
+
+## References 
+
+[1] Ghodai Abdelrahman, Qing Wang, and Bernardo Nunes. 2023. Knowledge Tracing: A Survey. Comput. Surveys 55, 11 (2023), 1–37. doi:10.1145/3569576 [2] Fangzhe Ai, Yishuai Chen, Yuchun Guo, Yongxiang Zhao, Zhenzhu Wang, Guowei Fu, and Guangyan Wang. 2019. Concept-Aware Deep Knowledge Trac-ing and Exercise Recommendation in an Online Learning System. In Proceedings of the 12th International Conference on Educational Data Mining . International Educational Data Mining Society, 240–245. [3] Wael Alghamdi, Hsiang Hsu, Haewon Jeong, Hao Wang, P. Winston Michalak, Shahab Asoodeh, and Flavio P. Calmon. 2022. Beyond Adult and COMPAS: Fairness in Multi-Class Prediction. arXiv:2206.07801 [cs.LG] https://arxiv.org/ abs/2206.07801 [4] ASSISTments. [n. d.]. Skill-builder data 2009–2010. Retrieved November 26, 2026 from https://sites.google.com/site/assistmentsdata/home/2009-2010-assistment-data/skill-builder-data-2009-2010 [5] Lei Jimmy Ba and Rich Caruana. 2014. Do Deep Nets Really Need to be Deep? arXiv:1312.6184 [cs.LG] https://arxiv.org/abs/1312.6184 [6] Youheng Bai, Shen Han, Gangyi Tan, Jiahao Chen, Zitao Liu, and Weiqi Luo. 2027. Beyond Next-Response Prediction: Evaluating Knowledge State Transition Consistency in Deep Learning Based Knowledge Tracing Models. In Artificial Intelligence in Education . Springer Nature Switzerland, 509–523. doi:10.1007/978-3-032-29744-0_34 [7] Ari S. Benjamin, David Rolnick, and Konrad Kording. 2019. Measuring and regularizing networks in function space. arXiv:1805.08289 [cs.NE] https://arxiv. org/abs/1805.08289 [8] Dan Biderman, Jacob Portes, Jose Javier Gonzalez Ortiz, Mansheej Paul, Philip Greengard, Connor Jennings, Daniel King, Sam Havens, Vitaliy Chiley, Jonathan Frankle, Cody Blakeney, and John P. Cunningham. 2024. LoRA Learns Less and Forgets Less. arXiv:2405.09673 [cs.LG] https://arxiv.org/abs/2405.09673 [9] Dejun Cai, Yuan Zhang, and Bintao Dai. 2019. Learning Path Recommendation Based on Knowledge Tracing Model and Reinforcement Learning. In 2019 IEEE 5th International Conference on Computer and Communications (ICCC) . IEEE, 1881–1885. doi:10.1109/ICCC47050.2019.9064104 [10] Hao Cen, Kenneth Koedinger, and Brian Junker. 2006. Learning factors analysis – a general method for cognitive model evaluation and improvement. In Proceed-ings of the 8th International Conference on Intelligent Tutoring Systems (Jhongli, Taiwan) (ITS’06) . Springer-Verlag, Berlin, Heidelberg, 164–175. ISBN 3540351590. doi:10.1007/11774303_17 [11] Jiahao Chen, Zitao Liu, Shuyan Huang, Qiongqiong Liu, and Weiqi Luo. 2023. Improving Interpretability of Deep Sequential Knowledge Tracing Models with Question-centric Cognitive Representations. arXiv:2302.06885 [cs.LG] https: //arxiv.org/abs/2302.06885 [12] Weihua Cheng, Hanwen Du, Chunxiao Li, Ersheng Ni, Liangdi Tan, Tianqi Xu, and Yongxin Ni. 2025. Uncertainty-aware Knowledge Tracing. arXiv:2501.05415 [cs.LG] https://arxiv.org/abs/2501.05415 [13] Albert T. Corbett and John R. Anderson. 1994. Knowledge Tracing: Modeling the Acquisition of Procedural Knowledge. User Modeling and User-Adapted Zilyu Ji and Jionghao Lin 
+
+Interaction 4 (1994), 253–278. doi:10.1007/BF01099821 [14] Jiajun Cui, Hong Qian, Bo Jiang, and Wei Zhang. 2024. Leveraging Pedagogical Theories to Understand Student Learning Process with Graph-based Reasonable Knowledge Tracing. arXiv:2406.12896 [cs.AI] https://arxiv.org/abs/2406.12896 [15] Jiwei Deng, Youheng Bai, Mingliang Hou, Teng Guo, Zitao Liu, and Weiqi Luo. 2025. Denoised Attention and Question-Augmented Representations for Knowl-edge Tracing. In Proceedings of the Thirty-Fourth International Joint Conference on Artificial Intelligence, IJCAI-25 , James Kwok (Ed.). International Joint Conferences on Artificial Intelligence Organization, 9619–9627. doi:10.24963/ijcai.2025/1069 AI and Social Good. [16] Mingyu Feng, Neil Heffernan, and Kenneth Koedinger. 2009. Addressing the assessment challenge with an online system that tutors as it assesses. User Modeling and User-Adapted Interaction 19, 3 (2009), 243–266. doi:10.1007/s11257-009-9063-7 [17] Aritra Ghosh, Neil Heffernan, and Andrew S. Lan. 2020. Context-Aware Attentive Knowledge Tracing. arXiv:2007.12324 [cs.LG] https://arxiv.org/abs/2007.12324 [18] Moritz Hardt, Eric Price, and Nathan Srebro. 2016. Equality of Opportunity in Supervised Learning. arXiv:1610.02413 [cs.LG] https://arxiv.org/abs/1610.02413 [19] Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, and Weizhu Chen. 2021. LoRA: Low-Rank Adaptation of Large Language Models. arXiv:2106.09685 [cs.CL] https://arxiv.org/abs/2106.09685 [20] Shuyan Huang, Zitao Liu, Xiangyu Zhao, Weiqi Luo, and Jian Weng. 2024. Towards Robust Knowledge Tracing Models via k-Sparse Attention. arXiv:2407.17097 [cs.LG] https://arxiv.org/abs/2407.17097 [21] James Kirkpatrick, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume Desjardins, Andrei A. Rusu, Kieran Milan, John Quan, Tiago Ramalho, Agnieszka Grabska-Barwinska, Demis Hassabis, Claudia Clopath, Dharshan Kumaran, and Raia Hadsell. 2017. Overcoming catastrophic forgetting in neural networks. 
+
+Proceedings of the National Academy of Sciences 114, 13 (March 2017), 3521–3526. doi:10.1073/pnas.1611835114 [22] Kenneth R. Koedinger, John C. Stamper, Elizabeth A. McLaughlin, and Tristan Nixon. 2013. Using Data-Driven Discovery of Better Student Models to Improve Student Learning. In Artificial Intelligence in Education . Springer, 421–430. doi:10. 1007/978-3-642-39112-5_43 [23] James A. Kulik and J. D. Fletcher. 2016. Effectiveness of Intelligent Tutoring Systems: A Meta-Analytic Review. Review of Educational Research 86, 1 (2016), 42–78. doi:10.3102/0034654315581420 [24] Xuhong Li, Yves Grandvalet, and Franck Davoine. 2018. Explicit Inductive Bias for Transfer Learning with Convolutional Networks. arXiv:1802.01483 [cs.LG] https://arxiv.org/abs/1802.01483 [25] Zhizhong Li and Derek Hoiem. 2017. Learning without Forgetting. arXiv:1606.09282 [cs.CV] https://arxiv.org/abs/1606.09282 [26] Zitao Liu, Qiongqiong Liu, Jiahao Chen, Shuyan Huang, and Weiqi Luo. 2023. simpleKT: A Simple But Tough-to-Beat Baseline for Knowledge Trac-ing. arXiv:2302.06881 [cs.LG] https://arxiv.org/abs/2302.06881 [27] Zitao Liu, Qiongqiong Liu, Jiahao Chen, Shuyan Huang, Jiliang Tang, and Weiqi Luo. 2023. pyKT: A Python Library to Benchmark Deep Learning based Knowl-edge Tracing Models. arXiv:2206.11460 [cs.LG] https://arxiv.org/abs/2206.11460 [28] Zitao Liu, Qiongqiong Liu, Teng Guo, Jiahao Chen, Shuyan Huang, Xiangyu Zhao, Jiliang Tang, Weiqi Luo, and Jian Weng. 2023. XES3G5M: a knowledge tracing benchmark dataset with auxiliary information. In Proceedings of the 37th International Conference on Neural Information Processing Systems (New Orleans, LA, USA) (NIPS ’23) . Curran Associates Inc., Red Hook, NY, USA, Article 1429, 13 pages. [29] Wenting Ma, Olusola O. Adesope, John C. Nesbit, and Qing Liu. 2014. Intelli-gent Tutoring Systems and Learning Outcomes: A Meta-Analysis. Journal of Educational Psychology 106, 4 (2014), 901–918. doi:10.1037/a0037123 [30] Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll L. Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schul-man, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Pe-ter Welinder, Paul Christiano, Jan Leike, and Ryan Lowe. 2022. Training language models to follow instructions with human feedback. arXiv:2203.02155 [cs.CL] https://arxiv.org/abs/2203.02155 [31] Chris Piech, Jonathan Spencer, Jonathan Huang, Surya Ganguli, Mehran Sahami, Leonidas Guibas, and Jascha Sohl-Dickstein. 2015. Deep Knowledge Tracing. arXiv:1506.05908 [cs.AI] https://arxiv.org/abs/1506.05908 [32] Geoff Pleiss, Manish Raghavan, Felix Wu, Jon Kleinberg, and Kilian Q. Weinberger. 2017. On Fairness and Calibration. arXiv:1709.02012 [cs.LG] https://arxiv.org/ abs/1709.02012 [33] Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher D. Manning, and Chelsea Finn. 2024. Direct Preference Optimization: Your Language Model is Secretly a Reward Model. arXiv:2305.18290 [cs.LG] https://arxiv.org/ abs/2305.18290 [34] John Schulman, Sergey Levine, Philipp Moritz, Michael I. Jordan, and Pieter Abbeel. 2017. Trust Region Policy Optimization. arXiv:1502.05477 [cs.LG] https://arxiv.org/abs/1502.05477 [35] D. Sculley, Gary Holt, Daniel Golovin, Eugene Davydov, Todd Phillips, Diet-mar Ebner, Vinay Chaudhary, Michael Young, Jean-Francois Crespo, and Dan Dennison. 2015. Hidden technical debt in Machine learning systems. In Pro-ceedings of the 29th International Conference on Neural Information Processing Systems - Volume 2 (Montreal, Canada) (NIPS’15) . MIT Press, Cambridge, MA, USA, 2503–2511. [36] Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y. K. Li, Y. Wu, and Daya Guo. 2024. DeepSeek-Math: Pushing the Limits of Mathematical Reasoning in Open Language Models. arXiv:2402.03300 [cs.CL] https://arxiv.org/abs/2402.03300 [37] Alexandru Tifrea, Preethi Lahoti, Ben Packer, Yoni Halpern, Ahmad Beirami, and Flavien Prost. 2024. FRAPPE: A Group Fairness Framework for Post-Processing Everything. arXiv:2312.02592 [cs.LG] https://arxiv.org/abs/2312.02592 [38] Han Wan, Zihao Zhong, Lina Tang, and Xiaopeng Gao. 2023. Pedagogical Interventions in SPOCs: Learning Behavior Dashboards and Knowledge Tracing Support Exercise Recommendation. IEEE Transactions on Learning Technologies 
+
+16, 3 (2023), 431–442. doi:10.1109/TLT.2023.3242712 [39] Zichao Wang, Angus Lamb, Evgeny Saveliev, Pashmina Cameron, Yordan Za-ykov, José Miguel Hernández-Lobato, Richard E. Turner, Richard G. Baraniuk, Craig Barton, Simon Peyton Jones, Simon Woodhead, and Cheng Zhang. 2021. Instructions and Guide for Diagnostic Questions: The NeurIPS 2020 Education Challenge. arXiv:2007.12061 [cs.CY] https://arxiv.org/abs/2007.12061 [40] Mitchell Wortsman, Gabriel Ilharco, Jong Wook Kim, Mike Li, Simon Korn-blith, Rebecca Roelofs, Raphael Gontijo-Lopes, Hannaneh Hajishirzi, Ali Farhadi, Hongseok Namkoong, and Ludwig Schmidt. 2022. Robust fine-tuning of zero-shot models. arXiv:2109.01903 [cs.CV] https://arxiv.org/abs/2109.01903 [41] Nesra Yannier, Scott E. Hudson, Henry Chang, and Kenneth R. Koedinger. 2024. AI Adaptivity in a Mixed-Reality System Improves Learning. International Journal of Artificial Intelligence in Education 34 (2024), 1541–1558. doi:10.1007/s40593-023-00388-5 [42] Chun-Kit Yeung. 2019. Deep-IRT: Make Deep Learning Based Knowledge Tracing Explainable Using Item Response Theory. arXiv:1904.11738 [cs.LG] https://arxiv. org/abs/1904.11738 [43] Chun-Kit Yeung and Dit-Yan Yeung. 2018. Addressing Two Prob-lems in Deep Knowledge Tracing via Prediction-Consistent Regularization. arXiv:1806.02180 [cs.AI] https://arxiv.org/abs/1806.02180 [44] Jiani Zhang, Xingjian Shi, Irwin King, and Dit-Yan Yeung. 2017. Dynamic Key-Value Memory Networks for Knowledge Tracing. arXiv:1611.08108 [cs.AI] https: //arxiv.org/abs/1611.08108 [45] Moyu Zhang, Xinning Zhu, Chunhong Zhang, Wenchen Qian, Feng Pan, and Hui Zhao. 2023. Counterfactual Monotonic Knowledge Tracing for Assessing Students’ Dynamic Mastery of Knowledge Concepts. In Proceedings of the 32nd ACM International Conference on Information and Knowledge Management (CIKM ’23) . ACM, 3236–3246. doi:10.1145/3583780.3614827 [46] Hanqi Zhou, Robert Bamler, Charley M. Wu, and Álvaro Tejero-Cantero. 2024. Predictive, scalable and interpretable knowledge tracing on structured domains. arXiv:2403.13179 [cs.LG] https://arxiv.org/abs/2403.13179

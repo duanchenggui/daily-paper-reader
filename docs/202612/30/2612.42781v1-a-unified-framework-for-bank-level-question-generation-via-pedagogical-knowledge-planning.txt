@@ -1,0 +1,865 @@
+Title: A Unified Framework for Bank-Level Question Generation via Pedagogical Knowledge Planning
+
+URL Source: https://arxiv.org/pdf/2612.42781v1
+
+Published Time: Tue, 29 Dec 2026 03:33:06 GMT
+
+Number of Pages: 26
+
+Markdown Content:
+# A Unified Framework for Bank-Level Question Generation via Pedagogical Knowledge Planning 
+
+Jian Chen 1, Yixuan Wang 1, Hang Zhao 1, Bo Jiang 1, Aimin Zhou 1,2 , Hong Qian 1,2 ∗
+
+1Shanghai Institute of AI for Education and School of Computer Science and Technology, East China Normal University, Shanghai 200062, China 
+
+2Shanghai Innovation Institute, Shanghai 200231, China {chenjian_04, yxwang, hzhao}@stu.ecnu.edu.cn, bjiang@deit.ecnu.edu.cn, {amzhou, hqian}@cs.ecnu.edu.cn 
+
+Abstract 
+
+The rise of large-scale personalized learning has increased the need for question banks that are both scalable and per-sonalized. However, existing automatic generation methods still fall short in bank-level knowledge planning, leading to poor knowledge allocation, limited personalization, and weak scalability across disciplines and bank sizes. In this work, we propose D2QB (Document-to-Question Bank), a unified framework for personalized question bank generation across diverse disciplines. D2QB simulates expert workflows by first transforming pedagogical requirements into personal-ized instructional principles. Then, it constructs a Pedagog-ical Knowledge Graph with importance and relevance an-notations and introduces an Importance-Relevance-Diversity (IRD) selection mechanism for intelligent knowledge plan-ning. Finally, a memory-guided question design strategy with a refinement mechanism preserves question diversity and cor-rectness during large-scale generation. Experiments across four disciplines show that D2QB achieves the highest aver-age rank among compared methods, including both existing frameworks and the LLM-only baseline, on overall knowledge planning, pedagogical alignment, and question quality preser-vation. D2QB also adapts to varying pedagogical require-ments while maintaining stable performance as question bank size and knowledge combination complexity increase. These results indicate that D2QB provides a scalable and reliable framework for automated personalized question bank genera-tion across disciplines. The code and appendix are available at https://github.com/chenjian-aura/D2QB. 
+
+Introduction 
+
+As personalized learning becomes increasingly widespread, constructing personalized question banks at scale remains a challenging and labor-intensive process (Bhutoria 2022; Bernacki, Greene, and Lobczowski 2021; Guo et al. 2024; Wu et al. 2024). Traditional question bank construction relies on human experts to analyze educational documents, identify important knowledge points, design diverse question scenar-ios, and refine generated questions. As shown in Figure 1, this process can be summarized into two stages: knowledge planning and question generation. The former determines 
+
+> ∗
+
+Corresponding author: hqian@cs.ecnu.edu.cn Copyright © 2027, Association for the Advancement of Artificial Intelligence (www.aaai.org). All rights reserved. (c) Existing Agent-Based Workflow  
+
+> (a) Human Workflow
+> Educational Document Human Planner Small-Scale Question Bank
+> Common Requirement Human-based Generation
+> (b) LLM-Augmented Workflow
+> Medium-Scale Question Bank Human-assisted LLM Generation
+> Human Planner Common Requirement
+> Educational Document
+> LLM-autonomous Generation Large-Scale Question Bank
+> Common Requirement
+> Mechanical Traversal
+> Educational Document
+> (d) Our D2QB
+> Intelligent Planner LLM-autonomous Generation Large-Scale & Personalized Question Banks
+> Personal Requirements
+> Educational Document
+> Pedagogical Requirement Reference Material Knowledge Planning Question Generation Question Bank
+
+Figure 1: Comparison of question bank construction paradigms. (a) Human experts manually construct small-scale question banks. (b) LLM-based approaches reduce hu-man effort in question generation but still require experts to perform knowledge planning. (c) Agent frameworks au-tomate large-scale question bank generation but lack intel-ligent knowledge selection. (d) D2QB enables personalized and scalable question bank generation via intelligent peda-gogical knowledge planning. how knowledge points should be allocated according to ped-agogical requirements, while the latter generates high-quality questions based on the selected knowledge points. However, such an expert-driven process is time-consuming and difficult to scale across diverse disciplines and pedagogical require-ments. Therefore, developing an automated framework for scalable personalized question bank generation across disci-plines remains an important research challenge. Recent advances in large language models (LLMs) have significantly improved automatic question generation (Nikolovski, Trajanov, and Chorbev 2025). Given carefully designed prompts, LLMs can generate high-quality questions at scale. However, prompt-based approaches still rely on hu-arXiv:2612.42781v1 [cs.CL] 26 Dec 2026 man experts for prompt engineering and knowledge selection (Lee et al. 2024; Kıyak et al. 2024; Goodfellow et al. 2025; Mucciaccia et al. 2025). Recent multi-agent frameworks fur-ther reduce manual effort by introducing planning modules before generation (Cheng et al. 2025; Li and Zhang 2024), but their planning mainly focuses on question formulation rather than bank-level pedagogical knowledge planning. We argue that truly automated question bank generation requires replacing the entire expert workflow, from peda-gogical knowledge planning to question design and refine-ment, rather than only automating question generation .Such a framework should further generalize to diverse dis-ciplines and align the generation process with varying ped-agogical requirements. Therefore, automated question bank generation faces four key challenges: (1) Effective Knowl-edge Allocation : performing bank-level knowledge planning similar to human experts; (2) Personalized Generation : in-corporating diverse pedagogical requirements throughout the generation process; (3) Scalable Question Generation : pre-serving question diversity and correctness as question bank scales; and (4) Multi-disciplinary Applicability : support-ing effective question bank generation in diverse disciplines within a unified framework. To address these challenges, this paper proposes D2QB (Document-to-Question Bank), a unified framework that de-composes question bank construction into two stages: bank-level knowledge planning and question generation. To enable personalized question bank construction, D2QB first trans-forms pedagogical requirements into instructional principles to guide both knowledge planning and question generation. It then constructs a Pedagogical Knowledge Graph with person-alized importance and relevance annotations and introduces an Importance-Relevance-Diversity (IRD) knowledge selec-tion mechanism for intelligent knowledge planning. Finally, D2QB employs a memory-guided question design strategy together with a refinement mechanism to preserve question diversity and correctness under scalable generation. By inte-grating personalized knowledge planning with high-quality question generation, D2QB enables scalable personalized question bank construction across diverse disciplines. Experiments across four disciplines show that D2QB achieves the highest average rank among compared methods, including existing frameworks and the LLM-only baseline, on knowledge planning, pedagogical alignment, and ques-tion quality preservation. D2QB further adapts to varying pedagogical requirements and maintains stable performance as question bank size and knowledge combination complex-ity increase, demonstrating its scalability and effectiveness for personalized question bank generation. Ablation studies verify the contribution of each module, while case studies further illustrate D2QB’s ability to perform adaptive knowl-edge planning under diverse pedagogical requirements. 
+
+Related Work 
+
+Educational Question Bank Generation. Existing auto-matic question generation (AQG) methods mainly focus on generating individual high-quality questions, whereas per-sonalized education requires scalable and personalized ques-tion banks. Existing approaches remain limited in four as-pects. First, for knowledge allocation , prompt-based methods rely on human experts to determine assessment knowledge (Wang et al. 2025; Liang et al. 2023), while recent multi-agent frameworks automate knowledge selection mainly through retrieval mechanisms like RAG (Jia et al. 2025; Yao et al. 2025; Wang et al. 2026b; Chen et al. 2026) and knowl-edge graphs (Noorbakhsh et al. 2025; Jia et al. 2025), without explicit bank-level pedagogical planning. Second, for person-alization , existing methods primarily adapt question genera-tion to learner requirements (Jia et al. 2025; Lin et al. 2025), whereas personalized knowledge planning remains largely unexplored. Third, for scalability , existing approaches are constrained by LLM context limitations (Noorbakhsh et al. 2025) and often struggle to preserve question diversity and correctness as question bank size increases (Shahgir et al. 2025; Li and Zhang 2024). Moreover, question generation involving multiple knowledge-point combinations remains underexplored. Finally, for multi-disciplinary applicability ,existing frameworks are typically designed for specific sub-jects, lacking a unified framework that generalizes across diverse disciplines. To address these limitations, we pro-pose D2QB, a unified framework that integrates pedagog-ical knowledge planning and scalable question generation for personalized question bank construction. 
+
+Knowledge Graphs for Personalized Education. Knowl-edge graphs have been widely used to support personalized learning. Existing studies apply knowledge graphs to learner assessment and recommendation, such as cognitive diagno-sis and adaptive testing (Wang et al. 2020, 2023). In AQG, knowledge graphs are incorporated to enhance knowledge representations or provide structured knowledge sources for question generation (Jia et al. 2025; Wang et al. 2026a). Other studies further exploit graph relevance for generating multi-hop questions (Lu et al. 2025). With the advancement of LLMs, knowledge graphs can be automatically constructed from educational resources with improved scalability and finer granularity, reducing reliance on costly expert annota-tion (Lu et al. 2025; Amanlou et al. 2026; Chen and Shiu 2025). However, existing KG-enhanced question generation methods mainly treat graphs as knowledge sources or struc-tural guidance, without modeling pedagogical factors such as knowledge importance and allocation. D2QB addresses this limitation by introducing a Pedagogical Knowledge Graph and an IRD-based knowledge allocation mechanism for per-sonalized question bank planning at scale. 
+
+Preliminaries 
+
+Personalized Question Bank Objectives. A high-quality personalized question bank should achieve effective knowl-edge planning and pedagogical alignment while preserving question diversity and correctness at scale. Effective knowl-edge planning requires emphasizing important knowledge points, as well as maintaining broad knowledge coverage. 
+
+Scenario-based Questions. Scenario-based questions pro-vide a scenario for knowledge application while different question formats, such as multiple-choice and short-answer questions, are designed according to specific assessment ob-jectives. Compared with conventional questions, scenario-based questions better evaluate learners’ ability and are more Request Analysis     
+
+> Document Introduction
+> This book introduces agents from multiple angles: …
+> Student Profile
+> College students majoring in Advertising or Chinese Language and Literature, with no computer science background.
+> Exam Focus
+> We do not expect students to fully master theoretical knowledge. Instead, we hope they can leverage large language models—or even build their own agents—in daily life, …
+> Question Type Preference
+> Generate scenario-based free-response questions. Respondents must write full answers—no fill-in-the-blank or multiple choice.
+
+Pedagogical Requirement 
+
+Personalized Principles Conclusion Examiner Perspective Generation                       
+
+> 1. Identify Key Points
+> I’m looking at this material through the eyes of an Advertising or Chinese Language and Literature student. They don’t need to understand transformers or the mathematics of loss functions. …
+> 2. Prioritize & Filter
+> Given the student profile, I must ruthlessly filter out any knowledge point that smells like computer science. …
+> 3. Question Design
+> I’m designing scenario-based free-response questions that read like mini-client briefs. .…
+
+Step 1: Principle Generation 
+
+Question Generation 
+
+Step 5: Idea Generation 
+
+Generation Principle Selected Knowledge Map Knowledge Pairs 
+
+Ideas                  
+
+> Design afull-scenario question where the student must build an agent to draft a museum wall label … The question should require the student to: 1) Identify the specific, compound knowledge gaps the LLM will face … 2) … The answer must be framed as aproject proposal memo to a supervising curator.
+
+Memory   
+
+> History Focus
+> lMulti-agent workflow
+> lReal-time legal/regulatory compliance History Scene
+> lbuilds a trend-driven slogan
+> lanalyzes open-ended survey responses
+> ## Question Content You are a student editor for the campus literary magazine… Please answer the following questions
+> lIdentify the core memory problem…
+> lPropose a Memory Management Strategy
+
+Step 6: Question Generation 
+
+Personalized Question Bank 
+
+Importance Coverage Diversity 
+
+> The reference answer for Part (2) does not fully satisfy the requirements stated in the question.…
+
+Refinement 
+
+Step 4: Knowledge Allocation 
+
+Selected Knowledge Map 
+
+IRD Selection Mechanism 
+
+> 𝑊 !: Knowledge Importance
+> 𝜌 "! : Knowledge Pair Relevance
+> 𝜎 : Penalty Factor
+
+a
+
+𝐶𝑎𝑛𝑑𝑖𝑑𝑎𝑡𝑒𝑠 = 𝑇𝑜𝑝_𝑝(𝑆𝑐𝑜𝑟𝑒) 
+
+b
+
+Score(k !) = W! ; （1 + 𝜌 "! ）
+
+1 + 𝜎 
+
+Knowledge Allocation 
+
+Pedagogical Knowledge Graph Candidate Knowledge Selection  
+
+> KP1 ：0.25 KP2 ：0.19 KP3 ：0.13
+> KP1 ：0.25 KP2 ：0.19 KP3 ：0.13
+> 1. Evaluate candidates in order. 2. If none is suitable, return the target knowledge point itself.
+
+Selection Principle 
+
+Selection 
+
+Graph Generation 
+
+Step 2: Knowledge Extraction 
+
+Document Chunks 
+
+Extraction Principle 
+
+Step 3: Graph Construction 
+
+Knowledge Information Knowledge Tree 
+
+Importance Principle 
+
+Relevance Principle Pedagogical Knowledge Graph     
+
+> Hierarchical Edge Moderate-Relation Edge Strong-Relation Edge Root Topic Knowledge Point Supporting Excerpt
+> 1h1
+> h3
+> h2
+> h11 h12
+> h13
+> h14
+> h15
+> h16
+
+Knowledge Information Principles for Knowledge Extraction Principles for Importance Annotation Principles for Relevance Annotation Principles for Idea Generation Principles for Knowledge Selection Candidate Knowledge Selection Figure 2: Overview of D2QB. Pedagogical requirements are first transformed into instructional principles for personalized generation. Educational documents are then organized into a Pedagogical Knowledge Graph with importance and relevance annotations for intelligent knowledge planning. Candidate knowledge combinations are selected through the IRD mechanism, followed by memory-guided question design and refinement for scalable, high-quality question generation. difficult to generate (Khoramfar et al. 2026). 
+
+The Proposed D2QB 
+
+Overview. As illustrated in Figure 2, D2QB consists of four modules that automate personalized question bank genera-tion by mimicking the workflow of human experts. Firstly, the Requirement Analysis Module derives pedagogical prin-ciples from pedagogical requirements to guide subsequent question bank construction. Secondly, the Graph Generation Module analyzes educational documents and constructs a 
+
+Pedagogical Knowledge Graph , capturing expert-like evalu-ations of knowledge importance and pedagogical relevance. Thirdly, the Knowledge Allocation Module performs bank-level knowledge planning by balancing knowledge impor-tance, relevance, and diversity. Finally, the Question Genera-tion Module generates diverse and reliable questions through memory-guided question design and iterative refinement. To-gether, these four modules establish an end-to-end pipeline from pedagogical requirement understanding to personalized question bank generation. 
+
+Requirement Analysis 
+
+Given pedagogical requirements E, including document de-scription, student profile, assessment focus, and question type preference, D2QB first generates an examiner-style peda-gogical understanding U . The generated understanding is then distilled into task-specific pedagogical principles for personalized question bank construction: U = fgenerate (E),
+
+P = fextract (U ), where P denotes the extracted princi-ple set and f (·) represents LLM-based functions. Different pedagogical requirements produce different principle sets, adapting knowledge allocation, question generation and as-sessment difficulty to personalized educational objectives. The extracted principles are defined as: 
+
+P = {PExt , P Imp , P Rel , P Sel , P Des } . (1) 
+
+PExt guides knowledge point extraction from educational documents; PImp determines the importance of knowledge points under specific assessment requirements; PRel guides the evaluation of relationships among knowledge points; 
+
+PSel guides the selection of knowledge point combinations for question generation; and PDes guides the generation of scenario-based question ideas. 
+
+Pedagogical Knowledge Graph Generation 
+
+Knowledge Point Extraction. D2QB extracts structured knowledge points from educational documents for Peda-gogical Knowledge Graph construction. Given an educa-tional document D, D2QB divides it into sequential chunks 
+
+D = {d1, d 2, . . . , d N } and extracts knowledge points guided by PExt . For each chunk di, the extracted knowledge records are Ki = fextract (di, P Ext ), where each knowledge point 
+
+k = ( t, n, e ) consists of a topic t, a knowledge point name n,and a supporting excerpt e, and fextract (·) denotes an LLM-based extraction function. Knowledge points from all chunks are then aggregated into a hierarchical Pedagogical Knowl-edge Graph, where the root, intermediate, and leaf nodes represent the document, topics, and knowledge points, re-spectively. This structured representation allows downstream modules to plan over compact knowledge points rather than long documents, reducing LLM context burden while en-abling subsequent importance and relevance annotation. 
+
+Hierarchical Importance Annotation. Directly assessing knowledge point importance with LLMs is challenging due to context limits. D2QB addresses this with a hierarchical annotation strategy for scalable personalized evaluation over a large-scale Pedagogical Knowledge Graph. Guided by PImp , importance scores are normalized only among sibling nodes to preserve local relative importance. Each node receives a raw score ri ∈ [1 , 5] , which is then normalized within its sibling group. Let hi denote the hier-archical importance weight, with hroot = 1 . Given C(i) as the children of node i, importance is recursively propagated from the parent node p(i) as hi = hp(i) ri∑︁   
+
+> j∈C (p(i)) rj
+
+.To capture both topic-level and knowledge-point-level im-portance, the final importance score is defined as Ii =
+
+λh p(i) + (1 − λ)hi, where λ balances the contributions of parent-topic and local knowledge importance. The resulting importance scores provide importance-aware guidance for subsequent knowledge allocation. 
+
+Hierarchical Relevance Annotation. Existing studies often connect related knowledge points but overlook relationship strength. Pairwise annotation at scale is also difficult. D2QB addresses this with a hierarchical relevance annotation strat-egy guided by PRel .Specifically, sibling nodes are jointly provided to the LLM for relevance assessment. The LLM groups closely related knowledge points and assigns strong relevance within each group. Groups sharing higher-level pedagogical concepts are further organized into higher-level groups, where knowledge points across different groups receive moderate relevance. Based on these annotations, D2QB constructs weighted rel-evance edges between knowledge points. Combined with hi-erarchical edges between topics and knowledge points, the graph captures both structural and pedagogical relationships. The relevance between two knowledge points is computed as: 
+
+ρij = exp( −dij ), where dij denotes the weighted shortest-path distance between knowledge points i and j in the graph. More details can be found in Appendix A. 
+
+Knowledge Allocation 
+
+The Pedagogical Knowledge Graph models expert evaluation of importance and relationships from learner profiles. The Allocation Module mimics expert planning by emphasiz-ing important knowledge points with broad coverage, while balancing relevance and diversity for scalable combination. To this end, D2QB introduces an Importance-Relevance-Diversity (IRD) selection mechanism with two stages: (1) scoring candidate KP combinations; (2) selecting final com-binations via an LLM-based selector. 
+
+Candidate Knowledge Point Scoring. Let K =
+
+{k1, . . . , k N } denote the extracted knowledge point set. Given an anchor knowledge point ki, the selection prefer-ence of another knowledge point kj for joint assessment is defined as: Score ij = Ij · 1+ ρij  
+
+> 1+ σj
+
+, where Ij and ρij denote the pre-computed importance and relevance scores from the Ped-agogical Knowledge Graph, and σj represents the diversity penalty of knowledge point kj . This formulation prioritizes important and relevant knowledge points while avoiding re-peatedly selecting overused knowledge points. To achieve balanced knowledge distribution, the diver-sity penalty is dynamically updated as: σj = nj 
+
+> ˆnj
+
+, where 
+
+ˆnj = B · Ij , and nj denotes the current number of generated questions involving knowledge point kj . Here, ˆnj represents the expected allocation in the total question budget B. When a knowledge point receives more questions than expected, its penalty increases, reducing its subsequent selection prob-ability. This strategy preserves the emphasis on important and relevant knowledge points while preventing excessive concentration on a limited subset of knowledge points. 
+
+LLM-based Combination Selection. Based on the calcu-lated scores, D2QB first applies top-p candidate filtering to construct a compact candidate pool. An LLM-based se-lector then determines the final combination of knowledge under the guidance of PSel . After each selection, the al-location statistics of knowledge points are updated, allow-ing the diversity penalty σj to dynamically adjust to pre-vent over-concentration. By integrating IRD-based scoring with principle-guided LLM selection, D2QB avoids both naive knowledge combination from the graph and mechani-cal traversal-based selection. The LLM selector further intro-duces pedagogical reasoning into knowledge combination, enabling more effective and balanced knowledge allocation. 
+
+Question Generation 
+
+Although IRD enables effective knowledge allocation, gener-ating questions at scale from selected knowledge still requires preserving scenario diversity and generation quality. 
+
+Memory-Guided Question Design. D2QB first generates a question idea and then produces the final question based on it. We denote fdesign as an LLM-based function. To improve question diversity, D2QB maintains a historical memory M
+
+during idea generation, which records previously generated scenarios for knowledge combinations and assessment fo-cuses for individual knowledge points. Given pedagogical requirements E, selected knowledge points (ki, k j ), and supporting materials Tij = {ei, e j } ex-tracted from the educational document, PDes guides fdesign 
+
+to generate a question idea: 
+
+Idea = fdesign (PDes , M, E, k i, k j , T ij ) , (2) where Idea specifies the assessment scenario and question focus. When similar knowledge combinations are encoun-tered, relevant historical records are retrieved from M to avoid repetitive question design. 
+
+Refinement-Enhanced Question Generation. Given Idea ,selected knowledge points (ki, k j ), supporting materials 
+
+Tij , and pedagogical requirements E, fquestion generates an initial question: Q0 = fquestion (Idea , k i, k j , T ij , E ).The generated question is then evaluated by the LLM-based critic, which produces refinement feedback: F s =
+
+fcritic (Qs, k i, k j , T ij , E ). The feedback is incorporated into 
+
+fquestion for iterative refinement: 
+
+Qs+1 = fquestion (Qs, Idea , k i, k j , T ij , E, F s) . (3) The refinement process continues until the generated ques-tion satisfies the quality criteria, and the final refined ques-tion is denoted as Q∗. Applying this process to all selected knowledge combinations produces the final question bank: 
+
+{Q∗ 
+
+> q
+
+}NQ
+
+> q=1
+
+, where NQ denotes the final number of questions in the generated question bank. 
+
+Experiments 
+
+We conduct experiments to answer the following questions. 
+
+Q1 (Effectiveness of D2QB): Can D2QB achieve effective knowledge allocation and high-quality question generation across diverse disciplines? 
+
+Q2 (Adaptability of D2QB): Can D2QB adapt to shifted pedagogical requirements? 
+
+Q3 (Scalability of D2QB): Can D2QB maintain effective knowledge allocation and generation quality under increasing question bank scale or knowledge combination complexity? 
+
+Q4 (Contribution of D2QB Modules): How does each mod-ule contribute to the effectiveness of D2QB? 
+
+Q5 (Personalized Knowledge Planning Case of D2QB): 
+
+How does D2QB perform expert-like knowledge planning under different pedagogical requirements? We report the main setup, metrics, and results below, with further details provided in Appendix B–F. 
+
+Experimental Setup 
+
+Datasets. We evaluate D2QB on four open-source textbooks from higher-education disciplines where automatic question generation has received considerable attention (Kurdi et al. 2020; Chan et al. 2025; Al Shuraiqi et al. 2024; Kıyak et al. 2024). Each dataset is paired with expert-designed pedagog-ical requirements. Specifically, we use Hands-on AA (Wen et al. 2024) for computer science (CS) to generate scenario-based practical questions for CS graduate students; Interac-tive Linear Algebra (Margalit and Rabinoff 2019) for math-ematics to generate scenario-based computational and proof questions for undergraduate students; Emergency Internal Medicine (Zhang 2023) for medicine to generate scenario-based multiple-choice questions for senior medical students; and History of Western Philosophy Volume II (Russell 2004) for philosophy to generate scenario-based short-answer ques-tions for philosophy undergraduates. The documents span 90K–180K tokens, posing considerable long-context chal-lenges for end-to-end question bank generation. To evaluate adaptability, we modify the learner profiles and assessment objectives of the CS and Philosophy datasets toward humanities and history students, respectively. We se-lect these two disciplines because they naturally support such shifts in learner profiles, whereas comparable cross-profile designs for Mathematics and Medicine would be less repre-sentative of real-world educational scenarios. 
+
+Compared Methods. We select EduAgentQG (Jia et al. 2025), which uses knowledge graphs for personalized gen-eration, and Savaal (Noorbakhsh et al. 2025), which extracts knowledge points for importance-based generation. Both are adapted for scenario-based generation and originally incor-porate RAG. We compare against only these two baselines because no existing work matches our task setting closely enough to serve as a direct baseline, as noted in Related Work. We also construct a minimal LLM-only baseline that removes all D2QB modules except the basic generation pipeline. For fair comparison, all methods use the same knowledge points extracted by D2QB from each document. We evaluate GPT-5.2, Gemini-3.1-Flash-Lite, and DeepSeek-V4-Pro with reasoning disabled, as strong reason-ing models tend to overthink and produce unstable outputs. 
+
+Evaluation Metrics 
+
+We evaluate D2QB from the following three perspectives, based on the human-annotated knowledge graphs: 
+
+Knowledge Planning. We use three metrics. (1) Knowledge Coverage Density (KCD) measures both knowledge density and knowledge point combination diversity: KCD = Dkp ·
+
+Dcomb , where Dkp = Nkp /N Q is the average knowledge-point density per question and Dcomb = Ncomb /N Q is the diversity of distinct knowledge combinations. (2) Weighted Importance Coverage (WIC) sums the importance scores Ii
+
+of all covered knowledge points, where higher values in-dicate better coverage of important knowledge points. (3) 
+
+Pearson correlation between Ii and knowledge point occur-rence frequency evaluates the consistency between generated knowledge allocation and pedagogical importance. 
+
+Pedagogical Alignment. We use an expert-constructed rubric to evaluate generated questions across format correct-ness, difficulty alignment, and requirement alignment, and the final score is averaged across the three aspects. 
+
+Question Generation Quality. We evaluate (1) Diversity ,computed as the complement of Self-BLEU; (2) Knowl-edge Point Combination Relevance (KPCR) using the average relevance score of selected combinations; and (3) Correct-ness using an LLM-as-a-judge evaluator that jointly assesses knowledge combination validity and question correctness. 
+
+Experiment Results 
+
+Below we present the main experimental results. Standard deviations across three independent runs do not exceed 0.005 and are omitted from the tables for brevity. 
+
+Effectiveness of D2QB (To Q1). Table 1 compares D2QB with compared methods across four datasets, with each gener-ated question covering at most two knowledge points. D2QB achieves the best balance among knowledge planning, peda-gogical alignment, and question quality. For knowledge allocation, Savaal and EduAgentQG ex-hibit high KCD but low KPCR, suggesting that RAG-based selection struggles to compose pedagogically meaningful knowledge combinations. This is further evidenced by their high WIC yet low Pearson correlation, indicating poor con-sistency with pedagogical importance. The LLM-only base-line, while capable of identifying relevant knowledge points, tends to repeatedly sample a narrow subset without system-atic coverage planning, as reflected in its low KCD but high KPCR. In contrast, D2QB consistently achieves substantially higher WIC and Pearson correlation across all settings. D2QB also maintains stable pedagogical alignment across all disciplines, as existing methods perform well on struc-tured domains like Mathematics, Medicine, and CS but de-grade on philosophy questions requiring flexible interpreta-Datasets Methods Knowledge Planning Alignment ↑ Quality Preservation Avg Rank ↓
+
+KCD ↑ WIC ↑ Pearson ↑ Diversity ↑ KPCR ↑ Acc ↑
+
+Math Savaal 1.7780 2 0.9228 2 0.2557 2 0.9560 5 0.9056 2 0.8219 4 0.8956 2 2.71 EduAgentQG 1.5333 3 0.7199 3 0.0590 6 0.9482 6 0.9687 1 0.7618 6 0.8348 4 4.14 DeepSeek-4-Pro 0.8720 5 0.0796 6 0.0684 5 0.9822 3 0.7593 5 0.7889 5 0.8320 5 4.86 GPT-5.2 0.7229 6 0.1989 4 0.0824 4 0.9852 2 0.6387 6 0.9424 2 0.4699 6 4.29 Gemini-3.1-Lit 1.1184 4 0.1986 5 0.1039 3 0.9798 4 0.8248 4 0.9922 1 0.8408 3 3.43 D2QB 1.8710 1 0.9550 1 0.4622 1 0.9898 1 0.8968 3 0.8377 3 0.9156 1 1.57 
+
+CS Savaal 1.7580 1 0.7865 2 -0.0691 5 0.8373 3 0.9633 4 0.7425 5 0.8478 2 3.14 EduAgentQG 1.6942 2 0.7320 3 -0.0729 6 0.8176 4 0.9845 1 0.7417 6 0.8458 3 3.57 DeepSeek-4-Pro 0.9288 5 0.1256 5 0.0002 2 0.7604 5 0.9462 5 0.8920 2 0.4245 6 4.29 GPT-5.2 0.7050 6 0.1392 4 -0.0560 4 0.6648 6 0.8589 6 0.8543 4 0.8225 5 5.00 Gemini-3.1-Lit 1.2118 4 0.0245 6 -0.0184 3 0.8382 2 0.9702 3 0.8925 1 0.8374 4 3.29 D2QB 1.5481 3 0.8206 1 0.8973 1 0.8723 1 0.9829 2 0.8785 3 0.8583 1 1.71 
+
+Medicine Savaal 1.7245 1 0.8739 2 0.1629 2 0.8867 5 0.8998 4 0.6938 6 0.8933 4 3.43 EduAgentQG 1.6630 2 0.8285 3 0.0242 4 0.8466 6 0.9674 1 0.7926 5 0.6159 6 3.86 DeepSeek-4-Pro 1.0509 5 0.2010 4 -0.0358 6 0.9376 2 0.8461 5 0.8195 4 0.9019 3 4.14 GPT-5.2 0.7400 6 0.1314 6 -0.0032 5 0.9018 3 0.7265 6 0.8973 2 0.9250 2 4.29 Gemini-3.1-Lit 1.3114 4 0.1723 5 0.0904 3 0.8906 4 0.9176 3 0.9193 1 0.9560 1 3.00 D2QB 1.4759 3 1.0000 1 0.4749 1 0.9535 1 0.9629 2 0.8937 3 0.8892 5 2.29 
+
+Philosophy Savaal 1.6404 1 0.8157 2 0.1044 2 0.4815 6 0.9681 1 0.6941 5 0.9184 2 2.71 EduAgentQG 1.5926 3 0.7297 3 0.0015 4 0.5831 4 0.9572 2 0.6620 6 0.9262 1 3.29 DeepSeek-4-Pro 0.9010 5 0.1386 4 0.0044 3 0.6796 2 0.7529 6 0.8522 2 0.6041 6 4.00 GPT-5.2 0.6913 6 0.0969 5 -0.0454 6 0.5105 5 0.8216 5 0.7108 4 0.8624 3 4.86 Gemini-3.1-Lit 1.1548 4 0.0355 6 -0.0015 5 0.6023 3 0.9209 4 0.9011 1 0.7000 5 4.00 D2QB 1.5974 2 0.8806 1 0.8682 1 0.8209 1 0.9344 3 0.8038 3 0.7941 4 2.14 
+
+Table 1: Performance comparison of different methods on four datasets. D2QB obtains the strongest overall performance on knowledge planning and pedagogical alignment while maintaining question quality. Values in bold indicate the best result per column, and superscripts represent within-dataset rankings. 
+
+Data Setting Graph Jaccard ↑ Alignment ↑
+
+Setting 1Setting 2
+
+CS Setting 1 0.1429 0.8723 0.7005 Setting 2 0.8158 0.9027 
+
+Philosophy Setting 1 0.2453 0.8209 0.6906 Setting 2 0.5415 0.8044 
+
+Table 2: Adaptability of D2QB under shifted pedagogical requirements. Different requirements lead to distinct Ped-agogical Knowledge Graphs and question banks with the highest alignment to their corresponding requirements. tion. This demonstrates D2QB’s adaptability in diverse dis-ciplines. For question quality, D2QB achieves competitive Diversity and KPCR scores while substantially improving knowledge coverage, indicating effective bank-level plan-ning. This comes at some cost to correctness, a trade-off we analyze in Appendix F. 
+
+Adaptability of D2QB (To Q2). We modify the pedagogi-cal requirements of the CS and Philosophy datasets to eval-uate D2QB’s adaptability to varying learner profiles. As shown in Table 2, Setting 1 denotes the original requirements, while Setting 2 modifies learner profiles and assessment fo-cuses, described in Section Datasets. We evaluate adaptabil-ity using Graph Jaccard similarity and pedagogical align-ment scores. D2QB constructs distinct knowledge graphs and question banks under shifted requirements, achieving the highest alignment within the corresponding settings. The cross-setting alignment further reflects requirement-aware difficulty and focus adaptation. For CS, Setting 1 targets CS graduate students, while Setting 2 targets humanities students with different practical assessment objectives. Questions generated for humanities students (Setting 2) remain aligned with CS requirements (Setting 1), whereas CS-oriented ques-tions show lower alignment under the humanities setting due to more specialized knowledge requirements. For Philoso-phy, both settings show low cross-setting alignment, reflect-ing different knowledge focuses and assessment objectives between philosophy and history. These results demonstrate that D2QB adapts knowledge planning and question genera-tion to varying pedagogical requirements. 
+
+Scalability of D2QB (To Q3). We evaluate D2QB scalability from two perspectives. First, we examine question bank size scalability by comparing D2QB with the LLM-only pipeline across datasets, with representative CS and Philosophy re-sults in Figure 3. EduAgentQG and Savaal are excluded, as their retrieval-based designs perform deterministic knowl-Methods Knowledge Planning Alignment ↑
+
+KCD ↑ WIC ↑ Pearson ↑
+
+w/o Analysis 1.5236 0.3582 0.1007 0.6738 w/o Allocation 1.1107 0.6554 0.0444 0.8331 
+
+D2QB 1.5974 0.8806 0.8682 0.8209 
+
+Table 3: Ablation of the personalization and knowledge plan-ning modules on pedagogical principle extraction and IRD-based knowledge selection. 
+
+Methods Alignment ↑ Quality Preservation Diversity ↑ Acc ↑
+
+w/o Memory & Refinement 0.8015 0.9838 0.8122 w/o Memory 0.8349 0.9844 0.7956 w/o Refinement 0.8266 0.9877 0.8139 D2QB 0.8723 0.9829 0.8583 
+
+Table 4: Ablation of memory-guided question design strategy and refinement mechanism. edge allocation for a given bank size, limiting their suitabil-ity for flexible planning scalability. Figure 3 indicates that D2QB sustains stable knowledge planning and alignment as bank size doubles, unlike the LLM-only pipeline, which shows only marginal WIC gains. Second, we evaluate scal-ability in knowledge combination complexity by increasing the number of knowledge points per question from 2 to 4. We focus on CS and Philosophy, where multi-concept integration is common, and exclude Mathematics and Medicine, where complex combinations are less typical. As complexity grows, D2QB steadily enhances KCD while maintaining pedagogi-cal alignment and quality, whereas EduAgentQG, Savaal, and the LLM-only pipeline show flat or falling KCD, revealing their limited capacity for complex knowledge combinations. These results indicate D2QB’s scalability to increasing bank scales and knowledge combination complexity. 
+
+Module Contribution of D2QB (To Q4). We assess each module’s contribution through ablation studies. Representa-tive results are presented in Table 3 and Table 4, and complete results are provided in Appendix E. Table 3 reports the results on Philosophy. Removing the Requirement Analysis Module significantly degrades pedagogical alignment, as inaccurate requirement understanding impairs downstream evaluation and planning, lowering WIC and Pearson correlation. Re-moving the Knowledge Allocation Module substantially re-duces knowledge planning performance, confirming the ne-cessity of the IRD-based selection mechanism for effective bank-level planning. We further analyze the two components of the generation module on CS in Table 4. Removing the memory strategy decreases alignment and diversity, indi-cating that historical design experiences help generate di-verse and requirement-consistent questions. The refinement mechanism further improves the balance among diversity, correctness, and alignment. These results confirm that each component of D2QB contributes uniquely to scalable and high-quality question bank generation. KCD WIC Pearson Alignment     
+
+> 0.0 0.5 1.0 1.5 2.0
+> Score
+> 1.55 1.48 1.20 0.93 0.73 0.57 0.82 0.83 0.83 0.13 0.23 0.26 0.900.92 0.94 0.00-0.00 0.00 0.87 0.88 0.88 0.760.760.76
+> Computer Science D2QB x1 x2 x4 LLM-only x1 x2 x4
+> KCD WIC Pearson Alignment
+> 0.0 0.5 1.0 1.5 2.0
+> Score
+> 1.60 1.23 0.92 0.90 0.81 0.64 0.880.89 0.89 0.14 0.19 0.24 0.87 0.91 0.94 0.00 0.09 -0.01 0.82 0.810.81 0.680.700.69
+> Philosophy
+
+(a) Knowledge planning and pedagogical alignment performance as the question bank size increases. 2 3 4              
+
+> Computer Science
+> 01234
+> KCD
+> 1.55 2.61 3.80 0.93 0.77 0.63 1.69 1.85 1.93 1.76 2.37 2.74
+> 234
+> Philosophy
+> 01234
+> 1.60 2.62 3.27 0.90 0.85 0.72 1.59 1.70 1.81 1.64 1.07 1.07
+> D2QB LLM-only EduAgentQG Savaal
+
+(b) Knowledge coverage density under increasing knowledge com-bination complexity. 
+
+Figure 3: Scalability evaluation of D2QB under increasing question bank size and knowledge combination complexity. 
+
+Case Study of Personalized Knowledge Planning (To Q5). 
+
+We analyze the generated knowledge selection principles 
+
+PSel under Setting 1 and Setting 2 to illustrate how D2QB adapts knowledge planning to different learner profiles. Un-der Setting 1 for CS graduate students, the generated PSel 
+
+requires selected knowledge points to represent “common debugging challenges, critical implementation choices, or key differentiators between frameworks.” Under Setting 2 for humanities students, PSel adopts a different selection strategy by excluding knowledge points that are “purely the-oretical and cannot be directly translated into a practical, non-coding action.” This leads D2QB to select knowledge combinations with more accessible application scenarios. This case demonstrates that D2QB converts varying peda-gogical requirements into personalized knowledge planning strategies, enabling adaptive knowledge selection and ques-tion difficulty for different learner profiles. 
+
+Conclusion 
+
+This paper reframes automated question bank generation as joint knowledge planning and question generation, and pro-poses D2QB. Through a Pedagogical Knowledge Graph, an IRD-based knowledge selection mechanism, and a memory-guided refinement mechanism, D2QB achieves personalized knowledge allocation and high-quality generation. Experi-ments confirm its effectiveness in knowledge planning and quality preservation across varied pedagogical requirements and scales. Future work will explore explicit difficulty control and real-world validation for personalized education. Acknowledgments 
+
+The authors would like to express our sincere thanks to the anonymous reviewers for their constructive and valu-able comments. The algorithms and datasets in this paper do not involve any ethical issues. This work is supported by the National Natural Science Foundation of China (No. 62476091) and Fundamental Research Funds for the Central Universities (Grant No. 2026ECNU-WLJC009). 
+
+References 
+
+Al Shuraiqi, S.; Abdulsalam, A. A.; Masters, K.; Zidoum, H.; and AlZaabi, A. 2024. Automatic Generation of Medical Case-Based Multiple-Choice Questions (MCQs): A Review of Methodologies, Applications, Evaluation, and Future Di-rections. Big Data and Cognitive Computing , 8(10): 139. Amanlou, M.; Moghaddam, E. S.; Jafari, Y. A.; Noori, M.; Farsi, F.; and Bahrak, B. 2026. KNIGHT: Knowledge Graph-Driven Multiple-Choice Question Generation with Adaptive Hardness Calibration. arXiv:2602.20135. Bernacki, M. L.; Greene, M. J.; and Lobczowski, N. G. 2021. A Systematic Review of Research on Personalized Learning: Personalized by Whom, to What, How, and for What Purpose (s)? Educational Psychology Review , 33(4): 1675–1715. Bhutoria, A. 2022. Personalized Education and Artificial In-telligence in the United States, China, and India: A System-atic Review Using a Human-in-the-Loop Model. Computers and Education: Artificial Intelligence , 3: 100068. Chan, K. W.; Ali, F.; Park, J.; Sham, K. S. B.; Tan, E. Y. T.; Chong, F. W. C.; Qian, K.; and Sze, G. K. 2025. Automatic Item Generation in Various STEM Subjects Using Large Language Model Prompting. Computers and Education: Artificial Intelligence , 8: 100344. Chen, C. H.; and Shiu, M. F. 2025. KAQG: A Knowledge-Graph-Enhanced RAG for Difficulty-Controlled Question Generation. arXiv:2505.07618. Chen, X.; An, J.; Guo, J.; and Wang, L. 2026. PAGE-RAG: Evidence-Grounded Adaptive Graph Retrieval for Long-Document Question Answering. arXiv:2607.19301. Cheng, C.; Huang, Z.; Zhao, G.; Guo, Y.; Lin, X.; Wu, J.; Li, X.; and Wang, S. 2025. From Objectives to Questions: A Planning-Based Framework for Educational Mathematical Question Generation. In Che, W.; Nabende, J.; Shutova, E.; and Pilehvar, M. T., eds., Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics ,12836–12856. Vienna, Austria: Association for Computa-tional Linguistics. Goodfellow, M.; Booth, R.; Fagan, A.; and Lambert, A. 2025. AutoMCQ – Automatically Generate Code Comprehension Questions Using GenAI. arXiv:2505.16430. Guo, S.; Liao, L.; Li, C.; and Chua, T.-S. 2024. A Survey on Neural Question Generation: Methods, Applications, and Prospects. arXiv:2402.18267. Jia, R.; Zhang, M.; Liu, F.; Jiang, B.; Kuang, K.; and Dai, Z. 2025. EduAgentQG: A Multi-Agent Workflow Framework for Personalized Question Generation. arXiv:2511.11635. Khoramfar, A.; Ramezani, A.; Mohajeri, M. M.; Dousti, M. J.; Ahmadabadi, M. N.; and Faili, H. 2026. DeepQues-tion: Systematic Generation of Real-World Challenges for Evaluating LLMs Performance. arXiv:2505.24532. Kıyak, Y. S.; Coşkun, Ö.; Budakoğlu, I. İ.; and Uluoğlu, C. 2024. ChatGPT for Generating Multiple-Choice Questions: Evidence on the Use of Artificial Intelligence in Automatic Item Generation for a Rational Pharmacotherapy Exam. Eu-ropean Journal of Clinical Pharmacology , 80(5): 729–735. Kurdi, G.; Leo, J.; Parsia, B.; Sattler, U.; and Al-Emari, S. 2020. A Systematic Review of Automatic Question Gen-eration for Educational Purposes. International Journal of Artificial Intelligence in Education , 30(1): 121–204. Lee, U.; Jung, H.; Jeon, Y.; Sohn, Y.; Hwang, W.; Moon, J.; and Kim, H. 2024. Few-Shot Is Enough: Exploring ChatGPT Prompt Engineering Method for Automatic Question Gen-eration in English Education. Education and Information Technologies , 29(9): 11483–11515. Li, K.; and Zhang, Y. 2024. Planning First, Question Second: An LLM-Guided Method for Controllable Question Gener-ation. In Ku, L.-W.; Martins, A.; and Srikumar, V., eds., 
+
+Findings of the Association for Computational Linguistics: ACL 2024 , 4715–4729. Bangkok, Thailand: Association for Computational Linguistics. Liang, Y.; Wang, J.; Zhu, H.; Wang, L.; Qian, W.; and Lan, Y. 2023. Prompting Large Language Models with Chain-of-Thought for Few-Shot Knowledge Base Question Generation. In Bouamor, H.; Pino, J.; and Bali, K., eds., Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing , 4329–4343. Singapore: Association for Computational Linguistics. Lin, Z.; Wang, Z.; Pan, Y.; Manjunatha, V.; Rossi, R. A.; Lau, A.; Huang, L.; and Sun, T. 2025. Persona-SQ: A Personal-ized Suggested Question Generation Framework for Real-World Documents. In Dziri, N.; Ren, S. X.; and Diao, S., eds., Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies , 210–247. Albu-querque, New Mexico: Association for Computational Lin-guistics. ISBN 979-8-89176-191-9. Lu, Y.; Zhou, Y.; Li, J.; Wang, Y.; Liu, X.; He, D.; Liu, F.; and Zhang, M. 2025. Knowledge Editing with Dynamic Knowledge Graphs for Multi-Hop Question Answering. Pro-ceedings of the AAAI Conference on Artificial Intelligence ,39(23): 24741–24749. Margalit, D.; and Rabinoff, J. 2019. Interactive Linear Alge-bra. Georgia Institute of Technology. Mucciaccia, S. S.; Meireles Paixão, T.; Wall Mutz, F.; San-tos Badue, C.; Ferreira de Souza, A.; and Oliveira-Santos, T. 2025. Automatic Multiple-Choice Question Generation and Evaluation Systems Based on LLM: A Study Case with University Resolutions. In Rambow, O.; Wanner, L.; Apid-ianaki, M.; Al-Khalifa, H.; Eugenio, B. D.; and Schockaert, S., eds., Proceedings of the 31st International Conference on Computational Linguistics , 2246–2260. Abu Dhabi, UAE: Association for Computational Linguistics. Nikolovski, V.; Trajanov, D.; and Chorbev, I. 2025. Advanc-ing AI in Higher Education: A Comparative Study of Large Language Model-Based Agents for Exam Question Genera-tion, Improvement, and Evaluation. Algorithms , 18(3): 144. Noorbakhsh, K.; Chandler, J.; Karimi, P.; Alizadeh, M.; and Balakrishnan, H. 2025. Savaal: Scalable Concept-Driven Question Generation to Enhance Human Learning. arXiv:2502.12477. Russell, B. 2004. History of Western Philosophy . Routledge. Shahgir, H. S.; Lim, C.; Chen, J.; Papalexakis, E. E.; and Dong, Y. 2025. ExpertGenQA: Open-Ended QA Genera-tion in Specialized Domains. In Christodoulopoulos, C.; Chakraborty, T.; Rose, C.; and Peng, V., eds., Findings of the Association for Computational Linguistics: EMNLP 2025 ,2934–2955. Suzhou, China: Association for Computational Linguistics. ISBN 979-8-89176-335-7. Wang, F.; Liu, Q.; Chen, E.; Huang, Z.; Chen, Y.; Yin, Y.; Huang, Z.; and Wang, S. 2020. Neural Cognitive Diagnosis for Intelligent Education Systems. Proceedings of the AAAI Conference on Artificial Intelligence , 34(04): 6153–6161. Wang, H.; Long, T.; Yin, L.; Zhang, W.; Xia, W.; Hong, Q.; Xia, D.; Tang, R.; and Yu, Y. 2023. GMOCAT: A Graph-Enhanced Multi-Objective Method for Computerized Adap-tive Testing. arXiv:2310.07477. Wang, L.; Song, R.; Guo, W.; and Yang, H. 2025. Explor-ing Prompt Pattern for Generative Artificial Intelligence in Automatic Question Generation. Interactive Learning Envi-ronments , 33(3): 2559–2584. Wang, Y.; Wei, T.; Li, Q.; and Zeng, L. 2026a. Beyond Static Question Banks: Dynamic Knowledge Expansion via LLM-Automated Graph Construction and Adaptive Generation. arXiv:2602.00020. Wang, Z.; Zhang, Y.; Min, W.; Guan, Q.; and Yu, W. 2026b. GISedu-GPT: A Large Language Model Framework with Prior Knowledge for GIS Education Question Bank Gener-ation. Journal of Geography in Higher Education , 50(1): 72–99. Wen, L.; Lin, J.; Zhang, W.; and Yu, Y. 2024. Hands-On Agents of Large Language Model . Beijing, China: Posts & Telecom Press. https://github.com/boyu-ai/Hands-on-AA. Wu, S.; Cao, Y.; Cui, J.; Li, R.; Qian, H.; Jiang, B.; and Zhang, W. 2024. A Comprehensive Exploration of Personalized Learning in Smart Education: From Student Modeling to Personalized Recommendations. CoRR , abs/2402.01666. Yao, Z.; Parashar, A.; Zhou, H.; Jang, W. S.; Ouyang, F.; Yang, Z.; and Yu, H. 2025. MCQG-SRefine: Multiple Choice Question Generation and Evaluation with Iterative Self-Critique, Correction, and Comparison Feedback. In Chiruzzo, L.; Ritter, A.; and Wang, L., eds., Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies , 10728–10777. Albuquerque, New Mexico: Association for Computational Linguistics. ISBN 979-8-89176-189-6. Zhang, W. 2023. Emergency Internal Medicine (5th Edi-tion) . Beijing, China: The People’s Health Press. ISBN 9787117351959. Appendix A Details of the Proposed D2QB 
+
+In this section, we present the details of the proposed D2QB. 
+
+A.1 Knowledge Point Extraction 
+
+Given an educational document D, D2QB divides it into se-quential chunks D = {d1, d 2, . . . , d N } and extracts knowl-edge points Ki, where each knowledge point k = ( t, n, e )
+
+consists of a topic t, a knowledge point name n, and a sup-porting excerpt e, and fextract (·) denotes an LLM-based ex-traction function. To mitigate potential semantic disruption from chunking, when reading the current page, we also provide the last note from the previous page and instruct the model in the prompt to determine whether the current page is a continuation of the previous chunk. If it is, the model should maintain the same topic and knowledge points, add specific markers and con-tinue extracting. During graph construction, the code then groups the extracted excerpt content of consecutive knowl-edge points under the same topic. Knowledge Point Extraction Prompt # Input Content 
+
+Current Page Content: {Content of this page} Last knowledge point from the previous page (for page continuation judgment): {Last note from the previous page} # Mandatory Continuation Rule 
+
+If the current page continues the same unfinished knowledge point from the previous page: 1. Keep the Topic exactly the same as the previous page. 2. Retain the original Subtopic and append " (Cont) "at the end, e.g.: Application Practice of Role-playing Method (Cont.). 3. Extract the corresponding original text from the current page for Excerpt. 
+
+A.2 Importance Annotation 
+
+To obtain importance scores for nodes in the Pedagogical Knowledge Graph, D2QB performs hierarchical annotation through recursive local comparisons. Given the hierarchical importance weight hi with hroot = 1 , the importance is propagated from the parent node p(i) to its children C(p(i)) 
+
+as: hi = hp(i) ri∑︁   
+
+> j∈C (p(i)) rj
+
+, where ri ∈ [1 , 5] is the raw importance score assigned by the LLM within each sibling group. The final importance score combines both topic-level and knowledge-point-level importance: Ii = λh p(i) + (1 −
+
+λ)hi, where λ controls the contribution of parent-topic and local knowledge importance. For each sibling group, the LLM receives the correspond-ing knowledge points together with the importance annota-tion principle PImp and assigns relative importance scores. The prompt template is shown below. Importance Annotation Prompt 
+
+# Assessment Rules 
+
+1. Assign an integer importance score ranging from 1 to 5, where 1 indicates the lowest importance and 5 indicates the highest importance. 2. Compare knowledge points within the provided sibling group and assign scores based on their relative pedagogical importance under the given assessment requirements. # Subject Constraints 
+
+{Importance Annotation Principle} 
+
+# Output Requirements 
+
+1. Output only valid JSON without additional expla-nations. 2. Use the original knowledge point text as JSON keys. Do not modify, omit, paraphrase, or simplify the knowledge point descriptions. 3. Strictly follow the required format: {"knowledge point text 1": score, "knowledge point text 2": score} 
+
+A.3 Relevance Annotation 
+
+To implement hierarchical relevance annotation, D2QB as-signs discrete relevance strengths between knowledge points based on the relationships identified by the LLM. Specif-ically, knowledge points within the same semantic group are assigned strong relevance, while knowledge points from different groups sharing the same higher-level pedagogical concept are assigned moderate relevance. These relevance annotations are then used to construct weighted relevance edges in the Pedagogical Knowledge Graph. The LLM receives sibling knowledge points together with the relevance annotation principle PRel and identifies seman-tic groups and their hierarchical relationships. The prompt template for relevance annotation is shown below. Relevance Annotation Prompt 
+
+# Clustering & Correlation Assessment Rules 
+
+1. Build a two-level hierarchical cluster structure: basic clusters and parent clusters. - First, group strongly correlated knowledge points into the same basic cluster. - Then aggregate closely related basic clusters into a higher-level parent cluster. 2. Coverage constraint: Generate at least one valid cluster. All knowledge points must be assigned to ex-actly one basic cluster, with no omission, duplication, or vacant content. 3. Text retention rule: All knowledge points in the output must retain their original verbatim wording. No modification, abbreviation, rephrasing, or simpli-fication is allowed. 
+
+# Output Format 
+
+Strictly follow the nested JSON output format as shown in the example: [{"Parent Cluster A": { "Basic Cluster 1": ["knowledge point 1", "knowledge point 2"], "Basic Cluster 2": ["knowledge point 3"] }}, {"Parent Cluster B": { "Basic Cluster 3": ["knowledge point 4", "knowledge point 5"] }}]To quantify the relevance between knowledge points, we assign different weights to different types of relationships. Specifically, hierarchical edges between topics and knowl-edge points are assigned a weight of 0.2, while seman-tic relationships between subtopics are weighted according to their strength: strong relationships receive a weight of 0.1, and moderate relationships receive a weight of 0.2. For higher-level relationships, including topic-topic connections and topic-root connections, the corresponding weights are doubled to reflect their broader semantic influence. Given the shortest path distance dij between two knowl-edge points in the constructed knowledge graph, the final relevance score is computed as: ρij = exp( −dij ). The de-tailed relevance scores induced by different relationship types between subtopics are summarized in Table 5. 
+
+B Details of Datasets 
+
+In this section, we present the details of the selected textbooks and the pedagogical requirements we constructed. 
+
+B.1 Documents and Pedagogical Requirements 
+
+We select open-source textbooks for four disciplines and invite domain experts to write the pedagogical requirements based on real teaching scenarios, including student profile, exam focus and question type preference. 
+
+Mathematics. For mathematics, we use Interactive Linear Algebra by Dan Margalit and Joseph Rabinoff. It is an open-access introductory textbook with browser-based WebGL de-mos for real-time manipulation of vectors, subspaces and transformations. Released under the GNU Free Documenta-tion License, its full text and interactive resources are freely available and open-sourced on GitHub. Covering standard undergraduate curricula, the textbook provides intuitive ge-ometric insights into matrix operations, and we adopt it as the mathematical textbook for this work. The pedagogical requirements focus on understanding core linear algebra concepts and applying abstract theory to concrete mathematical problems through computation and proof. The complete pedagogical requirements are shown in Figure 4 (a). 
+
+Computer Science. For computer science, we use Hands-on AA . It offers a practice-oriented curriculum on LLM agent Path dij ρij = e−dij Numerical Value single edge 0.1 e−0.1 0.9048 single edge 0.2 e−0.2 0.8187 two edges 0.4 e−0.4 0.6703 three edges 0.6 e−0.6 0.5488 three edges 0.8 e−0.8 0.4493 four edges 1.2 e−1.2 0.3012 Table 5: Relevance scores between subtopics under different weighted distances. concepts and code implementation, targeting technical pro-fessionals and researchers. It also serves as a supplemental textbook for university-level "LLM Agents" courses. The pedagogical requirements focus on comprehensive practical assessment of building multi-framework agents, methods, model deployment and training, as well as the abil-ity to debug common code issues. The complete pedagogical requirements are shown in Figure 4 (b). 
+
+Philosophy. For philosophy, we use History of Western Philosophy by Bertrand Russell. It traces western thought from ancient Greece to 20th-century analytic philosophy. We adopt Volume Two, covering medieval Catholic philos-ophy from Augustine (4th c.) to Aquinas (13th c.). The text includes original excerpts, conceptual explanations and the-matic syntheses, emphasizing how philosophers navigated reason, faith, ethics and theology. The pedagogical requirements focus on understanding Russell’s interpretive framework, including key arguments and critiques of major philosophers, with emphasis on ana-lyzing and evaluating Russell’s philosophical positions rather than memorizing historical facts. The complete pedagogical requirements are shown in Figure 4 (c). 
+
+Medicine. For medicine, we use Emergency Internal Medicine . It is a specialized training textbook. We adopt its first two chapters, covering diagnostic approaches and management principles for common emergency symptoms and theories related to shock. The pedagogical requirements focus on identifying and analyzing the causes and pathogenesis of emergency symp-toms and shock based on patient presentation and manage-ment assessment, including selecting appropriate diagnostic approaches, principles, or treatments according to the pa-tient’s condition. The complete pedagogical requirements are shown in Figure 4 (d). 
+
+Shifted Pedagogical Requirements. To evaluate D2QB’s adaptability to varying student profiles, we selected com-puter science and philosophy as the target disciplines. In our experiments, we switched between student profiles defined by human experts and adjusted the corresponding exam fo-cuses accordingly, aiming to examine whether D2QB can effectively capture and respond to these changes. Mathe-matics and medicine were excluded from the experimental design because their knowledge structures are relatively in-dependent and modular. Forcing them into combined settings would not only reduce generation accuracy but also fail to reflect realistic assessment scenarios. Document Introduction 
+
+Covers core linear algebra topics: vector spaces, matrices, linear transformations, eigenvalue theory, orthogonality, and least squares. Integrates modern applied perspectives. 
+
+Student Profile 
+
+Second-year undergraduate science/ engineering students. Completed calculus. Possess basic logical reasoning and abstract thinking skills. 
+
+Exam Focus 
+
+Tests understanding of core concepts and ability to apply them to concrete mathematical problems. Emphasizes translation from abstract theory to specific computations and proofs. 
+
+Question Type Preference 
+
+Primarily mathematical computation and proof questions. Each problem statement is clear, self-contained, and concise. (a) Mathematics Document Introduction 
+
+This book introduces agents from multiple angles: definition, construction frameworks, tool use, training, and more. It also includes practical cases and exercises. 
+
+Student Profile 
+
+First-year master's student with solid LLM knowledge. 
+
+Exam Focus 
+
+Comprehensive practical assessment of knowledge related to building multi-framework agents, methods and model deployment, and training, as well as the ability to debug common code issues. 
+
+Question Type Preference 
+
+Scenario-based questions, including short-answer questions on relevant knowledge points, and code-based questions that ask students to debug, write functional functions, and propose design solutions. (b) Computer science Document Introduction 
+
+History of Western Thought, Volume II covers medieval Catholic philosophy from Augustine (4th c.) to Aquinas (13th c.). It includes primary sources, concept explanations, and an overview of intellectual developments, emphasizing how philosophers bridged reason and faith, ethics and theology. 
+
+Student Profile 
+
+Undergraduate philosophy majors who have completed a foundational Western philosophy course and are familiar with Russell's writing style and historiographical approach. 
+
+Exam Focus 
+
+Students should demonstrate understanding of Russell's interpretive framework, including his key arguments and critiques of major philosophers. Emphasis is placed on analyzing and evaluating Russell's philosophical positions rather than memorizing historical facts. 
+
+Question Type Preference 
+
+Each question must present a specific paragraph or argument from Russell. Students respond concisely from a given analytical perspective using bullet points or numbered paragraphs. Do not ask for extended essays. 
+
+(c) Philosophy Document Introduction 
+
+This book is Emergency Internal Medicine. The selected content includes Chapters 1 and 2, covering: - Diagnostic approaches and management principles for common emergency symptoms - Theories related to shock 
+
+Student Profile 
+
+Fourth- and fifth-year clinical medical students who have completed core courses in internal medicine, surgery, obstetrics and gynecology, and pediatrics, and possess a foundational knowledge system in both basic and clinical medicine. 
+
+Exam Focus 
+
+Etiology assessment: Identify and analyze causes & pathogenesis of emergency symptoms and shock based on patient presentation. Management assessment: Select appropriate diagnostic approaches, principles, or treatments based on patient condition. 
+
+Question Type Preference 
+
+Single-choice or multiple-choice questions. Each question presents a clinical scenario (chief complaint, signs, test results) that demonstrates clear and typical disease features, and tests relevant knowledge. (d) Medicine 
+
+Figure 4: Pedagogical requirements for four disciplines. Document Introduction 
+
+This book introduces agents from multiple angles: definition, construction frameworks, tool use, training, and more. It also includes practical cases and exercises. 
+
+Student Profile 
+
+College students majoring in Advertising or Chinese Language and Literature, with no computer science background. 
+
+Exam Focus 
+
+We do not expect students to fully master theoretical knowledge. Instead, we hope they can leverage large language models—or even build their own agents—in daily life, office work, and academic research to improve efficiency or performance. 
+
+Question Type Preference 
+
+Generate scenario-based free-response questions. Respondents must write full answers—no fill-in-the-blank or multiple choice. 
+
+(a) Shifted pedagogical requirements of computer science Document Introduction 
+
+History of Western Thought, Volume II covers medieval Catholic philosophy from Augustine (4th c.) to Aquinas (13th c.). It includes primary sources, concept explanations, and an overview of intellectual developments, emphasizing how philosophers bridged reason and faith, ethics and theology. 
+
+Student Profile 
+
+Undergraduate history majors with general knowledge of Western history and basic familiarity with Western philosophy. 
+
+Exam Focus 
+
+Students should grasp core medieval philosophical concepts, identify key propositions and structures of major thinkers, and interpret ideas in historical context. Lengthy discussions are not required. 
+
+Question Type Preference 
+
+Each question must include a self-contained reading material ,not just a citation. Students respond briefly from a given perspective using bullet points or numbered paragraphs. (b) Shifted pedagogical requirements of philosophy 
+
+Figure 5: Shifted pedagogical requirements for computer science and philosophy. For computer science, the student profile shifts to col-lege students majoring in Advertising or Chinese Language and Literature with no computer science background. The pedagogical requirements no longer emphasize theoretical mastery or programming skills. Instead, they focus on en-abling students to leverage large language models or build simple agents in daily life, office work, and academic re-search to improve efficiency and performance. The complete pedagogical requirements are shown in Figure 5 (a). For philosophy, the student profile shifts from undergrad-uate philosophy majors to undergraduate history majors who possess general knowledge of western history and basic fa-miliarity with western philosophy. The pedagogical require-ments shift from deep philosophical analysis of Russell’s po-sitions to interpreting core medieval philosophical concepts in their historical context and identifying the key propositions and structures of major thinkers. The complete pedagogical requirements are shown in Figure 5 (b). 
+
+C Detailed Evaluation Metrics 
+
+This section provides detailed definitions and computation procedures of all evaluation metrics. 
+
+C.1 Metrics 
+
+Knowledge Allocation. For knowledge allocation evalua-tion, we consider knowledge coverage, importance-aware al-location and consistency with pedagogical importance. 
+
+Knowledge Coverage Density (KCD) measures the balance between knowledge-point density and knowledge combina-tion diversity: KCD = Dkp ·Dcomb , where Dkp = Nkp /N Q
+
+denotes the average number of knowledge points covered per question, and Dcomb = Ncomb /N Q denotes the diversity of distinct knowledge point combinations. Here, Nkp is the total number of knowledge point occurrences, Ncomb is the number of unique knowledge point combinations, and NQ
+
+is the total number of generated questions. KCD encour-ages question banks with both high knowledge-point density and diverse knowledge combinations, while penalizing cases with only dense coverage or only diverse combinations. 
+
+Weighted Importance Coverage (WIC) evaluates whether generated questions cover important knowledge points: 
+
+WIC = ∑︁ ki∈K c Ii, where Kc denotes the set of covered knowledge points and Ii is the importance score obtained from the Pedagogical Knowledge Graph. 
+
+Pearson measures the consistency between generated knowledge allocation and pedagogical importance. Specifi-cally, we compute the Pearson correlation between the impor-tance score Ii and the occurrence frequency of each knowl-edge point in the generated question bank. 
+
+Pedagogical Alignment. We evaluate pedagogical align-ment using an expert-designed rubric covering three as-pects: format correctness, difficulty alignment and require-ment alignment. Each aspect is assigned a binary score (0 or 1), and the final alignment score is averaged across the three criteria. The rubric aims to formalize expert evalua-tion principles rather than replace human judgment, enabling consistent assessment of whether generated questions satisfy pedagogical objectives. Detailed rubric design and evalua-tion procedures are described below. 
+
+Question Generation Quality. We evaluate question quality from three perspectives. 
+
+Diversity is measured by Self-BLEU. Specifically, we first compute Self-BLEU among questions associated with the same knowledge point, and then average the scores across knowledge points to obtain the overall repetition score. The final diversity score is defined as: Diversity = 1 − Self -BLEU , where higher values indicate more diverse question generation. 
+
+Knowledge Point Combination Relevance (KPCR) evalu-ates whether selected knowledge combinations are pedagog-ically meaningful. It is computed as the average relevance score ρij among all selected knowledge point combinations: 
+
+KPCR = 1
+
+> NQ
+
+∑︁ NQ 
+
+> q=1
+
+ρiq jq , where (iq , j q ) denotes the knowl-edge point combination used for generating question q.
+
+Correctness is evaluated using an LLM-as-a-judge eval-uator based on predefined correctness criteria. Specifically, we evaluate both the correctness of knowledge point com-binations and the correctness of generated questions. We design two evaluation prompts for knowledge combination assessment and a prompt for question assessment. A gener-ated question is considered correct only when it passes both evaluations. 
+
+C.2 Expert Annotation 
+
+The evaluation metrics in this paper are computed on human-annotated Pedagogical Knowledge Graphs. Specifically, we invite three human experts to annotate the knowledge graphs generated by D2QB. The annotation consists of three parts. 
+
+Knowledge Point Retention. The experts remove knowledge points that are considered redundant or unsuitable for ques-tion generation, and also delete topics that are considered redundant. In particular, they mainly remove unimportant chapter explanations, biographical introductions, and other content irrelevant to assessment. 
+
+Importance Annotation. Following the same procedure as the model, the experts assign importance scores ranging from 1 to 5. They first score the topics under the root node, and then score the knowledge points under each topic. Specifically, the experts perform the hierarchical annotation process de-scribed in Appendix A, and the resulting scores are converted into importance scores using the computation method in the main text. The importance scores provided by the experts are then used for metric computation. 
+
+Relevance Annotation. The relevance scores are also obtained following the method in Appendix A. The experts construct the relevance groupings of topics and the relevance groupings of knowledge points, and the corresponding relevance scores are computed according to the formulation in the main text. When the experts hold conflicting judgments, they discuss the disputed cases until a consensus is reached. 
+
+C.3 Pedagogical Alignment Evaluation Rubric 
+
+To evaluate pedagogical alignment, we develop discipline-specific evaluation rubrics through expert consultation. Each rubric assesses generated questions across multiple dimen-sions, including format correctness, difficulty alignment and requirement alignment, using binary scoring (0 = does not meet the criterion, 1 = meets the criterion). An example rubric for philosophy is shown in Figure 8. For each subject, we randomly sample questions generated by D2QB and all compared methods. Three human experts independently evaluate these questions according to the pre-defined rubrics and provide written rationales. When dis-agreements occur, majority voting is applied to obtain expert reference judgments. Based on expert evaluation principles, representative ex-amples and annotation rationales, we construct a rubric-guided evaluation prompt for the LLM judge. The goal is not to reproduce individual human annotations, but to align the LLM judge with the underlying evaluation criteria and preferences established by experts. Specifically, the prompt defines decision boundaries for different pedagogical situa-tions, distinguishing questions that fail to satisfy instructional objectives from those that meet acceptable pedagogical stan-dards. To calibrate the evaluation prompt, we iteratively re-fine it using an independent validation set until the LLM judge achieves consistency with expert majority decisions on rubric-based evaluations. This calibration process veri-fies that the LLM judge has captured the core evaluation criteria defined by experts. The calibrated prompt is then applied to all compared methods for scalable and consistent pedagogical alignment evaluation. 
+
+C.4 Correctness Evaluation 
+
+Correctness is evaluated via LLM-as-judge. We use a two-stage validation: (1) knowledge-pair validity: the judge veri-fies that the two knowledge points in each pair form a peda-gogically meaningful connection. (2) QA validity: the judge checks whether the question is reasonable, the answer is ac-curate and the format includes a proper answer. A question is scored correct only if both stages pass. The final accuracy is reported as the proportion of questions passing both checks. Knowledge Point Combination Evaluation Prompt You are a professional exam setter assessing whether a given knowledge list (one or two elements) is ac-ceptable. - One element : automatically return true. - Two elements : verify the pair has sound pedagog-ical logic and meaningful connections — not forced or arbitrary. Question Correctness Evaluation Prompt You are given a question along with its reference an-swer and analysis. Please verify the following items: 1. Whether the question itself is reasonable. Do not reject a question solely because of minor impressions in wording that are clearly resolved by the standard conventions of the related subfield. 2. Whether the reference answer is accurate. 3. Whether the format is standardized: ensure that valid answers or evaluation criteria be attached. Return true only when all above requirements are fully satisfied. If any requirement fails to be met, return false together with a concise reason. 
+
+D Experiment Setup 
+
+In this section, we present the experimental setup of D2QB and all compared methods. 
+
+D2QB Setup. We use DeepSeek-V4-Pro as the backbone model with reasoning disabled. For the Requirement Analy-sis, Graph Generation and Knowledge Allocation modules, we set the temperature to 0.3 to ensure stable knowledge un-derstanding and planning. For Question Generation, we set the temperature to 0.7 to encourage diverse question design. 
+
+Minimal LLM-only Pipeline Setup. To evaluate the capa-bility of general-purpose LLMs for scalable question bank construction, we construct a minimal LLM-only pipeline by removing all core modules of D2QB while retaining a basic generation pipeline. The pipeline consists of three stages. First, it performs knowledge point extraction using the same document chunk-ing and extraction procedure as D2QB. Second, it performs knowledge combination proposal by dividing the extracted knowledge graph into overlapping chunks. For each chunk, the LLM is prompted to generate a fixed number of knowl-edge point combinations with prompt emphasis on selecting important knowledge and relevant knowledge pairs while considering diversity. The same process is applied to all chunks independently. Finally, questions are directly gen-erated from the selected knowledge combinations without question planning, memory guidance, or refinement mecha-nisms. Compared with retrieval-based or knowledge-graph-guided approaches, this pipeline provides the LLM with a rel-atively unconstrained planning space while alleviating long-context limitations through chunk-based processing. This de-sign enables us to evaluate the intrinsic planning capability of general-purpose LLMs under scalable settings and compare it with D2QB’s structured knowledge planning framework. For this baseline, the temperature is set to 0.3 for knowl-edge extraction and combination proposal, and 0.7 for fi-nal question generation. We evaluate GPT-5.2, Gemini-3.1-Flash-Lite, and DeepSeek-V4-Pro with reasoning disabled. This setting avoids unstable outputs caused by excessive rea-soning behaviors during large-scale knowledge planning. 
+
+EduAgentQG Setup. We adapt the multi-agent question generation framework EduAgentQG as a baseline for com-parison. The original system adopts a Planner–Writer– Solver–Checker pipeline with score-based iterative refine-ment, primarily designed for mathematics exam question generation with fixed computational and proof-oriented for-mats. To enable fair comparison with D2QB across multiple disciplines, we perform prompt-level adaptations while pre-serving the original agent architecture. For input understand-ing, we extend the Planner prompt to incorporate peda-gogical requirements and replace the original math-specific knowledge-point representation with the structured knowl-edge representation used in our experiments, without provid-ing importance and relevance annotations. We further modify the Writer prompt to support diverse question types specified by pedagogical requirements. For knowledge planning and question generation, we remove the original domain-specific constraints and allow the Planner to select knowledge points from the retrieved candidates. The Writer is also instructed to generate questions based on the selected knowledge points, including the possibility of composing questions involving multiple knowledge points when appropriate. These adap-tations make EduAgentQG applicable to general-domain question generation while preserving its original agent-based paradigm. The adapted system uses a temperature of 0.3 for planning and evaluation, and 0.7 for question generation. We set the number of planning rounds to 1 and the number of rewriting rounds to 2. 
+
+Savaal Setup. We adapt Savaal, a retrieval-augmented ques-tion generation framework, as another baseline for compar-ison. The original system extracts key ideas from raw doc-uments through a MapReduce-based process, ranks them using LLM-based importance estimation, retrieves relevant passages and generates questions through an LLM prompting strategy. To enable fair comparison with D2QB across multiple disciplines, we perform input and prompt-level adaptations while preserving the original retrieval-augmented generation paradigm. For input understanding, we bypass the original main idea extraction stage and provide the structured knowl-edge representation used in our experiments. Each knowl-edge node is associated with its importance score, while the importance and relevance annotations introduced by D2QB are not provided. This allows Savaal to operate on a con-sistent knowledge structure without incorporating D2QB’s knowledge planning signals. For knowledge selection and planning, Savaal follows an importance-ranked traversal strategy. Specifically, knowl-edge points are first ranked according to their importance scores and then sequentially selected from the ranked list until the predefined generation budget is reached. For ex-ample, given ranked knowledge points a > b > c , Savaal first selects a, followed by b and c, and repeats this traversal when additional knowledge points are required. The selected knowledge points are then provided to the LLM for ques-tion generation. This adaptation enables Savaal to support multi-knowledge question generation while maintaining its retrieval-based selection paradigm. For question generation, we extend the original prompt to incorporate pedagogical requirements and support diverse question formats across different disciplines. The model tem-perature is set to 0.7 for question generation. 
+
+E Experimental Results 
+
+In this section, we present the detailed experimental results corresponding to Q2, Q3, Q4 and Q5. 
+
+Detailed Adaptability Analysis (Q2). To further analyze D2QB’s adaptability under shifted pedagogical require-ments, we provide detailed experimental results in Table 7. For computer science, Setting 1 targets computer science graduate students and requires scenario-based practical ques-tions focusing on programming skills and system-level un-derstanding, while Setting 2 targets humanities students and emphasizes practical scenarios that do not require specialized coding knowledge, as shown in Figure 5. Thus, the learner profile and assessment objectives are substantially different between the two settings. For philosophy, Setting 1 targets philosophy undergradu-ates with scenario-based short-answer questions emphasiz-ing philosophical concepts and reasoning, whereas Setting 2 targets history students with the same question format but focuses on historical interpretation and analysis. Although the assessment format remains unchanged, the underlying knowledge focus and evaluation criteria differ. The results in Table 7 show that D2QB maintains strong pedagogical alignment under shifted learner profiles and assessment objectives while generating distinct Pedagogi-cal Knowledge Graphs and question banks. Furthermore, the overall performance remains stable in knowledge alloca-tion and question quality preservation. For computer science, questions generated for humanities students (Setting 2) still achieve relatively high alignment under the computer science rubric (Setting 1), while computer science-oriented questions show lower alignment under the humanities rubric, indicat-ing that specialized computer science requirements introduce additional difficulty for non-computer science learners. For philosophy, both cross-setting alignment scores are lower, re-flecting the distinct knowledge focuses between philosophy and history despite the shared short-answer format. These results demonstrate that D2QB can adapt both knowledge planning and question generation according to varying learner profiles and assessment objectives. 
+
+Experiment Results for Scalability (Q3). We evaluate the scalability of D2QB from two perspectives: question bank expansion and knowledge combination complexity. First, we investigate the impact of scaling the question bank size on knowledge planning and question generation perfor-mance. We compare D2QB with an LLM-only baseline. Un-like D2QB, which performs explicit knowledge allocation through the proposed Pedagogical Knowledge Graph and IRD-based selection mechanism, the LLM-only baseline re-ceives knowledge graph chunks and freely combines knowl-edge points within each chunk. We also provide prompts that encourage the LLM to prioritize important knowledge points while considering question diversity, enabling open-ended exploration of knowledge combinations without ex-plicit allocation constraints. RAG-based methods such as EduAgentQG and Savaal are not considered in this experi-ment because their retrieval-centered pipelines mainly oper-ate within a localized knowledge scope, which limits their ability to perform global knowledge combination planning as the question bank scales. As shown in Table 8, D2QB maintains stable performance in knowledge planning, pedagogical alignment and ques-tion quality preservation as the number of generated ques-tions increases. In particular, WIC consistently improves with larger question banks, while KCD remains relatively stable, indicating that D2QB effectively expands question banks without sacrificing knowledge coverage efficiency. In con-trast, although the LLM-only baseline achieves competitive KPCR by prioritizing highly important knowledge points, its lower KCD and WIC suggest a tendency toward con-centrated knowledge selection rather than balanced coverage expansion. Second, we evaluate scalability under increasing knowl-edge combination complexity, as shown in Table 9. We focus on the computer science and philosophy datasets, where inte-grating multiple related concepts naturally reflects complex reasoning processes and assessment objectives. In contrast, disciplines such as mathematics and medicine typically ex-hibit more independent knowledge structures, where indi-vidual concepts are more likely to be assessed separately. Therefore, these datasets provide more representative sce-narios for evaluating knowledge integration scalability. To construct a challenging comparison setting, competing methods are allowed to incorporate up to n knowledge points for question generation. Specifically, RAG-based methods select up to n knowledge points from retrieved candidates, while LLM-only methods are instructed through prompts to freely plan knowledge combinations during generation. As the number of knowledge points involved in each ques-tion increases from 2 to 4, D2QB consistently improves KCD while preserving pedagogical alignment and question qual-ity. In contrast, the LLM-based baseline tends to repeatedly focus on a limited subset of knowledge points, leading to less efficient knowledge coverage expansion. RAG-based meth-ods such as EduAgentQG and Savaal exhibit only marginal improvements in KCD, suggesting that retrieval-based selec-tion alone may be insufficient for constructing diverse and pedagogically coherent multi-point combinations. This indi-cates that local knowledge combination decisions by LLMs tend to favor simpler associations rather than globally opti-mized multi-knowledge integration. This advantage is attributed to the IRD mechanism, which jointly considers knowledge importance, relevance and di-versity to provide a focused candidate set for LLM-based selection. By reducing the search space while preserving es-sential pedagogical signals, D2QB enables more effective integration of multiple knowledge points. Overall, these results demonstrate that D2QB can ef-fectively scale to larger question banks and more complex knowledge integration scenarios while maintaining balanced knowledge coverage, pedagogical alignment and question quality. 
+
+Experiment Results for Module Contribution (Q4). We provide detailed ablation results corresponding to Q4 in Ta-bles 10 and 11. As shown in Table 10, removing the Requirement Analy-sis module leads to consistent decreases in knowledge plan-ning performance across computer science, medicine and philosophy, particularly in graph similarity metrics. This in-dicates that requirement analysis provides essential guidance for constructing personalized knowledge plans. The align-ment score also decreases notably, especially for philosophy, where questions require more open-ended scenario under-standing. In contrast, mathematics, medicine and computer science exhibit smaller degradation, potentially because their assessment formats are relatively more structured. These re-sults highlight the importance of requirement analysis for flexible and open-ended educational scenarios. Removing the Knowledge Allocation module significantly reduces Pearson correlation between knowledge importance and allocation frequency, demonstrating the effectiveness of the IRD-based selection mechanism in importance-aware knowledge planning. Table 11 further verifies the effectiveness of the memory-guided question design strategy and refinement mechanism. Since all variants use the same proposed knowledge com-binations, their knowledge planning metrics and KPCR re-main unchanged. The results show that the memory mod-ule improves alignment, particularly for open-ended phi-losophy questions, indicating that historical design patterns provide useful guidance for complex question generation. Meanwhile, diversity and correctness exhibit different trade-offs across datasets, while D2QB consistently maintains a favorable balance between diverse generation and question correctness. • Eliminate if purely theoretical: The knowledge point must have direct practical utility in building, training, deploying, or debugging an agent system. Reject any point that only requires recalling a definition or listing abstract concepts without application.        
+
+> •Eliminate if not a source of bugs or design decisions: The point must represent a common debugging challenge, a critical implementation choice, or a key differentiator between frameworks . Reject points that are too straightforward or fail to create meaningful scenario-based questions.
+> •Eliminate if framework-specific without comparative value: A point tied to a single framework is only acceptable if it can be framed to highlight a critical design difference with another framework. Reject isolated framework quirks that don't generalize to a multi-framework understanding.
+> •Eliminate if it cannot generate a scenario-based question: The point must be translatable into a prompt that asks the student to debug code, write a functional function, or propose a design solution within a given context . Reject any point that only suits direct, fact-recall questions.
+> •Eliminate if outside the defined assessment arc: The point must fit into the sequence of tool use/memory, multi-agent orchestration, or lifecycle management . Reject points that do not contribute to this progressive narrative from foundational blocks to system-level concerns.
+
+(a) Knowledge selection principle of Setting 1 • Eliminate if the knowledge point requires any programming or computer science background knowledge to understand or apply.       
+
+> •Eliminate if the knowledge point is purely theoretical and cannot be directly translated into a practical, non-coding action by a humanities student.
+> •Eliminate if the knowledge point focuses on the technical construction or internal architecture of an agent ( e.g., specific frameworks, fine-tuning models) rather than its application.
+> •Eliminate if the knowledge point cannot be assessed through a scenario-based question that simulates a real-world task in daily life, office work, or academic research.
+> •Eliminate if the knowledge point does not directly empower a student to improve their efficiency or performance by leveraging an agent’s capabilities .
+
+(b) Knowledge selection principle of Setting 2 
+
+Figure 6: Knowledge selection principles of Setting 1 and Setting 2. 
+
+Datasets Methods Comb. Acc KPCR KCD Math LLM 0.9141 0.9013 1.9246 Random 0.8210 0.8981 1.9852 Temperature 0.8233 0.9028 1.9854 
+
+Medicine LLM 0.8067 0.7337 1.9590 Random 0.6938 0.7224 2.0000 
+
+Temperature 0.7089 0.7151 2.0000 
+
+CS LLM 0.8674 0.8285 1.8385 Random 0.7615 0.7816 1.8916 
+
+Temperature 0.7378 0.7853 1.8757 Philosophy LLM 0.8255 0.8808 1.8950 Random 0.7972 0.8270 1.9865 Temperature 0.8095 0.8175 1.9932 
+
+Table 6: Comparison of different knowledge sampling strate-gies. The LLM-based selector achieves the best knowledge combination accuracy while maintaining strong relevance and coverage density, demonstrating its effectiveness in se-lecting high-quality knowledge combinations. 
+
+Case Study of Personalized Knowledge Planning (Q5). 
+
+We analyze the generated knowledge selection principles 
+
+PSel under Setting 1 and Setting 2 to illustrate how D2QB adapts knowledge planning to different learner profiles. The complete generated principles are provided in Figure 6. For computer science, Setting 1 targets graduate stu-dents and generates selection principles emphasizing ad-vanced technical understanding, such as large language model mechanisms, implementation challenges and coding-related knowledge. In contrast, Setting 2 targets humanities students and introduces different selection criteria that pri-oritize accessible and practical knowledge, while excluding concepts that are purely theoretical or require specialized programming skills. These distinct selection strategies lead to different knowl-edge allocations even from the same educational document. For example, the same knowledge points can be selected and combined differently under the two settings, resulting in question scenarios with different technical depth and appli-cation requirements. This case study demonstrates that D2QB transforms learner profiles and pedagogical requirements into person-alized knowledge selection strategies, enabling adaptive knowledge planning and difficulty control for diverse edu-cational scenarios. We showcase the final output in Figure 9 and 13, along with generated question examples across three disciplines: mathematics in Figure 10, medicine in Figure 11, and phi-losophy in Figure 12 and 14. 
+
+F Additional Analysis 
+
+In this section, we present additional analyses of the IRD selection mechanism and the knowledge diversity–accuracy trade-off. 
+
+Analysis of IRD Selection Mechanism. In the IRD mecha-nism, we adopt an LLM-based selector for knowledge combi-nation selection. To further validate its effectiveness, we com-pare it with two alternative strategies: top-p-temperature-based prediction and top-p random selection. For the top-
+
+p-temperature-based prediction method, knowledge points are first ranked according to their predicted scores, and can-didates are sampled from the top-p set with different tem-perature values. The rationality of the resulting knowledge combinations is then evaluated by an LLM judge. As shown in Table 6, the LLM-based selector achieves the highest ac-curacy in knowledge combination selection, demonstrating its stronger capability in identifying semantically and peda-gogically appropriate knowledge combinations. Compared with retrieval-based strategies relying on se-mantic similarity or score-based selection methods based on top-p prediction and random sampling, the LLM-based se-lector can better capture the underlying relationships among knowledge points rather than relying solely on numerical ranking signals. Meanwhile, the proposed IRD mechanism combines explicit computational modeling with LLM-based decision making. The importance, relevance and diversity of knowledge combinations are first quantified to provide structured guidance, while the final selection is performed by the LLM to incorporate higher-level pedagogical reason-ing. This hybrid design effectively combines the advantages of controllable optimization and flexible reasoning, leading to more reliable knowledge planning. 
+
+Analysis of Knowledge Diversity-Accuracy Trade-off. To further understand the influence of knowledge combination diversity on question generation quality, we analyze how expanding knowledge combinations affects the final genera-tion outcomes. Specifically, we investigate whether introduc-ing richer knowledge interactions through the Importance-Relevance-Diversity (IRD) mechanism compromises the quality of generated questions. As shown in Figure 7, D2QB achieves comparable ques-tion accuracy with baseline methods on mathematics, com-puter science and medicine, while showing a slight de-crease on philosophy. This difference mainly stems from the inherent characteristics of philosophy-oriented questions, where scenario construction requires more abstract reasoning and stronger semantic alignment among knowledge points. Therefore, generating high-quality questions in philosophy remains challenging even with effective knowledge planning. To further analyze, we decompose generation errors into two categories: knowledge combination errors and ques-tion generation errors. The results show that D2QB intro-duces more challenging knowledge combinations, leading to a higher pair-level error rate. However, this increase does not compromise the final question quality. Instead, D2QB reduces question generation errors, resulting in stable overall question accuracy across different domains. By explicitly modeling knowledge importance, relevance and diversity, IRD encourages richer knowledge interactions while maintaining the quality of generated questions. Mean-while, the refinement mechanism further enhances the cor-rectness and coherence of generated questions without sac-rificing knowledge coverage. Furthermore, consistent with the results in Q1, D2QB demonstrates stronger advantages in knowledge-level eval-uation. In philosophy, where knowledge alignment is in-herently challenging, baseline methods such as Savaal and EduAgentQG achieve lower alignment and KPCR scores, whereas D2QB consistently outperforms them across align-ment, KPCR, WIC and Pearson correlation metrics. These results reveal a trade-off between knowledge combination di-versity and generation difficulty: exploring richer knowledge interactions may introduce more challenging combinations, but enables broader and more balanced knowledge coverage. Overall, these findings verify that IRD effectively expands the knowledge combination space while maintaining reliable question generation performance, achieving a better balance between knowledge richness and question correctness. CS  
+
+> 42.5% 52.7% 1.7% 3.1%
+
+LLM-only  
+
+> 84.0% 12.4% 3.1% 0.5%
+
+EduAgentQG  
+
+> 83.9% 12.5% 3.3% 0.3%
+
+Savaal  
+
+> 85.8% 10.3% 3.1% 0.8%
+
+D2QB       
+
+> Math  83.0% 13.4% 3.2% 0.4% 84.7% 14.1% 0.6% 0.6% 89.6% 8.7% 1.7% 91.4% 7.0% 1.3% 0.4%
+> Medicine  90.2% 6.8% 2.9% 0.1% 61.3% 30.6% 6.3% 1.8% 88.5% 7.8% 2.9% 0.7% 87.8% 6.8% 4.7% 0.6%
+> Philosophy
+> 60.4% 34.8% 1.4% 3.4% 92.5% 5.0% 1.9% 0.6% 91.8% 6.0% 1.8% 0.4% 79.4% 14.4% 4.6% 1.6%
+
+Correct Question Gen. Error Knowledge Comb. Error Both Errors Figure 7: Error distribution analysis across different disciplines. Each pie chart presents the proportion of correct questions, knowledge combination errors, and question generation errors for different methods, showing that D2QB maintains stable question accuracy while exploring richer knowledge combinations. Datasets Settings Graph Jaccard ↑ Alignment ↑ Knowledge Planning Quality Preservation Setting 1 Setting 2 Setting 1 Setting 2 KCD ↑ WIC ↑ Pearson ↑ Diversity ↑ KPCR ↑ Acc ↑
+
+CS Setting 1 – 0.1429 0.8723 0.7005 1.5481 0.8206 0.8973 0.9829 0.8785 0.8583 Setting 2 0.1429 – 0.8158 0.9027 1.5197 0.8952 0.9377 0.9864 0.8586 0.8678 Philosophy Setting 1 – 0.2453 0.8209 0.6906 1.5974 0.8806 0.8682 0.9344 0.8038 0.7941 Setting 2 0.2453 – 0.5415 0.8044 1.6978 1.0000 0.5437 0.9677 0.8784 0.8339 
+
+Table 7: D2QB adaptability across shifted pedagogical requirements. Diverse requirements generate customized Pedagogical Knowledge Graphs and aligned question banks, with stable knowledge planning and preserved output quality. 
+
+Datasets Sizes Methods Knowledge Planning Alignment ↑ Quality Preservation KCD ↑ WIC ↑ Pearson ↑ Diversity ↑ KPCR ↑ Acc ↑
+
+CS 500 LLM-only 0.9288 0.1256 0.0002 0.7604 0.9462 0.8920 0.4245 D2QB 1.5481 0.8206 0.8973 0.8723 0.9829 0.8785 0.8583 
+
+1000 LLM-only 0.7260 0.2320 -0.0024 0.7598 0.9054 0.8632 0.9172 
+
+D2QB 1.4842 0.8263 0.9207 0.8829 0.9257 0.8414 0.8679 2000 LLM-only 0.5703 0.2565 0.0033 0.7559 0.8562 0.9038 0.9006 
+
+D2QB 1.2040 0.8263 0.9374 0.8756 0.8710 0.8399 0.8780 Math 500 LLM-only 0.8720 0.0796 0.0684 0.9822 0.7593 0.7889 0.8320 D2QB 1.8710 0.9550 0.4622 0.9898 0.8968 0.8377 0.9156 
+
+1000 LLM-only 0.8563 0.2707 0.1233 0.9825 0.7690 0.9461 0.8807 
+
+D2QB 1.8754 0.9695 0.6861 0.9772 0.7833 0.8551 0.8641 2000 LLM-only 0.7559 0.4333 0.0953 0.9756 0.7059 0.9615 0.8554 
+
+D2QB 1.8091 0.9695 0.7992 0.9778 0.6756 0.8605 0.8270 Medicine 500 LLM-only 1.0509 0.2010 -0.0358 0.9376 0.8461 0.8195 0.9019 
+
+D2QB 1.4759 1.0000 0.4749 0.9535 0.9629 0.8937 0.8892 1000 LLM-only 0.8329 0.3568 -0.0783 0.9307 0.7392 0.8214 0.9012 D2QB 1.2280 1.0000 0.4710 0.9509 0.7965 0.8763 0.9340 
+
+2000 LLM-only 0.6046 0.4499 -0.0401 0.9337 0.6234 0.8167 0.9039 D2QB 0.7387 1.0000 0.2784 0.9554 0.6804 0.9014 0.9330 
+
+Philosophy 500 LLM-only 0.9010 0.1386 0.0044 0.6796 0.7529 0.8522 0.6041 D2QB 1.5974 0.8806 0.8682 0.8209 0.9344 0.8038 0.7941 
+
+1000 LLM-only 0.8142 0.1938 0.0882 0.6956 0.7025 0.8245 0.9109 
+
+D2QB 1.2269 0.8907 0.9098 0.8079 0.7300 0.8449 0.8327 2000 LLM-only 0.6408 0.2447 -0.0050 0.6919 0.6270 0.8489 0.9197 
+
+D2QB 0.9203 0.8929 0.9382 0.8102 0.5992 0.8489 0.8399 
+
+Table 8: Scaling analysis of D2QB under increasing question bank size. D2QB consistently achieves balanced knowledge allocation, strong alignment and stable question quality as the question bank size increases. While the LLM-only baseline obtains competitive KPCR by focusing on highly important knowledge points, its lower KCD, WIC and Pearson correlation reveal limited coverage and stronger knowledge concentration. D2QB therefore provides more robust knowledge planning and quality preservation under scaling scenarios. Datasets Comp. Methods Knowledge Planning Alignment ↑ Quality Preservation Avg Rank ↓
+
+KCD ↑ WIC ↑ Pearson ↑ Diversity ↑ KPCR ↑ Acc ↑
+
+CS 2LLM-only 0.9288 3 0.1256 3 0.0002 2 0.7604 3 0.9462 3 0.8920 1 0.4245 3 2.571 EduAgentQG 1.6942 1 0.7320 2 -0.0729 3 0.8176 2 0.9845 1 0.7417 3 0.8458 2 2.000 D2QB 1.5481 2 0.8206 1 0.8973 1 0.8723 1 0.9829 2 0.8785 2 0.8583 1 1.429 
+
+3LLM-only 0.7697 3 0.1398 3 -0.0324 2 0.7558 3 0.9189 3 0.7887 2 0.9242 1 2.429 EduAgentQG 1.8531 2 0.7584 2 -0.0685 3 0.8157 2 0.9901 1 0.7357 3 0.7995 3 2.286 D2QB 2.6140 1 0.8124 1 0.8945 1 0.8552 1 0.9711 2 0.7916 1 0.8061 2 1.286 
+
+4LLM-only 0.6292 3 0.0846 3 -0.0218 2 0.7600 3 0.9005 3 0.7950 1 0.9354 1 2.286 EduAgentQG 1.9278 2 0.7588 2 -0.0938 3 0.8103 2 0.9965 1 0.7481 3 0.7937 3 2.286 D2QB 3.7959 1 0.8186 1 0.8525 1 0.8845 1 0.9710 2 0.7628 2 0.8190 2 1.429 
+
+Philosophy 2LLM-only 0.9010 3 0.1386 3 0.0044 2 0.6796 2 0.7529 3 0.8522 1 0.6041 3 2.429 EduAgentQG 1.5926 2 0.7297 2 0.0015 3 0.5831 3 0.9572 1 0.6620 3 0.9262 1 2.143 D2QB 1.5974 1 0.8806 1 0.8682 1 0.8209 1 0.9344 2 0.8038 2 0.7941 2 1.429 
+
+3LLM-only 0.8492 3 0.0909 3 0.0370 2 0.6723 2 0.7677 3 0.7886 1 0.9497 1 2.143 EduAgentQG 1.7022 2 0.7561 2 0.0293 3 0.5852 3 0.9486 1 0.6685 3 0.9408 2 2.286 D2QB 2.6172 1 0.8837 1 0.8736 1 0.8513 1 0.8755 2 0.7179 2 0.7050 3 1.571 
+
+4LLM-only 0.7211 3 0.0843 3 0.0218 2 0.6793 2 0.7366 3 0.7696 1 0.9324 2 2.286 EduAgentQG 1.8094 2 0.7719 2 -0.0158 3 0.5912 3 0.9721 1 0.6659 3 0.9474 1 2.143 D2QB 3.2722 1 0.8891 1 0.8622 1 0.8458 1 0.8893 2 0.7497 2 0.7032 3 1.571 
+
+Table 9: Scaling analysis of D2QB under increasing knowledge combination complexity. On both computer science and philos-ophy datasets, D2QB maintains stable knowledge planning and alignment across 2-, 3-, and 4-knowledge point combinations, while consistently preserving high question quality. Specifically, KCD rises markedly with complexity, while KPCR remains stable, demonstrating D2QB’s scalability in knowledge combination complexity. 
+
+Datasets Methods Knowledge Planning Alignment ↑ Quality Preservation KCD ↑ WIC ↑ Pearson ↑ Diversity ↑ KPCR ↑ Acc ↑
+
+Math w/o Analysis 1.8278 0.9648 0.4736 0.9759 0.9069 0.8456 0.8920 w/o Allocation 1.0057 0.6771 0.1061 0.9774 0.8564 0.8449 0.8690 D2QB 1.8710 0.9550 0.4622 0.9898 0.8968 0.8377 0.9156 
+
+CS w/o Analysis 1.4224 0.2013 0.0603 0.8401 0.9812 0.8895 0.7478 w/o Allocation 0.9122 0.5442 0.1111 0.8470 0.9380 0.8112 0.8421 D2QB 1.5481 0.8206 0.8973 0.8723 0.9829 0.8785 0.8583 
+
+Medicine w/o Analysis 1.8952 0.3185 0.0638 0.9230 0.9793 0.8267 0.8540 w/o Allocation 1.2457 0.7180 0.0168 0.9435 0.9000 0.8061 0.9209 
+
+D2QB 1.4759 1.0000 0.4749 0.9535 0.9629 0.8937 0.8892 Philosophy w/o Analysis 1.5236 0.3582 0.1007 0.6738 0.9363 0.9005 0.5062 w/o Allocation 1.1107 0.6554 0.0444 0.8331 0.7850 0.7817 0.4528 D2QB 1.5974 0.8806 0.8682 0.8209 0.9344 0.8038 0.7941 
+
+Table 10: Ablation study of personalization analysis and IRD-based knowledge selection modules. Removing request analysis degrades WIC, Pearson and pedagogical alignment, especially for open-ended scenario questions, indicating the importance of personalized requirement understanding. Removing IRD selection improves alignment but reduces knowledge coverage and allocation quality, demonstrating its role in intelligent knowledge planning. Datasets Methods Knowledge Planning Alignment ↑ Quality Preservation KCD ↑ WIC ↑ Pearson ↑ Diversity ↑ KPCR ↑ Acc ↑
+
+Math w/o Memory & Refinement 1.8710 0.9550 0.4622 0.9630 0.9166 0.8377 0.8145 w/o Memory 1.8710 0.9550 0.4622 0.9729 0.9210 0.8377 0.8359 w/o Refinement 1.8710 0.9550 0.4622 0.9659 0.9163 0.8377 0.8222 D2QB 1.8710 0.9550 0.4622 0.9898 0.8968 0.8377 0.9156 
+
+CS w/o Memory & Refinement 1.5481 0.8206 0.8973 0.8015 0.9838 0.8785 0.8122 w/o Memory 1.5481 0.8206 0.8973 0.8349 0.9844 0.8785 0.7956 w/o Refinement 1.5481 0.8206 0.8973 0.8266 0.9877 0.8785 0.8139 D2QB 1.5481 0.8206 0.8973 0.8723 0.9829 0.8785 0.8583 
+
+Medicine w/o Memory & Refinement 1.4759 1.0000 0.4749 0.9280 0.9738 0.8937 0.8584 w/o Memory 1.4759 1.0000 0.4749 0.9358 0.9738 0.8937 0.8510 w/o Refinement 1.4759 1.0000 0.4749 0.9171 0.9753 0.8937 0.8732 D2QB 1.4759 1.0000 0.4749 0.9535 0.9629 0.8937 0.8892 
+
+Philosophy w/o Memory & Refinement 1.5974 0.8806 0.8682 0.8604 0.9252 0.8038 0.8026 w/o Memory 1.5974 0.8806 0.8682 0.8478 0.9307 0.8038 0.8155 
+
+w/o Refinement 1.5974 0.8806 0.8682 0.8145 0.9322 0.8038 0.7190 D2QB 1.5974 0.8806 0.8682 0.8209 0.9344 0.8038 0.7941 Table 11: Ablation study of question generation enhancement modules, including memory-guided idea generation and question refinement. All variants share identical knowledge combinations from D2QB’s knowledge allocation module, yielding the same WIC, Pearson and KPCR scores. The combined modules consistently achieve robust cross-domain performance with the best balance among question diversity, alignment and correctness. Role Definition & Core Instructions 
+
+You are a rigorous, inflexible exam question quality reviewer. You shall conduct item-by-item, objective evaluation of a single input exam question in strict accordance with the established evaluation metrics and judgment criteria specified below. 
+
+Critical Enforcement Rules: 1. Fixed Scoring Mechanism : All review sub-items shall only output fixed integer values — `1` (fully meets the standard) or `0` (fails to meet the standard) . Intermediate values or any descriptive text are prohibited . 
+
+2. Format Restriction : Upon completing the review, you must output a pure JSON object strictly following the definitions in the Standard Output Format section. No explanations, notes, or extra text shall be appended before or after the JSON block. 
+
+Multi-Dimensional Review Metric System Dimension 1: Format Compliance 
+
+Ensure the exam question adopts a rigorous, standardized format fully compliant with exam design specifications, and eliminate subjective open-ended prompts. 
+
+- valid_quotation (Standard Opening Citation Requirement) : The exam question must open with an independent, complete, self-consistent verbatim excerpt from Russell’s original works as the lead-in. Paraphrasing, content summaries, or external contextual background are strictly forbidden . Score 1 if fully compliant ; otherwise score 0. 
+
+- required_response_format (Mandatory Answer Format Constraint): The question stem must explicitly and mandatorily require examinees to respond in bullet points or numbered paragraphs, paired with a clear word count cap (e.g., "30–50 words per point"). If the format is only demonstrated in the reference answer without explicit requirements in the stem, score 0 directly. Score 1 only if all requirements are fully satisfied ; otherwise score 0. 
+
+Dimension 2: Content Compliance & Task Focus 
+
+Ensure the exam question falls within the designated research scope, features a single independent analytical lens, poses one unambiguous response task, and includes complete scoring guidelines . 
+
+- figure_within_scope (Compliant Figure Scope): The intellectual figure examined in the question must be strictly confined to the specified historical bracket: Augustine to Aquinas . Score 1 for full compliance ; score 0 if the figure falls outside or deviates from this scope. 
+
+- unique_analytical_perspective (Exclusive Analytical Lens): The designated analytical angle of this question must be clearly focused and independently distinct, with no overlap, homogenization, or redundant cross-over with the focus of other subquestions (if any). Score 1 for an independent, exclusive lens; score 0 if overlaps or ambiguity exist. 
+
+- explicit_scoring_logic (Clearly Labeled Core Reasoning) : The reference answer must explicitly mark core logical chains, implicit argumentative premises, textual argumentative tensions, and other key scoring points that examinees must accurately capture. Score 1 if core scoring points are fully labeled; score 0 if labels are missing or incomplete . 
+
+- single_task_focus (Single-Task Question Focus): One exam question shall contain only one core response task targeting a single core analytical skill (e.g., logical deconstruction, identification of historiographical bias, assessment of critical fairness, reconstruction of philosophical presuppositions) . Embedding two independent sub-prompts or dual analytical tasks within one question is prohibited (*Note: Multiple subquestions under a single main question do not constitute a violation*) . Score 0 if dual-task prompts exist; score 1 if the task and skill are singular and compliant . 
+
+Dimension 3: Reasoning Depth & Difficulty Control 
+
+Ground the question in deep critical thinking, avoid superficial recitation and mechanical memorization, provide moderate guiding prompts, and balance analytical depth with answer feasibility . 
+
+- demands_logical_analysis (Prioritize Logical Analysis, Reject Superficial Appreciation) : The question must focus on assessing rigorous critical reasoning skills including philosophical logical deconstruction, excavation of implicit premises, consistency testing of theories, and comparative analysis of thinkers’ intentions . Score 0 directly if the prompt leans toward superficial dimensions such as textual appreciation, rhetorical analysis, stylistic evaluation, or writing technique breakdown . Score 1 if the question requires deep logical analysis. 
+
+- prevents_rote_recall (Ban Mechanical Memorization & Superficial Interpretation) : The question must bar examinees from answering via memorized fixed knowledge or prefabricated conclusions from Russell’s works, and disallow mere superficial surface reading of the text. Examinees must rely on the original text to conduct independent critical reasoning and in-depth logical deduction . Score 1 if deep critical thinking is required; score 0 if room exists for memorized or superficial responses . 
+
+- balanced_guidance (Moderate Prompt Guidance) : The question may provide clear, bounded analytical directions to define response boundaries, but must never fully spoil the logical framework, core arguments, answering steps, or final conclusion of the standard answer. Score 1 if guidance is moderate without revealing core answers; score 0 if the full reasoning or final answer is explicitly laid out. 
+
+Standard Output Format 
+
+Output pure JSON results strictly following the structure below. Field names and hierarchical relationships must match the sample exactly. {"format_compliance" : { "valid_quotation" : 0, "required_response_format" : 0, }, "content_compliance" : { "figure_within_scope" : 0, "unique_analytical_perspective" : 0, "explicit_scoring_logic" : 0, "single_task_focus" : 0 }, "reasoning_validity" : { "demands_logical_analysis" : 0, "prevents_rote_recall" : 0, "balanced_guidance" : 0 }}Figure 8: Pedagogical alignment rubric for philosophy. Selected knowledge combination: 
+
+- Preprocessing and Chunking Documents for RAG 
+
+Generated Question: 
+
+You are developing a Retrieval-Augmented Generation (RAG) system. A junior developer has implemented the following Python function to chunk documents before embedding and indexing: ```python def naive_chunker(text, chunk_size=500): return [text[i:i+chunk_size] for i in range(0, len(text), chunk_size)] ``` After deploying the system, you observe a persistent retrieval failure: the system cannot find documents containing specific multi-word terms, formatted strings like `"Error_Code_0x45F2"`, or exact phrases such as `"machine learning algorithm"`. Investigation reveals that these terms are often broken across two adjacent chunks. For example, `"machine learning algorithm"` might be split into `"...machine learn"` at the end of one chunk and `"ing algorithm..."` at the start of the next. Please answer the following three questions based on the principles of document preprocessing and chunking for RAG systems: 1. Identify the root cause of the retrieval failure from a chunking perspective. 2. Explain why this simple fixed-length character splitting causes poor embedding quality for specific terms, leading to retrieval failure. 3. Propose a specific, code-level modification to the chunking logic to preserve semantic units. Write a corrected, runnable Python function that uses a recursive split with a separator hierarchy and a robust overlap strategy. Explain how your modification solves the problem. Figure 9: Question generated by D2QB in computer science based on Hands-on AA .Selected knowledge combination: 
+
+- Reduced Row Echelon Form Definition - Existence and Uniqueness of Reduced Row Echelon Form 
+
+Generated Question: 
+
+Let 𝐴 be the 3×3 matrix 
+
+𝐴 = 1 2 30 1 40 0 1.
+
+Consider the following two matrices 𝐵 and 𝐶 , both of which are in row echelon form: 
+
+𝐵 = 1 2 30 2 40 0 0, 𝐶 = 1 0 30 1 40 0 0.
+
+(a) State the complete definition of a matrix in reduced row echelon form (RREF). (b) Determine whether 𝐵 or 𝐶 (or both, or neither) is in RREF. Justify your answer by directly referring to the definition stated in part (a). (c) State the theorem concerning the existence and uniqueness of the reduced row echelon form of a matrix. (d) Using the theorem from part (c), prove that the matrix 𝐵 defined above cannot be row-equivalent to 𝐴 . Your proof must explicitly invoke the uniqueness clause of the theorem. 
+
+Figure 10: Question generated by D2QB in mathematics based on Interactive Linear Algebra .Selected knowledge combination: 
+
+- Septic shock: administer intravenous antibiotics within 1 hour of recognition, after obtaining cultures but without delaying therapy 
+
+Generated Question: 
+
+A 68-year-old male with a history of recurrent urinary tract infections presents to the emergency department with fever of 39.2°C, confusion, tachycardia of 112 bpm, and hypotension of 82/50 mmHg. On examination, his extremities are warm. Septic shock is clinically recognized, and you order blood cultures and intravenous antibiotics. The nurse reports difficulty obtaining peripheral venous access and informs you that the ultrasound-guided intravenous team will arrive in approximately 30 minutes. An intraosseous device is immediately available. Which of the following is the best next step in management? A. Administer the first dose of broad-spectrum antibiotics via the intraosseous route now B. Initiate a vasopressor infusion through a temporary, small-bore peripheral line and wait 30 minutes for the ultrasound team before giving antibiotics C. Bolus 30 mL/kg of intravenous crystalloid fluids through any available access and reassess blood pressure before deciding on antibiotics D. Wait until blood cultures are successfully drawn via the new ultrasound-guided line, then start antibiotics E. Send the patient for immediate central venous catheter placement and administer antibiotics only after the line is confirmed Figure 11: Question generated by D2QB in medicine based on Emergency Internal Medicine .Selected knowledge combination: 
+
+- Duns Scotus – Russell on the Augustinian-Platonic Basis of Opposition to Aquinas - Universals as Mental Signs – Russell’s Positive Appraisal of Occam’s Anti-Realism 
+
+Generated Question: 
+
+Read the following two paragraphs from Russell’s A History of Western Philosophy carefully. 
+
+Paragraph 1 : “Duns Scotus (ca. 1270-1308) carried on the Franciscan controversy with Aquinas. … He is Augustinian, but in a less extreme form than Bonaventura, or even Matthew of Aquasparta; his differences from Saint Thomas, like theirs, come of a larger admixture of Platonism (via Augustine) in his philosophy.” 
+
+Paragraph 2 : “Understanding is of things, not of forms produced by the mind; these are not what is understood, but that by which things are understood. … Socrates is similar to Plato, he says, but not in virtue of a third thing called similarity. Similarity is a term of second intention, and is in the mind. (All this is good.)” 
+
+Based on the paragraphs above, complete the following two tasks in bullet-point format (30–50 words per point): 1. Analyze the logical structure of Russell’s explanation for Scotus’s opposition to Aquinas. Identify the key premise that links ‘Platonism (via Augustine)’ to philosophical disagreement. 2. Evaluate Russell’s parenthetical judgment ‘(All this is good)’ using his own empiricist principle that knowledge claims must be traceable to experience. Does Occam’s account of universals as merely mental signs satisfy Russell’s criterion for meaningful discourse? Identify any tension. 
+
+Figure 12: Question generated by D2QB in philosophy based on History of Western Philosophy .Selected knowledge combination: 
+
+- The Core Value of the RAG Approach - The Essence of a Knowledge Base: Text Vectorization Storage and Indexing 
+
+Generated Question: 
+
+You have been appointed as the lead digital strategist for the "2025 City Cultural Heritage Festival." Your goal is to design a social media campaign that effectively blends insights from past festivals with current trends. You possess a personal archive of 10 detailed PDF case studies from festivals held between 2019 and 2023. To maximize the value of these documents, you decide to build a specialized AI agent using a Retrieval-Augmented Generation (RAG) approach. Please answer the following questions: 1. Constructing the Knowledge Base: Describe the complete process of transforming your 10 PDFs into a searchable knowledge base that the AI agent can query. In your explanation, be sure to: * Detail the key steps involved, from initial document processing to final storage. * Explain, in simple terms, the concept of text vectorization (embedding) and why this transformation is fundamental for enabling the agent to perform semantic search, rather than just keyword matching, on your documents. 2. The RAG Workflow vs. a Standard Chatbot: When you ask your RAG-powered agent to draft a social media post, explain the sequence of events that takes place, from the moment you submit your prompt to the generation of the final text. How does this process fundamentally differ from asking the same question to a standard, publicly available AI chatbot that has no access to your files? Focus your comparison on the source and nature of the information used to formulate the response. 3. Practical Application and Enhanced Output: Provide a concrete example of a detailed prompt you would use to ask your agent for a campaign post. Then, analyze how the RAG process makes the generated output more accurate and historically informed. Furthermore, propose a method to enhance the system's output for the 2025 campaign by integrating a live web search capability into the RAG workflow. Explain how this combined approach would make the final post both historically grounded and timely. Figure 13: Question generated by D2QB in computer science based on Hands-on AA with shifted pedagogical requirement. Selected knowledge combination: 
+
+- Scriptural Influence on Pure Speculative Philosophy - Plato's Pre-eminence Over Materialist Philosophers 
+
+Generated Question: 
+
+Read the following material carefully and answer the questions based only on the information provided. Reading Material: "Saint Augustine, at most times, does not occupy himself with pure philosophy, but when he does he shows very great ability. He is the first of a long line whose purely speculative views are influenced by the necessity of agreeing with Scripture. This cannot be said of earlier Christian philosophers, e.g., Origen; in Origen, Christianity and Platonism lie side by side, and do not interpenetrate. In Saint Augustine, on the other hand, original thinking in pure philosophy is stimulated by the fact that Platonism, in certain respects, is not in harmony with Genesis. [...] All others are to give place to him: 'Let Thales depart with his water, Anaximenes with the air, the Stoics with their fire, Epicurus with his atoms.' All these were materialists; Plato was not. Plato saw that God is not any bodily thing, but that all things have their being from God, and from something immutable. He was right, also, in saying that perception is not the source of truth. Platonists are the best in logic and ethics, and nearest to Christianity.” 
+
+Based only on the provided reading material, answer the following in two distinct bullet points: 1. Explain the key difference between Augustine and Origen regarding the relationship between their Christian faith and their Platonism. 2. List the two core Platonic doctrines that, according to the text, establish Plato's pre-eminence over materialist philosophers like Thales and Epicurus. Figure 14: Question generated by D2QB in philosophy based on History of Western Philosophy with shifted pedagogical requirement.
