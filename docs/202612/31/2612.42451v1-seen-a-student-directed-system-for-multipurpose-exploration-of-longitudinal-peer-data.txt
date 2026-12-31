@@ -1,0 +1,755 @@
+Title: SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data
+
+URL Source: https://arxiv.org/pdf/2612.42451v1
+
+Published Time: Tue, 29 Dec 2026 02:54:11 GMT
+
+Number of Pages: 26
+
+Markdown Content:
+# SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data 
+
+# Han Zhang 
+
+University of Chicago Chicago, Illinois, USA micohan@uchicago.edu 
+
+# Dong Whi Yoo 
+
+Indiana University Indianapolis Indianapolis, Indiana, USA dy22@iu.edu 
+
+# Alex Kale 
+
+University of Chicago Chicago, Illinois, USA kalea@uchicago.edu 
+
+# Mina Lee 
+
+University of Chicago Chicago, Illinois, USA mnlee@uchicago.edu 
+
+Figure 1: SEEN is a student-directed system for exploring longitudinal peer data on college life to support self-evaluation, self-improvement, and solidarity. It separates whom students compare themselves with ( ❶) from why they compare ( ❷). Students construct and revise their reference group by (A) selecting ranges on one or more measures or (B) describing peers in their own words. (C) The same reference group carries across all three views. (D) The where-I-stand view compares the selected group with all other students in the dataset. (E) The role-model view summarizes the group’s daily routines. (F) The solidarity view shows how the group’s behavior, mental wellbeing, and coping strategies vary over a selected term. 
+
+## Abstract 
+
+College students judge themselves against partial impressions of peers, which can distort perceived norms and contribute to distress. Longitudinal student-life datasets offer a broader view but rarely reach students, and existing peer-data systems usually fix the group or purpose in advance. Informed by formative interviews with 11 
+
+> This work is licensed under a Creative Commons Attribution 4.0 International License.
+> CHI ’27, Pittsburgh, PA, USA
+> © 2027 Copyright held by the owner/author(s). ACM ISBN 979-8-4007-3071-9/2027/05 https://doi.org/10.1145/3856830.3876239
+
+students, we built SEEN, a system for contextualizing college experi-ences by exploring six years of behavioral, wellbeing, and academic data from 745 students. SEEN separates whom students compare with, a reference group they construct and revise, from why they compare, offering where-I-stand, role-model, and solidarity views of the same group. In an exploratory study with 18 students, par-ticipants revised questions and groups together as they explored. Seventeen felt better about their situation, and eleven judged their prior sense of where they stood somewhat inaccurate. Yet they wanted finer detail and questioned some inferred measures. We derive design implications for future peer-data systems. arXiv:2612.42451v1 [cs.HC] 26 Dec 2026 CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al. 
+
+## CCS Concepts 
+
+• Human-centered computing → Empirical studies in HCI ;
+
+Visualization application domains .
+
+## Keywords 
+
+social comparison, personal informatics, student wellbeing, longi-tudinal data, interactive visualization   
+
+> ACM Reference Format:
+> Han Zhang, Dong Whi Yoo, Alex Kale, and Mina Lee. 2027. SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data. In Proceedings of the 2027 CHI Conference on Human Factors in Computing Systems (CHI ’27), May 10–14, 2027, Pittsburgh, PA, USA. ACM, New York, NY, USA, 26 pages. https://doi.org/10.1145/3856830.3876239
+
+## 1 Introduction 
+
+College students often look to peers to judge how they are doing, from everyday habits such as sleep to academic performance [34, 68]. Yet the peers they observe provide only a limited view of college life. Friends and roommates represent a small portion of the student population [32], while social media often makes successes more visible than difficulties [20, 44]. These impressions can lead stu-dents to overestimate how well others are doing and misjudge how typical their own experiences are [44, 65], contributing to distress and uncertainty about belonging [44, 82]. Longitudinal student-life datasets offer a broader perspective. Combining passive sensing (e.g., smartphones, wearables), self-reports, and academic records, these datasets capture students’ daily behaviors, wellbeing, and aca-demic performance [62, 84, 94]. Although researchers have primar-ily used these datasets to study student behavior and outcomes [85, 86, 93], making them accessible to students could reveal less-visible aspects of peer life and help contextualize their own experiences. Personal informatics systems have used peer or population data to help people contextualize their behaviors and experiences [30, 66]. In most of these systems, however, the system decides who the peers are, what the comparison is for, or both. Some compare users against fixed benchmarks, rankings, or higher-performing peers to motivate self-improvement [5, 61, 81]. Others show users’ data beside aggregated cohort data [30], or retrieve similar individuals to inform a single decision [28]. In each case, the purpose is set in advance, yet social comparison research describes more than one. Besides self-improvement, people compare for self-evaluation and to seek affiliation with others facing similar difficulties, which we describe here as seeking solidarity [79, 90]. Our formative inter-views with 11 undergraduate students reflected all three purposes. Participants wanted to understand where they stood, learn from oth-ers, and recognize shared experiences. Which peers were relevant depended on the purpose, and participants pointed to academic, socioeconomic, and other situational attributes. They also worried that unwanted comparisons could intensify existing pressures. These findings motivated a system that gives students control over what they explore, whom they compare with, and how they examine peer data. Visualization can support these choices. Brush-ing and filtering let users construct and revise population sub-groups [35, 77], while expectation elicitation surfaces prior beliefs before data are revealed [1, 47]. They support sensemaking as peo-ple examine and interpret data [64, 71]. Less well understood is how students’ questions about college life, peers of interest, and interpretations of peer data develop together when neither the comparison question nor the peer group is fixed in advance. We introduce SEEN (Student Experiences through Exploration and Navigation), a student-directed system for exploring longitu-dinal peer data collected from 745 undergraduates (1,234 student-terms) between 2018 and 2023 [94, 100]. Informed by the formative study, SEEN separates the construction of a reference group —the set of peers a student chooses to examine (Figure 1, ❶)—from view selection. Students examine one group through three views for different comparison purposes (Figure 1, ❷): a where-I-stand view presenting population distributions for self-evaluation; a role-model 
+
+view presenting group-level routines inferred from sensing data for self-improvement; and a solidarity view presenting peers’ stress, stressors, and coping across a term. The same group carries across all three views and can be revised as questions evolve. During explo-ration, students do not upload or connect their own data. They enter only optional estimates and a sketch of a typical weekday, and may begin with or without a question in mind. To investigate whether SEEN provides useful information, supports data exploration, and benefits students, we ask three research questions (RQs): 
+
+RQ1. What information and data representations in SEEN do stu-dents find valuable, and what context is missing? 
+
+RQ2. How do students formulate comparison purposes, construct reference groups, and make sense of the peer data? 
+
+RQ3. What do students take away from exploring six years of longitudinal data about their peers through SEEN? We examined these questions through an exploratory study with 18 students at two institutions. Participants valued access to less-visible aspects of peer life (e.g., academic outcomes, stress, cop-ing strategies), while also identifying missing information such as course credits and extracurricular activities. They also questioned whether some inferred measures, particularly study time, reflected college students’ lived experiences. Their questions and reference groups developed together during exploration. Encountering data sometimes generated new questions, and revising groups became part of the inquiry. Participants reconsidered the standards they judged themselves by, with 11 of 18 rating their prior sense of where they stood as somewhat inaccurate, and 17 of 18 reported feeling better about their situation. Learning from others, the most common initial goal (14 of 18), drew mixed reactions. Only 8 of 18 later selected the role-model view as useful, and others found peers’ daily patterns too coarse to guide their own routines. We argue that reassurance and reconsideration can be meaningful out-comes beyond behavior change, and assess which of SEEN’s design choices the study supports. In summary, we contribute: (1) SEEN 1, a student-directed system for exploring longitudi-nal peer data on college life that separates whom students compare themselves with (a reference group they build and revise as they explore) from why they compare (three views for self-evaluation, self-improvement, and solidarity). (2) An empirical account of how students develop comparison questions and reference groups together during exploration. It shows how exploring peer data can help them reconsider their reference points, recognize shared experiences, and  
+
+> 1https://seen-project.github.io SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA
+
+assess whether change is needed. From this account, we draw four design implications for future peer-data systems. 
+
+## 2 Background and Related Work 
+
+We draw on social comparison theory, longitudinal student data and personal informatics, and visualization to study how exploring peer data can help students contextualize their experiences. 
+
+## 2.1 Social Comparison Purposes and Relevant Peers 
+
+Social comparison serves different functions. Self-evaluation uses others as a standard for judging one’s own standing, while self-improvement directs attention toward people whose behavior or outcomes may offer useful guidance [29, 90]. Under uncertainty or threat, people may also seek information or contact from others with similar experiences rather than simply ranking themselves against them [79]. We use seeking solidarity to describe this latter use. These functions differ in what people need from a comparison: evaluation requires an informative standard, improvement depends on examples that appear relevant and attainable, and solidarity depends on recognizing shared experience [8, 53, 55, 80]. Who provides an informative comparison is similarly contextual. Social comparison research has long emphasized similarity, particu-larly on dimensions related to the judgment being made [36, 58, 88]. Yet similarity is not a single or context-independent property. A peer informative for evaluating academic performance may differ from one useful for learning a routine or understanding a stressful experience. Which attributes make another person relevant depends on the inference being made. Social comparison theory establishes the importance of related attributes, but leaves open how people determine which attributes matter in a particular context. Comparison outcomes further depend on how people interpret their relationship to the comparison target. The same comparison can reassure one person while discouraging another [15]. Upward comparison can motivate when the target appears attainable but discourage when the gap feels unreachable [23, 55, 60]. How peo-ple explain that gap also matters: attributing it to circumstances can carry different emotional and motivational consequences from attributing it to one’s own ability [87]. This literature suggests that comparison purpose shapes, but does not uniquely determine, peer relevance or interpretation. Our study examines how students work through these relationships when they can construct and revisit comparisons rather than receiving ones fixed in advance. 
+
+## 2.2 Longitudinal Student Data and Peer Comparison in Personal Informatics 
+
+Longitudinal student life research has produced unusually rich records of behavior and experience. Studies such as GLOBEM, Stu-dentLife, and related work have followed students over extended periods [62, 84, 94]. These datasets combine passively sensed mea-sures, such as screen time, call activity, and step counts, to char-acterize students’ daily routines and behaviors. They also include frequent self-reports of subjective experiences, including stress, mood, loneliness, coping strategies, and experiences of unfair treat-ment, capturing aspects of college life that are hard to observe through sensing alone. Academic records add outcomes such as GPA and course load. These data have primarily been used to char-acterize student behavior [93], model wellbeing and mental-health outcomes such as depressive symptoms [39, 86, 98], understand or predict academic performance [85, 99], and examine relationships between behavioral and psychological measures [25, 67]. Returning such data to students connects to a long line of work in personal informatics, which uses personal data to support aware-ness, reflection, and behavior change [54]. Some systems place per-sonal records alongside peer or population information, as a social reference to interpret otherwise abstract measures [30, 66]. In many systems, however, aspects of the comparison—such as the behavior of interest, comparison population, or intended outcome—are set by the application. Normative-feedback systems often compare users against predefined benchmarks, while behavior-change systems foreground rankings or better-performing others to encourage self-improvement [5, 61, 81]. These systems show the value of peer information but begin from a specified comparison task. Prior personal informatics systems have also supported compar-ison with peer groups defined by shared characteristics, helping users interpret their data in a broader social context [30, 66]. People Like Me places personal data beside aggregate data for system-defined cohorts [30], and Puussaar et al. studied shared sensemak-ing of self-tracker data [66]. PeerFinder retrieves records similar to a seed record [28], while OmniTrack gives people control over 
+
+what to track, not whom to compare with [46]. SEEN differs in three ways. First, students construct and revise the reference group themselves, whereas prior systems fix the group or retrieve people similar to one record. Second, students examine the same group for different comparison purposes. Third, the peer data span six years and need no data from the student. Both the reference group and the intended use of peer evidence become part of the interaction, so students can pursue questions that a predefined benchmark or cohort does not answer. We study how students make these choices when the comparison question is not fixed in advance. 
+
+## 2.3 Visualization for Comparison and Reflection, and LLM-Based Alternatives 
+
+Visualization research provides mechanisms for several parts of peer comparison. Expectation elicitation asks users to external-ize what they believe before seeing data, making discrepancies between prior expectations and observed evidence available for re-flection [1, 47]. This matters when beliefs about what is “normal” are based on a limited social sample. Interactive visualization also lets users construct and inspect population subsets. Brushing, filtering, and dynamic queries support exploration of different groups within a population [35, 77]. In our setting, these interactions also serve a social-comparison function. Selecting a subset determines whose ex-periences become the reference group. Visualization can therefore make reference-group construction explicit and revisable rather than treating the comparison population as fixed. Two of SEEN’s views also have precedents in data journalism, the role-model view’s routine timeline in time-use graphics [4, 96, 97] and the where-I-stand view’s estimate-before-reveal in “You Draw It” [1], which both present authored narratives about fixed populations. Visualization also shapes what users can reasonably infer from peer evidence. Uncertainty and provenance techniques can help CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al. 
+
+Table 1: Formative study participant demographics and screening characteristics. Tracking: S = smartphone; C = computer; W = wearable. Concerns: A = academic performance; B = belonging/support; M = motivation/focus; T = time manage-ment/workload; WB = wellbeing; N = none. CH = chronic health concern; PNR = prefer not to respond.                                                                                     
+
+> PID Year Gender First-gen Disability Major Tracking Current Concerns
+> FU1-1 Second Woman No No Computing STFU1-2 Second Woman Yes No Non-computing S, C M, T FU1-3 Second Woman No No Non-computing S, C A, T FU1-4 Fourth Non-binary Yes PNR Computing SA, WB, M, T FU1-5 Third Man Not sure No Computing SWB FU1-6 Third Non-binary Yes CH Computing SA, M, T FU1-7 Second Woman No No Computing S, C NFU1-8 Second Man No No Non-computing S, C, W A, WB, M, B, T FU1-9 Third Woman No No Computing S, W WB, T FU1-10 Third Man Yes No Computing S, C, W A, WB, M, B FU1-11 Fourth Woman No No Computing SWB, T
+
+users assess surprising results and understand their basis [48, 70], while narrative and affective visualization show that representation can shape how evidence is interpreted and experienced [52, 75]. This is particularly important for longitudinal peer data because the same underlying evidence may serve as a population benchmark, an example of others’ routines, or evidence of shared experience depending on the comparison purpose. These uses invite different inferences and require different representations, levels of detail, and contextual information. These mechanisms are typically studied as separate interaction or representation problems. We examine how they are coordinated when users decide what to learn, which peers are relevant, and what evidence is sufficient for each purpose. Conversational assistants built on large language models (LLMs) are an alternative to visual exploration. They can answer open-ended questions about personal sensing data [57] and generate charts from natural language requests [26, 76], and recent systems pair them with interactive visualization, for example to build and refine causal models [101]. We build on interactive visualization for two reasons. First, it lets people notice patterns before they have a question and refine their questions and selections as they look [9, 17, 64], which matters when students do not yet know what to ask. Second, even when a model is grounded in a dataset, generated text can state things the data do not support [43], a particular risk when the data concern wellbeing. SEEN uses language narrowly. Students can describe a group in their own words, which fixed rules map to predefined dataset attributes, and summaries are fixed, proofread LLM-generated templates filled with the group’s statistics. No LLM runs during use, and every value is computed from the data. 
+
+## 3 Designing SEEN 
+
+To design SEEN, we first present a formative interview study of how students might use longitudinal behavioral and wellbeing data to make sense of their college experiences and compare themselves with peers. We combine its findings with prior work to derive four design considerations (DC1-DC4), and then detail the hand-drawn prototypes we used as reasoning artifacts to explore how these considerations could take form in an interactive system. 
+
+## 3.1 Formative Study 
+
+We conducted semi-structured interviews of 43–73 minutes (median 53) with 11 undergraduates to understand their college experiences, interpretations of behavioral data, and perspectives on seeing data from peers. Participants first reflected on periods when college was going well or felt difficult, including changes in routines, wellbe-ing, and academics. We then introduced eight types of passively collected behavioral data available to us (sleep, physical activity, screen time, Bluetooth use, phone call logs, mobility, time at differ-ent places, and battery usage) without showing data or interface mockups. We asked which measures seemed useful, difficult to in-terpret, and how they should be presented. Peer comparison was introduced only in the final part, when we asked what participants might want to learn from peers, whom they would consider relevant, and what concerns they had. This ordering allowed participants to reason about peer data in relation to experiences they had already described rather than beginning from a comparison framing. We recruited through student Slack channels at a private U.S. university. Participants were second- through fourth-year under-graduates across several majors, mostly computing-related. The sample included six women, three men, and two non-binary stu-dents; four identified as first-generation students. Most had prior experience tracking behaviors such as sleep, physical activity, or screen time. Full characteristics are reported in Table 1. Participants received a $24 Amazon gift card, and the study was IRB-approved. Because eight of the 11 had computing-related majors, most had tracking experience, and all attended one university, the preferences below describe this sample (interview guide in Appendix A). One researcher reviewed and coded the transcripts and devel-oped the initial themes. A second researcher independently re-viewed the themes and coding, with disagreements resolved through discussion. Because the interviewer also designed the system, some questions included examples, follow-up prompts, or design ideas. We therefore give greater weight to ideas raised spontaneously and mark findings that depended on more specific prompts as probed .Content that only followed the interviewer’s suggestion is excluded SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA 
+
+from the counts below. One participant asked that their words not be quoted directly; we paraphrase their responses throughout. 
+
+## 3.2 Formative Findings and Design Considerations 
+
+The interviews showed how different comparison purposes, notions of peer relevance, and concerns about longitudinal data shaped what students wanted from a system that returns peer data. For each design consideration, we first report what participants said, followed by our interpretation and the design decision. 
+
+DC1. Match evidence and representation to the comparison question. Participants envisioned several uses for peer data. Ten of 11 discussed learning from students who appeared to be doing better or had already achieved an outcome they cared about. FU1-11, for example, wanted to see peers who had “ already reached the level that I want to be at. ” Eight of 11 discussed using peer data to locate themselves relative to others. FU1-1 hoped to see “ where I stand in, like, the general population. ” Five discussed reassurance from seeing that others had experienced similar difficulties. FU1-3 expected that seeing “ others are, like, struggling as well with what they want to do ” could mean “ you won’t feel, like, as bad about it. ”These purposes were not mutually exclusive: the same participant could seek a benchmark for one concern and examples to learn from for another. We read these wants as the self-improvement, self-evaluation, and affiliation motives of social comparison [79, 90]. This suggests that a peer-data system should support distinct forms of evidence for self-evaluation, learning from peers, and solidarity rather than treating all peer comparison as a single task. 
+
+DC2. Separate reference-group construction from compar-ison purpose. Participants wanted to determine for themselves which peers were relevant to a comparison. They identified charac-teristics including institution, major, year in college, academic work-load, age, health circumstances, and socioeconomic background. Some participants questioned demographic similarity as a sufficient basis for comparison (FU1-7, FU1-8, FU1-9), while others consid-ered demographics relevant when they shaped the experience they wanted to understand (e.g., FU1-6, FU1-10). Participants also de-scribed the peers they resembled and the peers they wanted to learn from as different people. FU1-9, for example, considered peers they admired more relevant than those from the same university. These responses did not point to a single definition of “people like me.” The attributes that made a peer relevant changed with what the participant wanted from the comparison, so deciding who is relevant and deciding what to learn from them are two choices. We therefore concluded that a peer-data system should make the current reference group explicit and allow students to construct and revise the group independently of the comparison purpose, rather than relying on a single fixed notion of similarity. 
+
+DC3. Make comparison exposure controllable and affect-sensitive. Although participants saw value in peer comparison, 10 of 11 also worried that it could add pressure to an already demand-ing college environment. FU1-3 described comparison as a potential “double-edged sword ,” while FU1-5 discussed the pressure of being surrounded by students who appeared exceptionally accomplished. Most participants did not want comparison removed altogether; instead, nine wanted control over which measures or comparisons they encountered. FU1-6, for example, noted that seeing their screen time might itself be stressful. This suggests that a peer-data sys-tem should let people choose which topics and comparisons they encounter rather than exposing every available comparison by de-fault, while considering how the presentation of peer evidence may either support or undermine the purpose of the comparison. 
+
+DC4. Prioritize interpretable measures and support overview-to-detail exploration. Participants more readily connected mea-sures such as sleep, screen time, and physical activity to their every-day experience, while lower-level sensing signals such as Bluetooth and battery data were harder to interpret. They also raised infor-mation beyond the behavioral measures introduced in the inter-views, including mental health, academic performance, diet, career experiences, and substance use. These responses suggested that behavioral measures become more meaningful when they can be understood in relation to broader aspects of college life, which is our own reading rather than a request that participants made. Participants also preferred to begin with a summary and in-spect more detail when something attracted their attention, con-sistent with the “overview first, then details on demand” pattern in exploratory visualization [78]. They expressed interest in mul-tiple temporal scales, from term-level trends to weeks and indi-vidual days. Some also wanted to examine time-of-day patterns, although this representation was directly probed during the in-terviews. This suggests that a peer-data system should prioritize measures with recognizable everyday interpretations, provide a manageable overview first, and preserve access to more detailed temporal and contextual information when it is needed. 
+
+Peer data complemented rather than replaced personal longi-tudinal data. Participants distinguished what they hoped to learn from peers from what they would want from their own longitudinal records. They saw peer data as useful for understanding norms, learning about others, and recognizing shared experiences. When directly asked about evaluating changes in their own behavior, however, most (10 of 11, with FU1-8 raising the point unprompted) preferred their personal longitudinal history. FU1-11 similarly de-scribed peer data as “ nice to have ” but questioned whether aggre-gated peer data would provide “ actionable insight ” into their be-havioral changes. Our study does not examine how the two might work together, but these responses suggest that peer data is most useful as social context for reflection, rather than replacing their personal longitudinal data for tracking within-person change. 
+
+## 3.3 Early Interface Prototypes 
+
+Before implementing SEEN we created hand-drawn prototypes (Figure 2) to explore how students would enter the dataset, select peers, and examine those peers for different purposes. We used them as reasoning artifacts within the research team and did not evaluate them with students. The final system keeps some of these ideas and changes others. Table 2 lists the design choices we discuss (D1–D11) and where each one came from. Students first used the system in the pilot and the evaluation sessions, where we fixed wording and usability problems between sessions (Section 5.2). 
+
+Starting from topics students cared about. One early proto-type asked students which aspects of college life they wanted to CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al.    
+
+> (a) Topic selection (b) Where-I-stand (c) Role-model (d) Solidarity
+
+Figure 2: Early interface concepts explored before implementing SEEN. (a) Students first choose aspects of college life to explore. The sketches then considered different information for different comparison questions: (b) distributions for understanding where one stands, (c) routines for learning from peers, and (d) longitudinal trajectories for seeing shared experiences over time. 
+
+explore. We synthesized six topics that came up most strongly in the formative study: sleep , mental health and coping , physical activ-ity , social connection , screen time , and academics (Figure 2a). Rather than exposing the full dataset at once, these selections would deter-mine what students encountered first (DC3) and keep the overview manageable (DC4; D1). We also considered eliciting students’ expec-tations [47] before revealing the peer data (D2). Both ideas carried into the final system as part of onboarding, which also explains what the dataset contains and where the data come from. 
+
+Separating peer selection from comparison purpose. Our earliest designs organized exploration around three comparison views: “Average,” “People Like Me,” and “Role Model.” As we worked through the sketches, we realized that this structure mixed two decisions. “People like me” described who might be relevant, while the other concepts were closer to specifying what one wanted to learn. The formative interviews reinforced that the same notion of similarity could matter for several questions. We therefore sepa-rated reference-group construction from the choice of comparison 
+
+Table 2: Design choices in SEEN. Each row gives a design choice, where it applies, why we made it, its origin, and whether the evaluation supported it. “Yes” means the choice worked as intended in use, as the study did not compare alternatives. 
+
+# Design choice Applies to Why Origin Supported 
+
+D1 Start from six topics, not the full dataset 
+
+Onboarding Topics decide what students see first (DC3, DC4) Prototype (Fig. 2a), kept Yes D2 Ask for students’ estimates before showing peer data 
+
+Onboarding Estimating first engages students [47], and asking once limits the burden Prototype (Fig. 2b), revised Partly D3 Pick peers first, then choose how to look at them 
+
+All views The same peers can matter for several questions (DC2) Prototype, revised Yes D4 Show one measure at a time as a distribution 
+
+Overview, where-I-stand Shows the range of peers without implying associations (DC1) Prototype (Fig. 2b), kept Yes D5 Toggle between everyone and the middle 90% 
+
+Overview A few extreme values can compress the range where most students fall Added while building Yes D6 Compare the group with others on finer measures 
+
+Where-I-stand A group can differ on one measure of a topic but not on another (DC4) Added while building Partly D7 Ask students to sketch their day first 
+
+Role-model A sketch gives students their own routine to set against the group’s Prototype (Fig. 2c), revised Partly D8 Show shared struggle in steps, without comparison 
+
+Solidarity Shows how peers struggled and coped, without ranking (DC3) Prototype (Fig. 2d), revised Yes D9 Show who is in the group and related measures 
+
+All views A difference between groups may reflect who is in the group, not the behavior [6] Added while building Partly D10 Open tours automatically, with live demonstrations 
+
+All views Students missed features or did not open the tours in early sessions Changed after session 4 Yes D11 Let students save figures for a final reflection 
+
+All views Saved figures let students return to what stood out during exploration Added while building No SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA 
+
+> (a) Data and processing pipeline
+> (b) Worked example: study time on campus (per day) for the where-I-stand view
+
+Figure 3: Data and processing pipeline and a worked example for the where-I-stand view. (a) Variables are selected for data sufficiency, interpretability, and relevance to student life, informed by the formative study, and prepared for each comparison view. Privacy constraints apply before data reach the interface. (b) Study time on campus through the same steps. It passed selection (74% coverage, minutes per day, relevant to academics). Minutes are summed per day, averaged per student per term over days with data (missing days not imputed), and split by group. Values need five or more student-terms and appear as a distribution and median. 
+
+view (DC2; D3). In the final system, a student first constructs a reference group and only then chooses how to examine it. 
+
+Exploring different comparison views. We then sketched three ways of examining peer data, each organized around a different question. For “ Where do I stand? ”, we developed the where-I-stand view, using a distribution-based representation rather than reducing the population to an average or rank (Figure 2b, DC1; D4). The early sketch showed the range of values across students and paired the distribution with the user’s prior expectation, making discrepancies between expected and observed norms visible. In the final system, we retained the distribution-based representation but moved expectation elicitation to onboarding rather than asking stu-dents to repeatedly estimate their position across many measures, which would foreground relative standing on every chart (DC3). For “ What can I learn from others? ”, we developed the role-model view. Early sketches explored two alternatives. One mapped a typical daily routine for the group, showing when activities (e.g., sleep, study) occur (Figure 2c, top). The other used scatterplots to compare behavioral and outcome variables (Figure 2c, bottom). We moved away from the scatterplots because viewers may infer causal relationships from visualized associations even when the evidence is correlational [92]. We kept the routine concept in the final system, paired with the student’s own sketched day (D7). For “ Has anyone else been through this? ”, we developed the 
+
+solidarity view. The early sketch showed a longitudinal representa-tion that brought difficult periods and subsequent experiences into view (Figure 2d). The goal was to support recognition of shared ex-periences without directly ranking or positioning the user against peers (DC3). We therefore intentionally avoided placing the user’s own estimate alongside peer data in this view. SEEN keeps the sketch’s order of struggle, coping, and outcomes but shows trajec-tory, stressors and coping, and start versus end in three separate panels (D8), avoiding the implication that struggle necessarily fol-lowed a single progression or led to a positive outcome. 
+
+## 4 The SEEN System 4.1 Data and Processing Pipeline 
+
+The pipeline turns the longitudinal dataset into measures compara-ble across students and over time. Figure 3a shows its steps, and Figure 3b presents a worked example that follows one measure, study time on campus, through each of these three steps. 
+
+4.1.1 Dataset. SEEN uses data from a six-year study of undergrad-uate student life [94, 100]. The dataset contains 1,234 student-terms (one record per student per spring term) from 745 students, collected over six spring terms (2018 to 2023), each spanning ten weeks. The dataset combines repeated self-reports, passively collected smart-phone and Fitbit data, and academic records. Self-reports capture wellbeing and college experiences such as stress, mood, social con-nection, stressors, coping, and unfair treatment. Smartphones and Fitbits capture behaviors such as sleep, physical activity, phone use, and mobility, while academic records provide outcomes and course load. Inferred categories (e.g., study time, class attendance) are operationalized as in prior work [27, 85, 99]. We did not inde-pendently assess their accuracy or interpretability. Table 3 lists the variables used in SEEN, their sources, and temporal resolution. CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al. 
+
+Table 3: Data used in SEEN. Variables are grouped by the six topics shown in the interface (first six categories highlighted in light gray ), followed by contextual measures and attributes used to define reference groups (the rest highlighted in light yellow ).                    
+
+> Data Category Measures Source Resolution Sleep Sleep duration, sleep efficiency, daytime tiredness, restless sleep, night wake-ups, time awake Fitbit; self-report Daily; weekly
+> Physical activity Daily steps, active time, sedentary duration, indoor/outdoor walking duration, total traveled distance Fitbit; smartphone Daily; within-day
+> Social connection Perceived social connection, time on phone calls, desire to connect Self-report; smartphone Weekly; daily
+> Screen time Phone screen time, phone unlocks Smartphone Daily; within-day
+> Academics Study time on campus, course load, class attendance, winter/spring GPAs Academic records; smartphone Term; daily
+> Mental health Perceived stress, anxiety, depression, loneliness, mood Self-report Weekly; pre/post
+> College experiences Stressors, coping strategies, unfair treatment, substance use, open-ended responses Self-report Weekly / repeated
+> Reference-group attributes
+> Major, socioeconomic status, first-generation status, disability status, sleep duration, daily steps, perceived social connection, phone screen time, GPA, perceived stress, and other demographic attributes Self-report; smartphone; Fitbit Student level
+
+4.1.2 Variable Selection. The full dataset contains substantially more variables than SEEN exposes. We screened 136 candidate variables for data sufficiency , interpretability , and relevance to student life , and retained 76 (Appendix B). Variables needed adequate coverage and variation and could not be ambiguous or redundant. We required at least 70% participant coverage and avail-ability across at least two cohort years for self-report and demo-graphic variables. Behavioral variables required at least one daily or within-day summary with at least 50% coverage. Four variables requested by formative participants were kept even when they fell below these coverage thresholds. Interpretability was particularly important for passively sensed measures. For example, normal-ized location entropy is harder to interpret than sleep duration, screen time, or daily steps, so we prioritized measures students could readily connect to everyday experience. Table 6 (Appendix B) summarizes all measures shown in SEEN and their data coverage at screening. At the same time, the formative interviews surfaced important aspects of college life beyond sensing, including mental health, academics, stressors and coping, which were also available in the dataset through students’ self-reports and academic records. 
+
+4.1.3 View-Specific Preparation. Selected variables are then pre-pared at the resolution needed by each view. Where-I-stand views preserve distributions across students and time, the role-model view aggregates relevant measures within parts of the day, and the solidarity view aligns repeated behavioral and self-report measures across the term. Each student’s term value averages the days with data, and missing values are not imputed (Appendix B). 
+
+4.1.4 Privacy-Constrained Queries. Given the sensitivity of the dataset, individual values appear only as unlabeled points within distributions. No rows or identifiers are exposed. The data are anonymized before entering the system. A validator requires at least five student-terms for every combination of reference group, measure, and time cell. If a combination falls below this threshold, the system withholds downstream information for that group. 
+
+## 4.2 User Interface 
+
+SEEN organizes exploration in four steps. Students (1) first orient themselves to the dataset and select their topics of interest, (2) record their expectations before seeing any peer data, (3) construct a reference group, and (4) choose how to examine that group. The reference group is shared across all three comparison views and can be revised whenever the student’s question changes. 
+
+Onboarding, Topic Selection, and Expectation Elicitation. 
+
+SEEN begins by explaining what the dataset contains and what stu-dents can use it for. It presents example questions such as Where do I stand among peers? , What do the routines of students in a good place look like? , and Who else has been through what I’m going through? 
+
+Students can also enter their own question to keep in view dur-ing exploration (Figure 4a). Students next choose one or more of six topics: Sleep , Physical Activity , Screen Time , Academics , Social Connection , and Mental Health (Figure 4b; D1). These selections de-termine what they encounter first, not what they can explore later. Before revealing peer data, SEEN asks students to estimate their own values for the selected topics (Figure 4c; D2). Students can skip estimates they are unsure about. These estimates are later shown in comparison views where self–peer comparison is appropriate. 
+
+Constructing a Reference Group. The overview presents dis-tributions for the selected topics. Each shows the range across students, not an average or rank (Figure 5a). Students construct a reference group from these distributions by selecting a value or brushing a range. Selections can cross-filter across measures. As the reference group changes, a sidebar reports the number and proportion of students selected, under the heading What stands out about them, and highlights characteristics that are more common in the selected group than in the broader student population. This feedback allows students to inspect whom their selections have produced before they use the group for comparison. Students can also inspect distributions across the six cohort years, display the median, and switch between the full distribution and the middle 90% when extreme values compress the visible range (D5). SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA 
+
+Figure 4: SEEN onboarding and expectation elicitation. (A) Students first receive context about the longitudinal dataset and may enter a question they want to explore. (B) They select aspects of college life that interest them. (C) Before seeing peer data, students record their own estimates for the selected topics or skip estimates they are unsure about. 
+
+Students can further refine the reference group using free text, for example, “first-gen students in STEM.” A rule-based matcher maps each description to predefined dataset attributes, shows each match as a removable chip with the resulting group’s size, and names any phrases that it cannot match. No language model runs while a student uses SEEN. Typed language is used only to describe a group, and visualization remains the main interface. Once the student confirms a group, SEEN presents three ways of examining 
+
+Figure 5: Constructing a reference group in SEEN. (A) Students inspect population distributions and can toggle between the full distribution and the middle 90%. (B) They select ranges, inspect the resulting group’s size and distinguishing characteristics, and combine selections across measures. (C) Students can further refine the group using natural language before confirming it. CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al. 
+
+Figure 6: The where-I-stand view (diving into selected topic(s)). (A) The confirmed reference group carries into the comparison view. (B) Students choose a finer-grained measure within a topic, compare the selected group with everyone else and their prior estimate, examine how the comparison changes across the term, and optionally specify a cohort year. The n beside each week counts all students with data in that week. The size of the selected group (23 students here) appears beside the chart title. 
+
+the same peers (D3). We call these the where-I-stand , role-model ,and solidarity views. The interface labels them Dive into selected topic(s) , Learn from their routines , and See how they got through .
+
+Where-I-Stand View (Dive into selected topic(s)). The where-I-stand view supports more detailed examination of the selected reference group (Figure 6; D4). Students first choose a finer-grained measure within a topic. For example, Sleep includes sleep duration, sleep efficiency, daytime tiredness, restless sleep, night wake-ups, and time awake. They can then compare the selected group with everyone else (D6) and, where available, revisit their onboarding estimate. Students can also examine these comparisons overall, by cohort year, or across the ten weeks of the academic term. 
+
+Role-Model View (Learn from their routines). The role-model view summarizes how the reference group spends different parts of a typical day, showing a partitioned timeline as stacked bars. Before seeing the group’s routine, students sketch their own typical 
+
+Figure 7: The role-model view (learning from peer routines). (A) The selected reference group carries into the view. (B-a) Before seeing peers’ routines, students sketch one of their own typical weekdays by adding activities, adjusting their duration, or adding activities in their own words. (B-b) SEEN then compares this sketch with group-level routines inferred from smartphone and Fitbit data. Students can inspect individual activity blocks and related behavioral measures for additional context. SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA 
+
+Figure 8: The solidarity view (see how they got through). (A) The selected reference group carries into the view. (B) SEEN presents the group’s experience through three perspectives: (a) how selected measures changed across the term, (b) stressors and coping strategies reported during the term, and (c) differences between the beginning and end of the term. Alongside these visualizations, the system provides contextual information, including template-based summaries filled from the group’s statistics, study-wide context, and information drawn from peers’ responses and own words. Panel (a) uses two vertical scales: the line (a sensed behavior, here sleep) is read against the left axis and the bars (share of weekly check-ins reporting each feeling) against the right axis. The shaded labels on the right (e.g., “Summary from the data”) are annotations added for this figure and do not appear in the interface. 
+
+weekday by adding activities such as sleep/rest, screen time, study on campus, physical activity, and social activity, adjusting their duration, or adding activities in their own words (Figure 7; D7). The system places this sketch alongside group-level routines in-ferred from smartphone and fitness tracker data for four parts of the day: morning (6am - 12pm), afternoon (12pm - 6pm), evening (6pm - 12am), and night (12am - 6am). Students can inspect individual activity blocks and related behavioral measures, compare weekdays and weekends, and filter by cohort year or week of the term. Be-cause these routines are inferred from passive sensing rather than direct observation, SEEN describes them as approximations (from session 11). Sensors may miss or misclassify activities and cannot provide a complete account of how students spent their time. The view is meant to present patterns in what the group tended to do, not to imply that particular behaviors caused their outcomes. 
+
+Solidarity View (See how they got through). The solidarity view focuses on how the reference group’s experiences unfolded across the term. Rather than positioning the student against peers, the view brings together three forms of evidence about what peers experienced and how those experiences changed over the term (D8). First, a week-by-week visualization shows how self-reported experiences such as stress and loneliness change across the term alongside a behavioral measure (Figure 8a). Midterms and finals are marked on the timeline for academic context. A dual-axis chart lets students read both against the same weeks. Each axis takes its series’ color, and scales stay the same across views. Second, the system presents common stressors and coping strategies reported by the group (Figure 8b). Third, it compares wellbeing measures collected near the start and end of the term (Figure 8c). Alongside these visualizations, SEEN provides study-wide con-text, brief template-based summaries, and information drawn from peers’ responses and own words (Figure 8, right panel). To limit unsupported interpretation, summaries are fixed templates, drafted in advance with an LLM and proofread by a researcher, and then filled in with the selected group’s statistics. They are visually dis-tinguished from the content that peers themselves provided. CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al. 
+
+Providing Contextual Information to Guide Interpretation. 
+
+To help students interpret a comparison, SEEN shows who is in the reference group (D9). A persistent sidebar lists up to five traits over-represented in the group, spanning demographics, mental wellbeing, and behavior (e.g., Figure 8A). The role-model and soli-darity views show several measures together for more context. The where-I-stand view shows one measure per chart, since one distri-bution answers where a student stands. SEEN presents descriptive summaries and was not designed to support causal inference. On-screen text such as “ These are patterns among students, not causes ”tries to guide interpretation, but some wording may invite causal readings, such as the panel title “ What helped them move forward .” 
+
+Supporting Discoverability and Reflection. SEEN also helps students learn the interface and carry insights across exploration. 
+
+Guided tours introduce less obvious interactions when students first encounter a new view (D10). The tours include live demonstra-tions such as brushing a distribution to select a reference group or interacting with elements within a comparison view. Appendix C lists the tours and their steps, with example screenshots. Students can save figures that they find interesting or meaning-ful during exploration (D11). Saved figures are collected for a final reflection, where students can revisit and reflect on what stood out or changed their understanding. Explanations of measures and how they were collected remain available on demand in the interface. 
+
+## 4.3 Implementation 
+
+SEEN is implemented as a web application using React, Next.js, and TypeScript, with visualizations built as custom SVG compo-nents. An offline Python/pandas pipeline processes the longitudinal dataset into de-identified, pre-aggregated data used by the appli-cation. The system applies the five-student-term minimum before returning values. We used Claude Code to generate and revise fron-tend, backend, and visualization code, while researchers specified system behavior and verified interactions and data-processing logic. The student records were never provided to Claude Code. 
+
+## 4.4 Validation of the Free-Text Matcher 
+
+A typed description could select an unintended group without the student noticing. During the evaluation study (Section 5), the moderator pointed out the unsupported or unintended matches they noticed, and the participant revised the group. Mismatches that went unnoticed may remain. To estimate how often a mismatch would go unnoticed without a moderator, we tested the free-text matcher on 121 descriptions in two rounds. In 98 (81%), no wrong group was shown without notice. Of these, 71 matched as expected and 27 failed safely by naming the unmatched phrase. The remain-ing 23 descriptions (19%) produced silent mismatches. Appendix D reports the results by round and by kind of description. 
+
+## 5 Evaluation Study 
+
+We conducted an exploratory mixed-methods study with 18 under-graduate students across two institutions to examine how students engage in open-ended peer comparison. Participants received no as-signed comparison task or reference group; instead, they chose what they wanted to understand, which peers they considered relevant, and which parts of the system to explore. We combined think-aloud exploration, surveys, interaction logs, and a post-session interview to examine how comparison questions and reference groups devel-oped, how participants interpreted the evidence provided by the three comparison views, and what they took away from the experi-ence. Use of the existing dataset and its presentation through SEEN were approved under our institutional data-use and IRB protocols. 
+
+## 5.1 Participants 
+
+We recruited undergraduate students through student Slack chan-nels, direct outreach, and university advisors. Because the system presents wellbeing data and invites personal reflection, prospective participants completed the PHQ-4 [50]. Per our IRB-approved pro-tocol, students scoring 6 or above were not enrolled and instead received campus mental-health resources. In total, we recruited 18 participants (Table 4), six were from U1 and twelve from U2. We recruited more participants from U2 because formative participants frequently viewed same-institution students as particularly rele-vant peers. Two evaluation participants had also participated in the formative study. Each participant received a $30 gift card. 
+
+## 5.2 Study Design 
+
+Before data collection, we piloted the full protocol with one partici-pant, who was excluded from analysis; the pilot helped us resolve interface breakdowns and adjust time across study activities. Dur-ing the study, we used the Rapid Iterative Testing and Evaluation (RITE) method [56] to address usability problems as they arose. The three comparison views and data-aggregation pipeline remained un-changed. Revisions were navigation fixes, usability improvements, and clearer on-screen text, plus one small feature (reopening the sketch). Thus, interaction counts and pooled survey responses span several system builds. Appendix E documents these changes. 
+
+Pre- and Post-session Measures. We administered two repeated measures corresponding to anticipated outcomes of the role-model and solidarity comparisons. State self-efficacy was measured us-ing three items adapted from the General Self-Efficacy Scale [74] and reworded for the college context (rated 1 to 4), and sense of belonging using three items adapted from prior university-setting research [82] (rated 1 to 7, with one reverse-scored) [72, 73, 82]. We did not use a repeated measure for the where-I-stand view. Directly measuring calibration would require eliciting a prior estimate for the particular variable later explored, which would conflict with our open-ended design. We therefore assessed perceived recalibration retrospectively after the session by asking participants to reflect on the accuracy of their prior understanding of where they stood. Appendix F lists all survey items and their response scales. 
+
+Post-only Measures. The post-session survey assessed whether exploration prompted participants to reconsider their situation [38], along with cognitive clarity, behavioral intention [2], and emotional valence. For the where-I-stand view, participants answered one item, “Before today, how accurate was your sense of where you stood com-pared to other students? ” (Appendix F); we interpret this as perceived recalibration rather than objective calibration accuracy [29, 47]. Participants also selected the comparison views that they found most useful, which we treat as indicators of preference. SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA 
+
+Table 4: Main-study participant demographics and screening characteristics. Goals: O = overall picture; E = where I stand; I = learn from successful students; R = shared struggles. PNR = prefer not to respond; † = also participated in the formative study. PHQ-4 screening: 9 of the 18 participants were in the none/minimal range and 9 were in the mild range.                                                                                                                   
+
+> PID Year Gender First-gen Major College Experience Goals
+> U2-1 Third Man No Computing Managing well EU2-2 Fourth Man No Computing Managing well O, I U1-3 Third Man No Computing Managing well I, R U2-4 Second Man Yes Computing Okay, some challenges O, E U1-5 Fourth Woman No Non-computing Okay, some challenges O, E, I U1-6 Second Man No Non-computing Managing well Not sure U1-7 Second Woman No Non-computing Okay, some challenges EU2-8 Third Woman No Computing Okay, some challenges E, I, R U2-9 Fourth Woman No Computing Managing well O, I, R U2-10 Second Man No Computing Okay, some challenges O, E, I, R U2-11 Second Woman Yes Computing Okay, some challenges O, E, I, R U1-12 †Fourth PNR Yes Computing Managing well I, R U2-13 Third Man No Computing Okay, some challenges I, R U2-14 Second Man No Computing Managing well O, E, I U1-15 †Third Man No Computing Struggling quite a bit O, E, I U2-16 Second Man No Computing Managing well O, E, I, R U2-17 Fourth Man No Computing Managing well O, E, I, R U2-18 Fourth Woman Yes Computing Okay, some challenges O, I
+
+Interaction Logs and Follow-up Interview. Interaction logs cap-tured session timing, entries into comparison views, visualization interactions, tour events, and the text of saved notes. The follow-up interview asked what participants had hoped to learn, what stood out or confused them, what they took away, and whether their confidence, belonging, stress, or intentions had changed. We also probed moments of discomfort, distrust, confusion, or feeling unrepresented by the data. During think-aloud exploration, the moderator encouraged participants to verbalize their reasoning and answered questions about the interface, measure definitions, and data provenance. The moderator also pointed out available interactions or views in every session, and in nine of the 18 ses-sions pointed to an unopened view. We therefore treat participants’ interpretations as qualitative evidence and we do not assume that all navigation or measure understanding was unassisted. 
+
+## 5.3 Procedure 
+
+Sessions were conducted individually over Zoom and were sched-uled for 75–90 minutes, with some sessions lasting up to 100 min-utes. All sessions were screen- and audio-recorded with partici-pants’ consent. Each session included the following five stages. 
+
+Introduction. Sessions began by introducing the study as an evalu-ation of a tool that lets college students explore data about how past peers lived, felt, and did in school. We explained that we wanted to learn how students make sense of such data, noting that there were no right or wrong answers and that their reactions would inform future design. Appendix G gives the script and interview guide. 
+
+Pre-session survey. Participants completed it independently in about three minutes, with screen sharing paused and researcher audio and video off, to reduce the sense of being observed. 
+
+Open-ended Exploration. Participants were told that the system contained aggregated and anonymized data collected with consent from more than 1,200 students across six years and that none of the records were their own. They received no assigned tasks, predeter-mined reference groups, or researcher-led tutorial, instead relying on the onboarding (Figure 4) and guided tours (Appendix C) while thinking aloud, and could ask the moderator questions. 
+
+Post-survey. After exploring, participants completed the post-session survey independently in approximately five minutes. 
+
+Semi-structured Interview & Debrief. Sessions concluded with the semi-structured follow-up interview and a debrief. 
+
+## 5.4 Data Analysis 
+
+For survey data, we computed multi-item scales as item means and report all measures descriptively given the small sample size and lack of a control condition. For qualitative analysis, we transcribed and anonymized the think-aloud and interview recordings. An LLM was used only to propose candidate codes based on researchers’ observational notes, memos, and interview protocol 2 [18, 33, 91]. The LLM did not code transcripts or determine the final themes. One researcher verified the candidate codes against the transcripts and recordings, manually coded five transcripts while refining the  
+
+> 2Claude Opus 5. CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al.
+
+codebook and grouping codes into themes, and then coded the remaining transcripts and re-coded the initial five using the final scheme. The other researchers reviewed a selection of transcripts and recordings, and the team discussed and reached consensus on the final themes, which we report in the following section. 
+
+## 6 Findings 
+
+Participants spent a median of 54.1 minutes exploring SEEN (IQR = 44.5–64.0), exceeding the planned 40 minutes. They valued access to aspects of peer life that were normally hard to observe. During exploration, their questions sometimes developed in response to the data, and which peers seemed relevant depended on what they wanted to learn. Their immediate takeaways ranged from reassur-ance and revised views of where they stood to possible routine changes. We organize the findings by research question. 
+
+## 6.1 What Peer Data Made Visible, and What Remained Missing (RQ1) 
+
+The dataset provided access to information peers rarely dis-closed or that students observed only within their immediate circle. Some information participants wanted to see, including GPA and mental health, was hard to learn through everyday interactions. U1-5 noted that at their university, “ a lot of people. . . don’t really talk about their grades, and they don’t talk about their life. ” U2-13 simi-larly described mental health as “ always something that’s not talked about that much. ” Participants were also drawn to peers’ struggles and coping strategies. U2-13 explained that although they knew “in my head ” that other students struggled, “ everyone only high-lights their successes. ” U2-9 especially valued peers’ own accounts of these experiences because they felt “ more, like, personal and, like, relatable ” than aggregate measures alone. Other behaviors, such as sleep, screen time, and daily routines, were more visible but mainly through participants’ immediate friends. U2-14 and U2-17 noted that these circles gave only a limited view of how students generally lived. Seeing a broader population of students gave participants another reference point and sometimes led them to reconsider what they had viewed as a “ normal ” college student experience. 
+
+The missing information participants found had two differ-ent causes. First, participants wanted information that the current system did not provide. U2-14, for example, wanted course credits rather than only course counts, arguing that credits would better distinguish workloads that could appear similar based on the num-ber of courses alone. Participants also wanted richer accounts of everyday activities. U2-17 wanted to distinguish attending class from studying in libraries, doing homework or working with a study group, attending office hours, and participating in clubs or other stu-dent organizations. Participants also asked for more detailed daily routines, such as office hours, study groups, and extracurricular activities (U1-7, U2-10, U2-17). For coping, U2-10 found descriptions such as “ took it step by step ” too “ hand-wavy ” and wanted more concrete accounts of what their peers had actually done. Second, some information was available but hard to interpret because of how behaviors were inferred or presented. Study on campus was a prominent example. U2-17 initially interpreted it as studying more broadly, but after learning that it did not capture studying in libraries or elsewhere, they called the category “ pretty broad ” and “ not as helpful ” for understanding how students spent their time. Screen time raised a different ambiguity. U2-13 could see an hour of phone activity in a six-hour nighttime period but could not tell whether it was continuous use or several brief checks. Total screen time also did not reveal whether the phone was used for studying, work, or leisure (e.g., U2-2, U1-15, U2-16). Coverage shapes trust. Class attendance, the lowest-coverage measure (Ta-ble 6, Appendix B), drew repeated questions about accuracy. U1-7 did not think “ the actual number would be that low, ” U2-1 called it “drastically low,” and U1-6 asked how it was being tracked. 
+
+## 6.2 How Participants Formed Comparison Purposes and Reference Groups (RQ2) 
+
+The three purposes captured participants’ initial interests, but comparison could also determine whether change was needed. U2-18, for example, described the onboarding example questions as “ definitely the questions that I think about, ” explaining that in high school they had been able to “ directly compare myself to. . . other people, ” a reference point that they felt college had taken away. U1-7 approached the role-model question directly, looking at high-GPA students with relatively modest study time and then ask-ing, “ what strategy did they use? ” U2-13 was interested in whether other students had also experienced similar struggles and wanted to see “ how true that is ” and “ what they did to. . . resolve that. ”Exploration also surfaced a use of comparison not fully captured by our three initial questions: deciding whether change was needed at all. U2-1 deliberately looked for students with “ high GPA and low class attendance. ” U1-5 said that moving among comparisons made them feel “ like I’m not the worst college student. ” U1-6 wanted population data to put one unusually high-performing acquaintance in context and concluded that the person might be “ just an extreme one. ” These participants were not necessarily searching for a role model to follow. Comparison could instead change whether their own behavior seemed a problem that required improvement. 
+
+Reference groups were social reference points and also tools for inquiry. Some reference-group choices echoed our forma-tive study. Participants combined demographic and situational at-tributes when these traits seemed relevant to the experience they wanted to understand. U2-13 chose first-generation STEM students because the group “ described me the best ,” while U1-12 valued seeing “people in my actual situation ” when examining coping. Participants also constructed groups from behaviors and aca-demic outcomes. Through brushing (Figure 5b), they selected peers by attributes such as sleep duration, phone use, physical activity, stress, and GPA. U2-10, for example, selected students who “ sleep between. . . 6.30 and 7.30 ” and were “ moderately connected, ” explain-ing, “ I’m from this group. ” U2-18 brushed across multiple behavioral measures until the ranges resembled their own day. U2-2 took an-other approach, building a group of students with a 4.0 GPA not because they considered them similar, but because they wanted to see their sleep, stress, attendance, and other behaviors. More unexpectedly, group construction sometimes generated the next comparison rather than merely implementing a pre-specified question. U2-2 examined the 4.0-GPA group and reacted nega-tively to its profile—“ more stressed, they exercise less. . . and they sleep SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA 
+
+Figure 9: Curiosity and perceived usefulness across comparison views. Left: the number of students who initially selected each comparison goal as something they were curious about. Center: pre-session usefulness ratings for each view on a five-point scale. Right: the number of students who selected each view as useful after exploration. The curiosity and post-session questions allowed multiple selections, so their counts can sum to more than 18; the pre-session ratings include one rating per participant for every view. 
+
+poorly ”—then widened the threshold to 3.9 and watched how the group changed. U2-10 saved one group and then set out to “ compare this to people who barely sleep, ” followed by “ people that are high-stressed, ” eventually concluding that there “ seems like there is no correlation. ” In these episodes, constructing and revising groups be-came part of investigating the data itself. Reference-group selection was therefore not only a setup step for comparison; participants also used it to probe patterns and formulate what to examine next. 
+
+## 6.3 How Participants Used SEEN to Make Sense of Peer Data (RQ2) 
+
+Self-comparison often happened without explicitly placing the self on the chart. The where-I-stand view (Figure 6) was broadly useful for self-evaluation. Fifteen of the 18 participants described the view as useful in the post-session survey (Figure 9), and all 18 related themselves to at least one population distribu-tion. Population distributions gave participants a broader reference point than the peers they encountered in daily life. U2-10 had been surrounded by people who slept four or five hours and, after seeing the broader distribution, concluded, “ I’m not. . . the outlier. ” U1-3 valued being able to “ just see. . . a big picture ” instead of comparing with one impressive person. U2-18 found peers had “ about the same screen time as I do ” and called that realization “ kind of a relief. ”An unexpected interaction pattern was that comparison often did not require explicit self-placement. Nine participants used the own-estimate overlay at least once, yet participants who did not use it still located themselves relative to the population. U1-3 pointed to the sleep duration distribution and said, “ I fairly think that I’m here. ” Participants frequently performed the comparison verbally or mentally rather than encoding themselves on the chart. Typicality, however, did not settle what participants should make of a behavior. After seeing that around seven hours of sleep was common, U2-8 immediately asked whether it “ might be healthier to have more sleep. ” The distribution could answer whether a given behavior was unusual without also answering whether it was desirable. 
+
+Solidarity came from seeing struggle unfold and recognizing it as shared. Twelve participants rated seeing how others struggled as very or extremely useful before exploration, and 13 later de-scribed the solidarity view as useful (Figure 9). All participants moved through the longitudinal sequence from stress trajectories to stressors and coping and then to later outcomes. The temporal trajectory gave participants more than a prevalence estimate. Stress peaks often led participants to explain why they occurred. Several connected peaks to the academic calendar unprompted. U2-11, for example, linked an increase in stress to having to “ start. . . studying for your upcoming midterm ” and called the overall pattern “ pretty relatable. ” Participants used the trajectory to situate stress within recurring moments of college life, such as midterms and finals, rather than viewing it only as an individual experience. The stressor and coping panels (Figure 8b) provided another form of comparison. U2-9 valued seeing percentages attached to partic-ular stressors, while U2-4 described the coping panel as “ the most important part of this survey. ” These displays helped participants see that experiences or responses they associated with themselves also occurred among peers. Recognizing a response as shared did not require endorsing it. U2-11 found it useful to see that avoidance and distraction were common while simultaneously describing them as “ not the most healthiest way ” to cope and arguing that “ at some point ” the underlying problem had to be confronted. The useful inference was not necessarily “ this is what I should do, ” but that other students responded in similar ways under pressure. 
+
+Role-model comparisons made alternative routines visible but often left the “how” unanswered. Learning what worked for other students was initially attractive. Ten participants rated this purpose as very or extremely useful before exploration. Only four of them later described the role-model view as useful in the post-session survey (Figure 9). The view made peer routines concrete. U2-9 liked seeing the routine “ right beneath my guess ” because “ Ican kind of compare ” how other students functioned with how they imagined their own day. U2-18 would have wanted such a view before college to “ really figure out. . . what people are doing. ”Yet seeing what peers did was often different from understanding how they achieved a desirable outcome. U1-7 examined high-GPA students and asked, “ what strategy did they use? ” U2-10 said they obtained the least information from this view because “ schedules can CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al. 
+
+Figure 10: Self-reported survey scores. Mean scores with 95% confidence intervals. Top: pre/post self-efficacy and belonging. Bottom: post-session self-reflection, clarity, behavior change intention, emotional valence, and calibration. Scale ranges are shown beside each measure; comparisons should be made within measures. Calibration is the retrospective item “Before today, how accurate was your sense of where you stood compared to other students?” (1 = very inaccurate, 5 = very accurate), so lower values mean that participants judged their prior sense of where they stood as less accurate; 11 of 18 chose 2, one chose 3, and six chose 4. 
+
+vary a lot across different people, ” and the display did not explain how to improve their own routine. U2-17 wanted library study, homework, clubs, and other activities distinguished because the inferred categories did not show how a day was actually organized, echoing the measurement limitations reported in Section 6.1. Across the three views, nine participants read a group pattern as a cause or a reason to act, while 13 offered another explanation or questioned who was in a group, mostly unprompted, and six participants did both. Table 10 in Appendix H gives examples of each pattern. 
+
+## 6.4 Participants Reported Reassurance, Reconsideration, and Mixed Intentions to Change (RQ3) 
+
+Post-session responses were generally positive but varied across outcomes (Figure 10). Mean self-efficacy increased from 3.19 to 3.52, while belonging also increased on average (from 4.89 to 5.33). Par-ticipants reported relatively high self-reflection, clarity, emotional valence, and behavior-change intention. Seventeen of the 18 felt better about their situation, 17 had a clearer sense of what to focus on, and 12 intended to change a daily habit. On the calibration item, 11 rated their prior sense of where they stood as somewhat inaccurate, one chose neither, and six chose somewhat accurate. These responses were not uniform. Ten participants increased in self-efficacy and eight remained unchanged, while belonging increased for nine, remained unchanged for five, and decreased for four. The follow-up interviews also showed different takeaways: some participants described reassurance or reduced self-doubt, some identified possible changes, and others felt that comparison reinforced what they were already doing. Thus, peer comparison could change how participants interpreted their situation without necessarily giving them a reason to change their behavior. 
+
+## 7 Discussion and Future Work 
+
+We discuss the challenge of returning longitudinal peer data, the value of reassurance and reconsideration beyond behavior change, and what SEEN’s design choices imply for future peer-data systems. 
+
+## 7.1 Returning Peer Data Requires Richer Data and More Informative Representations 
+
+Participants appreciated access to a broader pool of prior students’ experiences and the support SEEN provided for exploring these data. Yet they identified needs for richer data and clearer presentation. 
+
+More contextual behavioral data and lived experiences can help students interpret peer data. When exploring peer data, participants asked for information that the current dataset did not capture. For example, they asked for more detailed routines, course credits and course type, and more concrete accounts of how peers actually coped (Section 6.1). Nevertheless, they also recognized the privacy concerns involved in collecting such detailed information. Longitudinal sensing datasets are often designed around research questions about behavior and outcomes [62, 84], which may not anticipate the contextual information people later need when these data are returned for personal interpretation. Future work could conduct formative studies with students before data collection to identify which behavioral context and lived experiences would be most useful for participant-facing exploration, and selectively collect this information while balancing its value against privacy risks, the burden on participants, and sensing feasibility. SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA 
+
+Measures used to infer everyday behavior should reflect lived experiences. Participants sometimes found that inferred measures did not map onto how they understood the underlying behavior. For example, study on campus captured only part of what students considered studying, while screen time could not distinguish course-work, communication, or leisure (Section 6.1). Prior personal infor-matics work documents gaps between tracked measures and users’ interpretations of their activities [19, 95]. When these measures are returned as descriptions of peers’ daily lives, such gaps can affect what students believe they are learning from a comparison. This suggests that future systems should assess whether inferred measures support the everyday meanings implied by their labels, clearly communicate what is and is not captured, and incorporate more accurate inference or more contextual data when needed. 
+
+Visualizations of everyday behavior should preserve tempo-ral complexity without sacrificing clarity. Everyday behavior rarely unfolds as clean, sequential activities. People often switch among or interleave activities [24, 37], and smartphone use can consist of brief, repetitive checking episodes distributed throughout other activities [63]. Aggregating these behaviors into broad time periods can make patterns easier to read, but can also obscure the temporal structure students need when trying to understand how peers actually organize their days. For example, an hour of screen time may reflect sustained use or many short episodes interspersed with studying and other activities (Section 6.1). Although SEEN can represent two overlapping activities, this remains a simplifi-cation of the multitasking and fragmented behavior common in daily life. Prior visualization work has explored ways to summarize temporal event sequences while preserving their timing and struc-ture (e.g., [14, 89]). For a routine timeline, this suggests grouping repeated events into episodes [59], showing frequency alongside duration, and indicating sensing coverage. The challenge is to cali-brate the level of aggregation in the display to match the complex and scattered human behaviors of interest, which depends not only on interaction design but upstream data collection choices. 
+
+## 7.2 Reassurance and Reconsideration Are Meaningful Outcomes of Peer-Data Exploration 
+
+Many peer-comparison systems in personal informatics and be-havioral interventions foreground behavior change, such as by presenting normative feedback or higher-performing peers to mo-tivate improvement [5, 61, 81]. Our study shows peer data can also be useful when exploration does not lead to a new behavior. 
+
+Peer Data Can Support Reconsideration Without Prescribing Change. Participants sometimes entered the study with standards shaped by the peers they observed in daily life, such as friends who slept little or highly academic social circles (Section 6.3). Seeing a broader peer population could challenge these assumptions and shift the reference point against which participants judged them-selves (Section 6.4). This does not mean that a common behavior is necessarily healthy or appropriate. Instead, peer data can support an earlier stage of reflection by helping students reconsider the basis of a concern before deciding whether they want to act on it. Supporting this kind of reflection requires making the reference population both visible and interpretable while also avoiding repre-sentations that turn prevalence into normative guidance. 
+
+Recognizing shared experiences can provide reassurance without endorsing behavior. Participants also found reassur-ance in seeing that others experienced similar stressors or coping responses, even when they did not consider those responses desir-able (Sections 6.3, 6.4). This aligns with social comparison research showing that people may seek affiliation with others facing similar circumstances [79, 90]. At the same time, seeing that a response is common does not mean that it is appropriate, reflecting the distinc-tion between descriptive and injunctive norms [22]. Recognizing that an experience is shared can be useful without implying that the response should be adopted or maintained. This matters most for coping behaviors and other wellbeing data, where a sense of solidarity can easily be mistaken for a recommendation. 
+
+Future peer-data systems should aim beyond behavior change and be evaluated over a longer term. Some participants consid-ered changing their routines, while others reported reassurance, reconsidered an existing concern, or felt more confident in their current approach. HCI research has similarly treated reflection as broader than persuasion or immediate action [10, 11]. These re-sponses did not necessarily move together, as a comparison could be informative or reassuring without increasing belonging. Part of this difference may stem from timescales. Reassurance and a clearer sense of where one stands are immediate responses to what a student sees, whereas belonging forms over longer periods, so a pre/post measure within one session says little about lasting change. As with behavior change [49], such outcomes are hard to establish in an early evaluation of a new system. Future work should evaluate peer-data systems on a broader set of outcomes beyond behavioral intention and should follow students across a term or longer. 
+
+## 7.3 Design Implications for Peer-Data Systems 
+
+We reflect on which of SEEN’s design choices (Table 2) worked as intended and derive four implications for peer-data tools. 
+
+Let users choose and revise whom they compare with and why. Questions form and change as people look at data [9, 64], yet most peer-data systems fix the group or purpose in advance (Section 2.2). Students could start from any of six topics (D1), and participants’ questions moved across them, as when a GPA-based group was inspected for sleep and stress. Separating the reference group from the view (D3) mattered for the same reason. Because the group persisted, a question about standing could become one about coping without starting over. Our study adds that the group changes with the question, as participants built and revised groups to probe the data (Section 6.2). Hiding extreme values while selecting peers (D5) serves the same end. Other tools could borrow this separation, a selection that persists across views, and cheap revision. This bears on conversational assistants, which answer a question once asked, whereas participants’ questions sometimes formed from what they saw. A model could still help students phrase a group or explain a measure while charts keep the data visible and checkable. 
+
+Tailor design choices to the purpose of data exploration. Peo-ple compare to evaluate themselves, to improve, and to feel less alone [79, 90], and each asks different things of the data, so one CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al. 
+
+design cannot serve all. Self-evaluation asks little. We chose one measure per distribution (D4) over parallel coordinates [40], whose associations invite causal readings [92], and a single distribution was enough for participants to place themselves (Section 6.3). Self-improvement asks the most. A group’s typical day beside the stu-dent’s own sketch (D7) is the right direction, as it turns an outcome into something concrete. But an averaged day is no single student’s day and does not show how peers arrived at it, and upward compar-ison motivates only when the target appears attainable [55]. This may be why the purpose participants most wanted was the one SEEN served least. Designs need finer data (Section 7.1), the range of routines in a group, and peers’ own accounts. For solidarity, see-ing similar others succeed through sustained effort raises people’s belief that they can too [7], and framing adversity as common and transient has improved students’ outcomes [83], whereas struggle shown alone invites only downward comparison [90]. The view follows this arc from struggle through persistence to outcomes (D8), and participants saw peers’ coping as shared without treating it as advice. We acknowledge that its dual-axis chart can confuse viewers about which axis a series belongs to, and apparent correspondence depends on the scales [42]. We colored each axis and fixed its scale, and future systems should either test or replace such charts. 
+
+Provide context to support users’ reasoning about peer data. 
+
+Accurately interpreting peer data needs context about the people behind it [6]. SEEN shows who is in the group (D9) and offers finer measures (D6), and this context helped participants offer other ex-planations for a difference (Section 6.3). Yet it has two limits. It cannot supply what the data lack, such as comparisons that hold a factor fixed. In our dataset, a gap in daily steps between GPA groups vanished within the same year. It also did not prevent causal readings, as prior work predicts [92], and some student questions are causal. Descriptive context is necessary but not sufficient, so fu-ture systems could add comparisons with similar peers and scaffold causal questions with causal models or narratives [21, 101]. 
+
+Use prompts and guidance to improve engagement, discov-erability, and self-reflection. Peer data helps only if students engage with it, relate it to their own experience [11, 31], and find the features to do so. Support worked when it sat in the path of exploration. Participants gave estimates before seeing peer data (D2), sketched their day before a group’s routine, and used tours once these opened automatically with live demonstrations (D10). Support that asked for a separate step did not. Saved figures (D11) were rarely revisited, as reflection had happened during exploration, and the estimate marker was often skipped, yet participants placed themselves (Section 6.3). Other tools should place prompts and demonstrations in exploration and keep reflection steps optional. 
+
+## 8 Limitations 
+
+Our study has several limitations. First, this was a single-session ex-ploratory study without a control condition, so we cannot attribute pre/post differences causally to SEEN, tell whether they persist, or separate the effect of student-directed group construction from ac-cess to peer data. Second, generalizability is limited by the historical dataset, institutional differences between the formative and main studies, an evaluation sample concentrated in computing majors, and the exclusion of students scoring 6 or above on the PHQ-4, for whom peer comparison may function differently. Third, stu-dents’ estimates of their own behaviors may be affected by recall or self-perception bias. Fourth, requiring at least five student-terms per reference group reduces but does not remove privacy risks from repeated or overlapping queries. Fifth, SEEN presents descrip-tive summaries and was not designed to support causal reasoning, though some participants drew causal conclusions. Sixth, we did not compare SEEN with an LLM-based conversational assistant. Seventh, SEEN shows group size but no uncertainty around group values. Finally, the moderator occasionally clarified measure defini-tions and pointed out mismatched free-text group, minor prototype changes occurred across sessions, and only one researcher coded the qualitative data, with themes reviewed by the research team. 
+
+## 9 Conclusion 
+
+In this paper, we introduce SEEN, a student-directed system for exploring longitudinal peer data to support self-evaluation, self-improvement, and solidarity. Through formative interviews and an exploratory study, we found students valued access to less-visible aspects of peer life, while identifying needs for richer contextual data and clearer representations of everyday behavior. Peer-data ex-ploration helped participants reconsider their own reference points (11 of 18 judged their prior sense somewhat inaccurate), recognize shared experiences, and sometimes consider behavioral changes. These findings highlight the promise and challenges of returning longitudinal data to students and suggest that peer-data systems can support meaningful reflection beyond behavior change. 
+
+## Acknowledgments 
+
+We sincerely thank the anonymous reviewers for their constructive feedback. We also thank all study participants for taking part in our study. We are grateful to Michael Xieyang Liu for discussions on sensemaking, to Pooja Vegesna and Abani Ahmed for help with the pilot studies, and to Krisha Mehta, Arna Woemmel, Jingchao Fang, Jiayin Zhi, and Grace Li for feedback on interface testing. 
+
+## References              
+
+> [1] Gregor Aisch, Amanda Cox, and Kevin Quealy. 2015. You draw it: How family income predicts children’s college chances. The New York Times 28 (2015), 1684. [2] Icek Ajzen. 1991. The theory of planned behavior. Organizational behavior and human decision processes 50, 2 (1991), 179–211. [3] Icek Ajzen. 2006. Constructing a theory of planned behavior questionnaire. [4] RJ Andrews. 2014. Creative Routines. Info We Trust. https://infowetrust.com/ ?p=3779 [5] Danielle Arigo, Megan M Brown, Kristen Pasko, and Jerry Suls. 2020. Social comparison features in physical activity promotion apps: Scoping meta-review.
+> Journal of medical Internet research 22, 3 (2020), e15642. [6] Zan Armstrong and Martin Wattenberg. 2014. Visualizing Statistical Mix Ef-fects and Simpson’s Paradox. IEEE Transactions on Visualization and Computer Graphics 20, 12 (2014), 2132–2141. doi:10.1109/TVCG.2014.2346297 [7] Albert Bandura. 1994. Self-Efficacy. In Encyclopedia of Human Behavior , V. S. Ramachandran (Ed.). Vol. 4. Academic Press, New York, 71–81. [8] Kristen Barta, Katelyn Wolberg, and Nazanin Andalibi. 2023. Similar others, social comparison, and social support in online support groups. Proceedings of the ACM on human-computer interaction 7, CSCW2 (2023), 1–35. [9] Leilani Battle and Alvitta Ottley. 2023. What Exactly is an Insight? A Literature Review. In 2023 IEEE Visualization and Visual Analytics (VIS) . IEEE, Melbourne, Australia, 91–95. doi:10.1109/VIS54172.2023.00027 [10] Eric PS Baumer. 2015. Reflective informatics: conceptual dimensions for design-ing technologies of reflection. In Proceedings of the 33rd annual ACM conference on human factors in computing systems . 585–594. [11] Eric PS Baumer, Vera Khovanskaya, Mark Matthews, Lindsay Reynolds, Victo-ria Schwanda Sosik, and Geri Gay. 2014. Reviewing reflection: on the use of
+
+SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA 
+
+reflection in interactive system design. In Proceedings of the 2014 conference on Designing interactive systems . 93–102. [12] Marit Bentvelzen, Jasmin Niess, Mikołaj P Woźniak, and Paweł W Woźniak. 2021. The development and validation of the technology-supported reflection in-ventory. In Proceedings of the 2021 CHI conference on human factors in computing systems . 1–8. [13] Margaret M. Bradley and Peter J. Lang. 1994. Measuring emotion: the Self-Assessment Manikin and the semantic differential. Journal of Behavior Therapy and Experimental Psychiatry 25, 1 (1994), 49–59. doi:10.1016/0005-7916(94)90063-9[14] Matthew Brehmer, Bongshin Lee, Benjamin Bach, Nathalie Henry Riche, and Tamara Munzner. 2016. Timelines revisited: A design space and considerations for expressive storytelling. IEEE transactions on visualization and computer graphics 23, 9 (2016), 2151–2164. [15] Bram P Buunk, Rebecca L Collins, Shelley E Taylor, Nico W VanYperen, and Gayle A Dakof. 1990. The affective consequences of social comparison: either direction has its ups and downs. Journal of personality and social psychology 59, 6 (1990), 1238. [16] Jennifer D Campbell, Paul D Trapnell, Steven J Heine, Ilana M Katz, Loraine F Lavallee, and Darrin R Lehman. 1996. Self-concept clarity: Measurement, per-sonality correlates, and cultural boundaries. Journal of personality and social psychology 70, 1 (1996), 141. [17] Stuart K. Card, Jock D. Mackinlay, and Ben Shneiderman (Eds.). 1999. Readings in Information Visualization: Using Vision to Think . Morgan Kaufmann, San Francisco, CA, USA. ISBN 978-1-55860-533-6. [18] Robert Chew, John Bollenbacher, Michael Wenger, Jessica Speer, and Annice Kim. 2023. LLM-assisted content analysis: Using large language models to support deductive coding. arXiv preprint arXiv:2306.14924 (2023). [19] Eun Kyoung Choe, Nicole B Lee, Bongshin Lee, Wanda Pratt, and Julie A Kientz. 2014. Understanding quantified-selfers’ practices in collecting and exploring personal data. In Proceedings of the SIGCHI conference on human factors in computing systems . 1143–1152. [20] Hui-Tzu Grace Chou and Nicholas Edge. 2012. “They are happier and having better lives than I am”: the impact of using Facebook on perceptions of others’ lives. Cyberpsychology, behavior, and social networking 15, 2 (2012), 117–121. [21] Arjun Choudhry, Mandar Sharma, Pramod Chundury, Thomas Kapler, Derek W. S. Gray, Naren Ramakrishnan, and Niklas Elmqvist. 2021. Once Upon A Time In Visualization: Understanding the Use of Textual Narratives for Causality. IEEE Transactions on Visualization and Computer Graphics 27, 2 (2021), 1332–1342. doi:10.1109/TVCG.2020.3030358 [22] Robert B Cialdini, Raymond R Reno, and Carl A Kallgren. 1990. A focus theory of normative conduct: Recycling the concept of norms to reduce littering in public places. Journal of personality and social psychology 58, 6 (1990), 1015. [23] Rebecca L Collins. 1996. For better or worse: The impact of upward social comparison on self-evaluations. Psychological bulletin 119, 1 (1996), 51. [24] Mary Czerwinski, Eric Horvitz, and Susan Wilhite. 2004. A diary study of task switching and interruptions. In Proceedings of the SIGCHI conference on Human factors in computing systems . 175–182. [25] Alex W DaSilva, Jeremy F Huckins, Rui Wang, Weichen Wang, Dylan D Wagner, and Andrew T Campbell. 2019. Correlates of stress in the college environment uncovered by the application of penalized generalized estimating equations to mobile sensing data. JMIR mHealth and uHealth 7, 3 (2019), e12084. [26] Victor Dibia. 2023. LIDA: A Tool for Automatic Generation of Grammar-Agnostic Visualizations and Infographics using Large Language Models. In 
+
+Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 3: System Demonstrations) . Association for Computational Linguistics, 113–126. doi:10.18653/v1/2023.acl-demo.11 [27] Afsaneh Doryab, Prerna Chikarsel, Xinwen Liu, and Anind K Dey. 2018. Extrac-tion of behavioral features from smartphone and wearable data. arXiv preprint arXiv:1812.10394 (2018). [28] Fan Du, Catherine Plaisant, Neil Spring, and Ben Shneiderman. 2017. Finding Similar People to Guide Life Choices: Challenge, Design, and Evaluation. In 
+
+Proceedings of the 2017 CHI Conference on Human Factors in Computing Systems .ACM, New York, NY, USA. doi:10.1145/3025453.3025777 [29] Leon Festinger. 1954. A theory of social comparison processes. Human relations 
+
+7, 2 (1954), 117–140. [30] Clayton Feustel, Shyamak Aggarwal, Bongshin Lee, and Lauren Wilcox. 2018. People Like Me: Designing for Reflection on Aggregate Cohort Data in Personal Informatics Systems. Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies 2, 3 (Sept. 2018), 1–21. doi:10.1145/3264917 [31] Rowanne Fleck and Geraldine Fitzpatrick. 2010. Reflecting on reflection: framing a design landscape. In Proceedings of the 22nd conference of the computer-human interaction special interest group of australia on computer-human interaction .216–223. [32] Mirta Galesic, Henrik Olsson, and Jörg Rieskamp. 2012. Social sampling explains apparent biases in judgments of social environments. Psychological Science 23, 12 (2012), 1515–1523. [33] Jie Gao, Yuchen Guo, Gionnieve Lim, Tianqin Zhang, Zheng Zhang, Toby Jia-Jun Li, and Simon Tangi Perrault. 2024. CollabCoder: a lower-barrier, rigorous workflow for inductive collaborative qualitative analysis with large language models. In Proceedings of the 2024 CHI conference on human factors in computing systems . 1–29. [34] Frederick X Gibbons, Hart Blanton, Meg Gerrard, Bram Buunk, and Tami Eggle-ston. 2000. Does social comparison make a difference? Optimism as a moderator of the relation between comparison level and academic performance. Personality and Social Psychology Bulletin 26, 5 (2000), 637–648. [35] Michael Gleicher, Danielle Albers, Rick Walker, Ilir Jusufi, Charles D Hansen, and Jonathan C Roberts. 2011. Visual comparison for information visualization. 
+
+Information Visualization 10, 4 (2011), 289–309. [36] George R Goethals and John M Darley. 1977. Social comparison theory: An attributional approach. Social comparison processes: Theoretical and empirical perspectives 259 (1977). [37] Victor M González and Gloria Mark. 2004. " Constant, constant, multi-tasking craziness" managing multiple working spheres. In Proceedings of the SIGCHI conference on Human factors in computing systems . 113–120. [38] Anthony M Grant, John Franklin, and Peter Langford. 2002. The self-reflection and insight scale: A new measure of private self-consciousness. Social Behavior and Personality: an international journal 30, 8 (2002), 821–835. [39] Jeremy F Huckins, Alex W DaSilva, Weichen Wang, Elin Hedlund, Courtney Rogers, Subigya K Nepal, Jialing Wu, Mikio Obuchi, Eilis I Murphy, Meghan L Meyer, et al. 2020. Mental health and behavior of college students during the early phases of the COVID-19 pandemic: Longitudinal smartphone and ecological momentary assessment study. Journal of medical Internet research 22, 6 (2020), e20185. [40] Alfred Inselberg. 1985. The Plane with Parallel Coordinates. The Visual Computer 
+
+1, 2 (1985), 69–91. doi:10.1007/BF01898350 [41] National Cancer Institute. 2006. Behavioral Intentions, Expectations and Will-ingness. https://cancercontrol.cancer.gov/sites/default/files/2020-06/intent-expect-will.pdf [42] Petra Isenberg, Anastasia Bezerianos, Pierre Dragicevic, and Jean-Daniel Fekete. 2011. A Study on Dual-Scale Data Charts. IEEE Transactions on Visualization and Computer Graphics 17, 12 (2011), 2469–2478. doi:10.1109/TVCG.2011.160 [43] Ziwei Ji, Nayeon Lee, Rita Frieske, Tiezheng Yu, Dan Su, Yan Xu, Etsuko Ishii, Ye Jin Bang, Andrea Madotto, and Pascale Fung. 2023. Survey of Hallucination in Natural Language Generation. Comput. Surveys 55, 12 (2023), 1–38. doi:10. 1145/3571730 [44] Alexander H Jordan, Benoît Monin, Carol S Dweck, Benjamin J Lovett, Oliver P John, and James J Gross. 2011. Misery has more company than people think: Underestimating the prevalence of others’ negative emotions. Personality and Social Psychology Bulletin 37, 1 (2011), 120–135. [45] David Kember, Doris YP Leung, Alice Jones, Alice Yuen Loke, Jan McKay, Kit Sinclair, Harrison Tse, Celia Webb, Frances Kam Yuet Wong, Marian Wong, et al. 2000. Development of a questionnaire to measure the level of reflective thinking. 
+
+Assessment & evaluation in higher education 25, 4 (2000), 381–395. [46] Young-Ho Kim, Jae Ho Jeon, Bongshin Lee, Eun Kyoung Choe, and Jinwook Seo. 2017. OmniTrack: A Flexible Self-Tracking Approach Leveraging Semi-Automated Tracking. Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies 1, 3 (2017), 1–28. doi:10.1145/3130930 [47] Yea-Seul Kim, Katharina Reinecke, and Jessica Hullman. 2017. Explaining the Gap: Visualizing One’s Predictions Improves Recall and Comprehension of Data. In Proceedings of the 2017 CHI Conference on Human Factors in Computing Systems . ACM, Denver Colorado USA, 1375–1386. ISBN 978-1-4503-4655-9. doi:10.1145/3025453.3025592 [48] Yea-Seul Kim, Logan A Walls, Peter Krafft, and Jessica Hullman. 2019. A bayesian cognition approach to improve data visualization. In Proceedings of the 2019 chi conference on human factors in computing systems . 1–14. [49] Predrag Klasnja, Sunny Consolvo, and Wanda Pratt. 2011. How to Evaluate Technologies for Health Behavior Change in HCI Research. In Proceedings of the SIGCHI Conference on Human Factors in Computing Systems . ACM, New York, NY, USA, 3063–3072. doi:10.1145/1978942.1979396 [50] Kurt Kroenke, Robert L Spitzer, Janet BW Williams, and Bernd Löwe. 2009. An ultra-brief screening scale for anxiety and depression: the PHQ–4. Psychoso-matics 50, 6 (2009), 613–621. [51] Justin Kruger and David Dunning. 1999. Unskilled and unaware of it: How diffi-culties in recognizing one’s own incompetence lead to inflated self-assessments. 
+
+Journal of Personality and Social Psychology 77, 6 (1999), 1121–1134. doi:10.1037/ 0022-3514.77.6.1121 [52] Elsie Lee-Robbins and Eytan Adar. 2022. Affective learning objectives for communicative visualizations. IEEE Transactions on Visualization and Computer Graphics 29, 1 (2022), 1–11. [53] Melissa A Lewis and Clayton Neighbors. 2006. Social norms approaches using descriptive drinking norms education: A review of the research on personalized normative feedback. Journal of American college health 54, 4 (2006), 213–218. [54] Ian Li, Anind Dey, and Jodi Forlizzi. 2010. A stage-based model of personal informatics systems. In Proceedings of the SIGCHI conference on human factors CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al. 
+
+in computing systems . 557–566. [55] Penelope Lockwood and Ziva Kunda. 1997. Superstars and me: Predicting the impact of role models on the self. Journal of personality and social psychology 
+
+73, 1 (1997), 91. [56] Michael C Medlock, Dennis Wixon, Mark Terrano, Ramon Romero, and Bill Fulton. 2002. Using the RITE method to improve products: A definition and a case study. Usability Professionals Association 51, 1 (2002). [57] Mike A. Merrill, Akshay Paruchuri, Naghmeh Rezaei, Geza Kovacs, Javier Perez, Yun Liu, Erik Schenck, Nova Hammerquist, Jake Sunshine, Shyam Tailor, Kumar Ayush, Hao-Wei Su, Qian He, Cory Y. McLean, Mark Malhotra, Shwetak Patel, Jiening Zhan, Tim Althoff, Daniel McDuff, and Xin Liu. 2026. Transforming Wearable Data into Personal Health Insights Using Large Language Model Agents. Nature Communications 17 (2026), 1143. doi:10.1038/s41467-025-67922-y [58] Carol T Miller. 1982. The role of performance-related similarity in social com-parison of abilities: A test of the related attributes hypothesis. Journal of Experimental Social Psychology 18, 6 (1982), 513–523. [59] Megan Monroe, Rongjian Lan, Hanseung Lee, Catherine Plaisant, and Ben Shneiderman. 2013. Temporal Event Sequence Simplification. IEEE Transactions on Visualization and Computer Graphics 19, 12 (2013), 2227–2236. doi:10.1109/ TVCG.2013.200 [60] Thomas Mussweiler. 2003. Comparison processes in social judgment: mecha-nisms and consequences. Psychological review 110, 3 (2003), 472. [61] Clayton Neighbors, Mary E Larimer, and Melissa A Lewis. 2004. Targeting misperceptions of descriptive drinking norms: efficacy of a computer-delivered personalized normative feedback intervention. Journal of consulting and clinical psychology 72, 3 (2004), 434. [62] Subigya Nepal, Wenjun Liu, Arvind Pillai, Weichen Wang, Vlado Vojdanovski, Jeremy F Huckins, Courtney Rogers, Meghan L Meyer, and Andrew T Camp-bell. 2024. Capturing the college experience: a four-year mobile sensing study of mental health, resilience and behavior of college students during the pan-demic. Proceedings of the ACM on interactive, mobile, wearable and ubiquitous technologies 8, 1 (2024), 1–37. [63] Antti Oulasvirta, Tye Rattenbury, Lingyi Ma, and Eeva Raita. 2012. Habits make smartphone use more pervasive. Personal and Ubiquitous computing 16, 1 (2012), 105–114. [64] Peter Pirolli and Stuart Card. 2005. The sensemaking process and leverage points for analyst technology as identified through cognitive task analysis. In 
+
+Proceedings of international conference on intelligence analysis , Vol. 5. McLean, VA, USA, 2–4. [65] Deborah A Prentice and Dale T Miller. 1993. Pluralistic ignorance and alcohol use on campus: some consequences of misperceiving the social norm. Journal of personality and social psychology 64, 2 (1993), 243. [66] Aare Puussaar, Adrian K Clear, and Peter Wright. 2017. Enhancing personal in-formatics through social sensemaking. In Proceedings of the 2017 CHI Conference on Human Factors in Computing Systems . 6936–6942. [67] Malik Muhammad Qirtas, Evi Zafeiridi, Eleanor Bantry White, and Dirk Pesch. 2023. The relationship between loneliness and depression among college stu-dents: Mining data derived from passive sensing. Digital Health 9 (2023), 20552076231211104. [68] Rebecca Robbins. 2015. Social conversation and its relationship to sleep behavior among college students. Sleep Health 1, 4 (2015), 304–310. [69] James A. Russell. 1980. A circumplex model of affect. Journal of Personality and Social Psychology 39, 6 (1980), 1161–1178. doi:10.1037/h0077714 [70] Dominik Sacha, Hansi Senaratne, Bum Chul Kwon, Geoffrey Ellis, and Daniel A Keim. 2015. The role of uncertainty, awareness, and trust in visual analytics. 
+
+IEEE transactions on visualization and computer graphics 22, 1 (2015), 240–249. [71] Dominik Sacha, Andreas Stoffel, Florian Stoffel, Bum Chul Kwon, Geoffrey Ellis, and Daniel A. Keim. 2014. Knowledge Generation Model for Visual Analytics. 
+
+IEEE Transactions on Visualization and Computer Graphics 20, 12 (2014), 1604– 1613. doi:10.1109/TVCG.2014.2346481 [72] Dale H. Schunk and Antoinette R. Hanson. 1985. Peer models: Influence on children’s self-efficacy and achievement. Journal of Educational Psychology 77, 3 (1985), 313–322. [73] Dale H. Schunk, Antoinette R. Hanson, and Paula D. Cox. 1987. Peer-model at-tributes and children’s achievement behaviors. Journal of Educational Psychology 
+
+79, 1 (1987), 54–61. [74] Ralf Schwarzer and Matthias Jerusalem. 1995. Generalized self-efficacy scale. 
+
+J. Weinman, S. Wright, & M. Johnston, Measures in health psychology: A user’s portfolio. Causal and control beliefs 35, 37 (1995), 82–003. [75] Edward Segel and Jeffrey Heer. 2010. Narrative visualization: Telling stories with data. IEEE transactions on visualization and computer graphics 16, 6 (2010), 1139–1148. [76] Leixian Shen, Enya Shen, Yuyu Luo, Xiaocong Yang, Xuming Hu, Xiongshuai Zhang, Zhiwei Tai, and Jianmin Wang. 2023. Towards Natural Language Inter-faces for Data Visualization: A Survey. IEEE Transactions on Visualization and Computer Graphics 29, 6 (2023), 3121–3144. doi:10.1109/TVCG.2022.3148007 [77] Ben Shneiderman. 1994. Dynamic queries for visual information seeking. IEEE software 11, 6 (1994), 70–77. [78] Ben Shneiderman. 2003. The eyes have it: A task by data type taxonomy for information visualizations. In The craft of information visualization . Elsevier, 364–371. [79] Shelley E Taylor and Marci Lobel. 1989. Social comparison activity under threat: downward evaluation and upward contacts. Psychological review 96, 4 (1989), 569. [80] Peggy A Thoits. 2011. Mechanisms linking social ties and support to physical and mental health. Journal of health and social behavior 52, 2 (2011), 145–161. [81] Daphne Van Zandvoort, Marloes Vredenborg, and Marit Bentvelzen. 2025. Un-healthy Comparisons to Promote Healthy Behavior? Exploring the Impact of Social Comparison Strategies in Personal Informatics.. In Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems . 1–21. [82] Gregory M Walton and Geoffrey L Cohen. 2007. A question of belonging: race, social fit, and achievement. Journal of personality and social psychology 92, 1 (2007), 82. [83] Gregory M. Walton and Geoffrey L. Cohen. 2011. A Brief Social-Belonging Intervention Improves Academic and Health Outcomes of Minority Students. 
+
+Science 331, 6023 (March 2011), 1447–1451. doi:10.1126/science.1198364 [84] Rui Wang, Fanglin Chen, Zhenyu Chen, Tianxing Li, Gabriella Harari, Stefanie Tignor, Xia Zhou, Dror Ben-Zeev, and Andrew T Campbell. 2014. StudentLife: assessing mental health, academic performance and behavioral trends of college students using smartphones. In Proceedings of the 2014 ACM international joint conference on pervasive and ubiquitous computing . 3–14. [85] Rui Wang, Gabriella Harari, Peilin Hao, Xia Zhou, and Andrew T Campbell. 2015. SmartGPA: how smartphones can assess and predict academic performance of college students. In Proceedings of the 2015 ACM international joint conference on pervasive and ubiquitous computing . 295–306. [86] Rui Wang, Weichen Wang, Alex DaSilva, Jeremy F Huckins, William M Kelley, Todd F Heatherton, and Andrew T Campbell. 2018. Tracking depression dynam-ics in college students using mobile phone and wearable sensing. Proceedings of the ACM on interactive, mobile, wearable and ubiquitous technologies 2, 1 (2018), 1–26. [87] Bernard Weiner. 1985. An attributional theory of achievement motivation and emotion. Psychological review 92, 4 (1985), 548. [88] Ladd Wheeler, Richard Koestner, and Robert E Driver. 1982. Related attributes in the choice of comparison others: It’s there, but it isn’t all there is. Journal of Experimental Social Psychology 18, 6 (1982), 489–500. [89] Krist Wongsuphasawat, John Alexis Guerra Gómez, Catherine Plaisant, Taowei David Wang, Meirav Taieb-Maimon, and Ben Shneiderman. 2011. Life-Flow: visualizing an overview of event sequences. In Proceedings of the SIGCHI conference on human factors in computing systems . 1747–1756. [90] Joanne V Wood. 1989. Theory and research concerning social comparisons of personal attributes. Psychological bulletin 106, 2 (1989), 231. [91] Ziang Xiao, Xingdi Yuan, Q Vera Liao, Rania Abdelghani, and Pierre-Yves Oudeyer. 2023. Supporting qualitative analysis with large language models: Combining codebook with GPT-3 for deductive coding. In Companion proceed-ings of the 28th international conference on intelligent user interfaces . 75–78. [92] Cindy Xiong, Joel Shapiro, Jessica Hullman, and Steven Franconeri. 2019. Illusion of causality in visualized data. IEEE transactions on visualization and computer graphics 26, 1 (2019), 853–862. [93] Xuhai Xu, Xin Liu, Han Zhang, Weichen Wang, Subigya Nepal, Yasaman Se-fidgar, Woosuk Seo, Kevin S Kuehn, Jeremy F Huckins, Margaret E Morris, et al. 2023. Globem: Cross-dataset generalization of longitudinal human behavior modeling. Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies 6, 4 (2023), 1–34. [94] Xuhai Xu, Han Zhang, Yasaman Sefidgar, Yiyi Ren, Xin Liu, Woosuk Seo, Jennifer Brown, Kevin Kuehn, Mike Merrill, Paula Nurius, et al. 2022. GLOBEM dataset: multi-year datasets for longitudinal human behavior modeling generalization. 
+
+Advances in neural information processing systems 35 (2022), 24655–24692. [95] Rayoung Yang, Eunice Shin, Mark W Newman, and Mark S Ackerman. 2015. When fitness trackers don’t’fit’ end-user difficulties in the assessment of per-sonal tracking device accuracy. In Proceedings of the 2015 ACM International Joint Conference on Pervasive and Ubiquitous Computing . 623–634. [96] Nathan Yau. 2015. A Day in the Life of Americans. FlowingData. https: //flowingdata.com/2015/12/15/a-day-in-the-life-of-americans/ [97] Nathan Yau. n.d.. How Americans Spend Their Day. FlowingData. https: //projects.flowingdata.com/timeuse/ Interactive visualization of American Time Use Survey data. Retrieved November 2026. [98] Han Zhang, Margaret Morris, Paula Nurius, Kelly Mack, Jennifer Brown, Kevin Kuehn, Yasaman Sefidgar, Xuhai Xu, Eve Riskin, Anind Dey, et al. 2022. Impact of online learning in the context of COVID-19 on undergraduates with disabilities and mental health concerns. ACM Transactions on Accessible Computing 15, 4 (2022), 1–27. [99] Han Zhang, Yiyi Ren, Paula S Nurius, Jennifer Mankoff, and Anind K Dey. 2025. Towards human-centered early prediction models for academic performance in real-world contexts. Proceedings of the ACM on Human-Computer Interaction 9, 7 (2025), 1–41. SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA   
+
+> [100] Han Zhang, Yasaman Sefidgar, Xuhai Xu, Yiyi Ren, Woosuk Seo, Kevin Kuehn, Paula Nurius, Margaret Morris, Eve Riskin, Anind Dey, and Jennifer Mankoff. 2026. A Six-year Longitudinal Dataset of College Student Well-being, Daily Experience, and Academic Performance. (2026). Manuscript in preparation. [101] Yanming Zhang, Akshith Kota, Eric Papenhausen, and Klaus Mueller. 2025. CausalChat: Interactive Causal Model Development and Refinement Using Large Language Models. IEEE Transactions on Visualization and Computer Graphics 31, 12 (2025), 10473–10487. doi:10.1109/TVCG.2025.3602448
+
+## A Formative Interview Guide 
+
+Part 1: How students think about wellbeing and behavioral signals. 
+
+• Think about a time when things were going relatively well for you academically. What was your day-to-day life like during that time? 
+
+• Now think about a time when things felt harder or more overwhelming academically. What changed in your daily routines or behaviors? Was that before, during, or after that period? (E.g., sleep or schedule, studying patterns, social interaction, phone usage, or physical activities.) 
+
+• When things start to feel off academically, do you notice any behavioral changes that tend to happen first? 
+
+• Are there any patterns or sequences you’ve noticed? (E.g., one change leading to another, gradual vs. sudden change, thresholds such as “after a few bad days.”) 
+
+Part 2: Which behavioral data and representations support sensemaking. The interviewer first showed an example figure of behavioral sensing data (e.g., sleep, screen time, steps); no peer data or mockups were shown. 
+
+• How would you make sense of this data? For example, which data do you think might be relevant to well-being? 
+
+• If this were your data, which parts would you pay attention to? 
+
+• Is there any data you’d probably ignore or find unhelpful? 
+
+• Given this data, what related information would you be interested to learn? (E.g., trends over time vs. individual days, changes relative to your usual patterns vs. absolute levels, weekdays vs. weekends, single signals vs. multiple signals together.) 
+
+• Do you think fine-grained views of behavioral data would be helpful for understanding your well-being? For example, splitting a day into different time periods, such as morning, afternoon, evening, and night. 
+
+• If a tool showed connections between certain behaviors and well-being, which kinds of behaviors do you think would feel more feasible for you to change or experiment with? Why? 
+
+Part 3: Comparison, similarity, and acceptability. 
+
+• What do you think about seeing anonymized behavioral patterns from other students? 
+
+• What would you hope to gain from seeing those patterns? (E.g., reassurance, ideas for coping, reflection, something else.) 
+
+• Would you be interested in seeing data from students who were similar to you? Why or why not? 
+
+• If yes, what would similarity mean to you in this context? (E.g., similar routines or schedules, similar backgrounds such as gender or race, similar stages in the term.) 
+
+• Are there any other students you are interested in seeing their data? 
+
+Closing reflection. 
+
+• Do you have any concerns about using this kind of behavioral data or tools like this? If so, could you tell me more about them? 
+
+• Is there anything else you think we should consider when designing tools that use behavioral data to support students? Is there anything important we didn’t talk about today? 
+
+## B Variable Selection 
+
+Table 5 lists the criteria described in Section 4.1.2. Table 6 summa-rizes coverage of the measures SEEN shows. Four variables were retained per participants’ requests in the formative study (asterisks in the table). Each student’s term value averages the days with data, and missing values are not imputed. Daily steps require at least five worn days, and class attendance excludes days with no detected class time. Each chart reports the number of students with data. 
+
+## C Onboarding and Tours 
+
+Participants’ introduction to the interface came from SEEN itself (Section 5.3). After the onboarding screens (Figure 4), the overview tour walks through eight steps, each with a short explanation and a demonstration: (1) Select a group : drag across a chart or click a single value to select a group of students. (2) Confirm and choose where to go next : confirming a group opens three ways to explore it further, with more detail on the selected topics, what the group’s days look like, and how they got through the term. (3) Describe a group : describe a group in your own words; an example is typed into the field and added. A description narrows the current group, which then has to be confirmed again before the comparison views open. (4) One picture, or year over year : view all six years combined or one year at a time. (5) Full range or middle 90% : narrow a chart to the middle 90% when extreme values compress it. (6) Understand the measures : open the information icon to see what a measure means and where it comes from. (7) Save a figure : save a chart for the final reflection. (8) Review your saved figures : saved figures collect in one place and can be reviewed at any time from an icon. The where-I-stand view has a three-step tour ( Select features to compare , Compare with everyone else , and Look at one year ). The role-model view has two one-step tours, Sketch your own day and 
+
+Open a day block . The solidarity view has no tour. Tours can be skipped and reopened. Figure 11 shows three example steps. 
+
+## D Validation of the Free-Text Matcher 
+
+Table 7 reports the two rounds of tests summarized in Section 4.4, and Table 8 breaks down the kinds of silent mismatch. CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al. 
+
+Test descriptions and scoring. Round 1 had 61 descriptions and round 2 had 60, with three in both rounds. Round 1 included the interface’s five example prompts and one participant’s description recovered from a session recording, as typed text is not stored. A researcher wrote the other 55, and an LLM generated the round 2 descriptions. For each description, we pre-specified the expected filters, acceptable alternatives, and any requested attribute not in the dataset. For round 2, two LLM labelers assigned the expected filters independently and agreed on 57 of 60. The three disagreements were classed as ambiguous, and either reading was accepted. 
+
+## E Changes Made to SEEN Between Evaluation Sessions 
+
+We revised SEEN between sessions following the RITE method (Section 5.2). Table 9 lists each change by the session it followed, and most were fixes to navigation, wording, and usability. 
+
+## F Survey Items 
+
+Screening survey. To be eligible, participants had to complete the screening survey and score below 6 on the PHQ-4. 
+
+• PHQ-4: Over the last two weeks, how often have you been bothered by the following? (0 = Not at all, 1 = Several days, 2 = More than half the days, 3 = Nearly every day) 
+
+– Feeling nervous, anxious, or on edge. 
+
+– Not being able to stop or control worrying. 
+
+– Feeling down, depressed, or hopeless. 
+
+– Little interest or pleasure in doing things. 
+
+• How would you describe your current college experience? 
+
+– I’m managing well overall. 
+
+– I’m doing okay but facing some challenges (please specify). 
+
+– I’m struggling quite a bit (please specify). 
+
+– I’m finding college very difficult right now (please specify). 
+
+• When you think about how you’re doing as a college student, what are you most curious about? (Select all that apply) 
+
+– How my habits and experiences compare to other students like me. 
+
+– What strategies or routines other successful students use that I could try. 
+
+– Whether other students have faced similar struggles and gotten through them. 
+
+– I’m not sure. 
+
+• Right now, what feels most useful to you? (1 = Not at all useful, 2 = Slightly useful, 3 = Moderately useful, 4 = Very useful, 5 = Extremely useful) 
+
+– Knowing where I stand relative to other students. 
+
+– Seeing what habits or routines work well for other stu-dents. 
+
+– Knowing that other students have faced similar struggles and come out okay. 
+
+Table 5: Criteria used to screen candidate variables. A variable had to pass all three gateway criteria. The additional criterion kept a variable that a formative participant had asked for, even when its coverage fell below the threshold in Section 4.1.2. 
+
+Type Criterion A variable passes when Gateway Data sufficiency It meets the coverage thresholds in Section 4.1.2 and is neither ambiguous nor redundant with another variable. 
+
+Gateway Interpretability to students It can be described in one or two plain sentences and corresponds to a concrete behavior or experience. 
+
+Gateway Relevance It relates to mental health and wellbeing, academic performance, or college life. 
+
+Additional Participant-driven inclusion At least one formative participant asked for it. This overrides the interpretability and relevance criteria and, for four variables, the coverage threshold.    
+
+> (a) Overview tour, step 1 of 8: Select a group . The tour brushes a sleep range, and the sidebar fills in with the group’s size and traits.
+> (b) Where-I-stand tour, step 2 of 3: Compare with ev-eryone else . The tour toggles the dimmed population back into view.
+> (c) Role-model tour: Sketch your own day . A block is added and stretched to show the sketch gestures.
+
+Figure 11: Representative guided-tour steps. Each step dims the page, highlights one control, explains it in a card, and demonstrates the interaction live. Demonstrations are undone when the tour closes. Screenshots are from the final study build. SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA 
+
+Table 6: Measures displayed in SEEN, how they are derived, and their coverage at screening. Measures are grouped by interface topic. Coverage is the percentage of student-days with non-missing values; for GPA, it is the percentage of the 1,234 student-terms with a recorded value. An asterisk marks measures below the 50% threshold (Section 4.1.2). 
+
+Topic Measure Derived from Coverage Sleep Sleep duration Fitbit: minutes asleep 65% Sleep efficiency Fitbit: efficiency score of the sleep episode (0–100) 65% Night wake-ups Fitbit: number of wake-ups during the night 65% Restless sleep Fitbit: number of restless periods 65% Time awake Fitbit: minutes awake during the sleep episode 65% Daytime tiredness Self-report: how tired the student felt on waking (0–4) ≥70% 
+
+Physical activity Daily steps Fitbit: step count; requires at least five days of wear 72% Active time Fitbit and smartphone: minutes in which the student is moving 73% Sedentary duration Fitbit: sitting periods 72% Indoor walking Smartphone: minutes walking or running inside campus buildings 44%* Outdoor walking Smartphone: distance traveled outdoors 74% Total traveled distance Smartphone location: total distance traveled 74% 
+
+Social connection Perceived social connection Self-report: how connected the student felt the previous day (0–4) ≥70% Desire to connect Self-report: how much the student would like to interact more socially (0–4) ≥70% Time on phone calls Smartphone: combined duration of incoming and outgoing calls 51% 
+
+Screen time Phone screen time Smartphone: minutes of phone interaction per day 74% Phone unlocks Smartphone: unlock events per minute 74% 
+
+Academics Study time on campus Smartphone location: minutes at campus study places 74% Class attendance Smartphone location and course schedule: percentage of time at the correct teaching buildings where the classes were held during the class period; number of classes attended 37%*; 45%* Course load Number of courses in the term 45%* Winter and spring GPA Academic records 78%; 77% 
+
+Mental health Perceived stress Self-report: four-item Perceived Stress Scale; a single-item stress rating remains only in the weekly bars of the solidarity view 
+
+≥70% Anxiety and depression Self-report: PHQ-4 and its two subscales ≥70% Loneliness Self-report: a single check-in item, shown in bands ≥70% Mood Self-report: a negative-affect composite and a separate positive-affect measure ≥70% 
+
+College experiences 
+
+Stressors; coping strategies Self-report: type of current stress; strategies used to cope ≥70% Unfair treatment Self-report: cause, type, source, and setting ≥70% Substance use Self-report: alcohol, stimulants, and other drugs (yes/no) ≥70% Open-ended responses Self-report: best part of the day; worst part of the day; “other” stressor, coping strategy, and activity; and “other” source, setting, and coping for unfair treatment N/A 
+
+Group attributes Demographic and background attributes Self-report: major, household income, first-generation status, disability, gender, race, sexual orientation, age, housing, and international status 
+
+≥70% 
+
+• Demographics 
+
+– What is your current academic year? (First year, Second year, Third year, Fourth year, Fifth year or beyond) 
+
+– What is your primary field or major? 
+
+– What is your gender? (Male, Female, Non-binary / Third gender, Prefer to self-describe (please specify), Prefer not to respond) 
+
+– How do you identify yourself (select all that apply)? (Alaska Native, American Indian, Asian, Black/African Ameri-can, Hispanic/Latino, Native Hawaiian or Other Pacific Islander, White, Another race or ethnicity not listed here (please specify), Prefer not to respond) 
+
+– Do you identify yourself as a first-generation college stu-dent, i.e., your parents did not complete a four-year college or university degree? (Yes, No, Not sure, Prefer not to re-spond) 
+
+– How would you describe your disability/ability status (se-lect all that apply)? (I do not have any disability or im-pairment, I identify as disabled (e.g., physical, learning, or mental disabled), I have a chronic health concern but do not identify as disabled, I am registered with Disability Resources for Students (DRS), Prefer not to respond) 
+
+Pre- and post-session items. Participants completed these items privately before and after exploration. 
+
+• State self-efficacy (1 = Not at all true, 2 = Hardly true, 3 = Mod-erately true, 4 = Exactly true; mean of three items, adapted from [74]): CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al. 
+
+Table 7: Results of two rounds of tests of the free-text matcher. Each row is one kind of test description, and the numbers count descriptions. In the first two outcomes, no wrong group is shown without notice, because the matcher applied the right filters (as expected ) or told the student which phrase it could not include ( safe failure ). A silent mismatch is an error, as the group changed in a way the student was not told about. Table 8 breaks these errors down by kind. 
+
+No wrong group shown Error Kind of description Example Tested As expected Safe failure Total Silent mismatch Round 1 
+
+Example chips offered by the interface “women in CS” 5 4 0 4 1Typed by a study participant “introvert” 1 1 0 1 0Paraphrases and misspellings of supported attributes “comp sci majors” 21 10 9 19 2Two or more attributes combined “black students living in the dorms” 14 8 2 10 4Ambiguous terms “struggling students” 9 3 5 8 1Attributes the dataset does not contain “varsity athletes” 11 10 0 10 1
+
+Round 1 total 61 36 16 52 (85%) 9 (15%) Round 2 
+
+Paraphrases and misspellings of supported attributes “commuters” 12 6 6 12 0Two or more attributes combined “low income first gen kids” 27 13 4 17 10 Ambiguous terms “freshmen who felt homesick” 3 1 1 2 1Attributes the dataset does not contain “student parents” 18 15 0 15 3
+
+Round 2 total 60 35 11 46 (77%) 14 (23%) Both rounds 121 71 27 98 (81%) 23 (19%) 
+
+Table 8: Silent mismatches by kind. The 23 errors in Table 7 (9 in round 1, 14 in round 2) fall into three kinds. Each row says what the matcher did, how often it happened in each round, and gives one example from the test descriptions it mishandled. 
+
+Kind What the matcher did Round 1 Round 2 Example Wrong filter Applied a filter that the description did not ask for 5 6 “students who work 20 hrs a week” selected students aged 20 
+
+Unsupported part not mentioned 
+
+Applied the part it could match and did not say that another part is not in the data 2 7 “first gen students on the football team” selected first-generation students and did not say that team membership is not in the data 
+
+Supported part dropped 
+
+Left out an attribute that the dataset does contain, without saying so 2 1 “first gen psych majors who sleep under 6 hours” left out the major 
+
+Table 9: Changes made to SEEN between evaluation sessions. Each row lists what changed after that session and the type of change. Each change stayed in place for all later sessions, so each participant saw the version current at their session. 
+
+After session What changed Type 1 Landing-page headline and text Wording 
+
+3 Entries into the comparison views, previously missed, added to the logs; nothing visible changed Logging only 
+
+4 Guided tours redesigned to open automatically and demonstrate brushing live. Saved-figure cards labeled with the group. Free-text matching rules added for names of majors (e.g., Social Sciences, Natural Sciences) Onboarding; usability; free-text matching 
+
+5 Sketch editing (shared edges, drag to reorder). Labels saying which bar is the student’s sketch and which is the group’s Usability 
+
+9 Topic list kept in a fixed order; drag-to-reorder for topics removed Navigation 
+
+10 Sensing-limitation note added to the role-model view (Section 4.2). Sketch can be reopened after the group’s routine is revealed. One defect fixed Wording; new feature; defect SEEN: A Student-Directed System for Multipurpose Exploration of Longitudinal Peer Data CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA 
+
+– I feel confident about my ability to manage my college life. 
+
+– I feel capable of making positive changes to my daily habits if I wanted to. 
+
+– I believe that students with similar circumstances to mine can succeed academically and personally. 
+
+• Sense of belonging (1 = Strongly disagree, 2 = Disagree, 3 = Somewhat disagree, 4 = Neither agree nor disagree, 5 = Somewhat agree, 6 = Agree, 7 = Strongly agree; mean of three items, adapted from [82]): 
+
+– I belong at this university. 
+
+– My experience as a college student is similar to other students. 
+
+– When things are difficult at college, I wonder whether I really belong here. (reverse-scored) 
+
+Post-session only. 
+
+• Self-reflection (1 = Strongly disagree, 2 = Slightly disagree, 3 = Neutral, 4 = Slightly agree, 5 = Strongly agree; mean of two items, adapted from [12, 45]): 
+
+– Exploring this data made me think differently about my own situation as a college student. 
+
+– This tool helped me understand something about myself I hadn’t considered before. 
+
+• Clarity (1 = Strongly disagree, 5 = Strongly agree, adapted from [16]): 
+
+– Based on what I saw today, I have a clearer sense of what I want to focus on for my own well-being and college life. 
+
+• Behavior change intention (1 = Strongly disagree, 5 = Strongly agree, adapted from [3, 41]): 
+
+– I intend to make at least one change to my daily habits based on what I learned today. 
+
+• Emotional valence (1 = Much worse, 2 = A bit worse, 3 = Mod-erately, 4 = A bit better, 5 = Much better, adapted from [13, 69] ): 
+
+– Overall, seeing this data made me feel about my situation as a college student. 
+
+• Calibration (1 = Very inaccurate, 2 = Somewhat inaccurate, 3 = Neither accurate nor inaccurate, 4 = Somewhat accurate, 5 = Very accurate, adapted from [51]): 
+
+– Before today, how accurate was your sense of where you stood compared to other students? 
+
+• Which view(s) did you find useful (select all that apply): 
+
+– How my habits and experiences compare to other students like me (Dive into selected topics). 
+
+– Strategies or routines other successful students used (Learn from their routines). 
+
+– What other students have faced and how they got through them (See how they got through). 
+
+– None of them was useful for me. 
+
+## G Evaluation Session Script and Interview Guide 
+
+The session moderator followed this script (Section 5.3) and probed the interview topics listed at the end as they came up. 
+
+Introduction and consent. 
+
+• The bigger picture: helping students better navigate college life. 
+
+• What we’re building: a tool that lets college students explore data about how past students lived, felt, and did in school. 
+
+• What we want to learn: how students make sense of this data, including what’s useful, what’s confusing, and how it feels to explore. 
+
+• Your role: your honest reactions today directly shape how we design it. 
+
+• Today’s session will last around 75–90 minutes. The session will be screen and audio recorded. If at any point you prefer not to be recorded, please let me know. 
+
+• There are no right or wrong answers. We’re interested in your experiences and perspectives. 
+
+• Do we have your consent to begin recording and start the session? 
+
+Pre-session survey. 
+
+• A short survey. The link is in the Zoom chat. 
+
+• Your answers stay private. Please stop sharing your screen while you respond. I’ll turn off audio and video to avoid observation bias. 
+
+• Let me know once you’ve submitted. 
+
+Open-ended exploration. 
+
+• You’ll explore the tool, a website showing how 1,200+ college students lived their day-to-day lives. 
+
+• Six years of data, collected at a U.S. university with students’ consent. 
+
+• Everything is aggregated and anonymized. None of it is your data. 
+
+• The data come from weekly and quarterly surveys that stu-dents answered during the school year, from phones and fitness trackers in the background, and from academic out-comes in university records. 
+
+• As you explore, please think aloud. Say what you’re noticing, thinking, and feeling as you go. 
+
+Post-session survey. 
+
+• One more short survey. The link is in the Zoom chat. 
+
+• Your answers stay private. Please stop sharing your screen again while you respond. 
+
+• Let me know once you’ve submitted. 
+
+Follow-up interview. Last part, a short conversation. I’d love to hear your thoughts on what you just explored. There are no right or wrong answers. 
+
+• Background. Before we get into the tool itself, what made you want to do this study, and what were you hoping you might get out of it? Topics: how they have been feeling about college lately, what they were curious or worried about going in, and what they expected the tool to be like. 
+
+• Experience and self-reflection. Can you walk me through what that experience was like for you? What stood out, what stuck, what’s still on your mind? Topics: useful patterns or knowl-edge they took away, moments of engagement or surprise, and whether anything connected to their own life (“When you saw something that related to your own situation, what did you find yourself thinking about?”). CHI ’27, May 10–14, 2027, Pittsburgh, PA, USA Zhang et al. 
+
+Table 10: How participants reasoned about differences between groups. Each row is one participant’s example. 
+
+Pattern Who What the participant said or did Treating a group-level pattern as a reason to act 
+
+U1-5 “I want to call people more, because I think. . . there was a positive correlation between number of calls and then also decreased stress ,” and likewise for physical activity, although a summary U1-5 had read aloud stated that “ the data can’t say the movement caused it .” U2-18 Asked for two measures side by side to “ directly see the. . . impacts, or, like, the correlations between attendance and GPA ”: “ if I know people with higher GPAs sleep longer, then I definitely know, oh, I should. . . get more sleep ,” while adding that the two were probably “ not correlated by much .” 
+
+Explaining a difference without evidence 
+
+U2-2 On a group with fewer daily steps: “ that might be because their exercise is more intense .” 
+
+Raising an alternative explanation 
+
+U1-15 Selection into courses: “ if you take hard courses, only the really high-achieving students will want to take those hard courses .” U2-17 Counting courses hides load: “ each course has different course load .” U2-10 Doubted a drop in stress by the end of the term (“ I don’t believe that ”) and, asked about it later, attributed it to when the final survey was answered: “ everyone. . . would feel, like, relieved if you’re done with something .” U1-5 Attributed the dataset’s higher-than-expected GPAs to grading differences between institutions. U1-7 “I don’t know if this is the group that I choose that lead to these ” results; built a second group to check and found it “ about the same .” U2-14 Asked to compare students who sleep more “ not just to everybody. . . but specifically CS majors .” 
+
+Questioning the data U2-10 On the many high GPAs in the dataset: “ that seems like a bias ”; after chaining groups: “ seems like there is no correlation .” U2-16 On reports of unfair treatment by friends: “ a lot of people just don’t report it .” U2-9 Asked how the characteristics in the composition sidebar were “ correlated ” with the selected group. 
+
+• Outcomes and fit with their goal. How do you feel about your situation now compared to before, including your con-fidence, your sense of belonging, and your stress? Topics: what caused any shift, whether the tool changed what feels possible (“Did seeing this data change what you think is achievable for you?”), whether they identified changes they want to make (“Was there anything you saw that made you think ‘I could actually try that’?”), which view felt most and least useful, and whether a question they came in with was answered. 
+
+• Design, failure cases, and trust. Was there ever a moment where seeing the data made you feel confused or uncomfort-able, or made you want to disengage? Topics: anything about the presentation that felt not useful or unfair, whether they believed and understood what they were seeing, whether the data felt like it included people like them, and whether the design pushed them toward uncomfortable comparisons. 
+
+• Closing. Did the tool prompt you to think about making any changes to your habits or routines? Any final thoughts? 
+
+Debrief and compensation. 
+
+• An Amazon gift card for today’s session. Gift cards are de-livered by email within 1–2 weeks. 
+
+• Nothing else is needed from you after today. If you have questions later, email me anytime. 
+
+## H Participants’ Reasoning About Group Differences 
+
+Of the nine participants who read a group pattern as a cause or a reason to act (Section 6.3), two did so after reading a causal caveat aloud, and eight while exploring. Of the 13 who offered another explanation or questioned who was in a group, 12 did so unprompted. Five asked for a comparison that holds a factor fixed, four tested an association by building groups, and four asked for a view relating two measures. Table 10 gives examples of each.
